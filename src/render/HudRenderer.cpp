@@ -338,6 +338,18 @@ void HudRenderer::render(const GameWorld& gw) {
         std::snprintf(ibuf, sizeof(ibuf), "[LMB] %s %dX%dX%d  [RMB] DRAG", itemDisplayName(itT), bsz.x, bsz.y, bsz.z);
         int iw = static_cast<int>(std::strlen(ibuf)) * 4;
         drawText(cx - iw, cy + 16, ibuf, rgba(255, 235, 150, 235), 2);
+    } else if (gw.hoveredCreatureIdx >= 0 && gw.hoveredCreatureIdx < static_cast<int>(gw.creatures.size())) {
+        if (gw.creatures[gw.hoveredCreatureIdx].state == RatState::Dead) {
+            fillRect(cx - 4, cy - 4, 8, 8, rgba(245, 165, 125, 220));
+            const char* rPrompt = (gw.hasHeldItem && gw.heldItemType == ItemType::Knife)
+                                      ? "[LMB] BUTCHER RAT (3X MEAT)   [F] PACK ON BACK"
+                                      : "[LMB / F] STRAP RAT TO BACKPACK";
+            int rw = static_cast<int>(std::strlen(rPrompt)) * 4;
+            drawText(cx - rw, cy + 16, rPrompt, rgba(255, 205, 165, 245), 2);
+        } else {
+            fillRect(cx - 3, cy - 3, 6, 6, rgba(220, 210, 175, 190));
+            drawText(cx - 60, cy + 16, "HORNED RAT", rgba(235, 225, 195, 225), 2);
+        }
     } else if (gw.hoveredMossIdx >= 0) {
         if (gw.playerHasKnifeForMoss()) {
             fillRect(cx - 4, cy - 4, 8, 8, rgba(130, 235, 110, 215));
@@ -768,19 +780,20 @@ void HudRenderer::drawMossMinigame(const GameWorld& gw) {
         }
     }
 
-    // Frame border
-    fillRect(bx, by, bw, 3, rgba(95, 185, 85, 240));
-    fillRect(bx, by + bh - 3, bw, 3, rgba(95, 185, 85, 240));
-    fillRect(bx, by, 3, bh, rgba(65, 125, 60, 220));
-    fillRect(bx + bw - 3, by, 3, bh, rgba(65, 125, 60, 220));
+    bool isButcher = (mm.mode == ScrapeMode::ButcherRat);
+    fillRect(bx, by, bw, 3, isButcher ? rgba(205, 85, 75, 240) : rgba(95, 185, 85, 240));
+    fillRect(bx, by + bh - 3, bw, 3, isButcher ? rgba(205, 85, 75, 240) : rgba(95, 185, 85, 240));
+    fillRect(bx, by, 3, bh, isButcher ? rgba(145, 60, 55, 220) : rgba(65, 125, 60, 220));
+    fillRect(bx + bw - 3, by, 3, bh, isButcher ? rgba(145, 60, 55, 220) : rgba(65, 125, 60, 220));
 
     int pct = std::clamp(static_cast<int>(std::round(mm.progress() * 100.0f)), 0, 100);
     char hdr[80];
-    std::snprintf(hdr, sizeof(hdr), "SCRAPE MOSS (%d%%)   [HOLD LMB + DRAG]   ESC EXIT", pct);
+    std::snprintf(hdr, sizeof(hdr), "%s (%d%%)   [HOLD LMB + DRAG]   ESC EXIT",
+                  isButcher ? "BUTCHER RAT" : "SCRAPE MOSS", pct);
     int hw = static_cast<int>(std::strlen(hdr)) * 4;
-    drawText(cx - hw, by + 14, hdr, rgba(175, 240, 155, 245), 2);
+    drawText(cx - hw, by + 14, hdr, isButcher ? rgba(245, 175, 160, 245) : rgba(175, 240, 155, 245), 2);
 
-    // 1. Render 44x44 irregular moss patch (5x5 px per cell = 220x220 px) with crisp dark silhouette border!
+    // 1. Render 44x44 irregular moss/hide patch (5x5 px per cell = 220x220 px) with crisp dark silhouette border!
     constexpr int CELL_PX = 5;
     constexpr int PATCH_W = MossMinigame::GRID_W * CELL_PX;
     constexpr int PATCH_H = MossMinigame::GRID_H * CELL_PX;
@@ -789,11 +802,11 @@ void HudRenderer::drawMossMinigame(const GameWorld& gw) {
 
     const uint32_t mossCols[4] = {
         0,
-        rgba(48, 108, 38, 255),
-        rgba(64, 136, 48, 255),
-        rgba(82, 162, 58, 255)
+        isButcher ? rgba(135, 58, 52, 255) : rgba(48, 108, 38, 255),
+        isButcher ? rgba(168, 72, 62, 255) : rgba(64, 136, 48, 255),
+        isButcher ? rgba(122, 108, 96, 255) : rgba(82, 162, 58, 255)
     };
-    const uint32_t outlineCol = rgba(18, 42, 16, 255);
+    const uint32_t outlineCol = isButcher ? rgba(48, 18, 16, 255) : rgba(18, 42, 16, 255);
 
     for (int gy = 0; gy < MossMinigame::GRID_H; ++gy) {
         for (int gx = 0; gx < MossMinigame::GRID_W; ++gx) {

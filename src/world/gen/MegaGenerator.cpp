@@ -549,11 +549,74 @@ void placeHideableLocker(WorldGrid& w, std::vector<LockerPlacement>& lockers,
     });
 }
 
+void placeRatBurrow(WorldGrid& w, std::vector<RatBurrowPlacement>& burrows,
+                    float wallX, float wallZ, int normalX, int normalZ,
+                    float floorY, int regX, int regZ, const Vec3& spawnPos, Rng& rng) {
+    if (std::abs(wallX - spawnPos.x) < 2.6f && std::abs(wallZ - spawnPos.z) < 2.6f) return;
+    if (wallX >= 53.5f && wallX <= 64.5f && wallZ >= 53.5f && wallZ <= 62.5f) return;
+
+    // Ensure solid wall behind and open walkable floor in front
+    int backX = static_cast<int>(std::floor(wallX - normalX * 0.25f));
+    int backZ = static_cast<int>(std::floor(wallZ - normalZ * 0.25f));
+    int frontX = static_cast<int>(std::floor(wallX + normalX * 0.35f));
+    int frontZ = static_cast<int>(std::floor(wallZ + normalZ * 0.35f));
+    int iy = static_cast<int>(std::floor(floorY + 0.15f));
+    if (w.getBlock(backX, iy, backZ) == BlockType::Air) return;
+    if (w.getBlock(frontX, iy, frontZ) != BlockType::Air) return;
+    if (!w.getCell(frontX, iy - 1, frontZ).isSolid()) return;
+
+    Vec3 pos{wallX + normalX * 0.012f, floorY, wallZ + normalZ * 0.012f};
+    for (const auto& b : burrows) {
+        if (lengthSq(b.pos - pos) < 6.0f * 6.0f) return;
+    }
+
+    // Check against propColliders right at the burrow spot
+    AABB clearance{{pos.x - 0.36f, floorY + 0.02f, pos.z - 0.36f},
+                   {pos.x + 0.36f, floorY + 0.48f, pos.z + 0.36f}};
+    for (const auto& pc : w.propColliders()) {
+        if (clearance.intersects(pc)) return;
+    }
+
+    // Recessed dark burrow mouth + top arch + side debris frame (non-collidable visual detail)
+    float holeW = 0.44f, holeH = 0.38f, rimT = 0.05f;
+    if (normalX != 0) {
+        float x0 = wallX, x1 = wallX + normalX * 0.045f;
+        float xMin = std::min(x0, x1), xMax = std::max(x0, x1);
+        float xRim = wallX + normalX * 0.075f;
+        float rMin = std::min(x0, xRim), rMax = std::max(x0, xRim);
+        w.addProp({{xMin, floorY, wallZ - holeW * 0.5f}, {xMax, floorY + holeH, wallZ + holeW * 0.5f}},
+                  BlockType::DarkSteel, false, false, true, regX, regZ);
+        w.addProp({{rMin, floorY + holeH, wallZ - holeW * 0.5f - rimT}, {rMax, floorY + holeH + rimT, wallZ + holeW * 0.5f + rimT}},
+                  BlockType::SewerBrick, false, false, true, regX, regZ);
+        w.addProp({{rMin, floorY, wallZ - holeW * 0.5f - rimT}, {rMax, floorY + holeH, wallZ - holeW * 0.5f}},
+                  BlockType::SewerBrick, false, false, true, regX, regZ);
+        w.addProp({{rMin, floorY, wallZ + holeW * 0.5f}, {rMax, floorY + holeH, wallZ + holeW * 0.5f + rimT}},
+                  BlockType::SewerBrick, false, false, true, regX, regZ);
+    } else {
+        float z0 = wallZ, z1 = wallZ + normalZ * 0.045f;
+        float zMin = std::min(z0, z1), zMax = std::max(z0, z1);
+        float zRim = wallZ + normalZ * 0.075f;
+        float rMin = std::min(z0, zRim), rMax = std::max(z0, zRim);
+        w.addProp({{wallX - holeW * 0.5f, floorY, zMin}, {wallX + holeW * 0.5f, floorY + holeH, zMax}},
+                  BlockType::DarkSteel, false, false, true, regX, regZ);
+        w.addProp({{wallX - holeW * 0.5f - rimT, floorY + holeH, rMin}, {wallX + holeW * 0.5f + rimT, floorY + holeH + rimT, rMax}},
+                  BlockType::SewerBrick, false, false, true, regX, regZ);
+        w.addProp({{wallX - holeW * 0.5f - rimT, floorY, rMin}, {wallX - holeW * 0.5f, floorY + holeH, rMax}},
+                  BlockType::SewerBrick, false, false, true, regX, regZ);
+        w.addProp({{wallX + holeW * 0.5f, floorY, rMin}, {wallX + holeW * 0.5f + rimT, floorY + holeH, rMax}},
+                  BlockType::SewerBrick, false, false, true, regX, regZ);
+    }
+
+    uint64_t bSeed = (static_cast<uint64_t>(rng.nextU32()) << 32) | static_cast<uint64_t>(rng.nextU32());
+    burrows.push_back({pos, normalX, normalZ, floorY, bSeed, regX, regZ});
+}
+
 void populateCorridor(WorldGrid& w, const CorridorSegment& seg,
                       std::vector<PointLight3D>& lights,
                       std::vector<LockerPlacement>& lockers,
                       std::vector<DoubleCabinetPlacement>& cabinets,
                       std::vector<LootSurface>& lootSurfaces,
+                      std::vector<RatBurrowPlacement>& ratBurrows,
                       const Vec3& spawnPos, const GameSettings& settings, Rng& rng) {
     int minX = std::min(seg.x0, seg.x1);
     int maxX = std::max(seg.x0, seg.x1);
@@ -596,6 +659,15 @@ void populateCorridor(WorldGrid& w, const CorridorSegment& seg,
                 } else placeShelvingRack(w, lootSurfaces, x + 0.5f, wz, 0, nz, seg.regX, seg.regZ, spawnPos, rng);
             }
         }
+        if (settings.ratBurrowSpawnChance > 0.0001f) {
+            for (int x = minX + 5; x <= maxX - 5; x += 12) {
+                if (!rng.chance(settings.ratBurrowSpawnChance)) continue;
+                bool north = rng.chance(0.5f);
+                float wz = north ? zNorthWall : zSouthWall;
+                int nz = north ? 1 : -1;
+                placeRatBurrow(w, ratBurrows, x + 0.5f, wz, 0, nz, static_cast<float>(FLOOR_Y), seg.regX, seg.regZ, spawnPos, rng);
+            }
+        }
     } else {
         float xWestWall = static_cast<float>(minX);
         float xEastWall = static_cast<float>(minX + seg.width);
@@ -630,6 +702,15 @@ void populateCorridor(WorldGrid& w, const CorridorSegment& seg,
                     if (rng.chance(0.25f)) placeHideableLocker(w, lockers, lootSurfaces, wx, z + 0.5f, nx, 0, seg.regX, seg.regZ, spawnPos);
                     else placeMetalCabinet(w, cabinets, lootSurfaces, wx, z + 0.5f, nx, 0, seg.regX, seg.regZ, spawnPos, rng);
                 } else placeShelvingRack(w, lootSurfaces, wx, z + 0.5f, nx, 0, seg.regX, seg.regZ, spawnPos, rng);
+            }
+        }
+        if (settings.ratBurrowSpawnChance > 0.0001f) {
+            for (int z = minZ + 5; z <= maxZ - 5; z += 12) {
+                if (!rng.chance(settings.ratBurrowSpawnChance)) continue;
+                bool west = rng.chance(0.5f);
+                float wx = west ? xWestWall : xEastWall;
+                int nx = west ? 1 : -1;
+                placeRatBurrow(w, ratBurrows, wx, z + 0.5f, nx, 0, static_cast<float>(FLOOR_Y), seg.regX, seg.regZ, spawnPos, rng);
             }
         }
     }
@@ -804,8 +885,9 @@ void populateSewerTunnel(WorldGrid& w, const SewerSegment& seg,
                          std::vector<PointLight3D>& lights,
                          std::vector<LootSurface>& lootSurfaces,
                          std::vector<MossPatchPlacement>& mossPatches,
-                         std::vector<CreatureSpawn>& creatureSpawns,
-                         float mossSpawnChance,
+                         std::vector<RatBurrowPlacement>& ratBurrows,
+                         const Vec3& spawnPos,
+                         const GameSettings& settings,
                          const std::set<std::pair<int, int>>& protectedFloorCells,
                          Rng& rng) {
     int minX, maxX, minZ, maxZ;
@@ -935,6 +1017,7 @@ void populateSewerTunnel(WorldGrid& w, const SewerSegment& seg,
                 }
             }
         }
+        float mossSpawnChance = settings.sewerMossSpawnChance;
         // Scrapeable Sewer Wall Moss patches along dry walkway walls (configurable via sewerMossSpawnChance!)
         if (mossSpawnChance > 0.0001f) {
             for (int x = minX + 3; x <= maxX - 3; x += 6) {
@@ -964,23 +1047,14 @@ void populateSewerTunnel(WorldGrid& w, const SewerSegment& seg,
                 }
             }
         }
-        // Spawn horned sewer rodent creature on dry sewer walkway (~25% per tunnel)
-        if (rng.chance(0.25f) && maxX - minX >= 10) {
-            int cx = rng.rangeInt(minX + 4, maxX - 4);
-            int dryZ = (seg.channelOffset > 0) ? minZ : maxZ;
-            if (w.getBlock(cx, SEWER_FLOOR_Y, dryZ) == BlockType::Air &&
-                w.getCell(cx, SEWER_FLOOR_Y - 1, dryZ).isSolid()) {
-                Vec3 cPos{cx + 0.5f, floorY, dryZ + 0.5f};
-                AABB cBox{{cPos.x - 0.35f, floorY + 0.02f, cPos.z - 0.35f},
-                          {cPos.x + 0.35f, floorY + 0.50f, cPos.z + 0.35f}};
-                bool clear = true;
-                for (const auto& pc : w.propColliders()) {
-                    if (cBox.intersects(pc)) { clear = false; break; }
-                }
-                if (clear) {
-                    float yaw = rng.chance(0.5f) ? (PI * 0.5f) : (-PI * 0.5f);
-                    creatureSpawns.push_back({cPos, yaw, seg.regX, seg.regZ});
-                }
+        // Spawn wall Rat Burrows along dry sewer walkways (configurable via ratBurrowSpawnChance!)
+        if (settings.ratBurrowSpawnChance > 0.0001f) {
+            for (int x = minX + 5; x <= maxX - 5; x += 11) {
+                if (!rng.chance(settings.ratBurrowSpawnChance)) continue;
+                bool preferNorth = (seg.width < 4) ? (seg.channelOffset != 0) : rng.chance(0.5f);
+                float wz = preferNorth ? static_cast<float>(minZ) : static_cast<float>(maxZ + 1);
+                int nz = preferNorth ? 1 : -1;
+                placeRatBurrow(w, ratBurrows, x + 0.5f, wz, 0, nz, floorY, seg.regX, seg.regZ, spawnPos, rng);
             }
         }
     } else {
@@ -1050,6 +1124,7 @@ void populateSewerTunnel(WorldGrid& w, const SewerSegment& seg,
                 }
             }
         }
+        float mossSpawnChance = settings.sewerMossSpawnChance;
         // Scrapeable Sewer Wall Moss patches along dry walkway walls (configurable via sewerMossSpawnChance!)
         if (mossSpawnChance > 0.0001f) {
             for (int z = minZ + 3; z <= maxZ - 3; z += 6) {
@@ -1077,22 +1152,13 @@ void populateSewerTunnel(WorldGrid& w, const SewerSegment& seg,
                 }
             }
         }
-        if (rng.chance(0.25f) && maxZ - minZ >= 10) {
-            int cz = rng.rangeInt(minZ + 4, maxZ - 4);
-            int dryX = (seg.channelOffset > 0) ? minX : maxX;
-            if (w.getBlock(dryX, SEWER_FLOOR_Y, cz) == BlockType::Air &&
-                w.getCell(dryX, SEWER_FLOOR_Y - 1, cz).isSolid()) {
-                Vec3 cPos{dryX + 0.5f, floorY, cz + 0.5f};
-                AABB cBox{{cPos.x - 0.35f, floorY + 0.02f, cPos.z - 0.35f},
-                          {cPos.x + 0.35f, floorY + 0.50f, cPos.z + 0.35f}};
-                bool clear = true;
-                for (const auto& pc : w.propColliders()) {
-                    if (cBox.intersects(pc)) { clear = false; break; }
-                }
-                if (clear) {
-                    float yaw = rng.chance(0.5f) ? 0.0f : PI;
-                    creatureSpawns.push_back({cPos, yaw, seg.regX, seg.regZ});
-                }
+        if (settings.ratBurrowSpawnChance > 0.0001f) {
+            for (int z = minZ + 5; z <= maxZ - 5; z += 11) {
+                if (!rng.chance(settings.ratBurrowSpawnChance)) continue;
+                bool preferWest = (seg.width < 4) ? (seg.channelOffset != 0) : rng.chance(0.5f);
+                float wx = preferWest ? static_cast<float>(minX) : static_cast<float>(maxX + 1);
+                int nx = preferWest ? 1 : -1;
+                placeRatBurrow(w, ratBurrows, wx, z + 0.5f, nx, 0, floorY, seg.regX, seg.regZ, spawnPos, rng);
             }
         }
     }
@@ -1708,10 +1774,11 @@ void MegaGenerator::generateRegion(MegaResult& state, int regX, int regZ,
         }
     }
 
-    // Populate lamps, lockers, double-door metal cabinets and 3D furniture
+    // Populate lamps, lockers, double-door metal cabinets, wall burrows and 3D furniture
     for (const auto& seg : regCorridors) {
         populateCorridor(state.world, seg, state.pointLights, state.lockers,
-                         state.cabinets, state.lootSurfaces, state.spawnPos, settings, rng);
+                         state.cabinets, state.lootSurfaces, state.ratBurrows,
+                         state.spawnPos, settings, rng);
         state.corridors.push_back(seg);
     }
 
@@ -2183,7 +2250,7 @@ void MegaGenerator::generateRegion(MegaResult& state, int regX, int regZ,
         }
         for (const auto& s : regSewers) {
             populateSewerTunnel(state.world, s, state.pointLights, state.lootSurfaces,
-                                state.mossPatches, state.creatureSpawns, settings.sewerMossSpawnChance,
+                                state.mossPatches, state.ratBurrows, state.spawnPos, settings,
                                 protectedFloorCells, srng);
             state.sewerTunnels.push_back(s);
         }
@@ -2335,13 +2402,13 @@ bool MegaGenerator::updateInfiniteStream(MegaResult& state, const Vec3& playerPo
                                       std::abs(m.regZ - rz) > keepRadius;
                            }),
             state.mossPatches.end());
-        state.creatureSpawns.erase(
-            std::remove_if(state.creatureSpawns.begin(), state.creatureSpawns.end(),
-                           [&](const CreatureSpawn& c) {
-                               return std::abs(c.regX - rx) > keepRadius ||
-                                      std::abs(c.regZ - rz) > keepRadius;
+        state.ratBurrows.erase(
+            std::remove_if(state.ratBurrows.begin(), state.ratBurrows.end(),
+                           [&](const RatBurrowPlacement& b) {
+                               return std::abs(b.regX - rx) > keepRadius ||
+                                      std::abs(b.regZ - rz) > keepRadius;
                            }),
-            state.creatureSpawns.end());
+            state.ratBurrows.end());
         state.lootSurfaces.erase(
             std::remove_if(state.lootSurfaces.begin(), state.lootSurfaces.end(),
                            [&](const LootSurface& s) {

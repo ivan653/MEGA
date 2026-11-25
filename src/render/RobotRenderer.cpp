@@ -555,7 +555,7 @@ void RobotRenderer::renderInteractables(const Shader& worldShader, const Mat4& v
                         {0.046f, sy * 0.075f, 0.046f}, 9.0f, forceEmissive, Vec3{0.20f, 0.48f, 0.98f} * tint.x);
             drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.40f, 0.0f}) * Mat4::scale({0.026f, sy * 0.20f, 0.012f}),
                         {0.026f, sy * 0.20f, 0.012f}, 4.0f, forceEmissive, Vec3{1.35f, 1.40f, 1.48f} * tint.x);
-        } else { // ItemType::Moss: 2 x 1 x 2 -> lush organic multi-tuft damp sewer moss clump!
+        } else if (type == ItemType::Moss) { // ItemType::Moss: 2 x 1 x 2 -> lush organic multi-tuft damp sewer moss clump!
             Vec3 darkMoss = Vec3{0.34f, 0.78f, 0.28f} * tint.x;
             Vec3 brightMoss = Vec3{0.52f, 1.08f, 0.40f} * tint.x;
             drawLitPart(centerM * Mat4::translate({0.0f, -sy * 0.14f, 0.0f}) * Mat4::scale({sx * 0.88f, sy * 0.56f, sz * 0.86f}),
@@ -564,6 +564,29 @@ void RobotRenderer::renderInteractables(const Shader& worldShader, const Mat4& v
                         {sx * 0.54f, sy * 0.52f, sz * 0.52f}, 15.0f, forceEmissive, brightMoss);
             drawLitPart(centerM * Mat4::translate({sx * 0.18f, sy * 0.06f, -sz * 0.14f}) * Mat4::scale({sx * 0.46f, sy * 0.46f, sz * 0.48f}),
                         {sx * 0.46f, sy * 0.46f, sz * 0.48f}, 15.0f, forceEmissive, brightMoss * 0.92f);
+        } else if (type == ItemType::RatCarcass) { // 4 x 20 x 2 -> horned rat strapped vertically to rear backpack slot!
+            Vec3 furCol = Vec3{0.56f, 0.51f, 0.47f} * tint.x;
+            Vec3 bellyCol = Vec3{0.82f, 0.78f, 0.72f} * tint.x;
+            Vec3 antlerCol = Vec3{0.80f, 0.73f, 0.58f} * tint.x;
+            // Torso & head hanging vertically
+            drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.08f, 0.0f}) * Mat4::scale({sx * 0.86f, sy * 0.42f, sz * 0.88f}),
+                        {sx * 0.86f, sy * 0.42f, sz * 0.88f}, 3.0f, forceEmissive, furCol);
+            drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.34f, sz * 0.06f}) * Mat4::scale({sx * 0.62f, sy * 0.16f, sz * 0.72f}),
+                        {sx * 0.62f, sy * 0.16f, sz * 0.72f}, 3.0f, forceEmissive, bellyCol);
+            // Twin antler prongs & dangling S-tail
+            for (float side : {-1.0f, 1.0f}) {
+                drawLitPart(centerM * Mat4::translate({side * sx * 0.24f, sy * 0.45f, 0.0f}) * Mat4::scale({0.014f, sy * 0.10f, 0.014f}),
+                            {0.014f, sy * 0.10f, 0.014f}, 3.0f, forceEmissive, antlerCol);
+            }
+            drawLitPart(centerM * Mat4::translate({0.0f, -sy * 0.30f, 0.0f}) * Mat4::scale({sx * 0.26f, sy * 0.38f, sz * 0.38f}),
+                        {sx * 0.26f, sy * 0.38f, sz * 0.38f}, 3.0f, forceEmissive, furCol * 0.88f);
+        } else { // ItemType::RatMeat: 3 x 2 x 2 -> raw crimson meat cut with pale bone/fat marbling
+            Vec3 meatRed = Vec3{0.84f, 0.26f, 0.24f} * tint.x;
+            Vec3 fatCream = Vec3{0.96f, 0.86f, 0.78f} * tint.x;
+            drawLitPart(centerM * Mat4::scale({sx * 0.90f, sy * 0.84f, sz * 0.88f}),
+                        {sx * 0.90f, sy * 0.84f, sz * 0.88f}, 3.0f, forceEmissive, meatRed);
+            drawLitPart(centerM * Mat4::translate({sx * 0.10f, sy * 0.06f, 0.0f}) * Mat4::scale({sx * 0.34f, sy * 0.92f, sz * 0.32f}),
+                        {sx * 0.34f, sy * 0.92f, sz * 0.32f}, 1.0f, forceEmissive, fatCream);
         }
     };
 

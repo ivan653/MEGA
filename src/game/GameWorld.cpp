@@ -78,6 +78,13 @@ AABB WorldMossPatch::worldBounds() const {
             {pos.x + hw, pos.y + hh, pos.z + 0.06f}};
 }
 
+AABB WorldCreature::worldBounds() const {
+    return {
+        {pos.x - 0.30f, pos.y, pos.z - 0.30f},
+        {pos.x + 0.30f, pos.y + (state == RatState::Dead ? 0.28f : 0.46f), pos.z + 0.30f}
+    };
+}
+
 AABB HingeDoor::worldBounds() const {
     if (isHatch) {
         Mat4 m = Mat4::translate(hingePos) * Mat4::rotateY(closedYaw) * Mat4::rotateX(-angle);
@@ -147,10 +154,14 @@ void GameWorld::startNewRun(uint64_t seed) {
     hoveredDoorIdx = -1;
     hoveredItemIdx = -1;
     hoveredMossIdx = -1;
+    hoveredCreatureIdx = -1;
     grabbedDoorIdx = -1;
     playerStepDist = 0.0f;
     playerWasGrounded = true;
     prevPlayerVelY = 0.0f;
+    playerNoiseTimer = 0.0f;
+    playerNoiseRadius = 0.0f;
+    burrowRespawns.clear();
     hudNoticeTimer = 0.0f;
     hudNoticeText.clear();
     weapon = WeaponType::Bolter;
@@ -177,10 +188,18 @@ void GameWorld::generateLevel(uint64_t seed) {
     worldItems.clear();
     mossPatches.clear();
     creatures.clear();
+    burrowRespawns.clear();
     pickups.clear();
 
-    // Starter Room specimen of the 3D Horned Sewer Creature (1 grid square = 5cm scale!) in SW corner for immediate inspection!
-    creatures.push_back({{56.45f, 1.0f, 59.55f}, 2.35f, 0.0f, 0, 0});
+    // Starter Room specimen of the 3D Horned Rat (1 grid square = 5cm scale!) in SW corner for immediate inspection!
+    {
+        WorldCreature starterRat;
+        starterRat.pos = {56.45f, 1.0f, 59.55f};
+        starterRat.yaw = 2.35f;
+        starterRat.floorY = 1.0f;
+        starterRat.state = RatState::Roaming;
+        creatures.push_back(starterRat);
+    }
     projectiles.clear();
     particles.clear();
 
@@ -431,7 +450,60 @@ void GameWorld::syncLockersFromMap() {
         doors.push_back(hatch);
     }
 
-    // 2.9) Scrapeable Sewer Wall Moss Patches
+    // 2.9) Unload distant region entities so vectors stay bounded during infinite streaming
+    if (!mossMinigame.active && !draggingItem) {
+        int keepRadius = settings.streamRadius + 1;
+        mossPatches.erase(
+            std::remove_if(mossPatches.begin(), mossPatches.end(),
+                           [&](const WorldMossPatch& mp) {
+                               return std::abs(mp.regX - map.currentRegX) > keepRadius ||
+                                      std::abs(mp.regZ - map.currentRegZ) > keepRadius;
+                           }),
+            mossPatches.end());
+        creatures.erase(
+            std::remove_if(creatures.begin(), creatures.end(),
+                           [&](const WorldCreature& cr) {
+                               return cr.harvested ||
+                                      std::abs(cr.regX - map.currentRegX) > keepRadius ||
+                                      std::abs(cr.regZ - map.currentRegZ) > keepRadius;
+                           }),
+            creatures.end());
+        burrowRespawns.erase(
+            std::remove_if(burrowRespawns.begin(), burrowRespawns.end(),
+                           [&](const BurrowRespawn& br) {
+                               return br.hasPos &&
+                                      (std::abs(br.regX - map.currentRegX) > keepRadius ||
+                                       std::abs(br.regZ - map.currentRegZ) > keepRadius);
+                           }),
+            burrowRespawns.end());
+        worldItems.erase(
+            std::remove_if(worldItems.begin(), worldItems.end(),
+                           [&](const WorldItem& wi) {
+                               if (wi.pickedUp) return true;
+                               if (wi.regX == 0 && wi.regZ == 0) return false;
+                               return std::abs(wi.regX - map.currentRegX) > keepRadius ||
+                                      std::abs(wi.regZ - map.currentRegZ) > keepRadius;
+                           }),
+            worldItems.end());
+        hoveredMossIdx = -1;
+        hoveredCreatureIdx = -1;
+        hoveredItemIdx = -1;
+    }
+
+    // Re-bind burrowIdx on active rats after map.ratBurrows streaming shifts
+    for (auto& cr : creatures) {
+        if (!cr.hasHomePos) continue;
+        cr.burrowIdx = -1;
+        cr.targetBurrowIdx = -1;
+        for (size_t bi = 0; bi < map.ratBurrows.size(); ++bi) {
+            if (lengthSq(map.ratBurrows[bi].pos - cr.homeBurrowPos) < 0.04f) {
+                cr.burrowIdx = static_cast<int>(bi);
+                break;
+            }
+        }
+    }
+
+    // Scrapeable Sewer Wall Moss Patches
     for (const auto& mp : map.mossPatches) {
         bool exists = false;
         for (const auto& existing : mossPatches) {
@@ -444,18 +516,53 @@ void GameWorld::syncLockersFromMap() {
         mossPatches.push_back({mp.centerPos, mp.normalX, mp.normalZ, mp.width, mp.height, mp.patchSeed, false, mp.regX, mp.regZ});
     }
 
-    // 2.10) Sewer Walkway Horned Creatures
-    for (const auto& cs : map.creatureSpawns) {
-        bool exists = false;
+    // 2.10) Spawn Horned Rats at Wall Burrows in BOTH biomes (configurable maxRatsPerBurrow!)
+    for (size_t bIdx = 0; bIdx < map.ratBurrows.size(); ++bIdx) {
+        const auto& br = map.ratBurrows[bIdx];
+        int countAtBurrow = 0;
         for (const auto& existing : creatures) {
-            if (lengthSq(existing.pos - cs.pos) < 0.04f) {
-                exists = true;
-                break;
-            }
+            if (existing.harvested) continue;
+            bool sameBurrow = existing.hasHomePos
+                                  ? (lengthSq(existing.homeBurrowPos - br.pos) < 0.04f)
+                                  : (existing.burrowIdx == static_cast<int>(bIdx));
+            if (sameBurrow) countAtBurrow++;
         }
-        if (exists) continue;
-        float phase = std::fmod(std::abs(cs.pos.x * 3.7f + cs.pos.z * 5.3f), 6.28f);
-        creatures.push_back({cs.pos, cs.yaw, phase, cs.regX, cs.regZ});
+        for (const auto& pending : burrowRespawns) {
+            bool sameBurrow = pending.hasPos
+                                  ? (lengthSq(pending.burrowPos - br.pos) < 0.04f)
+                                  : (pending.burrowIdx == static_cast<int>(bIdx));
+            if (sameBurrow) countAtBurrow++;
+        }
+        if (countAtBurrow > 0) continue;
+
+        Rng bRng(br.seed ^ 0x52415453ULL);
+        int spawnCount = std::max(1, settings.maxRatsPerBurrow);
+        for (int k = 0; k < spawnCount; ++k) {
+            WorldCreature rat;
+            float latOff = (k - (spawnCount - 1) * 0.5f) * 0.42f;
+            float tangX = -static_cast<float>(br.normalZ);
+            float tangZ = static_cast<float>(br.normalX);
+            rat.pos = {
+                br.pos.x + br.normalX * (0.55f + k * 0.25f) + tangX * latOff,
+                br.floorY,
+                br.pos.z + br.normalZ * (0.55f + k * 0.25f) + tangZ * latOff
+            };
+            rat.yaw = std::atan2(static_cast<float>(br.normalX), static_cast<float>(br.normalZ));
+            rat.animTime = bRng.nextFloat() * 6.28f;
+            rat.hp = 20.0f;
+            rat.state = RatState::Roaming;
+            rat.burrowIdx = static_cast<int>(bIdx);
+            rat.homeBurrowPos = br.pos;
+            rat.hasHomePos = true;
+            rat.aiCheckTimer = static_cast<float>(k % 8) * 0.01f;
+            rat.floorY = br.floorY;
+            rat.wanderDirX = static_cast<float>(br.normalX);
+            rat.wanderDirZ = static_cast<float>(br.normalZ);
+            rat.wanderTimer = 1.0f + bRng.nextFloat() * 2.5f;
+            rat.regX = br.regX;
+            rat.regZ = br.regZ;
+            creatures.push_back(rat);
+        }
     }
 
     // 3) Spawn Loot on Crates, Metal Cabinet Shelves, Shelving Racks & Lockers from configurable LootTables
@@ -933,6 +1040,10 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
                   activeLadderVolumes);
 
     // Realistic player footsteps on floor, landing & metallic ladder rungs (muted while flying in Noclip)
+    if (playerNoiseTimer > 0.0f) {
+        playerNoiseTimer = std::max(0.0f, playerNoiseTimer - dt);
+        if (playerNoiseTimer <= 0.0f) playerNoiseRadius = 0.0f;
+    }
     if (player.onLadder && !modInput.noclip) {
         float climbDelta = std::abs(player.position.y - prevPlayerPos.y);
         playerStepDist += climbDelta;
@@ -946,9 +1057,20 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
             float landVol = clampf((-prevPlayerVelY - 2.0f) / 7.5f, 0.35f, 1.0f);
             audio.play(SoundId::PlayerStep, landVol, 0.25f, 0.9f);
             playerStepDist = 0.0f;
+            if (!player.crouched) {
+                playerNoisePos = player.position;
+                playerNoiseRadius = 15.0f;
+                playerNoiseTimer = 0.45f;
+            }
         } else {
             float stepDelta = std::hypot(player.position.x - prevPlayerPos.x,
                                          player.position.z - prevPlayerPos.z);
+            // Uncrouched walking/sprinting produces audible sound for rats; crouching is silent!
+            if (stepDelta > 0.004f && !player.crouched) {
+                playerNoisePos = player.position;
+                playerNoiseRadius = std::max(playerNoiseRadius, tryingSprint ? 20.0f : 13.0f);
+                playerNoiseTimer = 0.35f;
+            }
             playerStepDist += stepDelta;
             float strideLen = tryingSprint ? 2.15f : (player.crouched ? 1.35f : 1.72f);
             if (playerStepDist >= strideLen) {
@@ -1132,27 +1254,51 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
             }
         }
         if (mossMinigame.completedJustNow) {
-            if (mossMinigame.targetMossIdx >= 0 && mossMinigame.targetMossIdx < static_cast<int>(mossPatches.size())) {
-                mossPatches[mossMinigame.targetMossIdx].scraped = true;
-            }
-            // Add harvested 2x1x2 Moss into 3D backpack (or hand / floor if full)
-            if (backpack.tryAutoAdd(ItemType::Moss, 0) >= 0) {
-                hudNoticeText = "HARVESTED MOSS (2X1X2)";
-                hudNoticeTimer = 2.0f;
-            } else if (!hasHeldItem) {
-                hasHeldItem = true;
-                heldPlaceMode = false;
-                heldItemType = ItemType::Moss;
-                heldItemOrient = {};
-                heldItemDurability = 0;
-                resetHeldConsumableState(false);
-                hudNoticeText = "BACKPACK FULL - MOSS IN HAND";
-                hudNoticeTimer = 2.0f;
+            if (mossMinigame.mode == ScrapeMode::ButcherRat) {
+                if (mossMinigame.targetCreatureIdx >= 0 &&
+                    mossMinigame.targetCreatureIdx < static_cast<int>(creatures.size())) {
+                    creatures[mossMinigame.targetCreatureIdx].harvested = true;
+                }
+                if (mossMinigame.targetWorldItemIdx >= 0 &&
+                    mossMinigame.targetWorldItemIdx < static_cast<int>(worldItems.size())) {
+                    worldItems[mossMinigame.targetWorldItemIdx].pickedUp = true;
+                }
+                // Yield 3 pieces of 3x2x2 RatMeat!
+                int packedMeat = 0;
+                for (int m = 0; m < 3; ++m) {
+                    if (backpack.tryAutoAdd(ItemType::RatMeat, 100) >= 0) {
+                        packedMeat++;
+                    } else {
+                        worldItems.push_back({player.position, ItemType::RatMeat, false,
+                                              map.currentRegX, map.currentRegZ, {}, 100});
+                    }
+                }
+                hudNoticeText = (packedMeat == 3) ? "BUTCHERED: 3X RAT MEAT (3X2X2)"
+                                                  : "BUTCHERED: 3X MEAT (PACK FULL -> DROPPED)";
+                hudNoticeTimer = 2.4f;
             } else {
-                worldItems.push_back({player.position, ItemType::Moss, false,
-                                      map.currentRegX, map.currentRegZ, {}, 0});
-                hudNoticeText = "BACKPACK FULL - MOSS DROPPED";
-                hudNoticeTimer = 2.0f;
+                if (mossMinigame.targetMossIdx >= 0 && mossMinigame.targetMossIdx < static_cast<int>(mossPatches.size())) {
+                    mossPatches[mossMinigame.targetMossIdx].scraped = true;
+                }
+                // Add harvested 2x1x2 Moss into 3D backpack (or hand / floor if full)
+                if (backpack.tryAutoAdd(ItemType::Moss, 0) >= 0) {
+                    hudNoticeText = "HARVESTED MOSS (2X1X2)";
+                    hudNoticeTimer = 2.0f;
+                } else if (!hasHeldItem) {
+                    hasHeldItem = true;
+                    heldPlaceMode = false;
+                    heldItemType = ItemType::Moss;
+                    heldItemOrient = {};
+                    heldItemDurability = 0;
+                    resetHeldConsumableState(false);
+                    hudNoticeText = "BACKPACK FULL - MOSS IN HAND";
+                    hudNoticeTimer = 2.0f;
+                } else {
+                    worldItems.push_back({player.position, ItemType::Moss, false,
+                                          map.currentRegX, map.currentRegZ, {}, 0});
+                    hudNoticeText = "BACKPACK FULL - MOSS DROPPED";
+                    hudNoticeTimer = 2.0f;
+                }
             }
             syncInventoryCounts();
             audio.play(SoundId::Pickup, 0.9f);
@@ -2121,17 +2267,203 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
                        [](const Particle& p) { return p.life <= 0.0f; }),
         particles.end());
 
-    // Update horned sewer creatures (gentle breathing & curious orientation toward nearby player)
-    for (auto& cr : creatures) {
+    // Process burrow respawn timers for killed rats
+    for (size_t ri = 0; ri < burrowRespawns.size();) {
+        burrowRespawns[ri].timer -= dt;
+        if (burrowRespawns[ri].timer <= 0.0f) {
+            int bIdx = burrowRespawns[ri].burrowIdx;
+            if (burrowRespawns[ri].hasPos) {
+                bIdx = -1;
+                for (size_t bi = 0; bi < map.ratBurrows.size(); ++bi) {
+                    if (lengthSq(map.ratBurrows[bi].pos - burrowRespawns[ri].burrowPos) < 0.04f) {
+                        bIdx = static_cast<int>(bi);
+                        break;
+                    }
+                }
+            }
+            if (bIdx >= 0 && bIdx < static_cast<int>(map.ratBurrows.size())) {
+                const auto& br = map.ratBurrows[bIdx];
+                WorldCreature rat;
+                rat.pos = {br.pos.x + br.normalX * 0.50f, br.floorY, br.pos.z + br.normalZ * 0.50f};
+                rat.yaw = std::atan2(static_cast<float>(br.normalX), static_cast<float>(br.normalZ));
+                rat.hp = 20.0f;
+                rat.state = RatState::Roaming;
+                rat.burrowIdx = bIdx;
+                rat.homeBurrowPos = br.pos;
+                rat.hasHomePos = true;
+                rat.floorY = br.floorY;
+                rat.wanderDirX = static_cast<float>(br.normalX);
+                rat.wanderDirZ = static_cast<float>(br.normalZ);
+                rat.wanderTimer = 1.5f;
+                rat.regX = br.regX;
+                rat.regZ = br.regZ;
+                creatures.push_back(rat);
+            }
+            burrowRespawns.erase(burrowRespawns.begin() + static_cast<ptrdiff_t>(ri));
+        } else {
+            ++ri;
+        }
+    }
+
+    // Horned Rat AI: active within 100m of player; sleeps beyond 100m!
+    // Visual raycasts are throttled + distanceSq-gated; tile walkability caches (ix, iz) per rat.
+    constexpr float RAT_AI_SLEEP_DIST_SQ = 100.0f * 100.0f;
+    constexpr float RAT_SIGHT_DIST = 12.0f;
+    constexpr float RAT_SIGHT_DIST_SQ = RAT_SIGHT_DIST * RAT_SIGHT_DIST;
+
+    auto checkRatWalkCached = [&](WorldCreature& rat, float x, float z) -> bool {
+        int ix = static_cast<int>(std::floor(x));
+        int iz = static_cast<int>(std::floor(z));
+        if (ix == rat.lastWalkCellX && iz == rat.lastWalkCellZ) {
+            return rat.lastWalkOk;
+        }
+        int iy = static_cast<int>(std::floor(rat.floorY + 0.1f));
+        bool ok = (map.world.getBlock(ix, iy, iz) == BlockType::Air &&
+                   map.world.getCell(ix, iy - 1, iz).isSolid());
+        rat.lastWalkCellX = ix;
+        rat.lastWalkCellZ = iz;
+        rat.lastWalkOk = ok;
+        return ok;
+    };
+
+    for (size_t ci = 0; ci < creatures.size(); ++ci) {
+        auto& cr = creatures[ci];
+        if (cr.harvested || cr.state == RatState::Dead) continue;
+
+        if (cr.state == RatState::InsideBurrow) {
+            cr.hideTimer -= dt;
+            if (cr.hideTimer <= 0.0f) {
+                int bIdx = (cr.targetBurrowIdx >= 0) ? cr.targetBurrowIdx : cr.burrowIdx;
+                if (bIdx >= 0 && bIdx < static_cast<int>(map.ratBurrows.size())) {
+                    const auto& br = map.ratBurrows[bIdx];
+                    cr.pos = {br.pos.x + br.normalX * 0.50f, br.floorY, br.pos.z + br.normalZ * 0.50f};
+                    cr.yaw = std::atan2(static_cast<float>(br.normalX), static_cast<float>(br.normalZ));
+                    cr.wanderDirX = static_cast<float>(br.normalX);
+                    cr.wanderDirZ = static_cast<float>(br.normalZ);
+                    cr.lastWalkCellX = -999999;
+                }
+                cr.state = RatState::Roaming;
+                cr.targetBurrowIdx = -1;
+            }
+            continue;
+        }
+
+        // Sleep AI completely if rat is farther than 100 meters from the player!
+        float dxPlayer = cr.pos.x - player.position.x;
+        float dyPlayer = cr.pos.y - player.position.y;
+        float dzPlayer = cr.pos.z - player.position.z;
+        if (dxPlayer * dxPlayer + dyPlayer * dyPlayer + dzPlayer * dzPlayer > RAT_AI_SLEEP_DIST_SQ) {
+            continue;
+        }
+
         cr.animTime += dt;
-        Vec3 toPlayer{player.position.x - cr.pos.x, 0.0f, player.position.z - cr.pos.z};
-        float dSq = lengthSq(toPlayer);
-        if (dSq > 0.04f && dSq < 4.2f * 4.2f && std::abs(player.position.y - cr.pos.y) < 1.8f) {
-            float wantYaw = std::atan2(toPlayer.x, toPlayer.z);
+
+        bool alertedByPlayer = false;
+        if (!godInvisible && cr.state != RatState::Fleeing) {
+            // 1. Throttled visual LOS check (~12.5 Hz) with fast squared-distance pre-filter before raycastWorld
+            cr.aiCheckTimer -= dt;
+            if (cr.aiCheckTimer <= 0.0f) {
+                cr.aiCheckTimer = 0.08f + static_cast<float>(ci & 7) * 0.005f;
+                if (std::abs(player.position.y - cr.floorY) < 2.2f) {
+                    Vec3 ratEye{cr.pos.x, cr.pos.y + 0.28f, cr.pos.z};
+                    Vec3 toP = target - ratEye;
+                    float distSq = lengthSq(toP);
+                    if (distSq < RAT_SIGHT_DIST_SQ && distSq > 0.0025f) {
+                        float dist = std::sqrt(distSq);
+                        float wallT = raycastWorld(ratEye, toP / dist, dist);
+                        if (wallT >= dist - 0.18f) {
+                            alertedByPlayer = true;
+                        }
+                    }
+                }
+            }
+            // 2. Instant cheap sound detection (zero raycasts; squared distance only)
+            if (!alertedByPlayer && playerNoiseTimer > 0.0f && playerNoiseRadius > 0.0f &&
+                std::abs(playerNoisePos.y - cr.floorY) < 2.5f) {
+                float sx = playerNoisePos.x - cr.pos.x;
+                float sz = playerNoisePos.z - cr.pos.z;
+                if (sx * sx + sz * sz <= playerNoiseRadius * playerNoiseRadius) {
+                    alertedByPlayer = true;
+                }
+            }
+        }
+
+        if (alertedByPlayer && cr.state != RatState::Fleeing) {
+            cr.state = RatState::Fleeing;
+            int bestB = -1;
+            float bestD2 = 22.0f * 22.0f;
+            for (size_t bi = 0; bi < map.ratBurrows.size(); ++bi) {
+                const auto& br = map.ratBurrows[bi];
+                if (std::abs(br.floorY - cr.floorY) > 1.2f) continue;
+                float d2 = lengthSq({br.pos.x - cr.pos.x, 0.0f, br.pos.z - cr.pos.z});
+                if (d2 < bestD2) {
+                    bestD2 = d2;
+                    bestB = static_cast<int>(bi);
+                }
+            }
+            cr.targetBurrowIdx = bestB;
+        }
+
+        if (cr.state == RatState::Fleeing) {
+            Vec3 moveDir{};
+            bool hasBurrowGoal = (cr.targetBurrowIdx >= 0 && cr.targetBurrowIdx < static_cast<int>(map.ratBurrows.size()));
+            if (hasBurrowGoal) {
+                const auto& br = map.ratBurrows[cr.targetBurrowIdx];
+                Vec3 goal{br.pos.x + br.normalX * 0.22f, cr.floorY, br.pos.z + br.normalZ * 0.22f};
+                Vec3 toB{goal.x - cr.pos.x, 0.0f, goal.z - cr.pos.z};
+                float distBSq = lengthSq(toB);
+                if (distBSq < 0.55f * 0.55f) {
+                    cr.state = RatState::InsideBurrow;
+                    cr.hideTimer = settings.ratHideDuration;
+                    continue;
+                }
+                moveDir = toB / std::max(std::sqrt(distBSq), 0.001f);
+            } else {
+                Vec3 away{cr.pos.x - player.position.x, 0.0f, cr.pos.z - player.position.z};
+                float dSq = lengthSq(away);
+                moveDir = (dSq > 0.0001f) ? (away / std::sqrt(dSq)) : Vec3{cr.wanderDirX, 0.0f, cr.wanderDirZ};
+            }
+
+            float fleeSpeed = 3.65f;
+            float nx = cr.pos.x + moveDir.x * fleeSpeed * dt;
+            float nz = cr.pos.z + moveDir.z * fleeSpeed * dt;
+            if (checkRatWalkCached(cr, nx, nz)) {
+                cr.pos.x = nx;
+                cr.pos.z = nz;
+            } else if (checkRatWalkCached(cr, nx, cr.pos.z)) {
+                cr.pos.x = nx;
+            } else if (checkRatWalkCached(cr, cr.pos.x, nz)) {
+                cr.pos.z = nz;
+            } else {
+                cr.targetBurrowIdx = -1;
+            }
+            cr.yaw = std::atan2(moveDir.x, moveDir.z);
+        } else {
+            // Roaming near home burrow
+            cr.wanderTimer -= dt;
+            if (cr.wanderTimer <= 0.0f) {
+                Rng wRng(static_cast<uint64_t>(ci * 7919ULL + static_cast<int>(cr.animTime * 100.0f)));
+                float ang = wRng.nextFloat() * 6.28318f;
+                cr.wanderDirX = std::sin(ang);
+                cr.wanderDirZ = std::cos(ang);
+                cr.wanderTimer = 1.6f + wRng.nextFloat() * 2.4f;
+            }
+            float roamSpeed = 0.65f;
+            float nx = cr.pos.x + cr.wanderDirX * roamSpeed * dt;
+            float nz = cr.pos.z + cr.wanderDirZ * roamSpeed * dt;
+            if (checkRatWalkCached(cr, nx, nz)) {
+                cr.pos.x = nx;
+                cr.pos.z = nz;
+            } else {
+                cr.wanderDirX = -cr.wanderDirX;
+                cr.wanderDirZ = -cr.wanderDirZ;
+                cr.wanderTimer = 1.2f;
+            }
+            float wantYaw = std::atan2(cr.wanderDirX, cr.wanderDirZ);
             float diff = wantYaw - cr.yaw;
             while (diff > PI) diff -= 2.0f * PI;
             while (diff < -PI) diff += 2.0f * PI;
-            cr.yaw += diff * std::min(1.0f, dt * 3.2f);
+            cr.yaw += diff * std::min(1.0f, dt * 4.5f);
         }
     }
 
@@ -2141,18 +2473,27 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
     }
 }
 
-void GameWorld::gatherBillboards(std::vector<BillboardInstance>& out, float timeSec) const {
+void GameWorld::gatherBillboards(std::vector<BillboardInstance>& out, float timeSec,
+                                 const Frustum* frustum) const {
     out.clear();
     for (const auto& pt : particles) {
+        if (frustum && !frustum->intersectsSphere(pt.pos, pt.size + 0.12f)) continue;
         out.push_back({pt.pos, pt.size, pt.size, pt.sprite, pt.color});
     }
     (void)timeSec;
 }
 
-void GameWorld::gatherRobots(std::vector<RobotRenderState>& out) const {
+void GameWorld::gatherRobots(std::vector<RobotRenderState>& out, const Frustum* frustum) const {
     out.clear();
     for (const auto& e : enemies) {
         if (!e.alive) continue;
+        if (frustum) {
+            AABB eb{
+                {e.pos.x - 0.85f, e.pos.y - 0.15f, e.pos.z - 0.85f},
+                {e.pos.x + 0.85f, e.pos.y + 2.65f, e.pos.z + 0.85f}
+            };
+            if (!frustum->intersectsAABB(eb)) continue;
+        }
         RobotRenderState rs;
         rs.pos = e.pos;
         rs.yaw = e.yaw;
@@ -2342,6 +2683,14 @@ Mat4 GameWorld::heldItemWorldMatrix() const {
         case ItemType::Moss:
             localOff = {0.19f, -0.14f, -0.36f};
             poseRot = Mat4::rotateX(0.32f) * Mat4::rotateY(-0.28f) * Mat4::rotateZ(0.10f);
+            break;
+        case ItemType::RatCarcass:
+            localOff = {0.22f, -0.18f, -0.44f};
+            poseRot = Mat4::rotateY(-0.35f) * Mat4::rotateZ(0.25f);
+            break;
+        case ItemType::RatMeat:
+            localOff = {0.19f, -0.14f, -0.36f};
+            poseRot = Mat4::rotateX(0.25f) * Mat4::rotateY(-0.30f);
             break;
     }
 
@@ -2881,21 +3230,68 @@ bool GameWorld::performMeleeAttack(AudioEngine& audio) {
             hitEnemy->alive = false;
             kills++;
         }
-    } else if (wallT < reach * 0.88f) {
-        landedHit = true;
-        Vec3 hitPos = origin + fwd * wallT;
-        audio.play3D(SoundId::DoorImpact, hitPos, 0.45f, 0.0f, 0.55f);
-        for (int s = 0; s < 4; ++s) {
-            particles.push_back({
-                hitPos,
-                {(rng.nextFloat() - 0.5f) * 3.0f, rng.nextFloat() * 2.2f, (rng.nextFloat() - 0.5f) * 3.0f},
-                0.18f,
-                {0.95f, 0.85f, 0.45f}
-            });
-        }
     } else {
-        // Air swing swoosh
-        audio.play(SoundId::PlayerStep, 0.28f, 0.8f, 0.6f);
+        // Check if melee strike hits a live Horned Rat!
+        WorldCreature* hitRat = nullptr;
+        float ratBest = std::min(wallT, reach);
+        for (auto& cr : creatures) {
+            if (cr.harvested || cr.state == RatState::Dead || cr.state == RatState::InsideBurrow) continue;
+            Vec3 rCenter{cr.pos.x, cr.pos.y + 0.24f, cr.pos.z};
+            Vec3 toR = rCenter - origin;
+            float dist = length(toR);
+            if (dist > reach + 0.35f || dist < 0.05f) continue;
+            Vec3 dirR = toR / dist;
+            if (dot(fwd, dirR) < 0.50f) continue;
+            if (dist < ratBest + 0.35f) {
+                ratBest = dist;
+                hitRat = &cr;
+            }
+        }
+        if (hitRat) {
+            landedHit = true;
+            hitRat->hp -= damage;
+            audio.play(SoundId::HitEnemy, 0.85f);
+            Vec3 hitPos = origin + fwd * std::min(ratBest, reach);
+            for (int s = 0; s < 5; ++s) {
+                particles.push_back({
+                    hitPos,
+                    {(rng.nextFloat() - 0.5f) * 3.5f, rng.nextFloat() * 2.5f, (rng.nextFloat() - 0.5f) * 3.5f},
+                    0.22f,
+                    {0.85f, 0.20f, 0.18f}
+                });
+            }
+            if (hitRat->hp <= 0.0f) {
+                hitRat->hp = 0.0f;
+                hitRat->state = RatState::Dead;
+                if (hitRat->hasHomePos) {
+                    burrowRespawns.push_back({hitRat->burrowIdx, settings.ratRespawnTime,
+                                              hitRat->homeBurrowPos, true, hitRat->regX, hitRat->regZ});
+                } else if (hitRat->burrowIdx >= 0 && hitRat->burrowIdx < static_cast<int>(map.ratBurrows.size())) {
+                    const auto& br = map.ratBurrows[hitRat->burrowIdx];
+                    burrowRespawns.push_back({hitRat->burrowIdx, settings.ratRespawnTime,
+                                              br.pos, true, br.regX, br.regZ});
+                } else if (hitRat->burrowIdx >= 0) {
+                    burrowRespawns.push_back({hitRat->burrowIdx, settings.ratRespawnTime});
+                }
+                hudNoticeText = "KILLED HORNED RAT";
+                hudNoticeTimer = 1.6f;
+            }
+        } else if (wallT < reach * 0.88f) {
+            landedHit = true;
+            Vec3 hitPos = origin + fwd * wallT;
+            audio.play3D(SoundId::DoorImpact, hitPos, 0.45f, 0.0f, 0.55f);
+            for (int s = 0; s < 4; ++s) {
+                particles.push_back({
+                    hitPos,
+                    {(rng.nextFloat() - 0.5f) * 3.0f, rng.nextFloat() * 2.2f, (rng.nextFloat() - 0.5f) * 3.0f},
+                    0.18f,
+                    {0.95f, 0.85f, 0.45f}
+                });
+            }
+        } else {
+            // Air swing swoosh
+            audio.play(SoundId::PlayerStep, 0.28f, 0.8f, 0.6f);
+        }
     }
 
     // Broom / Mop head breaks after 1..3 hits and transforms into a Stick!
@@ -3354,6 +3750,7 @@ void GameWorld::updateHover() {
     hoveredDoorIdx = -1;
     hoveredItemIdx = -1;
     hoveredMossIdx = -1;
+    hoveredCreatureIdx = -1;
     Vec3 orig = player.eyePosition();
     Vec3 dir = player.forwardDir();
     float wallT = raycastWorld(orig, dir, 2.7f);
@@ -3368,6 +3765,7 @@ void GameWorld::updateHover() {
             hoveredDoorIdx = static_cast<int>(i);
             hoveredItemIdx = -1;
             hoveredMossIdx = -1;
+            hoveredCreatureIdx = -1;
         }
     }
 
@@ -3383,6 +3781,19 @@ void GameWorld::updateHover() {
             hoveredItemIdx = static_cast<int>(i);
             hoveredDoorIdx = -1;
             hoveredMossIdx = -1;
+            hoveredCreatureIdx = -1;
+        }
+    }
+
+    for (size_t i = 0; i < creatures.size(); ++i) {
+        if (creatures[i].harvested || creatures[i].state == RatState::InsideBurrow) continue;
+        float t = 0.0f;
+        if (rayIntersectAABB(orig, dir, creatures[i].worldBounds(), bestT, t)) {
+            bestT = t;
+            hoveredCreatureIdx = static_cast<int>(i);
+            hoveredItemIdx = -1;
+            hoveredDoorIdx = -1;
+            hoveredMossIdx = -1;
         }
     }
 
@@ -3391,7 +3802,7 @@ void GameWorld::updateHover() {
         if (mossPatches[i].scraped) continue;
         float t = 0.0f;
         if (rayIntersectAABB(orig, dir, mossPatches[i].worldBounds(), mossLimitT, t)) {
-            if (hoveredDoorIdx < 0 && hoveredItemIdx < 0) {
+            if (hoveredDoorIdx < 0 && hoveredItemIdx < 0 && hoveredCreatureIdx < 0) {
                 mossLimitT = t;
                 hoveredMossIdx = static_cast<int>(i);
             }
@@ -3405,6 +3816,14 @@ bool GameWorld::beginInteract(AudioEngine& audio, bool quickToggle) {
     updateHover();
     if (hoveredItemIdx >= 0 && hoveredItemIdx < static_cast<int>(worldItems.size())) {
         auto& it = worldItems[hoveredItemIdx];
+        // If holding Knife and LMB-clicking a RatCarcass on the ground -> open Butcher Rat minigame!
+        if (!quickToggle && it.type == ItemType::RatCarcass && hasHeldItem && heldItemType == ItemType::Knife) {
+            Vec3 norm{0.0f, 1.0f, 0.0f};
+            uint64_t seed = baseSeed ^ static_cast<uint64_t>(hoveredItemIdx * 997 + 17);
+            mossMinigame.open(-1, seed, &it.pos, &norm, ScrapeMode::ButcherRat);
+            mossMinigame.targetWorldItemIdx = hoveredItemIdx;
+            return true;
+        }
         // Auto-place picked up item into the 6x8x4 3D backpack or rear 2x30x6 strap slot!
         int placedId = backpack.tryAutoAdd(it.type, it.durability);
         if (placedId >= 0) {
@@ -3461,6 +3880,46 @@ bool GameWorld::beginInteract(AudioEngine& audio, bool quickToggle) {
         }
         grabbedDoorIdx = hoveredDoorIdx;
         return true;
+    }
+    if (hoveredCreatureIdx >= 0 && hoveredCreatureIdx < static_cast<int>(creatures.size())) {
+        auto& cr = creatures[hoveredCreatureIdx];
+        if (cr.state == RatState::Dead && !cr.harvested) {
+            // Holding Knife + LMB -> open Butcher Rat minigame (yields 3x 3x2x2 RatMeat)!
+            if (!quickToggle && hasHeldItem && heldItemType == ItemType::Knife) {
+                Vec3 norm{0.0f, 1.0f, 0.0f};
+                uint64_t seed = baseSeed ^ static_cast<uint64_t>(hoveredCreatureIdx * 1337 + 42);
+                mossMinigame.open(-1, seed, &cr.pos, &norm, ScrapeMode::ButcherRat);
+                mossMinigame.targetCreatureIdx = hoveredCreatureIdx;
+                return true;
+            }
+            // Otherwise attach RatCarcass (4x20x2) to the rear 2x30x6 backpack strap slot!
+            if (backpack.tryAutoAdd(ItemType::RatCarcass, 0) >= 0) {
+                cr.harvested = true;
+                syncInventoryCounts();
+                audio.play3D(SoundId::Pickup, cr.pos, 0.9f);
+                hudNoticeText = "STRAPPED RAT TO BACKPACK REAR";
+                hudNoticeTimer = 2.0f;
+                hoveredCreatureIdx = -1;
+                return true;
+            }
+            if (!hasHeldItem) {
+                cr.harvested = true;
+                hasHeldItem = true;
+                heldPlaceMode = false;
+                heldItemType = ItemType::RatCarcass;
+                heldItemOrient = {};
+                heldItemDurability = 0;
+                resetHeldConsumableState(false);
+                syncInventoryCounts();
+                audio.play3D(SoundId::Pickup, cr.pos, 0.9f);
+                hoveredCreatureIdx = -1;
+                return true;
+            }
+            hudNoticeText = "BACKPACK REAR SLOT FULL";
+            hudNoticeTimer = 1.8f;
+            return true;
+        }
+        return false;
     }
     if (hoveredMossIdx >= 0 && hoveredMossIdx < static_cast<int>(mossPatches.size()) &&
         !mossPatches[hoveredMossIdx].scraped) {
@@ -3554,11 +4013,15 @@ bool GameWorld::useInventoryItem(ItemType type, AudioEngine& audio) {
 
 void GameWorld::gatherInteractables(std::vector<DoorRenderState>& outDoors,
                                     std::vector<ItemRenderState>& outItems,
-                                    std::vector<MossRenderState>* outMoss) const {
+                                    std::vector<MossRenderState>* outMoss,
+                                    const Frustum* frustum) const {
     outDoors.clear();
     for (size_t i = 0; i < doors.size(); ++i) {
         const auto& d = doors[i];
         bool hl = (static_cast<int>(i) == hoveredDoorIdx || static_cast<int>(i) == grabbedDoorIdx);
+        if (frustum && !hl) {
+            if (!frustum->intersectsAABB(d.worldBounds())) continue;
+        }
         outDoors.push_back({d.hingePos, d.width, d.height, d.thickness,
                             d.isHatch ? d.closedYaw : d.currentYaw(),
                             d.isCabinet, d.isRareCabinet, hl, d.isHatch, d.angle});
@@ -3568,6 +4031,10 @@ void GameWorld::gatherInteractables(std::vector<DoorRenderState>& outDoors,
     for (size_t i = 0; i < worldItems.size(); ++i) {
         if (worldItems[i].pickedUp) continue;
         bool hl = (static_cast<int>(i) == hoveredItemIdx);
+        if (frustum && !hl) {
+            Vec3 itemCenter{worldItems[i].pos.x, worldItems[i].pos.y + 0.35f, worldItems[i].pos.z};
+            if (!frustum->intersectsSphere(itemCenter, 0.95f)) continue;
+        }
         float fill = 1.0f;
         if ((worldItems[i].type == ItemType::Water || worldItems[i].type == ItemType::Food) &&
             worldItems[i].durability > 0) {
@@ -3581,19 +4048,37 @@ void GameWorld::gatherInteractables(std::vector<DoorRenderState>& outDoors,
         for (size_t i = 0; i < mossPatches.size(); ++i) {
             if (mossPatches[i].scraped) continue;
             bool hl = (static_cast<int>(i) == hoveredMossIdx);
+            if (frustum && !hl) {
+                float rad = std::max(mossPatches[i].width, mossPatches[i].height) * 0.75f + 0.15f;
+                if (!frustum->intersectsSphere(mossPatches[i].pos, rad)) continue;
+            }
             outMoss->push_back({mossPatches[i].pos, mossPatches[i].normalX, mossPatches[i].normalZ,
                                 mossPatches[i].width, mossPatches[i].height, mossPatches[i].seed, hl});
         }
     }
 }
 
-void GameWorld::gatherCreatureTransforms(std::vector<Mat4>& outTransforms) const {
+void GameWorld::gatherCreatureTransforms(std::vector<Mat4>& outTransforms,
+                                         const Frustum* frustum) const {
     outTransforms.clear();
     outTransforms.reserve(creatures.size());
     for (const auto& cr : creatures) {
-        // Subtle organic breathing scale (keeps grounded paws anchored at y=0 and preserves 1:1 5cm/cell scale!)
-        float breath = 1.0f + 0.016f * std::sin(cr.animTime * 3.4f);
-        float sway = 0.025f * std::sin(cr.animTime * 1.9f);
+        if (cr.harvested || cr.state == RatState::InsideBurrow) continue;
+        if (frustum) {
+            Vec3 sphereCenter{cr.pos.x, cr.pos.y + 0.24f, cr.pos.z};
+            if (!frustum->intersectsSphere(sphereCenter, 0.80f)) continue;
+        }
+        if (cr.state == RatState::Dead) {
+            // Dead rat lies flat on its side on the floor
+            Mat4 m = Mat4::translate({cr.pos.x, cr.pos.y + 0.11f, cr.pos.z})
+                   * Mat4::rotateY(cr.yaw)
+                   * Mat4::rotateZ(PI * 0.5f);
+            outTransforms.push_back(m);
+            continue;
+        }
+        float speedScale = (cr.state == RatState::Fleeing) ? 14.0f : 3.4f;
+        float breath = 1.0f + 0.018f * std::sin(cr.animTime * speedScale);
+        float sway = ((cr.state == RatState::Fleeing) ? 0.09f : 0.025f) * std::sin(cr.animTime * speedScale * 0.6f);
         Mat4 m = Mat4::translate(cr.pos)
                * Mat4::rotateY(cr.yaw + sway)
                * Mat4::scale({1.0f, breath, 1.0f});

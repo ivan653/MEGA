@@ -5,9 +5,13 @@
 
 namespace mega {
 
-void MossMinigame::open(int mossIdx, uint64_t seed, const Vec3* worldPos, const Vec3* normal) {
+void MossMinigame::open(int mossIdx, uint64_t seed, const Vec3* worldPos, const Vec3* normal,
+                        ScrapeMode scrapeMode) {
     active = true;
-    targetMossIdx = mossIdx;
+    mode = scrapeMode;
+    targetMossIdx = (scrapeMode == ScrapeMode::Moss) ? mossIdx : -1;
+    targetCreatureIdx = -1;
+    targetWorldItemIdx = -1;
     completedJustNow = false;
     scrapingHeld = false;
     cellsScrapedThisTick = 0;
@@ -28,10 +32,35 @@ void MossMinigame::open(int mossIdx, uint64_t seed, const Vec3* worldPos, const 
     }
     if (normal) patchNormal = *normal;
 
-    // Generate organic irregular moss patch silhouette (ragged edges + hanging lower tendrils like sketch!)
     cells.fill(0);
     initialMossCells = 0;
     Rng rng(seed ^ 0x4D4F5353BEEFULL);
+
+    if (mode == ScrapeMode::ButcherRat) {
+        // Generate horned rat carcass silhouette for skinning & butchering!
+        for (int gy = 0; gy < GRID_H; ++gy) {
+            for (int gx = 0; gx < GRID_W; ++gx) {
+                float nx = (gx + 0.5f) / static_cast<float>(GRID_W); // 0..1
+                float ny = (gy + 0.5f) / static_cast<float>(GRID_H); // 0..1
+                // Torso ellipse + head oval + haunch
+                float dxBody = (nx - 0.54f) / 0.31f;
+                float dyBody = (ny - 0.55f) / 0.23f;
+                float dxHead = (nx - 0.22f) / 0.14f;
+                float dyHead = (ny - 0.44f) / 0.14f;
+                bool inBody = (dxBody * dxBody + dyBody * dyBody) <= 1.0f;
+                bool inHead = (dxHead * dxHead + dyHead * dyHead) <= 1.0f;
+                if (inBody || inHead) {
+                    uint8_t shade = static_cast<uint8_t>(1 + ((gx * 5 + gy * 9 + rng.rangeInt(0, 4)) % 3));
+                    cells[static_cast<size_t>(gy * GRID_W + gx)] = shade;
+                    initialMossCells++;
+                }
+            }
+        }
+        remainingMossCells = initialMossCells;
+        return;
+    }
+
+    // Generate organic irregular moss patch silhouette (ragged edges + hanging lower tendrils like sketch!)
     float phase1 = rng.nextFloat() * 6.28f;
     float phase2 = rng.nextFloat() * 6.28f;
     float phase3 = rng.nextFloat() * 6.28f;

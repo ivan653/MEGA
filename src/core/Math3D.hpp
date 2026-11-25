@@ -190,4 +190,68 @@ struct AABB {
     }
 };
 
+struct FrustumPlane {
+    float nx = 0.0f;
+    float ny = 0.0f;
+    float nz = 1.0f;
+    float d  = 0.0f;
+
+    void normalizePlane() {
+        float invLen = 1.0f / std::max(1e-8f, std::sqrt(nx * nx + ny * ny + nz * nz));
+        nx *= invLen;
+        ny *= invLen;
+        nz *= invLen;
+        d  *= invLen;
+    }
+};
+
+// Camera view frustum (6 inward-facing clip planes extracted via Gribb-Hartmann from proj * view)
+struct Frustum {
+    FrustumPlane planes[6]; // 0=Left, 1=Right, 2=Bottom, 3=Top, 4=Near, 5=Far
+
+    static Frustum fromMatrix(const Mat4& vp) {
+        Frustum f;
+        // Left:   row3 + row0
+        f.planes[0] = {vp.m[3] + vp.m[0], vp.m[7] + vp.m[4], vp.m[11] + vp.m[8],  vp.m[15] + vp.m[12]};
+        // Right:  row3 - row0
+        f.planes[1] = {vp.m[3] - vp.m[0], vp.m[7] - vp.m[4], vp.m[11] - vp.m[8],  vp.m[15] - vp.m[12]};
+        // Bottom: row3 + row1
+        f.planes[2] = {vp.m[3] + vp.m[1], vp.m[7] + vp.m[5], vp.m[11] + vp.m[9],  vp.m[15] + vp.m[13]};
+        // Top:    row3 - row1
+        f.planes[3] = {vp.m[3] - vp.m[1], vp.m[7] - vp.m[5], vp.m[11] - vp.m[9],  vp.m[15] - vp.m[13]};
+        // Near:   row3 + row2
+        f.planes[4] = {vp.m[3] + vp.m[2], vp.m[7] + vp.m[6], vp.m[11] + vp.m[10], vp.m[15] + vp.m[14]};
+        // Far:    row3 - row2
+        f.planes[5] = {vp.m[3] - vp.m[2], vp.m[7] - vp.m[6], vp.m[11] - vp.m[10], vp.m[15] - vp.m[14]};
+
+        for (int i = 0; i < 6; ++i) {
+            f.planes[i].normalizePlane();
+        }
+        return f;
+    }
+
+    bool intersectsSphere(const Vec3& center, float radius) const {
+        for (int i = 0; i < 6; ++i) {
+            const auto& p = planes[i];
+            if (p.nx * center.x + p.ny * center.y + p.nz * center.z + p.d < -radius) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    bool intersectsAABB(const AABB& box) const {
+        for (int i = 0; i < 6; ++i) {
+            const auto& p = planes[i];
+            float px = (p.nx >= 0.0f) ? box.max.x : box.min.x;
+            float py = (p.ny >= 0.0f) ? box.max.y : box.min.y;
+            float pz = (p.nz >= 0.0f) ? box.max.z : box.min.z;
+            if (p.nx * px + p.ny * py + p.nz * pz + p.d < 0.0f) {
+                return false;
+            }
+        }
+        return true;
+    }
+};
+
 } // namespace mega

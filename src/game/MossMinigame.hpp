@@ -20,14 +20,22 @@ struct MossFallingChunk {
     float life = 1.0f;
 };
 
+enum class ScrapeMode : uint8_t {
+    Moss = 0,
+    ButcherRat = 1
+};
+
 class MossMinigame {
 public:
     static constexpr int GRID_W = 44;
     static constexpr int GRID_H = 44;
 
     bool active = false;
+    ScrapeMode mode = ScrapeMode::Moss;
     int targetMossIdx = -1;
-    // 0 = bare wall, 1..3 = moss thickness/shade
+    int targetCreatureIdx = -1;
+    int targetWorldItemIdx = -1;
+    // 0 = bare wall / butchered, 1..3 = moss or fur/meat layer thickness
     std::array<uint8_t, GRID_W * GRID_H> cells{};
     int initialMossCells = 0;
     int remainingMossCells = 0;
@@ -50,7 +58,8 @@ public:
 
     std::vector<MossFallingChunk> chunks;
 
-    void open(int mossIdx, uint64_t seed, const Vec3* worldPos = nullptr, const Vec3* normal = nullptr);
+    void open(int mossIdx, uint64_t seed, const Vec3* worldPos = nullptr, const Vec3* normal = nullptr,
+              ScrapeMode scrapeMode = ScrapeMode::Moss);
     void close();
     void handleMouseMove(float dx, float dy);
     void update(float dt, AudioEngine& audio);

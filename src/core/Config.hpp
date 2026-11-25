@@ -137,6 +137,10 @@ struct GameSettings {
     bool useRandomSeed        = false;
     uint64_t fixedSeed        = 0x4D4547410001ULL;
     float sewerMossSpawnChance = 0.38f; // Chance for scrapeable moss patches on sewer tunnel walls (0.0..1.0)
+    float ratBurrowSpawnChance = 0.22f; // Chance for rat burrows along corridor & sewer walls (0.0..1.0)
+    int   maxRatsPerBurrow     = 2;     // Max living rats spawned per burrow (1..5)
+    float ratRespawnTime       = 40.0f; // Seconds for a killed rat to respawn from its burrow
+    float ratHideDuration      = 8.0f;  // Seconds a frightened rat stays hidden inside a burrow
 
     // --- Corridor Generation & Streaming ---
     int corridorMinLen        = 30;
@@ -234,7 +238,11 @@ struct GameSettings {
             << "fullscreen = 0\n"
             << "use_random_seed = 0\n"
             << "fixed_seed = 84960079216641\n"
-            << "sewer_moss_spawn_chance = 0.38\n\n"
+            << "sewer_moss_spawn_chance = 0.38\n"
+            << "rat_burrow_spawn_chance = 0.22\n"
+            << "max_rats_per_burrow = 2\n"
+            << "rat_respawn_time = 40.0\n"
+            << "rat_hide_duration = 8.0\n\n"
             << "# --- Utility Complex Corridor Generator ---\n"
             << "corridor_min_len = 30\n"
             << "corridor_max_len = 80\n"
@@ -360,6 +368,10 @@ struct GameSettings {
                 else if (key == "use_random_seed") s.useRandomSeed = (std::stoi(val) != 0);
                 else if (key == "fixed_seed") s.fixedSeed = std::stoull(val);
                 else if (key == "sewer_moss_spawn_chance") s.sewerMossSpawnChance = std::clamp(std::stof(val), 0.0f, 1.0f);
+                else if (key == "rat_burrow_spawn_chance") s.ratBurrowSpawnChance = std::clamp(std::stof(val), 0.0f, 1.0f);
+                else if (key == "max_rats_per_burrow") s.maxRatsPerBurrow = std::clamp(std::stoi(val), 1, 5);
+                else if (key == "rat_respawn_time") s.ratRespawnTime = std::clamp(std::stof(val), 2.0f, 600.0f);
+                else if (key == "rat_hide_duration") s.ratHideDuration = std::clamp(std::stof(val), 1.0f, 120.0f);
 
                 // World generation
                 else if (key == "corridor_min_len") s.corridorMinLen = std::clamp(std::stoi(val), 16, 120);
@@ -413,13 +425,17 @@ struct GameSettings {
             bool found = false;
         };
         std::string seedStr = std::to_string(fixedSeed);
-        KV prefs[6] = {
+        KV prefs[10] = {
             {"master_volume",           fmtFloat(masterVolume, "%.2f"), false},
             {"mouse_sensitivity",       fmtFloat(mouseSensitivity, "%.4f"), false},
             {"fullscreen",              fullscreen ? "1" : "0", false},
             {"use_random_seed",         useRandomSeed ? "1" : "0", false},
             {"fixed_seed",              seedStr, false},
-            {"sewer_moss_spawn_chance", fmtFloat(sewerMossSpawnChance, "%.2f"), false}
+            {"sewer_moss_spawn_chance", fmtFloat(sewerMossSpawnChance, "%.2f"), false},
+            {"rat_burrow_spawn_chance", fmtFloat(ratBurrowSpawnChance, "%.2f"), false},
+            {"max_rats_per_burrow",     std::to_string(maxRatsPerBurrow), false},
+            {"rat_respawn_time",        fmtFloat(ratRespawnTime, "%.1f"), false},
+            {"rat_hide_duration",       fmtFloat(ratHideDuration, "%.1f"), false}
         };
 
         for (auto& line : lines) {

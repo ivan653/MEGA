@@ -1,5 +1,5 @@
 {
-  "tests": 21,
+  "tests": 22,
   "name": "AllTests",
   "testsuites": [
     {
@@ -224,6 +224,17 @@
           "name": "LoadsHornedCreatureObjAtExactFiveCmPerGridCellScale",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
           "line": 1811
+        }
+      ]
+    },
+    {
+      "name": "RatBurrowEcologyTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "DualBiomeBurrowsSoundStealthFleeHideRespawnBackSlotAndButcherWork",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
+          "line": 1841
         }
       ]
     }

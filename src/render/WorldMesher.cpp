@@ -13,9 +13,20 @@ void ChunkMesh::destroy() {
 
 void ChunkMesh::upload(const std::vector<WorldVertex>& verts, const std::vector<uint32_t>& indices) {
     indexCount = static_cast<GLsizei>(indices.size());
-    if (indexCount == 0) {
+    if (indexCount == 0 || verts.empty()) {
         destroy();
         return;
+    }
+
+    bounds.min = {verts[0].x, verts[0].y, verts[0].z};
+    bounds.max = bounds.min;
+    for (const auto& v : verts) {
+        bounds.min.x = std::min(bounds.min.x, v.x);
+        bounds.min.y = std::min(bounds.min.y, v.y);
+        bounds.min.z = std::min(bounds.min.z, v.z);
+        bounds.max.x = std::max(bounds.max.x, v.x);
+        bounds.max.y = std::max(bounds.max.y, v.y);
+        bounds.max.z = std::max(bounds.max.z, v.z);
     }
 
     if (vao == 0) {
@@ -58,7 +69,9 @@ WorldMesher::~WorldMesher() {
     for (auto& [_, m] : meshes_) {
         m.destroy();
     }
-    propMesh_.destroy();
+    for (auto& [_, pm] : propMeshes_) {
+        pm.destroy();
+    }
 }
 
 void WorldMesher::syncWorld(WorldGrid& world) {
@@ -83,20 +96,23 @@ void WorldMesher::syncWorld(WorldGrid& world) {
     }
 
     if (world.propsDirty()) {
-        buildPropMesh(world, propMesh_);
+        buildPropMeshes(world);
         world.clearPropsDirty();
     }
 }
 
-void WorldMesher::render() const {
+void WorldMesher::render(const Frustum* frustum) const {
     for (const auto& [_, m] : meshes_) {
         if (m.indexCount == 0 || m.vao == 0) continue;
+        if (frustum && !frustum->intersectsAABB(m.bounds)) continue;
         glBindVertexArray(m.vao);
         glDrawElements(GL_TRIANGLES, m.indexCount, GL_UNSIGNED_INT, nullptr);
     }
-    if (propMesh_.indexCount > 0 && propMesh_.vao != 0) {
-        glBindVertexArray(propMesh_.vao);
-        glDrawElements(GL_TRIANGLES, propMesh_.indexCount, GL_UNSIGNED_INT, nullptr);
+    for (const auto& [_, pm] : propMeshes_) {
+        if (pm.indexCount == 0 || pm.vao == 0) continue;
+        if (frustum && !frustum->intersectsAABB(pm.bounds)) continue;
+        glBindVertexArray(pm.vao);
+        glDrawElements(GL_TRIANGLES, pm.indexCount, GL_UNSIGNED_INT, nullptr);
     }
     glBindVertexArray(0);
 }
@@ -238,14 +254,25 @@ void WorldMesher::buildChunkMesh(const WorldGrid& world, const Chunk& chunk, Chu
     outMesh.upload(verts, indices);
 }
 
-void WorldMesher::buildPropMesh(const WorldGrid& world, ChunkMesh& outMesh) {
-    std::vector<WorldVertex> verts;
-    std::vector<uint32_t> indices;
-    const auto& props = world.props();
-    verts.reserve(props.size() * 24);
-    indices.reserve(props.size() * 36);
+void WorldMesher::buildPropMeshes(const WorldGrid& world) {
+    struct PropBucket {
+        std::vector<WorldVertex> verts;
+        std::vector<uint32_t> indices;
+    };
+    std::unordered_map<ChunkCoord, PropBucket, ChunkCoordHash> buckets;
 
+    const auto& props = world.props();
     for (const auto& p : props) {
+        float cxWorld = 0.5f * (p.box.min.x + p.box.max.x);
+        float cyWorld = 0.5f * (p.box.min.y + p.box.max.y);
+        float czWorld = 0.5f * (p.box.min.z + p.box.max.z);
+        ChunkCoord key{
+            WorldGrid::floorDiv(static_cast<int>(std::floor(cxWorld)), cfg::CHUNK_SIZE),
+            (cyWorld < 0.0f) ? -1 : 0,
+            WorldGrid::floorDiv(static_cast<int>(std::floor(czWorld)), cfg::CHUNK_SIZE)
+        };
+        auto& b = buckets[key];
+
         float sx = p.box.max.x - p.box.min.x;
         float sy = p.box.max.y - p.box.min.y;
         float sz = p.box.max.z - p.box.min.z;
@@ -254,7 +281,7 @@ void WorldMesher::buildPropMesh(const WorldGrid& world, ChunkMesh& outMesh) {
 
         for (int f = 0; f < 6; ++f) {
             const FaceDef& fd = FACES[f];
-            uint32_t baseIdx = static_cast<uint32_t>(verts.size());
+            uint32_t baseIdx = static_cast<uint32_t>(b.verts.size());
 
             // Enforce unified 1 meter = 32 pixels texel density on all props
             float faceW = (fd.nx != 0) ? sz : sx;
@@ -281,19 +308,32 @@ void WorldMesher::buildPropMesh(const WorldGrid& world, ChunkMesh& outMesh) {
                                   (std::abs(v.y - 1.0f) <= 0.06f || std::abs(v.y + 5.0f) <= 0.06f));
                 v.ao = nearFloor ? 0.62f : 0.94f;
                 v.emissive = emissive;
-                verts.push_back(v);
+                b.verts.push_back(v);
             }
 
-            indices.push_back(baseIdx + 0);
-            indices.push_back(baseIdx + 1);
-            indices.push_back(baseIdx + 2);
-            indices.push_back(baseIdx + 0);
-            indices.push_back(baseIdx + 2);
-            indices.push_back(baseIdx + 3);
+            b.indices.push_back(baseIdx + 0);
+            b.indices.push_back(baseIdx + 1);
+            b.indices.push_back(baseIdx + 2);
+            b.indices.push_back(baseIdx + 0);
+            b.indices.push_back(baseIdx + 2);
+            b.indices.push_back(baseIdx + 3);
         }
     }
 
-    outMesh.upload(verts, indices);
+    // Free unloaded prop chunk buffers
+    for (auto it = propMeshes_.begin(); it != propMeshes_.end();) {
+        if (buckets.find(it->first) == buckets.end()) {
+            it->second.destroy();
+            it = propMeshes_.erase(it);
+        } else {
+            ++it;
+        }
+    }
+
+    // Upload active prop chunk buffers
+    for (const auto& [coord, bucket] : buckets) {
+        propMeshes_[coord].upload(bucket.verts, bucket.indices);
+    }
 }
 
 } // namespace mega

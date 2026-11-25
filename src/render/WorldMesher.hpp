@@ -22,6 +22,7 @@ struct ChunkMesh {
     GLuint vbo = 0;
     GLuint ebo = 0;
     GLsizei indexCount = 0;
+    AABB bounds{};
 
     void destroy();
     void upload(const std::vector<WorldVertex>& verts, const std::vector<uint32_t>& indices);
@@ -33,13 +34,13 @@ public:
     ~WorldMesher();
 
     void syncWorld(WorldGrid& world);
-    void render() const;
+    void render(const Frustum* frustum = nullptr) const;
 
 private:
     std::unordered_map<ChunkCoord, ChunkMesh, ChunkCoordHash> meshes_;
-    ChunkMesh propMesh_;
+    std::unordered_map<ChunkCoord, ChunkMesh, ChunkCoordHash> propMeshes_;
     void buildChunkMesh(const WorldGrid& world, const Chunk& chunk, ChunkMesh& outMesh);
-    void buildPropMesh(const WorldGrid& world, ChunkMesh& outMesh);
+    void buildPropMeshes(const WorldGrid& world);
 };
 
 } // namespace mega

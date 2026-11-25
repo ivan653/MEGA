@@ -13,25 +13,32 @@ layout (location = 2) in vec2 aUV;
 layout (location = 3) in vec3 aColor;
 layout (location = 4) in float aSpec;
 layout (location = 5) in float aEmissive;
+layout (location = 6) in vec4 aInstCol0;
+layout (location = 7) in vec4 aInstCol1;
+layout (location = 8) in vec4 aInstCol2;
+layout (location = 9) in vec4 aInstCol3;
+layout (location = 10) in vec3 aInstTint;
 
 out vec3 vWorldPos;
 out vec3 vNormal;
 out vec2 vUV;
 out vec3 vColor;
+out vec3 vTint;
 out float vSpec;
 out float vEmissive;
 out float vViewDist;
 
-uniform mat4 uModel;
 uniform mat4 uView;
 uniform mat4 uProj;
 
 void main() {
-    vec4 worldPos = uModel * vec4(aPos, 1.0);
+    mat4 modelMat = mat4(aInstCol0, aInstCol1, aInstCol2, aInstCol3);
+    vec4 worldPos = modelMat * vec4(aPos, 1.0);
     vWorldPos = worldPos.xyz;
-    vNormal = normalize(mat3(uModel) * aNormal);
+    vNormal = normalize(mat3(modelMat) * aNormal);
     vUV = aUV;
     vColor = aColor;
+    vTint = aInstTint;
     vSpec = aSpec;
     vEmissive = aEmissive;
 
@@ -46,6 +53,7 @@ in vec3 vWorldPos;
 in vec3 vNormal;
 in vec2 vUV;
 in vec3 vColor;
+in vec3 vTint;
 in float vSpec;
 in float vEmissive;
 in float vViewDist;
@@ -55,7 +63,6 @@ out vec4 FragColor;
 uniform vec3 uCamPos;
 uniform vec3 uCamDir;
 uniform float uFlashlight;
-uniform vec3 uTint;
 
 uniform float uAmbientBrightness;
 uniform float uFlashlightIntensity;
@@ -81,7 +88,7 @@ float bayer2x2(vec2 p) {
 
 void main() {
     if (vEmissive > 0.5) {
-        vec3 emCol = vColor * uTint * 1.35 * uObjectEmissiveScale;
+        vec3 emCol = vColor * vTint * 1.35 * uObjectEmissiveScale;
         float fog = 1.0 - exp(-max(0.0, vViewDist - 4.0) * uFogDensity);
         FragColor = vec4(mix(emCol, vec3(0.014, 0.018, 0.024), clamp(fog, 0.0, 1.0)), 1.0);
         return;
@@ -93,7 +100,7 @@ void main() {
     // Subtle procedural micro-fur grain at 64px/m so organic surfaces match MEGA's crisp pixel aesthetic
     vec3 gridCell = floor(vWorldPos * 128.0);
     float grain = fract(sin(dot(gridCell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-    vec3 baseAlbedo = vColor * uTint * (0.94 + 0.12 * grain);
+    vec3 baseAlbedo = vColor * vTint * (0.94 + 0.12 * grain);
 
     vec3 totalDiffuse = vec3(0.85, 0.92, 1.0) * max(uAmbientBrightness * 1.45, 0.045);
     vec3 totalSpec = vec3(0.0);
@@ -175,6 +182,8 @@ void ModelRenderer::destroyGpuMesh() {
     if (vao_) { glDeleteVertexArrays(1, &vao_); vao_ = 0; }
     if (vbo_) { glDeleteBuffers(1, &vbo_); vbo_ = 0; }
     if (ebo_) { glDeleteBuffers(1, &ebo_); ebo_ = 0; }
+    if (instanceVbo_) { glDeleteBuffers(1, &instanceVbo_); instanceVbo_ = 0; }
+    instanceCapacity_ = 0;
     indexCount_ = 0;
 }
 
@@ -191,6 +200,7 @@ bool ModelRenderer::loadModel(const std::string& objPath) {
         glGenVertexArrays(1, &vao_);
         glGenBuffers(1, &vbo_);
         glGenBuffers(1, &ebo_);
+        glGenBuffers(1, &instanceVbo_);
     }
 
     indexCount_ = static_cast<GLsizei>(cpuData_.indices.size());
@@ -219,6 +229,21 @@ bool ModelRenderer::loadModel(const std::string& objPath) {
     glEnableVertexAttribArray(5);
     glVertexAttribPointer(5, 1, GL_FLOAT, GL_FALSE, sizeof(ObjVertex), (void*)offsetof(ObjVertex, emissive));
 
+    // Hardware instanced attributes (locations 6..9 = mat4 columns, location 10 = vec3 tint)
+    glBindBuffer(GL_ARRAY_BUFFER, instanceVbo_);
+    constexpr GLsizei instStride = static_cast<GLsizei>(sizeof(ModelRenderInstance));
+    for (int col = 0; col < 4; ++col) {
+        GLuint loc = static_cast<GLuint>(6 + col);
+        glEnableVertexAttribArray(loc);
+        glVertexAttribPointer(loc, 4, GL_FLOAT, GL_FALSE, instStride,
+                              reinterpret_cast<const void*>(offsetof(ModelRenderInstance, modelMatrix) + col * 4 * sizeof(float)));
+        glVertexAttribDivisor(loc, 1);
+    }
+    glEnableVertexAttribArray(10);
+    glVertexAttribPointer(10, 3, GL_FLOAT, GL_FALSE, instStride,
+                          reinterpret_cast<const void*>(offsetof(ModelRenderInstance, tint)));
+    glVertexAttribDivisor(10, 1);
+
     glBindVertexArray(0);
     return true;
 }
@@ -229,7 +254,7 @@ void ModelRenderer::renderInstances(const Mat4& view, const Mat4& proj,
                                     const GameSettings& settings,
                                     const std::vector<PointLight3D>& sortedLights,
                                     const std::vector<ModelRenderInstance>& instances) const {
-    if (vao_ == 0 || indexCount_ <= 0 || instances.empty()) return;
+    if (vao_ == 0 || instanceVbo_ == 0 || indexCount_ <= 0 || instances.empty()) return;
 
     shader_.use();
     shader_.setMat4("uView", view);
@@ -249,8 +274,8 @@ void ModelRenderer::renderInstances(const Mat4& view, const Mat4& proj,
     int count = std::min(48, static_cast<int>(sortedLights.size()));
     shader_.setInt("uLightCount", count);
     if (count > 0) {
-        std::vector<float> posRad(static_cast<size_t>(count * 4));
-        std::vector<float> colInt(static_cast<size_t>(count * 4));
+        float posRad[48 * 4];
+        float colInt[48 * 4];
         for (int i = 0; i < count; ++i) {
             posRad[i * 4 + 0] = sortedLights[i].pos.x;
             posRad[i * 4 + 1] = sortedLights[i].pos.y;
@@ -262,16 +287,24 @@ void ModelRenderer::renderInstances(const Mat4& view, const Mat4& proj,
             colInt[i * 4 + 2] = sortedLights[i].color.z;
             colInt[i * 4 + 3] = sortedLights[i].intensity;
         }
-        glUniform4fv(glGetUniformLocation(shader_.id(), "uLightPosRadius"), count, posRad.data());
-        glUniform4fv(glGetUniformLocation(shader_.id(), "uLightColorIntensity"), count, colInt.data());
+        glUniform4fv(glGetUniformLocation(shader_.id(), "uLightPosRadius"), count, posRad);
+        glUniform4fv(glGetUniformLocation(shader_.id(), "uLightColorIntensity"), count, colInt);
     }
 
-    glBindVertexArray(vao_);
-    for (const auto& inst : instances) {
-        shader_.setMat4("uModel", inst.modelMatrix);
-        shader_.setVec3("uTint", inst.tint);
-        glDrawElements(GL_TRIANGLES, indexCount_, GL_UNSIGNED_INT, nullptr);
+    glBindBuffer(GL_ARRAY_BUFFER, instanceVbo_);
+    const size_t instCount = instances.size();
+    const GLsizeiptr byteSize = static_cast<GLsizeiptr>(instCount * sizeof(ModelRenderInstance));
+    if (instCount > instanceCapacity_) {
+        instanceCapacity_ = std::max(instCount, instanceCapacity_ * 2 + 16);
+        glBufferData(GL_ARRAY_BUFFER,
+                     static_cast<GLsizeiptr>(instanceCapacity_ * sizeof(ModelRenderInstance)),
+                     nullptr, GL_DYNAMIC_DRAW);
     }
+    glBufferSubData(GL_ARRAY_BUFFER, 0, byteSize, instances.data());
+
+    glBindVertexArray(vao_);
+    glDrawElementsInstanced(GL_TRIANGLES, indexCount_, GL_UNSIGNED_INT, nullptr,
+                            static_cast<GLsizei>(instCount));
     glBindVertexArray(0);
 }
 

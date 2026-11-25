@@ -137,10 +137,44 @@ struct WorldMossPatch {
     AABB worldBounds() const;
 };
 
+enum class RatState : uint8_t {
+    Roaming = 0,
+    Fleeing,
+    InsideBurrow,
+    Dead
+};
+
 struct WorldCreature {
     Vec3 pos;
     float yaw = 0.0f;
     float animTime = 0.0f;
+    float hp = 20.0f;
+    RatState state = RatState::Roaming;
+    int burrowIdx = -1;
+    int targetBurrowIdx = -1;
+    float hideTimer = 0.0f;
+    float wanderTimer = 0.0f;
+    float wanderDirX = 0.0f;
+    float wanderDirZ = 1.0f;
+    float floorY = 1.0f;
+    bool harvested = false;
+    int regX = 0;
+    int regZ = 0;
+    float aiCheckTimer = 0.0f;
+    int lastWalkCellX = -999999;
+    int lastWalkCellZ = -999999;
+    bool lastWalkOk = true;
+    Vec3 homeBurrowPos{};
+    bool hasHomePos = false;
+
+    AABB worldBounds() const;
+};
+
+struct BurrowRespawn {
+    int burrowIdx = -1;
+    float timer = 0.0f;
+    Vec3 burrowPos{};
+    bool hasPos = false;
     int regX = 0;
     int regZ = 0;
 };
@@ -211,6 +245,7 @@ public:
     std::vector<WorldItem> worldItems;
     std::vector<WorldMossPatch> mossPatches;
     std::vector<WorldCreature> creatures;
+    std::vector<BurrowRespawn> burrowRespawns;
     std::vector<Pickup> pickups;
     std::vector<Projectile> projectiles;
     std::vector<Particle> particles;
@@ -290,12 +325,16 @@ public:
     int hoveredDoorIdx = -1;
     int hoveredItemIdx = -1;
     int hoveredMossIdx = -1;
+    int hoveredCreatureIdx = -1;
     int grabbedDoorIdx = -1;
 
-    // Player footstep & HUD feedback state
+    // Player footstep, noise & HUD feedback state
     float playerStepDist = 0.0f;
     bool playerWasGrounded = true;
     float prevPlayerVelY = 0.0f;
+    float playerNoiseTimer = 0.0f;
+    float playerNoiseRadius = 0.0f;
+    Vec3 playerNoisePos{};
     float hudNoticeTimer = 0.0f;
     std::string hudNoticeText;
 
@@ -341,13 +380,17 @@ public:
     void endInteract();
     bool useInventoryItem(ItemType type, AudioEngine& audio);
 
-    void gatherBillboards(std::vector<BillboardInstance>& out, float timeSec) const;
-    void gatherRobots(std::vector<RobotRenderState>& out) const;
+    void gatherBillboards(std::vector<BillboardInstance>& out, float timeSec,
+                          const Frustum* frustum = nullptr) const;
+    void gatherRobots(std::vector<RobotRenderState>& out,
+                      const Frustum* frustum = nullptr) const;
     void gatherRobotLights(std::vector<PointLight3D>& out) const;
     void gatherInteractables(std::vector<DoorRenderState>& outDoors,
                              std::vector<ItemRenderState>& outItems,
-                             std::vector<MossRenderState>* outMoss = nullptr) const;
-    void gatherCreatureTransforms(std::vector<Mat4>& outTransforms) const;
+                             std::vector<MossRenderState>* outMoss = nullptr,
+                             const Frustum* frustum = nullptr) const;
+    void gatherCreatureTransforms(std::vector<Mat4>& outTransforms,
+                                  const Frustum* frustum = nullptr) const;
     BackpackRenderState gatherBackpackState() const;
     void spawnRobotsInLoadedRegions();
     void syncLockersFromMap();

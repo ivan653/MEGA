@@ -119,10 +119,13 @@ struct MossPatchPlacement {
     int regZ = 0;
 };
 
-// Horned sewer rodent creature spawn point on dry sewer walkways
-struct CreatureSpawn {
-    Vec3 pos;
-    float yaw = 0.0f;
+// Wall burrow where horned rats spawn, hide when startled, and respawn (both biomes!)
+struct RatBurrowPlacement {
+    Vec3 pos;           // World position flush against wall at floorY
+    int normalX = 0;    // Outward normal pointing into walkable corridor/tunnel
+    int normalZ = 1;
+    float floorY = 1.0f;
+    uint64_t seed = 0;
     int regX = 0;
     int regZ = 0;
 };
@@ -153,7 +156,7 @@ struct MegaResult {
     std::vector<LadderPlacement> ladders;
     std::vector<SewerSegment> sewerTunnels;
     std::vector<MossPatchPlacement> mossPatches;
-    std::vector<CreatureSpawn> creatureSpawns;
+    std::vector<RatBurrowPlacement> ratBurrows;
     std::vector<LootSurface> lootSurfaces;
     std::set<std::pair<int, int>> loadedRegions;
     int currentRegX = 0;

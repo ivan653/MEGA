@@ -917,6 +917,7 @@ int main(int argc, char** argv) {
         float aspect = static_cast<float>(cfg::RETRO_WIDTH) / static_cast<float>(cfg::RETRO_HEIGHT);
         Mat4 proj = Mat4::perspective(radians(cfg::FOV_DEGREES), aspect, cfg::NEAR_PLANE, cfg::FAR_PLANE);
         Mat4 view = gw.player.viewMatrix();
+        Frustum camFrustum = Frustum::fromMatrix(proj * view);
         Vec3 camPos = gw.player.eyePosition();
         Vec3 camDir = gw.player.forwardDir();
 
@@ -961,8 +962,8 @@ int main(int argc, char** argv) {
         int count = std::min(48, static_cast<int>(sortedLights.size()));
         worldShader.setInt("uLightCount", count);
         if (count > 0) {
-            std::vector<float> posRad(static_cast<size_t>(count * 4));
-            std::vector<float> colInt(static_cast<size_t>(count * 4));
+            float posRad[48 * 4];
+            float colInt[48 * 4];
             for (int i = 0; i < count; ++i) {
                 posRad[i * 4 + 0] = sortedLights[i].pos.x;
                 posRad[i * 4 + 1] = sortedLights[i].pos.y;
@@ -974,17 +975,17 @@ int main(int argc, char** argv) {
                 colInt[i * 4 + 2] = sortedLights[i].color.z;
                 colInt[i * 4 + 3] = sortedLights[i].intensity;
             }
-            glUniform4fv(glGetUniformLocation(worldShader.id(), "uLightPosRadius"), count, posRad.data());
-            glUniform4fv(glGetUniformLocation(worldShader.id(), "uLightColorIntensity"), count, colInt.data());
+            glUniform4fv(glGetUniformLocation(worldShader.id(), "uLightPosRadius"), count, posRad);
+            glUniform4fv(glGetUniformLocation(worldShader.id(), "uLightColorIntensity"), count, colInt);
         }
 
         atlas.bind(0);
-        mesher.render();
+        mesher.render(&camFrustum);
 
-        gw.gatherRobots(robotQueue);
+        gw.gatherRobots(robotQueue, &camFrustum);
         robotRenderer.render(view, proj, camPos, robotQueue, gw.settings);
 
-        gw.gatherCreatureTransforms(creatureMats);
+        gw.gatherCreatureTransforms(creatureMats, &camFrustum);
         creatureQueue.clear();
         creatureQueue.reserve(creatureMats.size());
         for (const auto& cm : creatureMats) {
@@ -1000,15 +1001,21 @@ int main(int argc, char** argv) {
             gw.updateCursorHover(ro, rd);
         }
 
-        gw.gatherInteractables(doorQueue, itemQueue, &mossQueue);
+        gw.gatherInteractables(doorQueue, itemQueue, &mossQueue, &camFrustum);
         BackpackRenderState bpState = gw.gatherBackpackState();
+        if (bpState.visible && gw.backpackMode == BackpackMode::OnGround) {
+            Vec3 bpCenter{gw.backpackGroundPos.x, gw.backpackGroundPos.y + 0.35f, gw.backpackGroundPos.z};
+            if (!camFrustum.intersectsSphere(bpCenter, 0.85f)) {
+                bpState.visible = false;
+            }
+        }
         ConsumableVisualState heldCons = gw.gatherHeldConsumableState();
         robotRenderer.renderInteractables(worldShader, view, proj, camPos, doorQueue, itemQueue,
                                           bpState, gw.placementPreview,
                                           gw.hasHeldItem, gw.heldItemType, gw.heldItemOrient,
                                           gw.heldItemWorldMatrix(), heldCons, mossQueue);
 
-        gw.gatherBillboards(spriteQueue, totalTime);
+        gw.gatherBillboards(spriteQueue, totalTime, &camFrustum);
         billboards.render(view, proj, camPos, spriteQueue);
 
         hud.render(gw);

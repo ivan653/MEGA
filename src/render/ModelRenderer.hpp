@@ -37,6 +37,8 @@ private:
     GLuint vao_ = 0;
     GLuint vbo_ = 0;
     GLuint ebo_ = 0;
+    GLuint instanceVbo_ = 0;
+    mutable size_t instanceCapacity_ = 0;
     GLsizei indexCount_ = 0;
     Shader shader_;
     ObjModelData cpuData_;
