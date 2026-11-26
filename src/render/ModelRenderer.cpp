@@ -271,11 +271,11 @@ void ModelRenderer::renderInstances(const Mat4& view, const Mat4& proj,
     shader_.setFloat("uLightSteps", settings.lightSteps);
     shader_.setFloat("uLightDitherStrength", settings.lightDitherStrength);
 
-    int count = std::min(48, static_cast<int>(sortedLights.size()));
+    int count = std::min(24, static_cast<int>(sortedLights.size()));
     shader_.setInt("uLightCount", count);
     if (count > 0) {
-        float posRad[48 * 4];
-        float colInt[48 * 4];
+        float posRad[24 * 4];
+        float colInt[24 * 4];
         for (int i = 0; i < count; ++i) {
             posRad[i * 4 + 0] = sortedLights[i].pos.x;
             posRad[i * 4 + 1] = sortedLights[i].pos.y;
@@ -287,8 +287,8 @@ void ModelRenderer::renderInstances(const Mat4& view, const Mat4& proj,
             colInt[i * 4 + 2] = sortedLights[i].color.z;
             colInt[i * 4 + 3] = sortedLights[i].intensity;
         }
-        glUniform4fv(glGetUniformLocation(shader_.id(), "uLightPosRadius"), count, posRad);
-        glUniform4fv(glGetUniformLocation(shader_.id(), "uLightColorIntensity"), count, colInt);
+        glUniform4fv(shader_.loc("uLightPosRadius"), count, posRad);
+        glUniform4fv(shader_.loc("uLightColorIntensity"), count, colInt);
     }
 
     glBindBuffer(GL_ARRAY_BUFFER, instanceVbo_);

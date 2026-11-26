@@ -115,7 +115,17 @@ CMakeFiles/mega.dir/src/render/BillboardRenderer.cpp.o: \
  /usr/include/c++/16/bits/uses_allocator.h \
  /usr/include/c++/16/bits/uses_allocator_args.h /usr/include/c++/16/tuple \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.hpp \
- /usr/include/c++/16/string /usr/include/c++/16/bits/stringfwd.h \
+ /usr/include/c++/16/functional /usr/include/c++/16/bits/refwrap.h \
+ /usr/include/c++/16/bits/std_function.h /usr/include/c++/16/typeinfo \
+ /usr/include/c++/16/bits/functexcept.h /usr/include/c++/16/unordered_map \
+ /usr/include/c++/16/bits/unordered_map.h \
+ /usr/include/c++/16/bits/hashtable.h \
+ /usr/include/c++/16/bits/hashtable_policy.h \
+ /usr/include/c++/16/ext/aligned_buffer.h \
+ /usr/include/c++/16/bits/enable_special_members.h \
+ /usr/include/c++/16/bits/node_handle.h /usr/include/c++/16/array \
+ /usr/include/c++/16/bits/binders.h /usr/include/c++/16/string \
+ /usr/include/c++/16/bits/stringfwd.h \
  /usr/include/c++/16/bits/char_traits.h \
  /usr/include/c++/16/bits/postypes.h /usr/include/c++/16/cwchar \
  /usr/include/wchar.h \

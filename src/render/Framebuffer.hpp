@@ -21,11 +21,16 @@ public:
 private:
     int width_ = 0;
     int height_ = 0;
+    int bloomW_ = 0;
+    int bloomH_ = 0;
     GLuint fbo_ = 0;
     GLuint colorTex_ = 0;
     GLuint depthRbo_ = 0;
+    GLuint bloomFbo_[2] = {0, 0};
+    GLuint bloomTex_[2] = {0, 0};
     GLuint quadVao_ = 0;
     GLuint quadVbo_ = 0;
+    Shader bloomShader_;
     Shader postShader_;
 };
 

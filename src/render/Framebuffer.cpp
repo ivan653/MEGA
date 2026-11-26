@@ -1,4 +1,5 @@
 #include "render/Framebuffer.hpp"
+#include <algorithm>
 #include <iostream>
 
 namespace mega {
@@ -7,6 +8,8 @@ Framebuffer::~Framebuffer() {
     if (fbo_) glDeleteFramebuffers(1, &fbo_);
     if (colorTex_) glDeleteTextures(1, &colorTex_);
     if (depthRbo_) glDeleteRenderbuffers(1, &depthRbo_);
+    if (bloomFbo_[0] || bloomFbo_[1]) glDeleteFramebuffers(2, bloomFbo_);
+    if (bloomTex_[0] || bloomTex_[1]) glDeleteTextures(2, bloomTex_);
     if (quadVao_) glDeleteVertexArrays(1, &quadVao_);
     if (quadVbo_) glDeleteBuffers(1, &quadVbo_);
 }
@@ -14,13 +17,15 @@ Framebuffer::~Framebuffer() {
 bool Framebuffer::init(int width, int height) {
     width_ = width;
     height_ = height;
+    bloomW_ = std::max(1, width_ / 4);
+    bloomH_ = std::max(1, height_ / 4);
 
     glGenFramebuffers(1, &fbo_);
     glBindFramebuffer(GL_FRAMEBUFFER, fbo_);
 
     glGenTextures(1, &colorTex_);
     glBindTexture(GL_TEXTURE_2D, colorTex_);
-    // Use GL_RGBA16F for HDR lighting & bloom highlights
+    // Full 16-bit float HDR precision prevents dark-corridor quantization/banding artifacts
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, width_, height_, 0, GL_RGBA, GL_FLOAT, nullptr);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -37,6 +42,25 @@ bool Framebuffer::init(int width, int height) {
         std::cerr << "Framebuffer is incomplete!\n";
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
         return false;
+    }
+
+    // Quarter-resolution (320x180) ping-pong FBOs for separable 2-pass HDR bloom
+    glGenFramebuffers(2, bloomFbo_);
+    glGenTextures(2, bloomTex_);
+    for (int i = 0; i < 2; ++i) {
+        glBindFramebuffer(GL_FRAMEBUFFER, bloomFbo_[i]);
+        glBindTexture(GL_TEXTURE_2D, bloomTex_[i]);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, bloomW_, bloomH_, 0, GL_RGBA, GL_FLOAT, nullptr);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, bloomTex_[i], 0);
+        if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+            std::cerr << "Bloom Framebuffer is incomplete!\n";
+            glBindFramebuffer(GL_FRAMEBUFFER, 0);
+            return false;
+        }
     }
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
@@ -69,37 +93,39 @@ void main() {
     gl_Position = vec4(aPos, 0.0, 1.0);
 })";
 
-    // PS3-era post-processing: soft HDR bloom glow from blue-white lamps,
-    // cold desaturated contrast curve, subtle vignette & film noise
-    const std::string fs = R"(#version 330 core
+    // Fast quarter-res separable 5-tap Gaussian bloom (replaces 40-tap per-pixel fullscreen loop!)
+    const std::string bloomFs = R"(#version 330 core
 in vec2 vUV;
-out vec4 FragColor;
-uniform sampler2D uScreenTex;
-uniform vec2 uRetroSize;
+out vec3 FragColor;
+uniform sampler2D uSrcTex;
+uniform vec2 uStep;
+uniform int uHorizontal;
 
-vec3 sampleGlow(vec2 uv, vec2 texel) {
-    vec3 sum = vec3(0.0);
-    float weights[5] = float[5](0.22, 0.19, 0.15, 0.11, 0.07);
-    for (int i = 1; i <= 5; ++i) {
-        float r = float(i) * 2.5;
-        vec3 c1 = texture(uScreenTex, uv + vec2( r,  0.0) * texel).rgb;
-        vec3 c2 = texture(uScreenTex, uv + vec2(-r,  0.0) * texel).rgb;
-        vec3 c3 = texture(uScreenTex, uv + vec2( 0.0,  r) * texel).rgb;
-        vec3 c4 = texture(uScreenTex, uv + vec2( 0.0, -r) * texel).rgb;
-        vec3 c5 = texture(uScreenTex, uv + vec2( r,  r) * 0.7 * texel).rgb;
-        vec3 c6 = texture(uScreenTex, uv + vec2(-r,  r) * 0.7 * texel).rgb;
-        vec3 c7 = texture(uScreenTex, uv + vec2( r, -r) * 0.7 * texel).rgb;
-        vec3 c8 = texture(uScreenTex, uv + vec2(-r, -r) * 0.7 * texel).rgb;
-        vec3 avg = (c1 + c2 + c3 + c4 + c5 + c6 + c7 + c8) * 0.125;
-        sum += max(avg - vec3(0.75), vec3(0.0)) * weights[i - 1];
-    }
-    return sum;
+vec3 fetchTap(vec2 uv) {
+    vec3 c = texture(uSrcTex, uv).rgb;
+    return (uHorizontal != 0) ? max(c - vec3(0.75), vec3(0.0)) : c;
 }
 
 void main() {
-    vec2 texel = 1.0 / uRetroSize;
+    vec3 sum = fetchTap(vUV) * 0.28;
+    sum += fetchTap(vUV + uStep * 1.45) * 0.23;
+    sum += fetchTap(vUV - uStep * 1.45) * 0.23;
+    sum += fetchTap(vUV + uStep * 3.35) * 0.13;
+    sum += fetchTap(vUV - uStep * 3.35) * 0.13;
+    FragColor = sum;
+})";
+
+    // PS3-era final composite: only 2 texture fetches per fullscreen pixel!
+    const std::string postFs = R"(#version 330 core
+in vec2 vUV;
+out vec4 FragColor;
+uniform sampler2D uScreenTex;
+uniform sampler2D uBloomTex;
+uniform vec2 uRetroSize;
+
+void main() {
     vec3 hdr = texture(uScreenTex, vUV).rgb;
-    vec3 bloom = sampleGlow(vUV, texel);
+    vec3 bloom = texture(uBloomTex, vUV).rgb;
     hdr += bloom * vec3(0.75, 0.90, 1.10);
 
     // ACES-inspired filmic tonemapping
@@ -116,14 +142,15 @@ void main() {
     float vig = clamp(1.0 - dot(d, d) * 0.75, 0.35, 1.0);
     col *= vig;
 
-    // Subtle film grain to prevent banding in dark corridors
-    float grain = fract(sin(dot(vUV * uRetroSize, vec2(12.9898, 78.233))) * 43758.5453);
+    // Fast ALU hash grain (avoids transcendental sin() on every fullscreen pixel)
+    vec2 p = floor(vUV * uRetroSize);
+    float grain = fract(dot(p, vec2(0.06711056, 0.00583715)) * 52.9829189);
     col += (grain - 0.5) * (1.5 / 255.0);
 
     FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 })";
 
-    return postShader_.compile(vs, fs);
+    return bloomShader_.compile(vs, bloomFs) && postShader_.compile(vs, postFs);
 }
 
 void Framebuffer::bind() const {
@@ -137,19 +164,43 @@ void Framebuffer::unbind(int windowWidth, int windowHeight) const {
 }
 
 void Framebuffer::present(int windowWidth, int windowHeight) const {
-    unbind(windowWidth, windowHeight);
     glDisable(GL_DEPTH_TEST);
-    glClear(GL_COLOR_BUFFER_BIT);
+    glDisable(GL_BLEND);
+    glBindVertexArray(quadVao_);
 
+    // Pass 1: Downsample bright highlights + horizontal blur at 320x180
+    glBindFramebuffer(GL_FRAMEBUFFER, bloomFbo_[0]);
+    glViewport(0, 0, bloomW_, bloomH_);
+    bloomShader_.use();
+    bloomShader_.setInt("uSrcTex", 0);
+    bloomShader_.setInt("uHorizontal", 1);
+    glUniform2f(bloomShader_.loc("uStep"), 1.0f / static_cast<float>(bloomW_), 0.0f);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, colorTex_);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+
+    // Pass 2: Vertical blur at 320x180
+    glBindFramebuffer(GL_FRAMEBUFFER, bloomFbo_[1]);
+    bloomShader_.setInt("uHorizontal", 0);
+    glUniform2f(bloomShader_.loc("uStep"), 0.0f, 1.0f / static_cast<float>(bloomH_));
+    glBindTexture(GL_TEXTURE_2D, bloomTex_[0]);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+
+    // Pass 3: Composite scene + bloom onto window backbuffer (2 fetches/pixel!)
+    unbind(windowWidth, windowHeight);
     postShader_.use();
     postShader_.setInt("uScreenTex", 0);
-    glUniform2f(glGetUniformLocation(postShader_.id(), "uRetroSize"),
+    postShader_.setInt("uBloomTex", 1);
+    glUniform2f(postShader_.loc("uRetroSize"),
                 static_cast<float>(width_), static_cast<float>(height_));
 
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, colorTex_);
-    glBindVertexArray(quadVao_);
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, bloomTex_[1]);
     glDrawArrays(GL_TRIANGLES, 0, 6);
+
+    glActiveTexture(GL_TEXTURE0);
     glBindVertexArray(0);
     glEnable(GL_DEPTH_TEST);
 }

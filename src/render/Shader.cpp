@@ -1,5 +1,6 @@
 #include "render/Shader.hpp"
 #include <iostream>
+#include <utility>
 #include <vector>
 
 namespace mega {
@@ -8,7 +9,8 @@ Shader::~Shader() {
     if (program_) glDeleteProgram(program_);
 }
 
-Shader::Shader(Shader&& o) noexcept : program_(o.program_) {
+Shader::Shader(Shader&& o) noexcept
+    : program_(o.program_), uniformCache_(std::move(o.uniformCache_)) {
     o.program_ = 0;
 }
 
@@ -16,6 +18,7 @@ Shader& Shader::operator=(Shader&& o) noexcept {
     if (this != &o) {
         if (program_) glDeleteProgram(program_);
         program_ = o.program_;
+        uniformCache_ = std::move(o.uniformCache_);
         o.program_ = 0;
     }
     return *this;
@@ -71,6 +74,7 @@ bool Shader::compile(const std::string& vertexSrc, const std::string& fragmentSr
 
     if (program_) glDeleteProgram(program_);
     program_ = prog;
+    uniformCache_.clear();
     return true;
 }
 
@@ -78,20 +82,30 @@ void Shader::use() const {
     glUseProgram(program_);
 }
 
+GLint Shader::loc(const char* name) const {
+    auto it = uniformCache_.find(std::string_view(name));
+    if (it != uniformCache_.end()) {
+        return it->second;
+    }
+    GLint l = glGetUniformLocation(program_, name);
+    uniformCache_.emplace(std::string(name), l);
+    return l;
+}
+
 void Shader::setInt(const char* name, int v) const {
-    glUniform1i(glGetUniformLocation(program_, name), v);
+    glUniform1i(loc(name), v);
 }
 
 void Shader::setFloat(const char* name, float v) const {
-    glUniform1f(glGetUniformLocation(program_, name), v);
+    glUniform1f(loc(name), v);
 }
 
 void Shader::setVec3(const char* name, const Vec3& v) const {
-    glUniform3f(glGetUniformLocation(program_, name), v.x, v.y, v.z);
+    glUniform3f(loc(name), v.x, v.y, v.z);
 }
 
 void Shader::setMat4(const char* name, const Mat4& m) const {
-    glUniformMatrix4fv(glGetUniformLocation(program_, name), 1, GL_FALSE, m.m);
+    glUniformMatrix4fv(loc(name), 1, GL_FALSE, m.m);
 }
 
 } // namespace mega

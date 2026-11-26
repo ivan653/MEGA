@@ -101,18 +101,51 @@ void WorldMesher::syncWorld(WorldGrid& world) {
     }
 }
 
-void WorldMesher::render(const Frustum* frustum) const {
-    for (const auto& [_, m] : meshes_) {
+void WorldMesher::render(const Frustum* frustum,
+                         const Vec3* camPos,
+                         bool allowUpper,
+                         bool allowLower) const {
+    struct DrawItem {
+        float distSq;
+        GLuint vao;
+        GLsizei indexCount;
+    };
+    static std::vector<DrawItem> drawList;
+    drawList.clear();
+
+    auto aabbDistSq = [](const AABB& b, const Vec3& p) -> float {
+        float dx = std::max({b.min.x - p.x, 0.0f, p.x - b.max.x});
+        float dy = std::max({b.min.y - p.y, 0.0f, p.y - b.max.y});
+        float dz = std::max({b.min.z - p.z, 0.0f, p.z - b.max.z});
+        return dx * dx + dy * dy + dz * dz;
+    };
+
+    for (const auto& [coord, m] : meshes_) {
         if (m.indexCount == 0 || m.vao == 0) continue;
+        if (!allowLower && coord.cy < 0) continue;
+        if (!allowUpper && coord.cy >= 0) continue;
         if (frustum && !frustum->intersectsAABB(m.bounds)) continue;
-        glBindVertexArray(m.vao);
-        glDrawElements(GL_TRIANGLES, m.indexCount, GL_UNSIGNED_INT, nullptr);
+        float d2 = camPos ? aabbDistSq(m.bounds, *camPos) : 0.0f;
+        drawList.push_back({d2, m.vao, m.indexCount});
     }
-    for (const auto& [_, pm] : propMeshes_) {
+    for (const auto& [coord, pm] : propMeshes_) {
         if (pm.indexCount == 0 || pm.vao == 0) continue;
+        if (!allowLower && coord.cy < 0) continue;
+        if (!allowUpper && coord.cy >= 0) continue;
         if (frustum && !frustum->intersectsAABB(pm.bounds)) continue;
-        glBindVertexArray(pm.vao);
-        glDrawElements(GL_TRIANGLES, pm.indexCount, GL_UNSIGNED_INT, nullptr);
+        float d2 = camPos ? (aabbDistSq(pm.bounds, *camPos) + 0.05f) : 0.0f;
+        drawList.push_back({d2, pm.vao, pm.indexCount});
+    }
+
+    if (camPos && drawList.size() > 1) {
+        // Front-to-back sort maximizes Hardware Early-Z occlusion behind corridor walls!
+        std::sort(drawList.begin(), drawList.end(),
+                  [](const DrawItem& a, const DrawItem& b) { return a.distSq < b.distSq; });
+    }
+
+    for (const auto& cmd : drawList) {
+        glBindVertexArray(cmd.vao);
+        glDrawElements(GL_TRIANGLES, cmd.indexCount, GL_UNSIGNED_INT, nullptr);
     }
     glBindVertexArray(0);
 }

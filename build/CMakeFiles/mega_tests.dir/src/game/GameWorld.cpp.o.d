@@ -242,6 +242,9 @@ CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.o: \
  /usr/include/epoxy/gl_generated.h /usr/include/inttypes.h \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/RobotRenderer.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.hpp \
+ /usr/include/c++/16/functional /usr/include/c++/16/bits/refwrap.h \
+ /usr/include/c++/16/bits/std_function.h \
+ /usr/include/c++/16/bits/binders.h \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp \
  /usr/include/c++/16/set /usr/include/c++/16/bits/stl_tree.h \
@@ -251,7 +254,7 @@ CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.o: \
  /usr/include/c++/16/chrono /usr/include/c++/16/bits/shared_ptr.h \
  /usr/include/c++/16/bits/shared_ptr_base.h \
  /usr/include/c++/16/bits/allocated_ptr.h \
- /usr/include/c++/16/bits/refwrap.h /usr/include/c++/16/bits/unique_ptr.h \
+ /usr/include/c++/16/bits/unique_ptr.h \
  /usr/include/c++/16/ext/concurrence.h /usr/include/c++/16/bits/align.h \
  /usr/include/c++/16/bits/chrono_io.h /usr/include/c++/16/format \
  /usr/include/c++/16/charconv /usr/include/c++/16/locale \

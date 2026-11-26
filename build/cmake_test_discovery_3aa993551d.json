@@ -1,5 +1,5 @@
 {
-  "tests": 22,
+  "tests": 23,
   "name": "AllTests",
   "testsuites": [
     {
@@ -235,6 +235,17 @@
           "name": "DualBiomeBurrowsSoundStealthFleeHideRespawnBackSlotAndButcherWork",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
           "line": 1841
+        }
+      ]
+    },
+    {
+      "name": "OptimizationAndFrustumCullingTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "RatAi100mCutoffAndCameraFrustumCulling",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
+          "line": 2034
         }
       ]
     }

@@ -2473,26 +2473,114 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
     }
 }
 
+bool GameWorld::canSeeAcrossBiomeSlab() const {
+    if (player.position.y >= -2.2f && player.position.y <= 0.65f) {
+        return true; // Inside vertical shaft between biomes
+    }
+    for (const auto& d : doors) {
+        if (d.isHatch && d.angle > 0.04f) {
+            float dx = d.hingePos.x - player.position.x;
+            float dz = d.hingePos.z - player.position.z;
+            if (dx * dx + dz * dz < 32.0f * 32.0f) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool GameWorld::hasVoxelSight(const Vec3& from, const Vec3& to) const {
+    Vec3 delta = to - from;
+    float distSq = lengthSq(delta);
+    if (distSq < 4.5f * 4.5f) return true; // Keep everything immediately next to player
+    float dist = std::sqrt(distSq);
+    Vec3 dir = delta / dist;
+
+    int x = static_cast<int>(std::floor(from.x));
+    int y = static_cast<int>(std::floor(from.y));
+    int z = static_cast<int>(std::floor(from.z));
+
+    int stepX = (dir.x > 0.0f) ? 1 : (dir.x < 0.0f ? -1 : 0);
+    int stepY = (dir.y > 0.0f) ? 1 : (dir.y < 0.0f ? -1 : 0);
+    int stepZ = (dir.z > 0.0f) ? 1 : (dir.z < 0.0f ? -1 : 0);
+
+    float tDeltaX = (stepX != 0) ? std::abs(1.0f / dir.x) : 1e30f;
+    float tDeltaY = (stepY != 0) ? std::abs(1.0f / dir.y) : 1e30f;
+    float tDeltaZ = (stepZ != 0) ? std::abs(1.0f / dir.z) : 1e30f;
+
+    float tMaxX = (stepX > 0) ? (std::floor(from.x) + 1.0f - from.x) * tDeltaX
+                              : (from.x - std::floor(from.x)) * tDeltaX;
+    float tMaxY = (stepY > 0) ? (std::floor(from.y) + 1.0f - from.y) * tDeltaY
+                              : (from.y - std::floor(from.y)) * tDeltaY;
+    float tMaxZ = (stepZ > 0) ? (std::floor(from.z) + 1.0f - from.z) * tDeltaZ
+                              : (from.z - std::floor(from.z)) * tDeltaZ;
+    if (stepX == 0) tMaxX = 1e30f;
+    if (stepY == 0) tMaxY = 1e30f;
+    if (stepZ == 0) tMaxZ = 1e30f;
+
+    float stopDist = std::max(0.0f, dist - 0.85f);
+    float t = 0.0f;
+    for (int i = 0; i < 128 && t < stopDist; ++i) {
+        if (map.world.getCell(x, y, z).isOpaque()) {
+            return false;
+        }
+        if (tMaxX < tMaxY && tMaxX < tMaxZ) {
+            t = tMaxX;
+            tMaxX += tDeltaX;
+            x += stepX;
+        } else if (tMaxY < tMaxZ) {
+            t = tMaxY;
+            tMaxY += tDeltaY;
+            y += stepY;
+        } else {
+            t = tMaxZ;
+            tMaxZ += tDeltaZ;
+            z += stepZ;
+        }
+    }
+    return true;
+}
+
+bool GameWorld::isEntityVisibleToPlayer(const Vec3& center, float halfWidth, float halfHeight) const {
+    Vec3 eye = player.eyePosition();
+    if (hasVoxelSight(eye, center)) return true;
+    Vec3 r = player.rightDir() * halfWidth;
+    Vec3 u{0.0f, halfHeight, 0.0f};
+    if (hasVoxelSight(eye, center + r + u)) return true;
+    if (hasVoxelSight(eye, center - r + u)) return true;
+    return false;
+}
+
 void GameWorld::gatherBillboards(std::vector<BillboardInstance>& out, float timeSec,
-                                 const Frustum* frustum) const {
+                                 const Frustum* frustum, bool occludeWalls) const {
     out.clear();
+    Vec3 eye = player.eyePosition();
     for (const auto& pt : particles) {
         if (frustum && !frustum->intersectsSphere(pt.pos, pt.size + 0.12f)) continue;
+        if (occludeWalls && !hasVoxelSight(eye, pt.pos)) continue;
         out.push_back({pt.pos, pt.size, pt.size, pt.sprite, pt.color});
     }
     (void)timeSec;
 }
 
-void GameWorld::gatherRobots(std::vector<RobotRenderState>& out, const Frustum* frustum) const {
+void GameWorld::gatherRobots(std::vector<RobotRenderState>& out,
+                             const Frustum* frustum,
+                             bool occludeWalls) const {
     out.clear();
+    bool crossSlab = !occludeWalls || canSeeAcrossBiomeSlab();
+    bool camUpper = (player.eyePosition().y > 0.25f);
     for (const auto& e : enemies) {
         if (!e.alive) continue;
+        if (!crossSlab && ((e.pos.y > 0.25f) != camUpper)) continue;
         if (frustum) {
             AABB eb{
                 {e.pos.x - 0.85f, e.pos.y - 0.15f, e.pos.z - 0.85f},
                 {e.pos.x + 0.85f, e.pos.y + 2.65f, e.pos.z + 0.85f}
             };
             if (!frustum->intersectsAABB(eb)) continue;
+        }
+        if (occludeWalls && !isEntityVisibleToPlayer({e.pos.x, e.pos.y + 1.35f, e.pos.z}, 0.65f, 0.90f)) {
+            continue;
         }
         RobotRenderState rs;
         rs.pos = e.pos;
@@ -4014,13 +4102,24 @@ bool GameWorld::useInventoryItem(ItemType type, AudioEngine& audio) {
 void GameWorld::gatherInteractables(std::vector<DoorRenderState>& outDoors,
                                     std::vector<ItemRenderState>& outItems,
                                     std::vector<MossRenderState>* outMoss,
-                                    const Frustum* frustum) const {
+                                    const Frustum* frustum,
+                                    bool occludeWalls) const {
+    bool crossSlab = !occludeWalls || canSeeAcrossBiomeSlab();
+    bool camUpper = (player.eyePosition().y > 0.25f);
+
     outDoors.clear();
     for (size_t i = 0; i < doors.size(); ++i) {
         const auto& d = doors[i];
         bool hl = (static_cast<int>(i) == hoveredDoorIdx || static_cast<int>(i) == grabbedDoorIdx);
-        if (frustum && !hl) {
-            if (!frustum->intersectsAABB(d.worldBounds())) continue;
+        if (!hl) {
+            if (!crossSlab && !d.isHatch && ((d.hingePos.y > 0.25f) != camUpper)) continue;
+            AABB db = d.worldBounds();
+            if (frustum && !frustum->intersectsAABB(db)) continue;
+            if (occludeWalls) {
+                Vec3 dc = (db.min + db.max) * 0.5f;
+                float span = std::max(d.width, d.height) * 0.55f;
+                if (!isEntityVisibleToPlayer(dc, span, d.isHatch ? 0.25f : d.height * 0.40f)) continue;
+            }
         }
         outDoors.push_back({d.hingePos, d.width, d.height, d.thickness,
                             d.isHatch ? d.closedYaw : d.currentYaw(),
@@ -4031,9 +4130,11 @@ void GameWorld::gatherInteractables(std::vector<DoorRenderState>& outDoors,
     for (size_t i = 0; i < worldItems.size(); ++i) {
         if (worldItems[i].pickedUp) continue;
         bool hl = (static_cast<int>(i) == hoveredItemIdx);
-        if (frustum && !hl) {
+        if (!hl) {
+            if (!crossSlab && ((worldItems[i].pos.y > 0.25f) != camUpper)) continue;
             Vec3 itemCenter{worldItems[i].pos.x, worldItems[i].pos.y + 0.35f, worldItems[i].pos.z};
-            if (!frustum->intersectsSphere(itemCenter, 0.95f)) continue;
+            if (frustum && !frustum->intersectsSphere(itemCenter, 0.95f)) continue;
+            if (occludeWalls && !isEntityVisibleToPlayer(itemCenter, 0.30f, 0.35f)) continue;
         }
         float fill = 1.0f;
         if ((worldItems[i].type == ItemType::Water || worldItems[i].type == ItemType::Food) &&
@@ -4048,9 +4149,12 @@ void GameWorld::gatherInteractables(std::vector<DoorRenderState>& outDoors,
         for (size_t i = 0; i < mossPatches.size(); ++i) {
             if (mossPatches[i].scraped) continue;
             bool hl = (static_cast<int>(i) == hoveredMossIdx);
-            if (frustum && !hl) {
+            if (!hl) {
+                if (!crossSlab && ((mossPatches[i].pos.y > 0.25f) != camUpper)) continue;
                 float rad = std::max(mossPatches[i].width, mossPatches[i].height) * 0.75f + 0.15f;
-                if (!frustum->intersectsSphere(mossPatches[i].pos, rad)) continue;
+                if (frustum && !frustum->intersectsSphere(mossPatches[i].pos, rad)) continue;
+                Vec3 mossSample = mossPatches[i].pos + Vec3{mossPatches[i].normalX * 0.12f, 0.0f, mossPatches[i].normalZ * 0.12f};
+                if (occludeWalls && !isEntityVisibleToPlayer(mossSample, 0.35f, 0.30f)) continue;
             }
             outMoss->push_back({mossPatches[i].pos, mossPatches[i].normalX, mossPatches[i].normalZ,
                                 mossPatches[i].width, mossPatches[i].height, mossPatches[i].seed, hl});
@@ -4059,15 +4163,19 @@ void GameWorld::gatherInteractables(std::vector<DoorRenderState>& outDoors,
 }
 
 void GameWorld::gatherCreatureTransforms(std::vector<Mat4>& outTransforms,
-                                         const Frustum* frustum) const {
+                                         const Frustum* frustum,
+                                         bool occludeWalls) const {
     outTransforms.clear();
     outTransforms.reserve(creatures.size());
+    bool crossSlab = !occludeWalls || canSeeAcrossBiomeSlab();
+    bool camUpper = (player.eyePosition().y > 0.25f);
+
     for (const auto& cr : creatures) {
         if (cr.harvested || cr.state == RatState::InsideBurrow) continue;
-        if (frustum) {
-            Vec3 sphereCenter{cr.pos.x, cr.pos.y + 0.24f, cr.pos.z};
-            if (!frustum->intersectsSphere(sphereCenter, 0.80f)) continue;
-        }
+        if (!crossSlab && ((cr.pos.y > 0.25f) != camUpper)) continue;
+        Vec3 sphereCenter{cr.pos.x, cr.pos.y + 0.24f, cr.pos.z};
+        if (frustum && !frustum->intersectsSphere(sphereCenter, 0.80f)) continue;
+        if (occludeWalls && !isEntityVisibleToPlayer(sphereCenter, 0.45f, 0.22f)) continue;
         if (cr.state == RatState::Dead) {
             // Dead rat lies flat on its side on the floor
             Mat4 m = Mat4::translate({cr.pos.x, cr.pos.y + 0.11f, cr.pos.z})

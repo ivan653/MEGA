@@ -356,20 +356,26 @@ void RobotRenderer::renderInteractables(const Shader& worldShader, const Mat4& v
                                         const Mat4& heldMatrix,
                                         const ConsumableVisualState& heldConsumable,
                                         const std::vector<MossRenderState>& mossPatches) {
-    if (doors.empty() && items.empty() && !backpackState.visible && !ghost.active && !hasHeldItem) return;
+    if (doors.empty() && items.empty() && mossPatches.empty() && !backpackState.visible && !ghost.active && !hasHeldItem) return;
     (void)view; (void)proj; (void)camPos; (void)heldOrient;
 
     // Render doors, items & 3D backpack using the exact same real-time 3D world lighting shader!
     worldShader.use();
     glBindVertexArray(vao_);
 
+    const GLint locModel = worldShader.loc("uModel");
+    const GLint locScale = worldShader.loc("uPartScale");
+    const GLint locLayer = worldShader.loc("uTexLayerOverride");
+    const GLint locEmis  = worldShader.loc("uEmissiveOverride");
+    const GLint locTint  = worldShader.loc("uTint");
+
     auto drawLitPart = [&](const Mat4& model, const Vec3& partScale, float texLayer,
                            float emissive, const Vec3& tint) {
-        worldShader.setMat4("uModel", model);
-        worldShader.setVec3("uPartScale", partScale);
-        worldShader.setFloat("uTexLayerOverride", texLayer);
-        worldShader.setFloat("uEmissiveOverride", emissive);
-        worldShader.setVec3("uTint", tint);
+        glUniformMatrix4fv(locModel, 1, GL_FALSE, model.m);
+        glUniform3f(locScale, partScale.x, partScale.y, partScale.z);
+        glUniform1f(locLayer, texLayer);
+        glUniform1f(locEmis, emissive);
+        glUniform3f(locTint, tint.x, tint.y, tint.z);
         glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, nullptr);
     };
 

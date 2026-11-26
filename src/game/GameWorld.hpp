@@ -380,17 +380,25 @@ public:
     void endInteract();
     bool useInventoryItem(ItemType type, AudioEngine& audio);
 
+    bool canSeeAcrossBiomeSlab() const;
+    bool hasVoxelSight(const Vec3& from, const Vec3& to) const;
+    bool isEntityVisibleToPlayer(const Vec3& center, float halfWidth, float halfHeight) const;
+
     void gatherBillboards(std::vector<BillboardInstance>& out, float timeSec,
-                          const Frustum* frustum = nullptr) const;
+                          const Frustum* frustum = nullptr,
+                          bool occludeWalls = false) const;
     void gatherRobots(std::vector<RobotRenderState>& out,
-                      const Frustum* frustum = nullptr) const;
+                      const Frustum* frustum = nullptr,
+                      bool occludeWalls = false) const;
     void gatherRobotLights(std::vector<PointLight3D>& out) const;
     void gatherInteractables(std::vector<DoorRenderState>& outDoors,
                              std::vector<ItemRenderState>& outItems,
                              std::vector<MossRenderState>* outMoss = nullptr,
-                             const Frustum* frustum = nullptr) const;
+                             const Frustum* frustum = nullptr,
+                             bool occludeWalls = false) const;
     void gatherCreatureTransforms(std::vector<Mat4>& outTransforms,
-                                  const Frustum* frustum = nullptr) const;
+                                  const Frustum* frustum = nullptr,
+                                  bool occludeWalls = false) const;
     BackpackRenderState gatherBackpackState() const;
     void spawnRobotsInLoadedRegions();
     void syncLockersFromMap();

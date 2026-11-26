@@ -34,7 +34,10 @@ public:
     ~WorldMesher();
 
     void syncWorld(WorldGrid& world);
-    void render(const Frustum* frustum = nullptr) const;
+    void render(const Frustum* frustum = nullptr,
+                const Vec3* camPos = nullptr,
+                bool allowUpper = true,
+                bool allowLower = true) const;
 
 private:
     std::unordered_map<ChunkCoord, ChunkMesh, ChunkCoordHash> meshes_;

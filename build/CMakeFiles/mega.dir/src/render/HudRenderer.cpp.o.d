@@ -243,6 +243,9 @@ CMakeFiles/mega.dir/src/render/HudRenderer.cpp.o: \
  /usr/include/epoxy/gl_generated.h /usr/include/inttypes.h \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/RobotRenderer.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.hpp \
+ /usr/include/c++/16/functional /usr/include/c++/16/bits/refwrap.h \
+ /usr/include/c++/16/bits/std_function.h \
+ /usr/include/c++/16/bits/binders.h \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp \
  /usr/include/c++/16/set /usr/include/c++/16/bits/stl_tree.h \

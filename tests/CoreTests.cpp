@@ -2149,5 +2149,24 @@ TEST(OptimizationAndFrustumCullingTest, RatAi100mCutoffAndCameraFrustumCulling) 
         std::vector<BillboardInstance> visSprites;
         gw.gatherBillboards(visSprites, 0.0f, &camFrustum);
         EXPECT_EQ(visSprites.size(), 1u);
+
+        // Verify Voxel Wall Occlusion + Vertical Slab Culling (occludeWalls = true):
+        // activeRat80m at z=-22 is inside the camera frustum, but hidden behind the starter room wall at z=54!
+        // Adding a visible rat inside the starter room at z=55.5 keeps 1 visible rat while culling the occluded ones.
+        WorldCreature inRoomRat;
+        inRoomRat.pos = {58.0f, 1.0f, 55.5f};
+        inRoomRat.floorY = 1.0f;
+        inRoomRat.state = RatState::Roaming;
+        gw.creatures.push_back(inRoomRat);
+
+        WorldCreature sewerUnderFloorRat;
+        sewerUnderFloorRat.pos = {58.0f, -5.0f, 55.5f}; // Sealed below concrete floor slab!
+        sewerUnderFloorRat.floorY = -5.0f;
+        sewerUnderFloorRat.state = RatState::Roaming;
+        gw.creatures.push_back(sewerUnderFloorRat);
+
+        std::vector<Mat4> unoccludedCreatures;
+        gw.gatherCreatureTransforms(unoccludedCreatures, &camFrustum, true);
+        EXPECT_EQ(unoccludedCreatures.size(), 1u);
     }
 }

@@ -14,9 +14,22 @@
 #include <SDL3/SDL.h>
 #include <epoxy/gl.h>
 #include <algorithm>
+#include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <iostream>
 #include <vector>
+
+// Request high-performance discrete GPU (GPU1) on hybrid NVIDIA Optimus & AMD PowerXpress laptops
+extern "C" {
+#if defined(_WIN32)
+__declspec(dllexport) uint32_t NvOptimusEnablement = 0x00000001;
+__declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+#else
+__attribute__((visibility("default"))) uint32_t NvOptimusEnablement = 0x00000001;
+__attribute__((visibility("default"))) int AmdPowerXpressRequestHighPerformance = 1;
+#endif
+}
 
 using namespace mega;
 
@@ -91,7 +104,7 @@ uniform float uLightSteps;
 uniform float uLightDitherStrength;
 uniform float uTime;
 
-const int MAX_LIGHTS = 48;
+const int MAX_LIGHTS = 36;
 uniform int uLightCount;
 uniform vec4 uLightPosRadius[MAX_LIGHTS];
 uniform vec4 uLightColorIntensity[MAX_LIGHTS];
@@ -110,6 +123,13 @@ float bayer2x2(vec2 p) {
 }
 
 void main() {
+    vec3 fogColor = vec3(0.014, 0.018, 0.024);
+    float fogFactor = 1.0 - exp(-max(0.0, vViewDist - 4.0) * uFogDensity);
+    if (fogFactor > 0.992 && vEmissive < 0.5) {
+        FragColor = vec4(fogColor, 1.0);
+        return;
+    }
+
     int layerId = int(vUVLayer.z + 0.5);
     vec3 uvLayer = vUVLayer;
     if (layerId == 15) {
@@ -117,19 +137,17 @@ void main() {
         uvLayer.x += floor(uTime * 10.0) / 32.0;
         uvLayer.y += floor(uTime * 4.0) / 32.0;
     }
-    vec4 tex = texture(uAtlas, uvLayer);
-    if (tex.a < 0.5) discard;
+    // Opaque atlas surfaces: no discard -> unlocks full Hardware Early-Z rejection!
+    vec3 texRgb = texture(uAtlas, uvLayer).rgb;
 
     if (vEmissive > 0.5) {
         vec3 emBoost = (layerId == 16) ? vec3(1.65, 1.80, 1.05) : vec3(1.55, 1.75, 2.05);
-        vec3 lampCol = tex.rgb * emBoost * uObjectEmissiveScale;
-        float fog = 1.0 - exp(-max(0.0, vViewDist - 6.0) * uFogDensity);
-        FragColor = vec4(mix(lampCol, vec3(0.015, 0.02, 0.028), clamp(fog * 0.65, 0.0, 1.0)), 1.0);
+        vec3 lampCol = texRgb * emBoost * uObjectEmissiveScale;
+        FragColor = vec4(mix(lampCol, vec3(0.015, 0.02, 0.028), clamp(fogFactor * 0.65, 0.0, 1.0)), 1.0);
         return;
     }
 
     // Snap world position only along the surface's 2 tangent axes (keep normal axis exact)
-    // so 3D lighting aligns cleanly to 32x32 square texels without diagonal/diamond artifacts.
     vec3 absN = abs(vNormal);
     vec3 samplePos = vWorldPos;
     if (uLightTexelSnap > 1.0) {
@@ -142,8 +160,6 @@ void main() {
     vec3 N = normalize(vNormal);
     vec3 T = (abs(N.y) > 0.5) ? vec3(1.0, 0.0, 0.0) : vec3(-N.z, 0.0, N.x);
     vec3 B = cross(N, T);
-
-    // Per-texel bump normal relief from 32x32 texture
     float eps = 1.0 / 32.0;
     vec2 snappedUV = floor(uvLayer.xy * 32.0) / 32.0 + vec2(0.5 / 32.0);
     float h0 = texLuma(vec3(snappedUV, uvLayer.z));
@@ -174,7 +190,6 @@ void main() {
     bool fragUpper = (samplePos.y > 0.25);
     for (int i = 0; i < uLightCount; ++i) {
         vec3 lPos = uLightPosRadius[i].xyz;
-        // Strict floor slab light separation: sewer lamps (y <= 0.25) NEVER bleed through solid concrete floors into Utility Complex rooms!
         bool lightUpper = (lPos.y > 0.25);
         if (fragUpper != lightUpper) continue;
         float radius = uLightPosRadius[i].w;
@@ -190,34 +205,42 @@ void main() {
         float atten = (window * window) / (1.0 + 0.20 * dist + 0.08 * distSq);
 
         vec3 lCol = uLightColorIntensity[i].rgb * uLightColorIntensity[i].w;
-        float ndotl = max(dot(N, L), 0.0);
-        float wrapDiff = max(dot(N, L) * 0.75 + 0.25, 0.0) * 0.45 + ndotl * 0.65;
+        float rawDot = dot(N, L);
+        float ndotl = max(rawDot, 0.0);
+        float wrapDiff = max(rawDot * 0.75 + 0.25, 0.0) * 0.45 + ndotl * 0.65;
         totalDiffuse += lCol * wrapDiff * atten;
 
         if (ndotl > 0.0) {
             vec3 H = normalize(L + V);
-            float spec = pow(max(dot(N, H), 0.0), shininess) * specStrength;
-            totalSpec += lCol * spec * atten;
+            float nh = max(dot(N, H), 0.0);
+            if (nh > 0.0) {
+                totalSpec += lCol * (pow(nh, shininess) * specStrength * atten);
+            }
         }
     }
 
     if (uFlashlight > 0.5) {
         vec3 toCam = uCamPos - samplePos;
-        float fDist = length(toCam);
-        if (fDist < uFlashlightRadius) {
+        float fDistSq = dot(toCam, toCam);
+        if (fDistSq < uFlashlightRadius * uFlashlightRadius) {
+            float fDist = sqrt(fDistSq);
             vec3 L = toCam / max(fDist, 0.001);
             float spotCos = dot(-L, normalize(uCamDir));
             float cone = smoothstep(0.84, 0.955, spotCos);
             if (cone > 0.0) {
                 float fAtten = cone * clamp(1.0 - fDist / uFlashlightRadius, 0.0, 1.0)
-                               / (1.0 + 0.08 * fDist + 0.015 * fDist * fDist);
+                               / (1.0 + 0.08 * fDist + 0.015 * fDistSq);
                 vec3 fCol = uFlashlightColor * uFlashlightIntensity;
                 float ndotl = max(dot(N, L), 0.0);
                 totalDiffuse += fCol * ndotl * fAtten;
 
-                vec3 H = normalize(L + V);
-                float spec = pow(max(dot(N, H), 0.0), shininess) * specStrength;
-                totalSpec += fCol * spec * fAtten;
+                if (ndotl > 0.0) {
+                    vec3 H = normalize(L + V);
+                    float nh = max(dot(N, H), 0.0);
+                    if (nh > 0.0) {
+                        totalSpec += fCol * (pow(nh, shininess) * specStrength * fAtten);
+                    }
+                }
             }
         }
     }
@@ -234,10 +257,7 @@ void main() {
         totalSpec = floor(totalSpec * uLightSteps + 0.5) / uLightSteps;
     }
 
-    vec3 litColor = (tex.rgb * uTint) * (totalDiffuse * mix(0.35, 1.0, vAO)) + totalSpec * mix(0.5, 1.0, vAO);
-
-    float fogFactor = 1.0 - exp(-max(0.0, vViewDist - 4.0) * uFogDensity);
-    vec3 fogColor = vec3(0.014, 0.018, 0.024);
+    vec3 litColor = (texRgb * uTint) * (totalDiffuse * mix(0.35, 1.0, vAO)) + totalSpec * mix(0.5, 1.0, vAO);
     vec3 finalCol = mix(litColor, fogColor, clamp(fogFactor, 0.0, 1.0));
 
     FragColor = vec4(finalCol, 1.0);
@@ -249,34 +269,68 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--visual-test") == 0) visualTest = true;
     }
-    if (!SDL_Init(SDL_INIT_VIDEO)) {
-        std::cerr << "SDL_Init failed: " << SDL_GetError() << "\n";
-        return 1;
+    bool autoSetGpuEnv = false;
+#if defined(__linux__)
+    if (!std::getenv("DRI_PRIME") && !std::getenv("__NV_PRIME_RENDER_OFFLOAD")) {
+        std::ifstream dgpuCheck("/sys/class/drm/card1/device/vendor");
+        if (dgpuCheck.good()) {
+            std::ifstream nvCheck("/proc/driver/nvidia/version");
+            if (nvCheck.good()) {
+                setenv("__NV_PRIME_RENDER_OFFLOAD", "1", 0);
+                setenv("__GLX_VENDOR_LIBRARY_NAME", "nvidia", 0);
+            } else {
+                setenv("DRI_PRIME", "1", 0);
+            }
+            autoSetGpuEnv = true;
+        }
     }
+#endif
 
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
-    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
-    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    auto createGlWindow = [&](SDL_Window*& outWin, SDL_GLContext& outCtx) -> bool {
+        if (!SDL_Init(SDL_INIT_VIDEO)) return false;
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+        SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+        SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 
-    SDL_Window* window = SDL_CreateWindow(
-        "MEGA // Infinite Utility Complex [Pixelated 3D Lighting]",
-        cfg::WINDOW_WIDTH, cfg::WINDOW_HEIGHT,
-        SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
-    );
-    if (!window) {
-        std::cerr << "SDL_CreateWindow failed: " << SDL_GetError() << "\n";
-        SDL_Quit();
-        return 1;
+        outWin = SDL_CreateWindow(
+            "MEGA // Infinite Utility Complex [Pixelated 3D Lighting]",
+            cfg::WINDOW_WIDTH, cfg::WINDOW_HEIGHT,
+            SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
+        );
+        if (!outWin) {
+            SDL_Quit();
+            return false;
+        }
+        outCtx = SDL_GL_CreateContext(outWin);
+        if (!outCtx) {
+            SDL_DestroyWindow(outWin);
+            outWin = nullptr;
+            SDL_Quit();
+            return false;
+        }
+        return true;
+    };
+
+    SDL_Window* window = nullptr;
+    SDL_GLContext glCtx = nullptr;
+    if (!createGlWindow(window, glCtx)) {
+#if defined(__linux__)
+        if (autoSetGpuEnv) {
+            unsetenv("__NV_PRIME_RENDER_OFFLOAD");
+            unsetenv("__GLX_VENDOR_LIBRARY_NAME");
+            unsetenv("DRI_PRIME");
+            createGlWindow(window, glCtx);
+        }
+#endif
+        if (!window || !glCtx) {
+            std::cerr << "OpenGL window/context creation failed: " << SDL_GetError() << "\n";
+            return 1;
+        }
     }
-
-    SDL_GLContext glCtx = SDL_GL_CreateContext(window);
-    if (!glCtx) {
-        std::cerr << "SDL_GL_CreateContext failed: " << SDL_GetError() << "\n";
-        SDL_DestroyWindow(window);
-        SDL_Quit();
-        return 1;
+    if (const GLubyte* rendererStr = glGetString(GL_RENDERER)) {
+        std::cout << "Active GPU: " << reinterpret_cast<const char*>(rendererStr) << "\n";
     }
     SDL_GL_SetSwapInterval(1);
     SDL_SetWindowRelativeMouseMode(window, !visualTest);
@@ -945,54 +999,68 @@ int main(int argc, char** argv) {
         worldShader.setFloat("uLightDitherStrength", gw.settings.lightDitherStrength);
         worldShader.setFloat("uTime", totalTime);
 
-        auto sortedLights = gw.map.pointLights;
-        gw.gatherRobotLights(sortedLights);
+        bool crossSlab = gw.canSeeAcrossBiomeSlab();
         bool camUpper = (camPos.y > 0.25f);
-        std::sort(sortedLights.begin(), sortedLights.end(),
+        bool allowUpper = crossSlab || camUpper;
+        bool allowLower = crossSlab || !camUpper;
+
+        static std::vector<PointLight3D> visibleLights;
+        static std::vector<PointLight3D> tempRobotLights;
+        visibleLights.clear();
+        tempRobotLights.clear();
+        gw.gatherRobotLights(tempRobotLights);
+
+        auto tryAcceptLight = [&](const PointLight3D& l) {
+            bool lUpper = (l.pos.y > 0.25f);
+            if (!allowUpper && lUpper) return;
+            if (!allowLower && !lUpper) return;
+            if (!camFrustum.intersectsSphere(l.pos, l.radius + 2.0f)) return;
+            float maxDist = 88.0f + l.radius;
+            if (lengthSq(l.pos - camPos) > maxDist * maxDist) return;
+            visibleLights.push_back(l);
+        };
+        for (const auto& l : gw.map.pointLights) tryAcceptLight(l);
+        for (const auto& l : tempRobotLights) tryAcceptLight(l);
+
+        std::sort(visibleLights.begin(), visibleLights.end(),
                   [&](const PointLight3D& a, const PointLight3D& b) {
-                      auto score = [&](const PointLight3D& l) {
-                          float d2 = lengthSq(l.pos - camPos);
-                          bool lUpper = (l.pos.y > 0.25f);
-                          if (lUpper != camUpper && d2 > 64.0f) d2 += 100000.0f;
-                          return d2;
-                      };
-                      return score(a) < score(b);
+                      return lengthSq(a.pos - camPos) < lengthSq(b.pos - camPos);
                   });
 
-        int count = std::min(48, static_cast<int>(sortedLights.size()));
+        int count = std::min(36, static_cast<int>(visibleLights.size()));
         worldShader.setInt("uLightCount", count);
         if (count > 0) {
-            float posRad[48 * 4];
-            float colInt[48 * 4];
+            float posRad[36 * 4];
+            float colInt[36 * 4];
             for (int i = 0; i < count; ++i) {
-                posRad[i * 4 + 0] = sortedLights[i].pos.x;
-                posRad[i * 4 + 1] = sortedLights[i].pos.y;
-                posRad[i * 4 + 2] = sortedLights[i].pos.z;
-                posRad[i * 4 + 3] = sortedLights[i].radius;
+                posRad[i * 4 + 0] = visibleLights[i].pos.x;
+                posRad[i * 4 + 1] = visibleLights[i].pos.y;
+                posRad[i * 4 + 2] = visibleLights[i].pos.z;
+                posRad[i * 4 + 3] = visibleLights[i].radius;
 
-                colInt[i * 4 + 0] = sortedLights[i].color.x;
-                colInt[i * 4 + 1] = sortedLights[i].color.y;
-                colInt[i * 4 + 2] = sortedLights[i].color.z;
-                colInt[i * 4 + 3] = sortedLights[i].intensity;
+                colInt[i * 4 + 0] = visibleLights[i].color.x;
+                colInt[i * 4 + 1] = visibleLights[i].color.y;
+                colInt[i * 4 + 2] = visibleLights[i].color.z;
+                colInt[i * 4 + 3] = visibleLights[i].intensity;
             }
-            glUniform4fv(glGetUniformLocation(worldShader.id(), "uLightPosRadius"), count, posRad);
-            glUniform4fv(glGetUniformLocation(worldShader.id(), "uLightColorIntensity"), count, colInt);
+            glUniform4fv(worldShader.loc("uLightPosRadius"), count, posRad);
+            glUniform4fv(worldShader.loc("uLightColorIntensity"), count, colInt);
         }
 
         atlas.bind(0);
-        mesher.render(&camFrustum);
+        mesher.render(&camFrustum, &camPos, allowUpper, allowLower);
 
-        gw.gatherRobots(robotQueue, &camFrustum);
+        gw.gatherRobots(robotQueue, &camFrustum, true);
         robotRenderer.render(view, proj, camPos, robotQueue, gw.settings);
 
-        gw.gatherCreatureTransforms(creatureMats, &camFrustum);
+        gw.gatherCreatureTransforms(creatureMats, &camFrustum, true);
         creatureQueue.clear();
         creatureQueue.reserve(creatureMats.size());
         for (const auto& cm : creatureMats) {
             creatureQueue.push_back({cm, {1.0f, 1.0f, 1.0f}});
         }
         creatureModel.renderInstances(view, proj, camPos, camDir, gw.flashlightOn,
-                                      gw.settings, sortedLights, creatureQueue);
+                                      gw.settings, visibleLights, creatureQueue);
 
         // Update 3D cursor ray hover for diegetic backpack & 3D world-grid placement preview
         {
@@ -1001,11 +1069,12 @@ int main(int argc, char** argv) {
             gw.updateCursorHover(ro, rd);
         }
 
-        gw.gatherInteractables(doorQueue, itemQueue, &mossQueue, &camFrustum);
+        gw.gatherInteractables(doorQueue, itemQueue, &mossQueue, &camFrustum, true);
         BackpackRenderState bpState = gw.gatherBackpackState();
         if (bpState.visible && gw.backpackMode == BackpackMode::OnGround) {
             Vec3 bpCenter{gw.backpackGroundPos.x, gw.backpackGroundPos.y + 0.35f, gw.backpackGroundPos.z};
-            if (!camFrustum.intersectsSphere(bpCenter, 0.85f)) {
+            if (!camFrustum.intersectsSphere(bpCenter, 0.85f) ||
+                !gw.isEntityVisibleToPlayer(bpCenter, 0.35f, 0.35f)) {
                 bpState.visible = false;
             }
         }
@@ -1015,7 +1084,7 @@ int main(int argc, char** argv) {
                                           gw.hasHeldItem, gw.heldItemType, gw.heldItemOrient,
                                           gw.heldItemWorldMatrix(), heldCons, mossQueue);
 
-        gw.gatherBillboards(spriteQueue, totalTime, &camFrustum);
+        gw.gatherBillboards(spriteQueue, totalTime, &camFrustum, true);
         billboards.render(view, proj, camPos, spriteQueue);
 
         hud.render(gw);

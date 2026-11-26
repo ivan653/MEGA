@@ -79,7 +79,7 @@ const Glyph3x5* findGlyph(char c) {
 } // namespace
 
 HudRenderer::~HudRenderer() {
-    if (tex_) glDeleteTextures(1, &tex_);
+    if (tex_[0] || tex_[1]) glDeleteTextures(2, tex_);
     if (vao_) glDeleteVertexArrays(1, &vao_);
     if (vbo_) glDeleteBuffers(1, &vbo_);
     if (program_) glDeleteProgram(program_);
@@ -89,12 +89,18 @@ bool HudRenderer::init(int width, int height) {
     width_ = width;
     height_ = height;
     pixels_.assign(static_cast<size_t>(width_ * height_), 0);
+    dirtyY0_ = height_;
+    dirtyY1_ = -1;
 
-    glGenTextures(1, &tex_);
-    glBindTexture(GL_TEXTURE_2D, tex_);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width_, height_, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glGenTextures(2, tex_);
+    for (int i = 0; i < 2; ++i) {
+        glBindTexture(GL_TEXTURE_2D, tex_[i]);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width_, height_, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels_.data());
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        prevDirtyY0_[i] = height_;
+        prevDirtyY1_[i] = -1;
+    }
 
     const float quad[] = {
         -1.0f, -1.0f, 0.0f, 1.0f,
@@ -132,9 +138,7 @@ in vec2 vUV;
 out vec4 FragColor;
 uniform sampler2D uHud;
 void main() {
-    vec4 c = texture(uHud, vUV);
-    if (c.a < 0.05) discard;
-    FragColor = c;
+    FragColor = texture(uHud, vUV);
 })";
 
     GLuint v = compileStage(GL_VERTEX_SHADER, vs);
@@ -145,22 +149,40 @@ void main() {
     glLinkProgram(program_);
     glDeleteShader(v);
     glDeleteShader(f);
+    uHudLoc_ = glGetUniformLocation(program_, "uHud");
     return true;
 }
 
 void HudRenderer::clear() {
-    std::fill(pixels_.begin(), pixels_.end(), 0u);
+    if (dirtyY1_ >= dirtyY0_) {
+        int y0 = std::clamp(dirtyY0_, 0, height_ - 1);
+        int y1 = std::clamp(dirtyY1_, 0, height_ - 1);
+        std::memset(pixels_.data() + static_cast<size_t>(y0 * width_), 0,
+                    static_cast<size_t>((y1 - y0 + 1) * width_) * sizeof(uint32_t));
+    }
+    dirtyY0_ = height_;
+    dirtyY1_ = -1;
 }
 
 void HudRenderer::putPixel(int x, int y, uint32_t col) {
     if (x < 0 || x >= width_ || y < 0 || y >= height_) return;
+    if (y < dirtyY0_) dirtyY0_ = y;
+    if (y > dirtyY1_) dirtyY1_ = y;
     pixels_[static_cast<size_t>(y * width_ + x)] = col;
 }
 
 void HudRenderer::fillRect(int x, int y, int w, int h, uint32_t col) {
-    for (int py = y; py < y + h; ++py)
-        for (int px = x; px < x + w; ++px)
-            putPixel(px, py, col);
+    int x0 = std::max(0, x);
+    int y0 = std::max(0, y);
+    int x1 = std::min(width_, x + w);
+    int y1 = std::min(height_, y + h);
+    if (x0 >= x1 || y0 >= y1) return;
+    if (y0 < dirtyY0_) dirtyY0_ = y0;
+    if ((y1 - 1) > dirtyY1_) dirtyY1_ = y1 - 1;
+    for (int py = y0; py < y1; ++py) {
+        uint32_t* row = pixels_.data() + static_cast<size_t>(py * width_);
+        std::fill(row + x0, row + x1, col);
+    }
 }
 
 void HudRenderer::drawLine(int x0, int y0, int x1, int y1, uint32_t col, int thickness) {
@@ -549,10 +571,22 @@ void HudRenderer::render(const GameWorld& gw) {
 
     glUseProgram(program_);
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, tex_);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width_, height_,
-                    GL_RGBA, GL_UNSIGNED_BYTE, pixels_.data());
-    glUniform1i(glGetUniformLocation(program_, "uHud"), 0);
+    int p = frameParity_;
+    frameParity_ ^= 1;
+    glBindTexture(GL_TEXTURE_2D, tex_[p]);
+
+    int upY0 = std::min(dirtyY0_, prevDirtyY0_[p]);
+    int upY1 = std::max(dirtyY1_, prevDirtyY1_[p]);
+    if (upY1 >= upY0) {
+        upY0 = std::clamp(upY0, 0, height_ - 1);
+        upY1 = std::clamp(upY1, 0, height_ - 1);
+        glTexSubImage2D(GL_TEXTURE_2D, 0, 0, upY0, width_, upY1 - upY0 + 1,
+                        GL_RGBA, GL_UNSIGNED_BYTE,
+                        pixels_.data() + static_cast<size_t>(upY0 * width_));
+    }
+    prevDirtyY0_[p] = dirtyY0_;
+    prevDirtyY1_[p] = dirtyY1_;
+    glUniform1i(uHudLoc_, 0);
 
     glBindVertexArray(vao_);
     glDrawArrays(GL_TRIANGLES, 0, 6);

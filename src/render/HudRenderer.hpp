@@ -19,10 +19,16 @@ private:
     int width_ = 0;
     int height_ = 0;
     std::vector<uint32_t> pixels_; // RGBA8888
-    GLuint tex_ = 0;
+    int dirtyY0_ = 0;
+    int dirtyY1_ = -1;
+    int prevDirtyY0_[2] = {0, 0};
+    int prevDirtyY1_[2] = {-1, -1};
+    int frameParity_ = 0;
+    GLuint tex_[2] = {0, 0};
     GLuint vao_ = 0;
     GLuint vbo_ = 0;
     GLuint program_ = 0;
+    GLint uHudLoc_ = -1;
 
     void clear();
     void putPixel(int x, int y, uint32_t rgba);
