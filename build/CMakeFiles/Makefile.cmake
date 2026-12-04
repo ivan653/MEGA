@@ -8,8 +8,8 @@ set(CMAKE_DEPENDS_GENERATOR "Unix Makefiles")
 set(CMAKE_MAKEFILE_DEPENDS
   "CMakeCache.txt"
   "/home/ivan/ImportantFiles/My Games/MEGA/CMakeLists.txt"
-  "CMakeFiles/4.5.0/CMakeCXXCompiler.cmake"
-  "CMakeFiles/4.5.0/CMakeSystem.cmake"
+  "CMakeFiles/4.5.1/CMakeCXXCompiler.cmake"
+  "CMakeFiles/4.5.1/CMakeSystem.cmake"
   "/usr/lib/cmake/GTest/GTestConfig.cmake"
   "/usr/lib/cmake/GTest/GTestConfigVersion.cmake"
   "/usr/lib/cmake/GTest/GTestTargets-none.cmake"

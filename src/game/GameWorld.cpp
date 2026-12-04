@@ -78,11 +78,386 @@ AABB WorldMossPatch::worldBounds() const {
             {pos.x + hw, pos.y + hh, pos.z + 0.06f}};
 }
 
+namespace {
+
+// Rest-pose anatomical landmarks of assets/models/horned_rat.obj (+Z forward, +X left, +Y up)
+static const Vec3 RAT_REST_MARKERS[RAT_MARKER_COUNT] = {
+    {0.0f, 0.230f,  0.180f}, // 0: Head
+    {0.0f, 0.170f,  0.070f}, // 1: Chest
+    {0.0f, 0.170f, -0.110f}, // 2: Pelvis
+    {0.0f, 0.080f, -0.340f}, // 3: TailMid
+    {0.0f, 0.360f, -0.520f}  // 4: TailTip
+};
+
+static constexpr float RAT_MARKER_RADII[RAT_MARKER_COUNT] = {
+    0.075f, 0.095f, 0.095f, 0.050f, 0.040f
+};
+
+// Rest-pose shoulder/hip roots and paw soles for 0=FL, 1=FR, 2=HL, 3=HR
+static const Vec3 RAT_REST_LIMB_ROOT[4] = {
+    { 0.050f, 0.175f,  0.088f}, // FL shoulder
+    {-0.050f, 0.175f,  0.088f}, // FR shoulder (exact mirror of FL)
+    { 0.066f, 0.172f, -0.115f}, // HL hip
+    {-0.066f, 0.172f, -0.105f}  // HR hip
+};
+
+static const Vec3 RAT_REST_PAW[4] = {
+    { 0.042f, 0.005f,  0.138f}, // FL paw
+    {-0.042f, 0.005f,  0.138f}, // FR paw (exact mirror of FL, flat on floor)
+    { 0.056f, 0.006f, -0.095f}, // HL paw
+    {-0.056f, 0.006f, -0.080f}  // HR paw
+};
+
+Mat4 makeBasisMat4(const Vec3& colX, const Vec3& colY, const Vec3& colZ, const Vec3& trans = {}) {
+    Mat4 m = Mat4::identity();
+    m.m[0] = colX.x; m.m[1] = colX.y; m.m[2]  = colX.z; m.m[3]  = 0.0f;
+    m.m[4] = colY.x; m.m[5] = colY.y; m.m[6]  = colY.z; m.m[7]  = 0.0f;
+    m.m[8] = colZ.x; m.m[9] = colZ.y; m.m[10] = colZ.z; m.m[11] = 0.0f;
+    m.m[12] = trans.x; m.m[13] = trans.y; m.m[14] = trans.z; m.m[15] = 1.0f;
+    return m;
+}
+
+// Rigidly places a rest-pose body chunk at worldPivot oriented along fwdWorld & upHintWorld
+Mat4 buildOrientedChunkBone(const Vec3& restPivot, const Vec3& worldPivot,
+                            const Vec3& fwdWorld, const Vec3& upHintWorld, float uniformScale = 1.0f) {
+    Vec3 F = (lengthSq(fwdWorld) > 1e-6f) ? normalize(fwdWorld) : Vec3{0.0f, 0.0f, 1.0f};
+    Vec3 upH = (lengthSq(upHintWorld) > 1e-6f) ? normalize(upHintWorld) : Vec3{0.0f, 1.0f, 0.0f};
+    if (std::abs(dot(F, upH)) > 0.96f) {
+        upH = (std::abs(F.y) < 0.9f) ? Vec3{0.0f, 1.0f, 0.0f} : Vec3{1.0f, 0.0f, 0.0f};
+    }
+    Vec3 L = normalize(cross(upH, F)); // +X left in model space
+    Vec3 U = cross(F, L);
+    Mat4 R = makeBasisMat4(L * uniformScale, U * uniformScale, F * uniformScale, worldPivot);
+    return R * Mat4::translate(-restPivot);
+}
+
+// Maps rest segment (restA -> restB) onto world segment (worldA -> worldB) with volume-preserving stretch
+Mat4 buildSegmentChainBone(const Vec3& restA, const Vec3& restB,
+                           const Vec3& worldA, const Vec3& worldB,
+                           const Vec3& leftWorldHint,
+                           float minAxialScale, float maxAxialScale) {
+    Vec3 vRest = restB - restA;
+    float lenRest = std::max(length(vRest), 1e-4f);
+    Vec3 uRest = vRest / lenRest;
+    Vec3 zRest = normalize(cross(Vec3{1.0f, 0.0f, 0.0f}, uRest));
+    Vec3 xRest = cross(uRest, zRest);
+    // R_rest^T (transpose of [xRest | uRest | zRest])
+    Mat4 rRestT = Mat4::identity();
+    rRestT.m[0] = xRest.x; rRestT.m[4] = xRest.y; rRestT.m[8]  = xRest.z;
+    rRestT.m[1] = uRest.x; rRestT.m[5] = uRest.y; rRestT.m[9]  = uRest.z;
+    rRestT.m[2] = zRest.x; rRestT.m[6] = zRest.y; rRestT.m[10] = zRest.z;
+
+    Vec3 vWorld = worldB - worldA;
+    float lenWorld = std::max(length(vWorld), 1e-4f);
+    Vec3 uWorld = vWorld / lenWorld;
+    Vec3 lHint = (lengthSq(leftWorldHint) > 1e-6f) ? normalize(leftWorldHint) : Vec3{1.0f, 0.0f, 0.0f};
+    if (std::abs(dot(uWorld, lHint)) > 0.94f) {
+        lHint = (std::abs(uWorld.y) < 0.9f) ? Vec3{0.0f, 1.0f, 0.0f} : Vec3{0.0f, 0.0f, 1.0f};
+    }
+    Vec3 zWorld = normalize(cross(lHint, uWorld));
+    Vec3 xWorld = cross(uWorld, zWorld);
+
+    float sAxial = std::clamp(lenWorld / lenRest, minAxialScale, maxAxialScale);
+    float sRadial = 1.0f / std::sqrt(std::clamp(sAxial, 0.72f, 1.28f));
+
+    Mat4 rWorldScaled = makeBasisMat4(xWorld * sRadial, uWorld * sAxial, zWorld * sRadial, worldA);
+    return rWorldScaled * rRestT * Mat4::translate(-restA);
+}
+
+} // namespace
+
+void WorldCreature::initMarkersFromPose() {
+    Vec3 fwd{std::sin(yaw), 0.0f, std::cos(yaw)};
+    Vec3 left{std::cos(yaw), 0.0f, -std::sin(yaw)};
+    for (int i = 0; i < RAT_MARKER_COUNT; ++i) {
+        const Vec3& rm = RAT_REST_MARKERS[i];
+        markers[i].pos = pos + left * rm.x + Vec3{0.0f, rm.y, 0.0f} + fwd * rm.z;
+        markers[i].vel = {};
+        markers[i].radius = RAT_MARKER_RADII[i];
+    }
+    headLookDir = fwd;
+
+    // Initialize 4 paws in staggered quadrupedal stance (FR & HL slightly trailing so diagonal pairs alternate cleanly!)
+    static constexpr float STAGGER_Z[4] = {0.03f, -0.05f, -0.04f, 0.03f};
+    static constexpr float SIDE_X[4]    = {0.048f, -0.048f, 0.060f, -0.060f};
+    for (int k = 0; k < 4; ++k) {
+        const Vec3& parentPos = (k < 2) ? markers[1].pos : markers[2].pos;
+        float baseFwd = (k < 2) ? 0.055f : 0.015f;
+        paws[k].worldPos = {
+            parentPos.x + left.x * SIDE_X[k] + fwd.x * (baseFwd + STAGGER_Z[k]),
+            pos.y,
+            parentPos.z + left.z * SIDE_X[k] + fwd.z * (baseFwd + STAGGER_Z[k])
+        };
+        paws[k].startPos = paws[k].worldPos;
+        paws[k].targetPos = paws[k].worldPos;
+        paws[k].stepping = false;
+        paws[k].stepT = 0.0f;
+        paws[k].initialized = true;
+    }
+    markersInitialized = true;
+}
+
 AABB WorldCreature::worldBounds() const {
+    if (state == RatState::Dead && ragdoll.active) {
+        Vec3 mn{1e9f, 1e9f, 1e9f};
+        Vec3 mx{-1e9f, -1e9f, -1e9f};
+        for (const auto& n : ragdoll.nodes) {
+            float r = n.radius + 0.08f;
+            mn.x = std::min(mn.x, n.pos.x - r);
+            mn.y = std::min(mn.y, n.pos.y - r);
+            mn.z = std::min(mn.z, n.pos.z - r);
+            mx.x = std::max(mx.x, n.pos.x + r);
+            mx.y = std::max(mx.y, n.pos.y + r);
+            mx.z = std::max(mx.z, n.pos.z + r);
+        }
+        return {mn, mx};
+    }
+    if (markersInitialized) {
+        Vec3 mn = pos - Vec3{0.25f, 0.0f, 0.25f};
+        Vec3 mx = pos + Vec3{0.25f, 0.44f, 0.25f};
+        for (int i = 0; i < 3; ++i) {
+            float r = markers[i].radius + 0.08f;
+            mn.x = std::min(mn.x, markers[i].pos.x - r);
+            mn.y = std::min(mn.y, markers[i].pos.y - r);
+            mn.z = std::min(mn.z, markers[i].pos.z - r);
+            mx.x = std::max(mx.x, markers[i].pos.x + r);
+            mx.y = std::max(mx.y, markers[i].pos.y + r + 0.14f);
+            mx.z = std::max(mx.z, markers[i].pos.z + r);
+        }
+        return {mn, mx};
+    }
     return {
         {pos.x - 0.30f, pos.y, pos.z - 0.30f},
         {pos.x + 0.30f, pos.y + (state == RatState::Dead ? 0.28f : 0.46f), pos.z + 0.30f}
     };
+}
+
+Mat4 WorldCreature::rootTransform() const {
+    if (state == RatState::Dead && ragdoll.active) {
+        const Vec3& chest  = ragdoll.nodes[1].pos;
+        const Vec3& pelvis = ragdoll.nodes[2].pos;
+        Vec3 mid = (chest + pelvis) * 0.5f;
+        Vec3 fwd = chest - pelvis;
+        float fLen = length(fwd);
+        float rYaw = yaw;
+        float rPitch = 0.0f;
+        if (fLen > 0.01f) {
+            fwd = fwd / fLen;
+            rYaw = std::atan2(fwd.x, fwd.z);
+            rPitch = -std::asin(std::clamp(fwd.y, -0.92f, 0.92f));
+        }
+        return Mat4::translate({mid.x, std::max(pos.y + 0.06f, mid.y - 0.05f), mid.z})
+             * Mat4::rotateY(rYaw)
+             * Mat4::rotateX(rPitch)
+             * Mat4::rotateZ(ragdoll.rollAngle);
+    }
+    if (state == RatState::Dead) {
+        return Mat4::translate({pos.x, pos.y + 0.11f, pos.z})
+             * Mat4::rotateY(yaw)
+             * Mat4::rotateZ(PI * 0.5f);
+    }
+    if (markersInitialized) {
+        Vec3 spine = markers[1].pos - markers[2].pos;
+        float sLen = length(spine);
+        Vec3 fwd = (sLen > 1e-4f) ? (spine / sLen) : Vec3{std::sin(yaw), 0.0f, std::cos(yaw)};
+        float mYaw = std::atan2(fwd.x, fwd.z);
+        float mPitch = -std::asin(std::clamp(fwd.y, -0.85f, 0.85f));
+        Vec3 mid = (markers[1].pos + markers[2].pos) * 0.5f;
+        return Mat4::translate({mid.x, mid.y - 0.17f, mid.z})
+             * Mat4::rotateY(mYaw)
+             * Mat4::rotateX(mPitch)
+             * Mat4::rotateZ(bodyRoll);
+    }
+    return Mat4::translate(pos) * Mat4::rotateY(yaw);
+}
+
+void WorldCreature::computeBoneMatrices(std::array<Mat4, RAT_BONE_COUNT>& outBones,
+                                        const std::vector<RatBurrowPlacement>* /*burrows*/) const {
+    // Gather active world-space markers & paw positions (if uninitialized on a standalone test struct, synthesize from state!)
+    Vec3 mPos[RAT_MARKER_COUNT];
+    Vec3 pawPos[4];
+    Vec3 hLook = headLookDir;
+    float rollAngle = (state == RatState::Dead && ragdoll.active) ? ragdoll.rollAngle : bodyRoll;
+    float tuckScale = 1.0f;
+
+    if (state == RatState::Dead && ragdoll.active) {
+        for (int i = 0; i < RAT_MARKER_COUNT; ++i) mPos[i] = ragdoll.nodes[i].pos;
+        Vec3 sp = mPos[1] - mPos[2];
+        Vec3 fwd = (lengthSq(sp) > 1e-5f) ? normalize(sp) : Vec3{std::sin(yaw), 0.0f, std::cos(yaw)};
+        Vec3 upR{-std::sin(rollAngle) * fwd.z, std::cos(rollAngle), std::sin(rollAngle) * fwd.x};
+        Vec3 leftR = normalize(cross(upR, fwd));
+        hLook = (lengthSq(mPos[0] - mPos[1]) > 1e-5f) ? normalize(mPos[0] - mPos[1]) : fwd;
+        // Limp paws rest on floor or dangle beneath rolled shoulders/hips
+        for (int k = 0; k < 4; ++k) {
+            const Vec3& rootM = (k < 2) ? mPos[1] : mPos[2];
+            float side = (k % 2 == 0) ? 0.052f : -0.052f;
+            Vec3 sh = rootM + leftR * side;
+            pawPos[k] = {sh.x + leftR.x * (side * 0.45f), std::max(pos.y + 0.01f, sh.y - 0.13f), sh.z + leftR.z * (side * 0.45f)};
+        }
+    } else if (markersInitialized) {
+        for (int i = 0; i < RAT_MARKER_COUNT; ++i) mPos[i] = markers[i].pos;
+        for (int k = 0; k < 4; ++k) pawPos[k] = paws[k].worldPos;
+        if (state == RatState::EnteringBurrow) {
+            float t = std::clamp(stateTimer / 0.24f, 0.0f, 1.0f);
+            if (t > 0.72f) tuckScale = 1.0f - 0.42f * ((t - 0.72f) / 0.28f);
+        }
+    } else {
+        // Fallback synthesis from (pos, yaw, state, gaitPhase, stateTimer) when markers weren't stepped yet
+        Vec3 fwd{std::sin(yaw), 0.0f, std::cos(yaw)};
+        Vec3 left{std::cos(yaw), 0.0f, -std::sin(yaw)};
+        for (int i = 0; i < RAT_MARKER_COUNT; ++i) {
+            const Vec3& rm = RAT_REST_MARKERS[i];
+            mPos[i] = pos + left * rm.x + Vec3{0.0f, rm.y, 0.0f} + fwd * rm.z;
+        }
+        hLook = fwd;
+        for (int k = 0; k < 4; ++k) {
+            float side = (k % 2 == 0) ? 0.052f : -0.052f;
+            float baseZ = (k < 2) ? 0.125f : -0.095f;
+            pawPos[k] = pos + left * side + fwd * baseZ;
+        }
+        if (state == RatState::Roaming) {
+            float s = std::sin(gaitPhase);
+            pawPos[0] += fwd * (0.05f * s) + Vec3{0.0f, std::max(0.0f, s) * 0.03f, 0.0f};
+            pawPos[3] += fwd * (0.05f * s) + Vec3{0.0f, std::max(0.0f, s) * 0.03f, 0.0f};
+            pawPos[1] -= fwd * (0.05f * s) - Vec3{0.0f, std::max(0.0f, -s) * 0.03f, 0.0f};
+            pawPos[2] -= fwd * (0.05f * s) - Vec3{0.0f, std::max(0.0f, -s) * 0.03f, 0.0f};
+            mPos[4] += left * (0.05f * std::sin(gaitPhase - 0.7f));
+        } else if (state == RatState::Fleeing) {
+            float s = std::sin(gaitPhase);
+            mPos[1].y += 0.035f * s;
+            mPos[2].y -= 0.025f * s;
+            mPos[4].y -= 0.14f; // Flattened sprint tail
+            pawPos[0] += fwd * (0.11f * s) + Vec3{0.0f, std::max(0.0f, std::cos(gaitPhase)) * 0.06f, 0.0f};
+            pawPos[1] += fwd * (0.11f * std::sin(gaitPhase + 0.35f)) + Vec3{0.0f, std::max(0.0f, std::cos(gaitPhase + 0.35f)) * 0.06f, 0.0f};
+            pawPos[2] -= fwd * (0.11f * s) - Vec3{0.0f, std::max(0.0f, -std::cos(gaitPhase)) * 0.06f, 0.0f};
+            pawPos[3] -= fwd * (0.11f * std::sin(gaitPhase + 0.35f)) - Vec3{0.0f, std::max(0.0f, -std::cos(gaitPhase + 0.35f)) * 0.06f, 0.0f};
+        } else if (state == RatState::Emerging) {
+            float t = std::clamp(stateTimer / 0.24f, 0.0f, 1.0f);
+            float scan = std::sin(t * PI * 2.5f) * (1.0f - t);
+            hLook = normalize(fwd + left * (0.55f * scan) + Vec3{0.0f, 0.15f * (1.0f - t), 0.0f});
+            mPos[0] += left * (0.045f * scan) - Vec3{0.0f, 0.03f * (1.0f - t), 0.0f};
+            mPos[2] -= fwd * (0.06f * (1.0f - t)) + Vec3{0.0f, 0.04f * (1.0f - t), 0.0f};
+            pawPos[0] += fwd * (0.06f * std::sin(t * 20.0f));
+            pawPos[2] -= fwd * (0.07f * (1.0f - t));
+        } else if (state == RatState::EnteringBurrow) {
+            float t = std::clamp(stateTimer / 0.24f, 0.0f, 1.0f);
+            hLook = normalize(fwd - Vec3{0.0f, 0.42f * std::sin(t * PI), 0.0f});
+            mPos[0].y -= 0.06f * std::sin(t * PI);
+            mPos[2].y += 0.03f * std::sin(t * PI);
+            pawPos[0] -= fwd * (0.06f * std::sin(t * 24.0f));
+            pawPos[2] -= fwd * (0.09f * std::sin(t * PI));
+            if (t > 0.72f) tuckScale = 1.0f - 0.42f * ((t - 0.72f) / 0.28f);
+        }
+    }
+
+    // Derive orthonormal world frames directly from the 5 body-chunk markers
+    Vec3 pelvisFwd = mPos[1] - mPos[2];
+    if (lengthSq(pelvisFwd) < 1e-6f) pelvisFwd = {std::sin(yaw), 0.0f, std::cos(yaw)};
+    pelvisFwd = normalize(pelvisFwd);
+
+    Vec3 chestFwd = (mPos[0] - mPos[2]);
+    if (lengthSq(chestFwd) < 1e-6f) chestFwd = pelvisFwd;
+    chestFwd = normalize(chestFwd);
+
+    Vec3 headFwd = (lengthSq(hLook) > 1e-6f) ? normalize(hLook) : chestFwd;
+
+    auto rolledUp = [](const Vec3& fwdAxis, float rAng) -> Vec3 {
+        Vec3 worldUp{0.0f, 1.0f, 0.0f};
+        Vec3 lAxis = (std::abs(fwdAxis.y) < 0.95f) ? normalize(cross(worldUp, fwdAxis)) : Vec3{1.0f, 0.0f, 0.0f};
+        Vec3 uAxis = cross(fwdAxis, lAxis);
+        return uAxis * std::cos(rAng) + lAxis * std::sin(rAng);
+    };
+
+    Vec3 chestUp  = rolledUp(chestFwd, rollAngle);
+    Vec3 pelvisUp = rolledUp(pelvisFwd, rollAngle);
+    Vec3 headUp   = rolledUp(headFwd, rollAngle * 0.65f);
+
+    // 0: Head, 1: Chest, 2: Pelvis
+    outBones[0] = buildOrientedChunkBone(RAT_REST_MARKERS[0], mPos[0], headFwd,   headUp,   tuckScale);
+    outBones[1] = buildOrientedChunkBone(RAT_REST_MARKERS[1], mPos[1], chestFwd,  chestUp,  tuckScale);
+    outBones[2] = buildOrientedChunkBone(RAT_REST_MARKERS[2], mPos[2], pelvisFwd, pelvisUp, tuckScale);
+
+    Vec3 pelvisLeft = normalize(cross(pelvisUp, pelvisFwd));
+    Vec3 chestLeft  = normalize(cross(chestUp, chestFwd));
+
+    // 3: TailBase & 4: TailCurl — computed in Pelvis's own local coordinate frame so yaw/roll NEVER twists
+    //    the sculpted spiral tail upside-down, and BFS arc-length skinning bends smoothly with zero tearing!
+    auto localPivotRot = [](const Vec3& pivot, float pitchX, float yawY) -> Mat4 {
+        return Mat4::translate(pivot)
+             * Mat4::rotateY(yawY)
+             * Mat4::rotateX(pitchX)
+             * Mat4::translate(-pivot);
+    };
+
+    const Vec3 restTailRoot{0.0f, 0.076f, -0.262f};
+    const Vec3 restTailMid {0.0f, 0.169f, -0.495f};
+    Vec3 worldTailRoot = outBones[2].transformPoint(restTailRoot);
+
+    Vec3 dTail0 = mPos[3] - worldTailRoot;
+    float back0 = std::max(0.06f, dot(dTail0, -pelvisFwd));
+    float lat0  = dot(dTail0, pelvisLeft);
+    float up0   = dot(dTail0, pelvisUp);
+    // Rest TailMid is at dy = +0.004 relative to restTailRoot -> rest elevation ~ 0.02 rad
+    float tailYaw0   = std::clamp(std::atan2(lat0, back0), -0.55f, 0.55f);
+    float tailPitch0 = std::clamp(-(std::atan2(up0, back0) - 0.02f) * 0.75f, -0.42f, 0.48f);
+
+    Vec3 dTail1 = mPos[4] - mPos[3];
+    float back1 = std::max(0.06f, dot(dTail1, -pelvisFwd));
+    float lat1  = dot(dTail1, pelvisLeft);
+    float up1   = dot(dTail1, pelvisUp);
+    // Rest TailTip rises dy = +0.28 over dz = 0.18 (~1.0 rad upward); droop/flatten lowers pitch1
+    float tailYaw1   = std::clamp(std::atan2(lat1, back1) * 0.65f, -0.48f, 0.48f);
+    float tailPitch1 = std::clamp(-(std::atan2(up1, back1) - 1.00f) * 0.55f, -0.35f, 0.52f);
+
+    outBones[3] = outBones[2] * localPivotRot(restTailRoot, tailPitch0, tailYaw0);
+    outBones[4] = outBones[3] * localPivotRot(restTailMid,  tailPitch1, tailYaw1);
+
+    // 5..6: Front-Left & Front-Right Legs (keep cross-section radial scale = 1.0 so limbs never look spindly!)
+    for (int k = 0; k < 2; ++k) {
+        Vec3 shoulderWorld = outBones[1].transformPoint(RAT_REST_LIMB_ROOT[k]);
+        Vec3 targetPawWorld = pawPos[k] + Vec3{0.0f, 0.005f, 0.0f};
+        Vec3 vRest = RAT_REST_PAW[k] - RAT_REST_LIMB_ROOT[k];
+        float lenRest = std::max(length(vRest), 1e-4f);
+        Vec3 uRest = vRest / lenRest;
+        Vec3 zRest = normalize(cross(Vec3{1.0f, 0.0f, 0.0f}, uRest));
+        Vec3 xRest = cross(uRest, zRest);
+        Mat4 rRestT = Mat4::identity();
+        rRestT.m[0] = xRest.x; rRestT.m[4] = xRest.y; rRestT.m[8]  = xRest.z;
+        rRestT.m[1] = uRest.x; rRestT.m[5] = uRest.y; rRestT.m[9]  = uRest.z;
+        rRestT.m[2] = zRest.x; rRestT.m[6] = zRest.y; rRestT.m[10] = zRest.z;
+
+        Vec3 vWorld = targetPawWorld - shoulderWorld;
+        float lenWorld = std::max(length(vWorld), 1e-4f);
+        Vec3 uWorld = vWorld / lenWorld;
+        Vec3 lHint = (std::abs(dot(uWorld, chestLeft)) < 0.94f) ? chestLeft : Vec3{0.0f, 1.0f, 0.0f};
+        Vec3 zWorld = normalize(cross(lHint, uWorld));
+        Vec3 xWorld = cross(uWorld, zWorld);
+        float sAxial = std::clamp(lenWorld / lenRest, 0.80f * tuckScale, 1.28f * tuckScale);
+        Mat4 rWorld = makeBasisMat4(xWorld * tuckScale, uWorld * sAxial, zWorld * tuckScale, shoulderWorld);
+        outBones[5 + k] = rWorld * rRestT * Mat4::translate(-RAT_REST_LIMB_ROOT[k]);
+    }
+
+    // 7..10: Articulated 2-part Hind Legs (7=HL_Thigh, 8=HL_Foot, 9=HR_Thigh, 10=HR_Foot)
+    // Thigh connects hip -> ankle; Foot attaches at ankle and stays flat on the floor (or droops slightly mid-swing)!
+    static const Vec3 REST_HIND_HIP[2]   = {{ 0.066f, 0.168f, -0.115f}, {-0.066f, 0.168f, -0.105f}};
+    static const Vec3 REST_HIND_ANKLE[2] = {{ 0.060f, 0.020f, -0.148f}, {-0.060f, 0.020f, -0.132f}};
+    for (int h = 0; h < 2; ++h) {
+        int pawIdx = 2 + h;
+        Vec3 hipWorld = outBones[2].transformPoint(REST_HIND_HIP[h]);
+        Vec3 pWorld = pawPos[pawIdx];
+        // Ankle sits slightly behind & above the toes along pelvisFwd
+        Vec3 ankleWorld = pWorld - pelvisFwd * 0.052f + Vec3{0.0f, 0.018f, 0.0f};
+
+        outBones[7 + h * 2] = buildSegmentChainBone(REST_HIND_HIP[h], REST_HIND_ANKLE[h],
+                                                    hipWorld, ankleWorld,
+                                                    pelvisLeft, 0.78f * tuckScale, 1.22f * tuckScale);
+
+        // Keep hind foot flat on the ground when planted; pitch toes down slightly when lifted in swing arc
+        float airLift = std::clamp((pWorld.y - pos.y) / 0.06f, 0.0f, 1.0f);
+        Vec3 footFwd = normalize(pelvisFwd - pelvisUp * (0.32f * airLift));
+        outBones[8 + h * 2] = buildOrientedChunkBone(REST_HIND_ANKLE[h], ankleWorld,
+                                                     footFwd, pelvisUp, tuckScale);
+    }
 }
 
 AABB HingeDoor::worldBounds() const {
@@ -156,6 +531,7 @@ void GameWorld::startNewRun(uint64_t seed) {
     hoveredMossIdx = -1;
     hoveredCreatureIdx = -1;
     grabbedDoorIdx = -1;
+    playerAnim = PlayerAnimState{};
     playerStepDist = 0.0f;
     playerWasGrounded = true;
     prevPlayerVelY = 0.0f;
@@ -176,6 +552,7 @@ void GameWorld::generateLevel(uint64_t seed) {
     player.velocity = {0.0f, 0.0f, 0.0f};
     player.yaw = -PI * 0.5f; // Face West toward the table with Flashlight, Batteries & Lockpicks
     player.pitch = 0.0f;
+    player.grounded = true;
     player.crouched = false;
     player.currentHeight = cfg::PLAYER_HEIGHT;
     player.currentEyeY = cfg::PLAYER_EYE_Y;
@@ -262,6 +639,8 @@ void GameWorld::generateLevel(uint64_t seed) {
 
     syncLockersFromMap();
     spawnRobotsInLoadedRegions();
+    playerAnim = PlayerAnimState{};
+    updatePlayerAnimation(0.0f, player.position, false);
 }
 
 void GameWorld::syncLockersFromMap() {
@@ -917,6 +1296,7 @@ void GameWorld::fireWeapon(AudioEngine& audio) {
         float wallDist = raycastWorld(origin, dir, 80.0f);
 
         Enemy* hitEnemy = nullptr;
+        WorldCreature* hitRat = nullptr;
         float bestT = wallDist;
 
         for (auto& e : enemies) {
@@ -936,13 +1316,23 @@ void GameWorld::fireWeapon(AudioEngine& audio) {
             }
         }
 
+        for (auto& cr : creatures) {
+            if (cr.harvested || cr.state == RatState::InsideBurrow) continue;
+            float tHit = 0.0f;
+            if (rayIntersectAABB(origin, dir, cr.worldBounds(), bestT, tHit)) {
+                bestT = tHit;
+                hitEnemy = nullptr;
+                hitRat = &cr;
+            }
+        }
+
         Vec3 hitPos = origin + dir * bestT;
         for (int s = 0; s < 3; ++s) {
             particles.push_back({
                 hitPos,
                 {(rng.nextFloat() - 0.5f) * 4.0f, rng.nextFloat() * 3.0f, (rng.nextFloat() - 0.5f) * 4.0f},
                 0.22f,
-                hitEnemy ? Vec3{1.0f, 0.25f, 0.2f} : Vec3{1.0f, 0.85f, 0.3f}
+                (hitEnemy || hitRat) ? Vec3{1.0f, 0.25f, 0.2f} : Vec3{1.0f, 0.85f, 0.3f}
             });
         }
 
@@ -954,6 +1344,51 @@ void GameWorld::fireWeapon(AudioEngine& audio) {
             if (hitEnemy->hp <= 0.0f) {
                 hitEnemy->alive = false;
                 kills++;
+            }
+        } else if (hitRat) {
+            if (hitRat->state == RatState::Dead && hitRat->ragdoll.active) {
+                // Shooting a dead rat ragdoll knocks it around physically
+                hitRat->ragdoll.settled = false;
+                hitRat->ragdoll.settleTimer = 0.0f;
+                for (auto& n : hitRat->ragdoll.nodes) {
+                    n.vel += dir * 3.2f + Vec3{0.0f, 1.4f, 0.0f};
+                }
+                hitRat->ragdoll.rollVel += 4.5f;
+            } else if (hitRat->state != RatState::Dead) {
+                hitRat->hp -= damage;
+                audio.play3D(SoundId::RatSqueal, hitRat->pos, 0.85f, 0.6f, 0.5f);
+                if (hitRat->hp <= 0.0f) {
+                    hitRat->hp = 0.0f;
+                    if (!hitRat->markersInitialized) hitRat->initMarkersFromPose();
+                    hitRat->state = RatState::Dead;
+                    hitRat->ragdoll.active = true;
+                    hitRat->ragdoll.settled = false;
+                    hitRat->ragdoll.settleTimer = 0.0f;
+                    Vec3 fwd{std::sin(hitRat->yaw), 0.0f, std::cos(hitRat->yaw)};
+                    static constexpr float IMP_WEIGHT[RAT_MARKER_COUNT] = {1.15f, 1.05f, 0.85f, 0.65f, 0.50f};
+                    for (int mi = 0; mi < RAT_MARKER_COUNT; ++mi) {
+                        hitRat->ragdoll.nodes[mi].pos = hitRat->markers[mi].pos;
+                        hitRat->ragdoll.nodes[mi].radius = RAT_MARKER_RADII[mi];
+                        hitRat->ragdoll.nodes[mi].vel = hitRat->markers[mi].vel + dir * (4.6f * IMP_WEIGHT[mi]) + Vec3{0.0f, 2.2f * IMP_WEIGHT[mi], 0.0f};
+                    }
+                    hitRat->ragdoll.rollAngle = hitRat->bodyRoll;
+                    hitRat->ragdoll.rollVel = (dir.x * fwd.z - dir.z * fwd.x >= 0.0f) ? 7.5f : -7.5f;
+                    if (hitRat->hasHomePos) {
+                        burrowRespawns.push_back({hitRat->burrowIdx, settings.ratRespawnTime,
+                                                  hitRat->homeBurrowPos, true, hitRat->regX, hitRat->regZ});
+                    } else if (hitRat->burrowIdx >= 0 && hitRat->burrowIdx < static_cast<int>(map.ratBurrows.size())) {
+                        const auto& br = map.ratBurrows[hitRat->burrowIdx];
+                        burrowRespawns.push_back({hitRat->burrowIdx, settings.ratRespawnTime,
+                                                  br.pos, true, br.regX, br.regZ});
+                    } else if (hitRat->burrowIdx >= 0) {
+                        burrowRespawns.push_back({hitRat->burrowIdx, settings.ratRespawnTime});
+                    }
+                    hudNoticeText = "KILLED HORNED RAT";
+                    hudNoticeTimer = 1.6f;
+                } else {
+                    hitRat->state = RatState::Fleeing;
+                    hitRat->stateTimer = 0.0f;
+                }
             }
         }
     }
@@ -1081,6 +1516,7 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
             }
         }
     }
+    bool playerLandedHard = (!playerWasGrounded && player.grounded && prevPlayerVelY < -1.8f && !modInput.noclip);
     playerWasGrounded = player.grounded;
 
     // Update Hunger, Thirst, Energy (Stamina) & Flashlight Battery from GameSettings
@@ -1187,8 +1623,24 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
     // Update lockpick minigame physics in real time
     if (lockpick.active) {
         lockpick.update(dt, audio);
+        if (lockpick.targetDoorIdx >= 0 && lockpick.targetDoorIdx < static_cast<int>(doors.size())) {
+            auto& d = doors[lockpick.targetDoorIdx];
+            if (d.locked && d.lockBreakSeed != lockpick.breakRngState) {
+                d.lockBreakSeed = lockpick.breakRngState;
+                if (d.linkedDoorIdx >= 0 && d.linkedDoorIdx < static_cast<int>(doors.size())) {
+                    doors[d.linkedDoorIdx].lockBreakSeed = d.lockBreakSeed;
+                }
+            }
+        }
         if (lockpick.pickSnappedJustNow) {
             lockpick.pickSnappedJustNow = false;
+            if (lockpick.targetDoorIdx >= 0 && lockpick.targetDoorIdx < static_cast<int>(doors.size())) {
+                auto& d = doors[lockpick.targetDoorIdx];
+                d.lockBreakSeed = lockpick.breakRngState;
+                if (d.linkedDoorIdx >= 0 && d.linkedDoorIdx < static_cast<int>(doors.size())) {
+                    doors[d.linkedDoorIdx].lockBreakSeed = d.lockBreakSeed;
+                }
+            }
             if (hasHeldItem && heldItemType == ItemType::Lockpick) {
                 hasHeldItem = false;
             } else {
@@ -2305,30 +2757,723 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
         }
     }
 
-    // Horned Rat AI: active within 100m of player; sleeps beyond 100m!
-    // Visual raycasts are throttled + distanceSq-gated; tile walkability caches (ix, iz) per rat.
+    // =========================================================================
+    // HORNED RAT ECOLOGY: RAIN WORLD MARKER KINEMATICS, 4-PAW IK STEPPING,
+    // FURNITURE & FLOOR-ITEM OBSTACLE SENSING, UNIFIED RAGDOLL & VOCALIZATIONS
+    // =========================================================================
     constexpr float RAT_AI_SLEEP_DIST_SQ = 100.0f * 100.0f;
     constexpr float RAT_SIGHT_DIST = 12.0f;
     constexpr float RAT_SIGHT_DIST_SQ = RAT_SIGHT_DIST * RAT_SIGHT_DIST;
+    constexpr float RAT_AUDIO_DIST_SQ = 38.0f * 38.0f;
 
-    auto checkRatWalkCached = [&](WorldCreature& rat, float x, float z) -> bool {
+    auto initRatRagdoll = [&](WorldCreature& cr, const Vec3& impulseDir, float impulseSpeed) {
+        if (!cr.markersInitialized) cr.initMarkersFromPose();
+        cr.state = RatState::Dead;
+        cr.ragdoll.active = true;
+        cr.ragdoll.settled = false;
+        cr.ragdoll.settleTimer = 0.0f;
+        Vec3 fwd{std::sin(cr.yaw), 0.0f, std::cos(cr.yaw)};
+        Vec3 baseImp = impulseDir * impulseSpeed;
+        static constexpr float IMP_WEIGHT[RAT_MARKER_COUNT] = {1.15f, 1.05f, 0.85f, 0.65f, 0.50f};
+        for (int mi = 0; mi < RAT_MARKER_COUNT; ++mi) {
+            cr.ragdoll.nodes[mi].pos = cr.markers[mi].pos;
+            cr.ragdoll.nodes[mi].radius = RAT_MARKER_RADII[mi];
+            cr.ragdoll.nodes[mi].vel = cr.markers[mi].vel + baseImp * IMP_WEIGHT[mi]
+                                     + Vec3{0.0f, (1.2f + 0.8f * IMP_WEIGHT[mi]) * (impulseSpeed > 0.05f ? 1.0f : 0.2f), 0.0f};
+        }
+        cr.ragdoll.rollAngle = cr.bodyRoll;
+        float sideSign = (impulseDir.x * fwd.z - impulseDir.z * fwd.x >= 0.0f) ? 1.0f : -1.0f;
+        cr.ragdoll.rollVel = sideSign * (5.5f + impulseSpeed * 0.7f);
+    };
+
+    auto pushOutAABB3D = [&](Vec3& p, Vec3& v, float r, const AABB& box,
+                             float restitution, float friction, bool& outOnGround) -> bool {
+        Vec3 closest{
+            std::clamp(p.x, box.min.x, box.max.x),
+            std::clamp(p.y, box.min.y, box.max.y),
+            std::clamp(p.z, box.min.z, box.max.z)
+        };
+        Vec3 diff = p - closest;
+        float d2 = lengthSq(diff);
+        if (d2 >= r * r) return false;
+        if (d2 > 1e-8f) {
+            float d = std::sqrt(d2);
+            Vec3 n = diff / d;
+            p += n * (r - d);
+            float vn = dot(v, n);
+            if (vn < 0.0f) {
+                v -= n * ((1.0f + restitution) * vn);
+                Vec3 vt = v - n * dot(v, n);
+                v -= vt * (1.0f - friction);
+            }
+            if (n.y > 0.55f) outOnGround = true;
+        } else {
+            float topPen = (box.max.y + r) - p.y;
+            if (topPen > 0.0f && topPen < 0.35f) {
+                p.y = box.max.y + r;
+                if (v.y < 0.0f) v.y = -v.y * restitution;
+                v.x *= friction;
+                v.z *= friction;
+                outOnGround = true;
+            } else {
+                float dxMin = std::abs(p.x - box.min.x), dxMax = std::abs(box.max.x - p.x);
+                float dzMin = std::abs(p.z - box.min.z), dzMax = std::abs(box.max.z - p.z);
+                float m = std::min({dxMin, dxMax, dzMin, dzMax});
+                if (m == dxMin)      { p.x = box.min.x - r; v.x = std::min(0.0f, v.x); }
+                else if (m == dxMax) { p.x = box.max.x + r; v.x = std::max(0.0f, v.x); }
+                else if (m == dzMin) { p.z = box.min.z - r; v.z = std::min(0.0f, v.z); }
+                else                 { p.z = box.max.z + r; v.z = std::max(0.0f, v.z); }
+            }
+        }
+        return true;
+    };
+
+    auto resolveNodeWorldCollisions = [&](Vec3& p, Vec3& v, float r, float restitution,
+                                          float friction, bool& outOnGround, float& outDoorHitSpeed,
+                                          bool collideFloorItems) {
+        int minX = static_cast<int>(std::floor(p.x - r));
+        int maxX = static_cast<int>(std::floor(p.x + r));
+        int minY = static_cast<int>(std::floor(p.y - r));
+        int maxY = static_cast<int>(std::floor(p.y + r));
+        int minZ = static_cast<int>(std::floor(p.z - r));
+        int maxZ = static_cast<int>(std::floor(p.z + r));
+        for (int ix = minX; ix <= maxX; ++ix) {
+            for (int iy = minY; iy <= maxY; ++iy) {
+                for (int iz = minZ; iz <= maxZ; ++iz) {
+                    Cell c = map.world.getCell(ix, iy, iz);
+                    if (!c.isSolid()) continue;
+                    AABB cellBox{
+                        {static_cast<float>(ix), static_cast<float>(iy), static_cast<float>(iz)},
+                        {static_cast<float>(ix + 1), static_cast<float>(iy) + c.topHeight(), static_cast<float>(iz + 1)}
+                    };
+                    pushOutAABB3D(p, v, r, cellBox, restitution, friction, outOnGround);
+                }
+            }
+        }
+        for (const auto& prop : map.world.props()) {
+            if (!prop.collidable) continue;
+            if (p.x + r < prop.box.min.x || p.x - r > prop.box.max.x ||
+                p.z + r < prop.box.min.z || p.z - r > prop.box.max.z ||
+                p.y + r < prop.box.min.y || p.y - r > prop.box.max.y) continue;
+            pushOutAABB3D(p, v, r, prop.box, restitution, friction, outOnGround);
+        }
+        for (const auto& d : doors) {
+            if (d.isHatch) continue;
+            if (std::abs(d.hingePos.x - p.x) > 2.2f || std::abs(d.hingePos.z - p.z) > 2.2f) continue;
+            AABB db = d.worldBounds();
+            if (p.x + r < db.min.x || p.x - r > db.max.x ||
+                p.z + r < db.min.z || p.z - r > db.max.z ||
+                p.y + r < db.min.y || p.y - r > db.max.y) continue;
+            if (pushOutAABB3D(p, v, r, db, restitution, friction, outOnGround)) {
+                float dVel = std::abs(d.angularVel);
+                if (dVel > 0.25f) {
+                    float yawNow = d.currentYaw();
+                    Vec3 doorNormal{-std::sin(yawNow) * d.openSign, 0.0f, std::cos(yawNow) * d.openSign};
+                    if (d.angularVel < 0.0f) doorNormal = -doorNormal;
+                    v += doorNormal * (dVel * 1.4f);
+                    outDoorHitSpeed = std::max(outDoorHitSpeed, dVel);
+                }
+            }
+        }
+        if (collideFloorItems) {
+            for (const auto& wi : worldItems) {
+                if (wi.pickedUp) continue;
+                if (std::abs(wi.pos.x - p.x) > 1.4f || std::abs(wi.pos.z - p.z) > 1.4f) continue;
+                AABB ib = wi.worldBounds();
+                if (p.x + r < ib.min.x || p.x - r > ib.max.x ||
+                    p.z + r < ib.min.z || p.z - r > ib.max.z ||
+                    p.y + r < ib.min.y || p.y - r > ib.max.y) continue;
+                pushOutAABB3D(p, v, r, ib, restitution, friction, outOnGround);
+            }
+            if (backpackMode == BackpackMode::OnGround) {
+                AABB bpb{{backpackGroundPos.x - 0.22f, backpackGroundPos.y, backpackGroundPos.z - 0.16f},
+                         {backpackGroundPos.x + 0.22f, backpackGroundPos.y + 0.55f, backpackGroundPos.z + 0.16f}};
+                pushOutAABB3D(p, v, r, bpb, restitution, friction, outOnGround);
+            }
+        }
+    };
+
+    auto gatherLocalRatObstacles = [&](const Vec3& center, float floorY, float range,
+                                       std::vector<AABB>& outObs) {
+        outObs.clear();
+        AABB query{{center.x - range, floorY + 0.02f, center.z - range},
+                   {center.x + range, floorY + 0.42f, center.z + range}};
+        for (const auto& prop : map.world.props()) {
+            if (!prop.collidable) continue;
+            if (query.intersects(prop.box)) outObs.push_back(prop.box);
+        }
+        for (const auto& d : doors) {
+            if (d.isHatch) continue;
+            if (std::abs(d.hingePos.x - center.x) > range + 1.5f ||
+                std::abs(d.hingePos.z - center.z) > range + 1.5f) continue;
+            AABB db = d.worldBounds();
+            if (query.intersects(db)) outObs.push_back(db);
+        }
+        for (const auto& wi : worldItems) {
+            if (wi.pickedUp) continue;
+            if (std::abs(wi.pos.x - center.x) > range + 1.0f ||
+                std::abs(wi.pos.z - center.z) > range + 1.0f) continue;
+            AABB ib = wi.worldBounds();
+            if (query.intersects(ib)) outObs.push_back(ib);
+        }
+        if (backpackMode == BackpackMode::OnGround) {
+            AABB bpb{{backpackGroundPos.x - 0.22f, backpackGroundPos.y, backpackGroundPos.z - 0.16f},
+                     {backpackGroundPos.x + 0.22f, backpackGroundPos.y + 0.55f, backpackGroundPos.z + 0.16f}};
+            if (query.intersects(bpb)) outObs.push_back(bpb);
+        }
+    };
+
+    auto isRatVoxelWalkable = [&](float x, float z, float floorY) -> bool {
         int ix = static_cast<int>(std::floor(x));
         int iz = static_cast<int>(std::floor(z));
-        if (ix == rat.lastWalkCellX && iz == rat.lastWalkCellZ) {
-            return rat.lastWalkOk;
-        }
-        int iy = static_cast<int>(std::floor(rat.floorY + 0.1f));
-        bool ok = (map.world.getBlock(ix, iy, iz) == BlockType::Air &&
-                   map.world.getCell(ix, iy - 1, iz).isSolid());
-        rat.lastWalkCellX = ix;
-        rat.lastWalkCellZ = iz;
-        rat.lastWalkOk = ok;
-        return ok;
+        int iy = static_cast<int>(std::floor(floorY + 0.1f));
+        return map.world.getBlock(ix, iy, iz) == BlockType::Air &&
+               map.world.getCell(ix, iy - 1, iz).isSolid();
     };
+
+    auto isRatSpotClear = [&](float x, float z, float floorY, float rad,
+                              const std::vector<AABB>& obs, const Vec3* ignoreNearBurrow = nullptr) -> bool {
+        if (!isRatVoxelWalkable(x, z, floorY) ||
+            !isRatVoxelWalkable(x - rad, z - rad, floorY) ||
+            !isRatVoxelWalkable(x + rad, z - rad, floorY) ||
+            !isRatVoxelWalkable(x - rad, z + rad, floorY) ||
+            !isRatVoxelWalkable(x + rad, z + rad, floorY)) {
+            if (!ignoreNearBurrow || lengthSq({x - ignoreNearBurrow->x, 0.0f, z - ignoreNearBurrow->z}) > 0.42f * 0.42f) {
+                return false;
+            }
+        }
+        AABB body{{x - rad, floorY + 0.03f, z - rad}, {x + rad, floorY + 0.38f, z + rad}};
+        for (const auto& ob : obs) {
+            if (body.intersects(ob)) return false;
+        }
+        return true;
+    };
+
+    auto steerRatWhiskers = [&](WorldCreature& cr, const Vec3& wantDir, float lookAhead,
+                                const std::vector<AABB>& obs, const Vec3* goalBurrow) -> Vec3 {
+        float baseAng = std::atan2(wantDir.x, wantDir.z);
+        auto rayClearDist = [&](float ang) -> float {
+            float dx = std::sin(ang), dz = std::cos(ang);
+            const float probes[3] = {0.26f, 0.54f, lookAhead};
+            float reached = 0.0f;
+            for (float pd : probes) {
+                if (!isRatSpotClear(cr.pos.x + dx * pd, cr.pos.z + dz * pd, cr.floorY, 0.17f, obs, goalBurrow)) {
+                    return reached;
+                }
+                reached = pd;
+            }
+            return lookAhead;
+        };
+
+        if (rayClearDist(baseAng) >= lookAhead - 0.01f) {
+            return wantDir;
+        }
+
+        const float s = (cr.avoidSideSign >= 0.0f) ? 1.0f : -1.0f;
+        const float offsets[10] = {
+             0.38f * s, -0.38f * s,
+             0.78f * s, -0.78f * s,
+             1.22f * s, -1.22f * s,
+             1.68f * s, -1.68f * s,
+             2.35f * s, -2.35f * s
+        };
+
+        float bestScore = -1e9f;
+        float bestAng = baseAng + PI;
+        float bestSide = s;
+        for (float off : offsets) {
+            float candAng = baseAng + off;
+            float clr = rayClearDist(candAng);
+            if (clr <= 0.01f) continue;
+            float align = std::cos(off);
+            float sideBonus = (off * s > 0.0f) ? 0.12f : 0.0f;
+            float score = (clr / lookAhead) * 2.2f + align * 0.65f + sideBonus;
+            if (score > bestScore) {
+                bestScore = score;
+                bestAng = candAng;
+                bestSide = (off >= 0.0f) ? 1.0f : -1.0f;
+            }
+        }
+        cr.avoidSideSign = bestSide;
+        return {std::sin(bestAng), 0.0f, std::cos(bestAng)};
+    };
+
+    auto findRatSubcellStep = [&](const Vec3& fromPos, const Vec3& toPos, float floorY,
+                                  const std::vector<AABB>& obs) -> Vec3 {
+        constexpr float CELL = 0.5f;
+        constexpr int R = 16;
+        constexpr int W = R * 2 + 1; // 33
+        constexpr int N = W * W;     // 1089
+
+        int sx = static_cast<int>(std::floor(fromPos.x / CELL));
+        int sz = static_cast<int>(std::floor(fromPos.z / CELL));
+        int gx = std::clamp(static_cast<int>(std::floor(toPos.x / CELL)), sx - R, sx + R);
+        int gz = std::clamp(static_cast<int>(std::floor(toPos.z / CELL)), sz - R, sz + R);
+        if (sx == gx && sz == gz) return toPos;
+
+        std::array<int8_t, N> clearCache{};
+        clearCache.fill(-1);
+        auto subClear = [&](int cx, int cz) -> bool {
+            int lx = cx - sx + R;
+            int lz = cz - sz + R;
+            if (lx < 0 || lx >= W || lz < 0 || lz >= W) return false;
+            int idx = lz * W + lx;
+            if (clearCache[idx] >= 0) return clearCache[idx] == 1;
+            float wx = (cx + 0.5f) * CELL;
+            float wz = (cz + 0.5f) * CELL;
+            bool ok = isRatSpotClear(wx, wz, floorY, 0.16f, obs, &toPos);
+            clearCache[idx] = ok ? 1 : 0;
+            return ok;
+        };
+
+        std::array<float, N> gScore{};
+        gScore.fill(1e30f);
+        std::array<int16_t, N> parent{};
+        parent.fill(-1);
+        struct ANode {
+            float f;
+            int16_t idx;
+            bool operator>(const ANode& o) const { return f > o.f; }
+        };
+        std::priority_queue<ANode, std::vector<ANode>, std::greater<ANode>> pq;
+
+        int startIdx = R * W + R;
+        int goalIdx = (gz - sz + R) * W + (gx - sx + R);
+        gScore[startIdx] = 0.0f;
+        parent[startIdx] = static_cast<int16_t>(startIdx);
+        pq.push({static_cast<float>(std::hypot(gx - sx, gz - sz)), static_cast<int16_t>(startIdx)});
+
+        static constexpr int DX[8] = {1, -1, 0, 0,  1,  1, -1, -1};
+        static constexpr int DZ[8] = {0, 0, 1, -1,  1, -1,  1, -1};
+        static constexpr float COST[8] = {1.0f, 1.0f, 1.0f, 1.0f, 1.4142f, 1.4142f, 1.4142f, 1.4142f};
+
+        bool found = false;
+        int explored = 0;
+        while (!pq.empty() && explored < 650) {
+            auto [curF, curIdx] = pq.top();
+            pq.pop();
+            (void)curF;
+            if (curIdx == goalIdx) { found = true; break; }
+            int cx = (curIdx % W) - R + sx;
+            int cz = (curIdx / W) - R + sz;
+            explored++;
+
+            for (int d = 0; d < 8; ++d) {
+                int nx = cx + DX[d];
+                int nz = cz + DZ[d];
+                int nlx = nx - sx + R;
+                int nlz = nz - sz + R;
+                if (nlx < 0 || nlx >= W || nlz < 0 || nlz >= W) continue;
+                int nIdx = nlz * W + nlx;
+                bool isGoal = (nIdx == goalIdx);
+                if (!isGoal && !subClear(nx, nz)) continue;
+                if (d >= 4 && (!subClear(cx + DX[d], cz) || !subClear(cx, cz + DZ[d]))) continue;
+
+                float ng = gScore[curIdx] + COST[d];
+                if (ng < gScore[nIdx]) {
+                    gScore[nIdx] = ng;
+                    parent[nIdx] = curIdx;
+                    pq.push({ng + static_cast<float>(std::hypot(gx - nx, gz - nz)), static_cast<int16_t>(nIdx)});
+                }
+            }
+        }
+        if (!found) return toPos;
+        int cur = goalIdx;
+        int prev = goalIdx;
+        while (parent[cur] >= 0 && parent[cur] != startIdx) {
+            prev = cur;
+            cur = parent[cur];
+        }
+        int pick = (parent[prev] == cur && prev != goalIdx) ? prev : cur;
+        float wx = ((pick % W) - R + sx + 0.5f) * CELL;
+        float wz = ((pick / W) - R + sz + 0.5f) * CELL;
+        return {wx, floorY, wz};
+    };
+
+    auto resolveLiveRatCollisions = [&](WorldCreature& cr, float prevY, float& outDoorHit) {
+        constexpr float R = 0.17f;
+        Vec3 p{cr.pos.x, cr.pos.y + R, cr.pos.z};
+        Vec3 dummyV{};
+        bool onGround = false;
+        resolveNodeWorldCollisions(p, dummyV, R, 0.0f, 1.0f, onGround, outDoorHit, true);
+        cr.pos.x = p.x;
+        cr.pos.z = p.z;
+        int ix = static_cast<int>(std::floor(cr.pos.x));
+        int iz = static_cast<int>(std::floor(cr.pos.z));
+        int iy = static_cast<int>(std::floor(cr.floorY + 0.1f));
+        Cell below = map.world.getCell(ix, iy - 1, iz);
+        if (below.isSolid()) {
+            float targetY = static_cast<float>(iy - 1) + below.topHeight();
+            cr.pos.y = prevY + (targetY - prevY) * std::min(1.0f, dt * 14.0f);
+        }
+    };
+
+    auto updateRatMarkersAndPaws = [&](WorldCreature& cr, const Vec3& prevPos, const std::vector<AABB>& localObs) {
+        if (!cr.markersInitialized) {
+            cr.initMarkersFromPose();
+        }
+
+        cr.vel = (cr.pos - prevPos) / std::max(dt, 1e-4f);
+        float speedXZ = std::hypot(cr.vel.x, cr.vel.z);
+        Vec3 fwd{std::sin(cr.yaw), 0.0f, std::cos(cr.yaw)};
+        Vec3 left{std::cos(cr.yaw), 0.0f, -std::sin(cr.yaw)};
+
+        if (cr.state == RatState::Emerging || cr.state == RatState::EnteringBurrow) {
+            bool emerging = (cr.state == RatState::Emerging);
+            float t = std::clamp(cr.stateTimer / 0.24f, 0.0f, 1.0f);
+            int bIdx = (cr.targetBurrowIdx >= 0) ? cr.targetBurrowIdx : cr.burrowIdx;
+            Vec3 bPos = cr.pos;
+            Vec3 bOut = emerging ? fwd : (-fwd);
+            if (bIdx >= 0 && bIdx < static_cast<int>(map.ratBurrows.size())) {
+                const auto& br = map.ratBurrows[bIdx];
+                bPos = {br.pos.x, br.floorY, br.pos.z};
+                bOut = {static_cast<float>(br.normalX), 0.0f, static_cast<float>(br.normalZ)};
+            }
+            Vec3 bLeft{bOut.z, 0.0f, -bOut.x};
+
+            if (emerging) {
+                float scan = std::sin(t * PI * 2.4f) * (1.0f - t);
+                auto segD = [&](float lag) {
+                    float st = std::clamp((t - lag) / (1.0f - lag * 0.6f), 0.0f, 1.0f);
+                    float sSmooth = st * st * (3.0f - 2.0f * st);
+                    return -0.34f + 0.86f * sSmooth;
+                };
+                float dChest  = segD(0.08f) + 0.07f;
+                float dHead   = segD(0.00f) + 0.18f;
+                float dPelvis = segD(0.22f) - 0.11f;
+                float dTailM  = segD(0.36f) - 0.34f;
+                float dTailT  = segD(0.48f) - 0.52f;
+
+                float lowSqueeze = (1.0f - t) * 0.045f;
+                cr.markers[0].pos = bPos + bOut * dHead   + bLeft * (0.055f * scan) + Vec3{0.0f, 0.22f - lowSqueeze * 0.6f, 0.0f};
+                cr.markers[1].pos = bPos + bOut * dChest  + bLeft * (0.020f * scan) + Vec3{0.0f, 0.17f - lowSqueeze, 0.0f};
+                cr.markers[2].pos = bPos + bOut * dPelvis + Vec3{0.0f, 0.17f - lowSqueeze, 0.0f};
+                cr.markers[3].pos = bPos + bOut * dTailM  + Vec3{0.0f, 0.08f, 0.0f};
+                cr.markers[4].pos = bPos + bOut * dTailT  + Vec3{0.0f, 0.16f + 0.20f * t, 0.0f};
+                cr.headLookDir = normalize(bOut + bLeft * (0.55f * scan) + Vec3{0.0f, 0.10f * (1.0f - t), 0.0f});
+
+                for (int k = 0; k < 4; ++k) {
+                    float side = (k % 2 == 0) ? 0.052f : -0.052f;
+                    float phase = t * 18.0f + k * 1.57f;
+                    float lift = std::max(0.0f, std::sin(phase)) * 0.032f;
+                    float pd = (k < 2) ? (dChest + 0.05f + 0.04f * std::cos(phase))
+                                       : (dPelvis + 0.02f + 0.04f * std::cos(phase));
+                    cr.paws[k].worldPos = bPos + bOut * pd + bLeft * side + Vec3{0.0f, lift, 0.0f};
+                    cr.paws[k].stepping = false;
+                }
+            } else {
+                Vec3 bIn = -bOut;
+                auto diveD = [&](float lag, float startOut) {
+                    float st = std::clamp((t - lag) / (1.0f - lag * 0.5f), 0.0f, 1.0f);
+                    return startOut - 0.90f * st;
+                };
+                float dHead   = diveD(0.00f, 0.28f);
+                float dChest  = diveD(0.08f, 0.39f);
+                float dPelvis = diveD(0.20f, 0.57f);
+                float dTailM  = diveD(0.32f, 0.80f);
+                float dTailT  = diveD(0.42f, 0.98f);
+                float arch = std::sin(t * PI);
+
+                cr.markers[0].pos = bPos + bOut * dHead   + Vec3{0.0f, 0.16f - 0.05f * arch, 0.0f};
+                cr.markers[1].pos = bPos + bOut * dChest  + Vec3{0.0f, 0.15f - 0.03f * arch, 0.0f};
+                cr.markers[2].pos = bPos + bOut * dPelvis + Vec3{0.0f, 0.18f + 0.03f * arch, 0.0f};
+                cr.markers[3].pos = bPos + bOut * dTailM  + bLeft * (0.04f * std::sin(t * 22.0f)) + Vec3{0.0f, 0.10f, 0.0f};
+                cr.markers[4].pos = bPos + bOut * dTailT  + bLeft * (0.07f * std::sin(t * 22.0f - 0.8f)) + Vec3{0.0f, 0.20f * (1.0f - t) + 0.08f, 0.0f};
+                cr.headLookDir = normalize(bIn - Vec3{0.0f, 0.35f * arch, 0.0f});
+
+                for (int k = 0; k < 4; ++k) {
+                    float side = (k % 2 == 0) ? 0.052f : -0.052f;
+                    float phase = t * 24.0f + k * 1.57f;
+                    float lift = std::max(0.0f, std::sin(phase)) * 0.038f;
+                    float pd = (k < 2) ? (dChest - 0.05f - 0.04f * std::cos(phase))
+                                       : (dPelvis - 0.02f - 0.05f * std::cos(phase));
+                    cr.paws[k].worldPos = bPos + bOut * pd + bLeft * side + Vec3{0.0f, lift, 0.0f};
+                    cr.paws[k].stepping = false;
+                }
+            }
+            return;
+        }
+
+        bool fleeing = (cr.state == RatState::Fleeing);
+
+        float targetChestOff  = fleeing ? 0.010f : 0.0f;
+        float targetPelvisOff = fleeing ? 0.008f : 0.0f;
+        cr.chestVelY  += (-220.0f * (cr.chestOffsetY  - targetChestOff)  - 18.0f * cr.chestVelY)  * dt;
+        cr.pelvisVelY += (-220.0f * (cr.pelvisOffsetY - targetPelvisOff) - 18.0f * cr.pelvisVelY) * dt;
+        cr.chestOffsetY  = std::clamp(cr.chestOffsetY  + cr.chestVelY  * dt, -0.055f, 0.065f);
+        cr.pelvisOffsetY = std::clamp(cr.pelvisOffsetY + cr.pelvisVelY * dt, -0.055f, 0.065f);
+
+        float wantRoll = std::clamp(cr.turnRate * (fleeing ? 0.045f : 0.025f), -0.26f, 0.26f);
+        cr.bodyRoll += (wantRoll - cr.bodyRoll) * std::min(1.0f, dt * 12.0f);
+
+        Vec3 prevChest  = cr.markers[1].pos;
+        Vec3 prevPelvis = cr.markers[2].pos;
+        Vec3 prevHead   = cr.markers[0].pos;
+
+        cr.markers[1].pos = {
+            cr.pos.x + fwd.x * 0.070f,
+            cr.pos.y + 0.170f + cr.chestOffsetY,
+            cr.pos.z + fwd.z * 0.070f
+        };
+
+        Vec3 chestToPelvis{cr.markers[2].pos.x - cr.markers[1].pos.x, 0.0f, cr.markers[2].pos.z - cr.markers[1].pos.z};
+        chestToPelvis -= fwd * (0.35f * dt);
+        float cpLen = length(chestToPelvis);
+        Vec3 cpDir = (cpLen > 1e-4f) ? (chestToPelvis / cpLen) : (-fwd);
+        float frontFootFwd = 0.5f * dot((cr.paws[0].worldPos + cr.paws[1].worldPos) * 0.5f - cr.markers[1].pos, fwd);
+        float hindFootFwd  = 0.5f * dot((cr.paws[2].worldPos + cr.paws[3].worldPos) * 0.5f - cr.markers[2].pos, fwd);
+        float spineSpan = std::clamp(0.180f + (frontFootFwd - hindFootFwd) * 0.22f, 0.145f, 0.215f);
+
+        cr.markers[2].pos = {
+            cr.markers[1].pos.x + cpDir.x * spineSpan,
+            cr.pos.y + 0.170f + cr.pelvisOffsetY,
+            cr.markers[1].pos.z + cpDir.z * spineSpan
+        };
+
+        Vec3 desiredLook = fwd;
+        Vec3 headTarget = cr.markers[1].pos + fwd * 0.110f + Vec3{0.0f, 0.060f, 0.0f};
+        if (!fleeing && cr.wanderPauseTimer > 0.0f) {
+            float sniffYaw = 0.42f * std::sin(cr.animTime * 4.2f);
+            float sniffBob = -0.035f + 0.025f * std::sin(cr.animTime * 11.5f);
+            Vec3 sniffDir = normalize(fwd * std::cos(sniffYaw) + left * std::sin(sniffYaw));
+            headTarget = cr.markers[1].pos + sniffDir * 0.115f + Vec3{0.0f, 0.055f + sniffBob, 0.0f};
+            desiredLook = normalize(sniffDir + Vec3{0.0f, sniffBob * 2.2f, 0.0f});
+        } else if (!fleeing) {
+            float probe = 0.14f * std::sin(cr.animTime * 3.1f);
+            desiredLook = normalize(fwd + left * probe);
+            headTarget = cr.markers[1].pos + desiredLook * 0.110f + Vec3{0.0f, 0.058f, 0.0f};
+        } else {
+            headTarget = cr.markers[1].pos + fwd * 0.122f + Vec3{0.0f, 0.042f, 0.0f};
+            desiredLook = normalize(fwd - Vec3{0.0f, 0.08f, 0.0f});
+        }
+        cr.markers[0].pos += (headTarget - cr.markers[0].pos) * std::min(1.0f, dt * 22.0f);
+        cr.headLookDir = normalize(cr.headLookDir + (desiredLook - cr.headLookDir) * std::min(1.0f, dt * 16.0f));
+
+        cr.markers[0].vel = (cr.markers[0].pos - prevHead)   / std::max(dt, 1e-4f);
+        cr.markers[1].vel = (cr.markers[1].pos - prevChest)  / std::max(dt, 1e-4f);
+        cr.markers[2].vel = (cr.markers[2].pos - prevPelvis) / std::max(dt, 1e-4f);
+
+        Vec3 spineBack = normalize(Vec3{cr.markers[2].pos.x - cr.markers[1].pos.x, 0.0f, cr.markers[2].pos.z - cr.markers[1].pos.z});
+        if (lengthSq(spineBack) < 1e-5f) spineBack = -fwd;
+
+        float sprintBlend = std::clamp(speedXZ / 3.2f, 0.0f, 1.0f);
+        Vec3 restTailMid = cr.markers[2].pos + spineBack * 0.230f + Vec3{0.0f, -0.085f + 0.035f * sprintBlend, 0.0f};
+        Vec3 restTailTip = cr.markers[3].pos + spineBack * (0.180f + 0.060f * sprintBlend)
+                         + Vec3{0.0f, 0.260f * (1.0f - 0.65f * sprintBlend), 0.0f};
+
+        for (int ti = 3; ti <= 4; ++ti) {
+            const Vec3& targetRest = (ti == 3) ? restTailMid : restTailTip;
+            cr.markers[ti].vel += (targetRest - cr.markers[ti].pos) * (58.0f * dt);
+            cr.markers[ti].vel *= std::max(0.0f, 1.0f - 9.5f * dt);
+            cr.markers[ti].pos += cr.markers[ti].vel * dt;
+
+            const Vec3& parentP = cr.markers[ti - 1].pos;
+            float segLen = (ti == 3) ? 0.245f : 0.310f;
+            Vec3 d = cr.markers[ti].pos - parentP;
+            float l = length(d);
+            if (l > 1e-4f) {
+                cr.markers[ti].pos = parentP + d * (segLen / l);
+            }
+            cr.markers[ti].pos.y = std::max(cr.pos.y + 0.035f, cr.markers[ti].pos.y);
+            for (const auto& ob : localObs) {
+                bool g = false;
+                pushOutAABB3D(cr.markers[ti].pos, cr.markers[ti].vel, 0.035f, ob, 0.0f, 0.9f, g);
+            }
+        }
+
+        Vec3 pelvisFwd = normalize(Vec3{cr.markers[1].pos.x - cr.markers[2].pos.x, 0.0f, cr.markers[1].pos.z - cr.markers[2].pos.z});
+        if (lengthSq(pelvisFwd) < 1e-5f) pelvisFwd = fwd;
+        Vec3 pelvisLeft{pelvisFwd.z, 0.0f, -pelvisFwd.x};
+        Vec3 moveDir = (speedXZ > 0.08f) ? Vec3{cr.vel.x / speedXZ, 0.0f, cr.vel.z / speedXZ} : fwd;
+
+        static constexpr float PAW_SIDE[4] = {0.050f, -0.050f, 0.062f, -0.062f};
+        static constexpr float PAW_FWD[4]  = {0.058f,  0.058f, 0.015f,  0.015f};
+        static constexpr int ORDER[4] = {1, 2, 0, 3};
+
+        for (int pass = 0; pass < 4; ++pass) {
+            int k = ORDER[pass];
+            bool isFront = (k < 2);
+            const Vec3& bodyM = isFront ? cr.markers[1].pos : cr.markers[2].pos;
+            const Vec3& bodyF = isFront ? fwd               : pelvisFwd;
+            const Vec3& bodyL = isFront ? left              : pelvisLeft;
+
+            Vec3 ideal{
+                bodyM.x + bodyL.x * PAW_SIDE[k] + bodyF.x * PAW_FWD[k],
+                cr.pos.y,
+                bodyM.z + bodyL.z * PAW_SIDE[k] + bodyF.z * PAW_FWD[k]
+            };
+
+            if (cr.paws[k].stepping) {
+                cr.paws[k].stepT += dt / std::max(cr.paws[k].stepDuration, 0.03f);
+                if (cr.paws[k].stepT >= 1.0f) {
+                    cr.paws[k].worldPos = cr.paws[k].targetPos;
+                    cr.paws[k].worldPos.y = cr.pos.y;
+                    cr.paws[k].stepping = false;
+                    cr.paws[k].stepT = 0.0f;
+                    if (isFront) cr.chestVelY  -= (fleeing ? 0.85f : 0.36f);
+                    else         cr.pelvisVelY -= (fleeing ? 0.95f : 0.38f);
+                } else {
+                    float t = cr.paws[k].stepT;
+                    float horizT = std::pow(t, 0.68f);
+                    float liftH = fleeing ? 0.072f : 0.040f;
+                    cr.paws[k].worldPos.x = cr.paws[k].startPos.x + (cr.paws[k].targetPos.x - cr.paws[k].startPos.x) * horizT;
+                    cr.paws[k].worldPos.z = cr.paws[k].startPos.z + (cr.paws[k].targetPos.z - cr.paws[k].startPos.z) * horizT;
+                    cr.paws[k].worldPos.y = cr.pos.y + std::sin(t * PI) * liftH;
+                }
+            } else {
+                bool gaitBlocked = false;
+                if (fleeing) {
+                    int otherGirdle0 = isFront ? 2 : 0;
+                    int otherGirdle1 = isFront ? 3 : 1;
+                    gaitBlocked = (cr.paws[otherGirdle0].stepping && cr.paws[otherGirdle0].stepT < 0.55f) ||
+                                  (cr.paws[otherGirdle1].stepping && cr.paws[otherGirdle1].stepT < 0.55f);
+                } else {
+                    bool isPairA = (k == 0 || k == 3);
+                    int opp0 = isPairA ? 1 : 0;
+                    int opp1 = isPairA ? 2 : 3;
+                    gaitBlocked = (cr.paws[opp0].stepping && cr.paws[opp0].stepT < 0.80f) ||
+                                  (cr.paws[opp1].stepping && cr.paws[opp1].stepT < 0.80f);
+                }
+
+                if (!gaitBlocked) {
+                    Vec3 offset = cr.paws[k].worldPos - ideal;
+                    float behindDist = -dot(offset, moveDir);
+                    float latDist = std::abs(dot(offset, Vec3{-moveDir.z, 0.0f, moveDir.x}));
+                    float restDist = std::hypot(offset.x, offset.z);
+
+                    float triggerBehind = fleeing ? 0.095f : 0.072f;
+                    bool shouldStep = (speedXZ > 0.06f)
+                                          ? (behindDist > triggerBehind || latDist > 0.068f)
+                                          : (restDist > 0.048f);
+                    if (shouldStep) {
+                        cr.paws[k].stepping = true;
+                        cr.paws[k].stepT = 0.0f;
+                        float asym = (fleeing && (k == 1 || k == 3)) ? 0.015f : 0.0f;
+                        cr.paws[k].stepDuration = (fleeing ? 0.085f : 0.155f) + asym;
+                        cr.paws[k].startPos = cr.paws[k].worldPos;
+
+                        if (speedXZ > 0.06f) {
+                            float leadAmt = fleeing
+                                                ? std::clamp(speedXZ * cr.paws[k].stepDuration * 0.95f, 0.11f, 0.19f)
+                                                : (0.078f + speedXZ * cr.paws[k].stepDuration * 0.85f);
+                            cr.paws[k].targetPos = ideal + moveDir * leadAmt;
+                        } else {
+                            cr.paws[k].targetPos = ideal;
+                        }
+                        cr.paws[k].targetPos.y = cr.pos.y;
+                    }
+                }
+            }
+
+            float hdx = cr.paws[k].worldPos.x - ideal.x;
+            float hdz = cr.paws[k].worldPos.z - ideal.z;
+            float hDist = std::hypot(hdx, hdz);
+            constexpr float MAX_PAW_REACH = 0.21f;
+            if (hDist > MAX_PAW_REACH) {
+                float sc = MAX_PAW_REACH / hDist;
+                cr.paws[k].worldPos.x = ideal.x + hdx * sc;
+                cr.paws[k].worldPos.z = ideal.z + hdz * sc;
+            }
+            cr.paws[k].worldPos.y = std::max(cr.pos.y, cr.paws[k].worldPos.y);
+        }
+    };
+
+    std::vector<AABB> localRatObs;
+    localRatObs.reserve(32);
 
     for (size_t ci = 0; ci < creatures.size(); ++ci) {
         auto& cr = creatures[ci];
-        if (cr.harvested || cr.state == RatState::Dead) continue;
+        if (cr.harvested) continue;
+
+        float dxPlayer = cr.pos.x - player.position.x;
+        float dyPlayer = cr.pos.y - player.position.y;
+        float dzPlayer = cr.pos.z - player.position.z;
+        float distPlayerSq = dxPlayer * dxPlayer + dyPlayer * dyPlayer + dzPlayer * dzPlayer;
+
+        if (cr.state == RatState::Dead) {
+            if (!cr.ragdoll.active) {
+                initRatRagdoll(cr, {0.0f, 0.0f, 0.0f}, 0.0f);
+            }
+            if (distPlayerSq > RAT_AI_SLEEP_DIST_SQ) continue;
+
+            if (cr.ragdoll.settled && std::abs(player.position.y - cr.pos.y) < 1.0f && distPlayerSq < 0.65f * 0.65f) {
+                float pSpd = std::hypot(player.velocity.x, player.velocity.z);
+                if (pSpd > 0.35f) {
+                    cr.ragdoll.settled = false;
+                    cr.ragdoll.settleTimer = 0.0f;
+                    Vec3 push = normalize(Vec3{dxPlayer, 0.0f, dzPlayer} + Vec3{0.001f, 0.0f, 0.0f});
+                    for (auto& n : cr.ragdoll.nodes) n.vel += push * (pSpd * 0.55f) + Vec3{0.0f, 0.6f, 0.0f};
+                }
+            }
+
+            if (!cr.ragdoll.settled) {
+                constexpr int SUBSTEPS = 2;
+                float subDt = dt / static_cast<float>(SUBSTEPS);
+                bool anyGround = false;
+                for (int step = 0; step < SUBSTEPS; ++step) {
+                    for (auto& n : cr.ragdoll.nodes) {
+                        n.vel.y -= 18.0f * subDt;
+                        n.vel *= std::max(0.0f, 1.0f - 1.6f * subDt);
+                        n.pos += n.vel * subDt;
+                    }
+                    auto solveLink = [](RatRagdollNode& a, RatRagdollNode& b, float restLen, float stiffness) {
+                        Vec3 d = b.pos - a.pos;
+                        float len = length(d);
+                        if (len < 1e-5f) return;
+                        float err = (len - restLen) / len * stiffness;
+                        Vec3 corr = d * (err * 0.5f);
+                        a.pos += corr;
+                        b.pos -= corr;
+                        a.vel += corr * 8.0f;
+                        b.vel -= corr * 8.0f;
+                    };
+                    for (int iter = 0; iter < 3; ++iter) {
+                        solveLink(cr.ragdoll.nodes[0], cr.ragdoll.nodes[1], 0.125f, 0.90f);
+                        solveLink(cr.ragdoll.nodes[1], cr.ragdoll.nodes[2], 0.180f, 0.92f);
+                        solveLink(cr.ragdoll.nodes[2], cr.ragdoll.nodes[3], 0.245f, 0.85f);
+                        solveLink(cr.ragdoll.nodes[3], cr.ragdoll.nodes[4], 0.310f, 0.80f);
+                        Vec3 hp = cr.ragdoll.nodes[0].pos - cr.ragdoll.nodes[2].pos;
+                        float hpLen = length(hp);
+                        if (hpLen < 0.22f && hpLen > 1e-5f) {
+                            Vec3 push = hp * ((0.22f - hpLen) / hpLen * 0.35f);
+                            cr.ragdoll.nodes[0].pos += push;
+                            cr.ragdoll.nodes[2].pos -= push;
+                        }
+                    }
+                    for (auto& n : cr.ragdoll.nodes) {
+                        bool g = false;
+                        float doorHit = 0.0f;
+                        resolveNodeWorldCollisions(n.pos, n.vel, n.radius, 0.22f, 0.76f, g, doorHit, true);
+                        if (g) anyGround = true;
+                    }
+                }
+                cr.ragdoll.rollAngle += cr.ragdoll.rollVel * dt;
+                if (anyGround) {
+                    cr.ragdoll.rollVel *= std::max(0.0f, 1.0f - 8.5f * dt);
+                    float targetSide = (cr.ragdoll.rollAngle >= 0.0f) ? (PI * 0.5f) : (-PI * 0.5f);
+                    cr.ragdoll.rollAngle += (targetSide - cr.ragdoll.rollAngle) * std::min(1.0f, dt * 6.0f);
+                }
+                for (int mi = 0; mi < RAT_MARKER_COUNT; ++mi) cr.markers[mi] = cr.ragdoll.nodes[mi];
+                Vec3 mid = (cr.ragdoll.nodes[1].pos + cr.ragdoll.nodes[2].pos) * 0.5f;
+                float minY = std::min(cr.ragdoll.nodes[1].pos.y - cr.ragdoll.nodes[1].radius,
+                                      cr.ragdoll.nodes[2].pos.y - cr.ragdoll.nodes[2].radius);
+                cr.pos = {mid.x, minY, mid.z};
+                Vec3 sp = cr.ragdoll.nodes[1].pos - cr.ragdoll.nodes[2].pos;
+                if (sp.x * sp.x + sp.z * sp.z > 1e-4f) {
+                    cr.yaw = std::atan2(sp.x, sp.z);
+                }
+
+                float ke = 0.0f;
+                for (const auto& n : cr.ragdoll.nodes) ke += lengthSq(n.vel);
+                if (anyGround && ke < 0.008f && std::abs(cr.ragdoll.rollVel) < 0.08f) {
+                    cr.ragdoll.settleTimer += dt;
+                    if (cr.ragdoll.settleTimer >= 0.45f) cr.ragdoll.settled = true;
+                } else {
+                    cr.ragdoll.settleTimer = 0.0f;
+                }
+            }
+            continue;
+        }
 
         if (cr.state == RatState::InsideBurrow) {
             cr.hideTimer -= dt;
@@ -2336,31 +3481,96 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
                 int bIdx = (cr.targetBurrowIdx >= 0) ? cr.targetBurrowIdx : cr.burrowIdx;
                 if (bIdx >= 0 && bIdx < static_cast<int>(map.ratBurrows.size())) {
                     const auto& br = map.ratBurrows[bIdx];
-                    cr.pos = {br.pos.x + br.normalX * 0.50f, br.floorY, br.pos.z + br.normalZ * 0.50f};
+                    cr.pos = {br.pos.x - br.normalX * 0.30f, br.floorY, br.pos.z - br.normalZ * 0.30f};
                     cr.yaw = std::atan2(static_cast<float>(br.normalX), static_cast<float>(br.normalZ));
                     cr.wanderDirX = static_cast<float>(br.normalX);
                     cr.wanderDirZ = static_cast<float>(br.normalZ);
                     cr.lastWalkCellX = -999999;
+                    cr.burrowIdx = bIdx;
                 }
-                cr.state = RatState::Roaming;
+                cr.state = RatState::Emerging;
+                cr.stateTimer = 0.0f;
                 cr.targetBurrowIdx = -1;
+                cr.initMarkersFromPose();
+                if (distPlayerSq < RAT_AUDIO_DIST_SQ) {
+                    audio.play3D(SoundId::RatChirp, cr.pos, 0.55f, 0.45f + 0.1f * static_cast<float>(ci & 3), 0.5f);
+                }
             }
             continue;
         }
 
-        // Sleep AI completely if rat is farther than 100 meters from the player!
-        float dxPlayer = cr.pos.x - player.position.x;
-        float dyPlayer = cr.pos.y - player.position.y;
-        float dzPlayer = cr.pos.z - player.position.z;
-        if (dxPlayer * dxPlayer + dyPlayer * dyPlayer + dzPlayer * dzPlayer > RAT_AI_SLEEP_DIST_SQ) {
+        if (cr.state == RatState::Emerging) {
+            Vec3 prevPos = cr.pos;
+            cr.stateTimer += dt;
+            float t = std::clamp(cr.stateTimer / 0.24f, 0.0f, 1.0f);
+            int bIdx = cr.burrowIdx;
+            if (bIdx >= 0 && bIdx < static_cast<int>(map.ratBurrows.size())) {
+                const auto& br = map.ratBurrows[bIdx];
+                float dOut = -0.30f + 0.82f * (t * t * (3.0f - 2.0f * t));
+                cr.pos = {br.pos.x + br.normalX * dOut, br.floorY, br.pos.z + br.normalZ * dOut};
+                cr.yaw = std::atan2(static_cast<float>(br.normalX), static_cast<float>(br.normalZ));
+            }
+            cr.speed = 1.6f;
+            cr.gaitPhase += dt * 16.0f;
+            localRatObs.clear();
+            updateRatMarkersAndPaws(cr, prevPos, localRatObs);
+            if (cr.stateTimer >= 0.24f) {
+                cr.state = RatState::Roaming;
+                cr.stateTimer = 0.0f;
+                cr.speed = 0.65f;
+                cr.initMarkersFromPose();
+            }
+            continue;
+        }
+
+        constexpr float MAX_ROAM_TURN_RATE   = 4.2f;  // rad/s (~240 deg/s)
+        constexpr float MAX_FLEE_TURN_RATE   = 8.5f;  // rad/s (~487 deg/s)
+        constexpr float MAX_BURROW_TURN_RATE = 10.0f; // rad/s
+        auto turnRatToward = [](float& yaw, float wantYaw, float stepDt, float gain, float maxRate) -> float {
+            float diff = wantYaw - yaw;
+            while (diff > PI) diff -= 2.0f * PI;
+            while (diff < -PI) diff += 2.0f * PI;
+            float maxStep = maxRate * stepDt;
+            float delta = std::clamp(diff * std::min(1.0f, stepDt * gain), -maxStep, maxStep);
+            yaw += delta;
+            while (yaw > PI) yaw -= 2.0f * PI;
+            while (yaw < -PI) yaw += 2.0f * PI;
+            return diff;
+        };
+
+        if (cr.state == RatState::EnteringBurrow) {
+            Vec3 prevPos = cr.pos;
+            cr.stateTimer += dt;
+            float t = std::clamp(cr.stateTimer / 0.24f, 0.0f, 1.0f);
+            int bIdx = (cr.targetBurrowIdx >= 0) ? cr.targetBurrowIdx : cr.burrowIdx;
+            if (bIdx >= 0 && bIdx < static_cast<int>(map.ratBurrows.size())) {
+                const auto& br = map.ratBurrows[bIdx];
+                float dOut = 0.46f - 0.88f * t;
+                cr.pos = {br.pos.x + br.normalX * dOut, br.floorY, br.pos.z + br.normalZ * dOut};
+                float wantYaw = std::atan2(-static_cast<float>(br.normalX), -static_cast<float>(br.normalZ));
+                turnRatToward(cr.yaw, wantYaw, dt, 22.0f, MAX_BURROW_TURN_RATE);
+            }
+            cr.speed = 3.2f;
+            cr.gaitPhase += dt * 26.0f;
+            localRatObs.clear();
+            updateRatMarkersAndPaws(cr, prevPos, localRatObs);
+            if (cr.stateTimer >= 0.24f) {
+                cr.state = RatState::InsideBurrow;
+                cr.stateTimer = 0.0f;
+                cr.hideTimer = settings.ratHideDuration;
+            }
+            continue;
+        }
+
+        if (distPlayerSq > RAT_AI_SLEEP_DIST_SQ) {
             continue;
         }
 
         cr.animTime += dt;
+        Vec3 prevPos = cr.pos;
 
         bool alertedByPlayer = false;
         if (!godInvisible && cr.state != RatState::Fleeing) {
-            // 1. Throttled visual LOS check (~12.5 Hz) with fast squared-distance pre-filter before raycastWorld
             cr.aiCheckTimer -= dt;
             if (cr.aiCheckTimer <= 0.0f) {
                 cr.aiCheckTimer = 0.08f + static_cast<float>(ci & 7) * 0.005f;
@@ -2377,7 +3587,6 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
                     }
                 }
             }
-            // 2. Instant cheap sound detection (zero raycasts; squared distance only)
             if (!alertedByPlayer && playerNoiseTimer > 0.0f && playerNoiseRadius > 0.0f &&
                 std::abs(playerNoisePos.y - cr.floorY) < 2.5f) {
                 float sx = playerNoisePos.x - cr.pos.x;
@@ -2388,8 +3597,11 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
             }
         }
 
-        if (alertedByPlayer && cr.state != RatState::Fleeing) {
+        auto triggerFlee = [&](bool playWheek) {
             cr.state = RatState::Fleeing;
+            cr.stateTimer = 0.0f;
+            cr.pathTimer = 0.0f;
+            cr.hasWaypoint = false;
             int bestB = -1;
             float bestD2 = 22.0f * 22.0f;
             for (size_t bi = 0; bi < map.ratBurrows.size(); ++bi) {
@@ -2402,70 +3614,254 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
                 }
             }
             cr.targetBurrowIdx = bestB;
+            if (playWheek && distPlayerSq < RAT_AUDIO_DIST_SQ) {
+                audio.play3D(SoundId::RatWheek, cr.pos, 0.72f, 0.35f + 0.15f * static_cast<float>(ci & 3), 0.5f);
+                cr.soundTimer = 1.2f;
+            }
+        };
+
+        if (alertedByPlayer && cr.state != RatState::Fleeing) {
+            triggerFlee(true);
         }
+
+        gatherLocalRatObstacles(cr.pos, cr.floorY, (cr.state == RatState::Fleeing) ? 8.5f : 2.5f, localRatObs);
+
+        if (!godInvisible && std::abs(player.position.y - cr.pos.y) < 1.1f) {
+            float pDistSq = dxPlayer * dxPlayer + dzPlayer * dzPlayer;
+            if (pDistSq < 0.52f * 0.52f && pDistSq > 1e-6f) {
+                float pDist = std::sqrt(pDistSq);
+                float push = (0.52f - pDist);
+                cr.pos.x += (dxPlayer / pDist) * push;
+                cr.pos.z += (dzPlayer / pDist) * push;
+                if (cr.state != RatState::Fleeing) triggerFlee(true);
+            }
+        }
+        for (const auto& e : enemies) {
+            if (!e.alive || std::abs(e.pos.y - cr.pos.y) > 1.2f) continue;
+            float ex = cr.pos.x - e.pos.x;
+            float ez = cr.pos.z - e.pos.z;
+            float minR = e.radius + 0.24f;
+            float eD2 = ex * ex + ez * ez;
+            if (eD2 < minR * minR && eD2 > 1e-6f) {
+                float eD = std::sqrt(eD2);
+                cr.pos.x += (ex / eD) * (minR - eD);
+                cr.pos.z += (ez / eD) * (minR - eD);
+                if (cr.state != RatState::Fleeing) triggerFlee(true);
+            } else if (eD2 < 2.2f * 2.2f && cr.state != RatState::Fleeing) {
+                triggerFlee(true);
+            }
+        }
+        for (size_t oj = 0; oj < creatures.size(); ++oj) {
+            if (oj == ci) continue;
+            const auto& other = creatures[oj];
+            if (other.harvested || other.state == RatState::Dead || other.state == RatState::InsideBurrow) continue;
+            if (std::abs(other.pos.y - cr.pos.y) > 0.6f) continue;
+            float rx = cr.pos.x - other.pos.x;
+            float rz = cr.pos.z - other.pos.z;
+            float rD2 = rx * rx + rz * rz;
+            if (rD2 < 0.32f * 0.32f && rD2 > 1e-6f) {
+                float rD = std::sqrt(rD2);
+                float sep = (0.32f - rD) * 0.5f;
+                cr.pos.x += (rx / rD) * sep;
+                cr.pos.z += (rz / rD) * sep;
+            }
+        }
+
+        float prevY = cr.pos.y;
+        float prevYaw = cr.yaw;
+        float doorHitSpeed = 0.0f;
+        float intendedStep = 0.0f;
 
         if (cr.state == RatState::Fleeing) {
             Vec3 moveDir{};
+            const Vec3* goalBurrowPtr = nullptr;
+            Vec3 goalBurrowVec{};
             bool hasBurrowGoal = (cr.targetBurrowIdx >= 0 && cr.targetBurrowIdx < static_cast<int>(map.ratBurrows.size()));
             if (hasBurrowGoal) {
                 const auto& br = map.ratBurrows[cr.targetBurrowIdx];
-                Vec3 goal{br.pos.x + br.normalX * 0.22f, cr.floorY, br.pos.z + br.normalZ * 0.22f};
-                Vec3 toB{goal.x - cr.pos.x, 0.0f, goal.z - cr.pos.z};
+                goalBurrowVec = {br.pos.x + br.normalX * 0.38f, cr.floorY, br.pos.z + br.normalZ * 0.38f};
+                goalBurrowPtr = &goalBurrowVec;
+                Vec3 toB{goalBurrowVec.x - cr.pos.x, 0.0f, goalBurrowVec.z - cr.pos.z};
                 float distBSq = lengthSq(toB);
-                if (distBSq < 0.55f * 0.55f) {
-                    cr.state = RatState::InsideBurrow;
-                    cr.hideTimer = settings.ratHideDuration;
+                if (distBSq < 0.52f * 0.52f) {
+                    cr.state = RatState::EnteringBurrow;
+                    cr.stateTimer = 0.0f;
+                    cr.burrowIdx = cr.targetBurrowIdx;
+                    if (distPlayerSq < RAT_AUDIO_DIST_SQ) {
+                        audio.play3D(SoundId::RatChirp, cr.pos, 0.50f, 0.7f, 0.5f);
+                    }
                     continue;
                 }
-                moveDir = toB / std::max(std::sqrt(distBSq), 0.001f);
+
+                cr.pathTimer -= dt;
+                if (cr.pathTimer <= 0.0f || !cr.hasWaypoint ||
+                    lengthSq({cr.nextWaypoint.x - cr.pos.x, 0.0f, cr.nextWaypoint.z - cr.pos.z}) < 0.25f * 0.25f) {
+                    cr.nextWaypoint = findRatSubcellStep(cr.pos, goalBurrowVec, cr.floorY, localRatObs);
+                    cr.hasWaypoint = true;
+                    cr.pathTimer = 0.20f;
+                }
+                Vec3 toWp{cr.nextWaypoint.x - cr.pos.x, 0.0f, cr.nextWaypoint.z - cr.pos.z};
+                float wpD2 = lengthSq(toWp);
+                moveDir = (wpD2 > 1e-5f) ? (toWp / std::sqrt(wpD2)) : (toB / std::max(std::sqrt(distBSq), 0.001f));
             } else {
                 Vec3 away{cr.pos.x - player.position.x, 0.0f, cr.pos.z - player.position.z};
                 float dSq = lengthSq(away);
                 moveDir = (dSq > 0.0001f) ? (away / std::sqrt(dSq)) : Vec3{cr.wanderDirX, 0.0f, cr.wanderDirZ};
             }
 
-            float fleeSpeed = 3.65f;
-            float nx = cr.pos.x + moveDir.x * fleeSpeed * dt;
-            float nz = cr.pos.z + moveDir.z * fleeSpeed * dt;
-            if (checkRatWalkCached(cr, nx, nz)) {
+            moveDir = steerRatWhiskers(cr, moveDir, 0.85f, localRatObs, goalBurrowPtr);
+
+            float wantYaw = std::atan2(moveDir.x, moveDir.z);
+            float yawDiff = wantYaw - cr.yaw;
+            while (yawDiff > PI) yawDiff -= 2.0f * PI;
+            while (yawDiff < -PI) yawDiff += 2.0f * PI;
+            float maxStep = 8.5f * dt;
+            cr.yaw += std::clamp(yawDiff * std::min(1.0f, dt * 14.0f), -maxStep, maxStep);
+            while (cr.yaw > PI) cr.yaw -= 2.0f * PI;
+            while (cr.yaw < -PI) cr.yaw += 2.0f * PI;
+
+            float turnArcScale = std::clamp(std::cos(yawDiff) * 0.65f + 0.35f, 0.28f, 1.0f);
+            float fleeSpeed = 3.65f * turnArcScale;
+            intendedStep = fleeSpeed * dt;
+            float nx = cr.pos.x + moveDir.x * intendedStep;
+            float nz = cr.pos.z + moveDir.z * intendedStep;
+            if (isRatSpotClear(nx, nz, cr.floorY, 0.16f, localRatObs, goalBurrowPtr)) {
                 cr.pos.x = nx;
                 cr.pos.z = nz;
-            } else if (checkRatWalkCached(cr, nx, cr.pos.z)) {
+            } else if (isRatSpotClear(nx, cr.pos.z, cr.floorY, 0.16f, localRatObs, goalBurrowPtr)) {
                 cr.pos.x = nx;
-            } else if (checkRatWalkCached(cr, cr.pos.x, nz)) {
+            } else if (isRatSpotClear(cr.pos.x, nz, cr.floorY, 0.16f, localRatObs, goalBurrowPtr)) {
                 cr.pos.z = nz;
-            } else {
-                cr.targetBurrowIdx = -1;
             }
-            cr.yaw = std::atan2(moveDir.x, moveDir.z);
+            resolveLiveRatCollisions(cr, prevY, doorHitSpeed);
+            cr.speed = fleeSpeed;
+            cr.gaitPhase += dt * 24.0f * turnArcScale;
+
+            cr.soundTimer -= dt;
+            if (cr.soundTimer <= 0.0f) {
+                cr.soundTimer = 0.9f + static_cast<float>(ci & 3) * 0.25f;
+                if (distPlayerSq < RAT_AUDIO_DIST_SQ) {
+                    audio.play3D(SoundId::RatWheek, cr.pos, 0.62f, 0.4f + 0.15f * static_cast<float>(ci & 3), 0.5f);
+                }
+            }
         } else {
-            // Roaming near home burrow
-            cr.wanderTimer -= dt;
-            if (cr.wanderTimer <= 0.0f) {
-                Rng wRng(static_cast<uint64_t>(ci * 7919ULL + static_cast<int>(cr.animTime * 100.0f)));
-                float ang = wRng.nextFloat() * 6.28318f;
-                cr.wanderDirX = std::sin(ang);
-                cr.wanderDirZ = std::cos(ang);
-                cr.wanderTimer = 1.6f + wRng.nextFloat() * 2.4f;
-            }
-            float roamSpeed = 0.65f;
-            float nx = cr.pos.x + cr.wanderDirX * roamSpeed * dt;
-            float nz = cr.pos.z + cr.wanderDirZ * roamSpeed * dt;
-            if (checkRatWalkCached(cr, nx, nz)) {
-                cr.pos.x = nx;
-                cr.pos.z = nz;
+            if (cr.wanderPauseTimer > 0.0f) {
+                cr.wanderPauseTimer -= dt;
+                cr.speed = 0.0f;
             } else {
-                cr.wanderDirX = -cr.wanderDirX;
-                cr.wanderDirZ = -cr.wanderDirZ;
-                cr.wanderTimer = 1.2f;
+                cr.wanderTimer -= dt;
+                if (cr.wanderTimer <= 0.0f) {
+                    Rng wRng(static_cast<uint64_t>(ci * 7919ULL + static_cast<int>(cr.animTime * 100.0f)));
+                    if (wRng.chance(0.26f)) {
+                        cr.wanderPauseTimer = 0.50f + wRng.nextFloat() * 0.70f;
+                    }
+                    float ang = wRng.nextFloat() * 6.28318f;
+                    cr.wanderDirX = std::sin(ang);
+                    cr.wanderDirZ = std::cos(ang);
+                    cr.wanderTimer = 1.6f + wRng.nextFloat() * 2.4f;
+                }
+
+                Vec3 steered = steerRatWhiskers(cr, {cr.wanderDirX, 0.0f, cr.wanderDirZ}, 0.75f, localRatObs, nullptr);
+                cr.wanderDirX = steered.x;
+                cr.wanderDirZ = steered.z;
+
+                float wantYaw = std::atan2(cr.wanderDirX, cr.wanderDirZ);
+                float diff = wantYaw - cr.yaw;
+                while (diff > PI) diff -= 2.0f * PI;
+                while (diff < -PI) diff += 2.0f * PI;
+                float maxStep = 4.2f * dt;
+                cr.yaw += std::clamp(diff * std::min(1.0f, dt * 6.5f), -maxStep, maxStep);
+                while (cr.yaw > PI) cr.yaw -= 2.0f * PI;
+                while (cr.yaw < -PI) cr.yaw += 2.0f * PI;
+
+                float turnArcScale = std::clamp(std::cos(diff) * 0.65f + 0.35f, 0.28f, 1.0f);
+                float roamSpeed = 0.65f * turnArcScale;
+                intendedStep = roamSpeed * dt;
+                float nx = cr.pos.x + cr.wanderDirX * intendedStep;
+                float nz = cr.pos.z + cr.wanderDirZ * intendedStep;
+                if (isRatSpotClear(nx, nz, cr.floorY, 0.16f, localRatObs)) {
+                    cr.pos.x = nx;
+                    cr.pos.z = nz;
+                } else if (isRatSpotClear(nx, cr.pos.z, cr.floorY, 0.16f, localRatObs)) {
+                    cr.pos.x = nx;
+                } else if (isRatSpotClear(cr.pos.x, nz, cr.floorY, 0.16f, localRatObs)) {
+                    cr.pos.z = nz;
+                } else {
+                    cr.wanderDirX = -cr.wanderDirX;
+                    cr.wanderDirZ = -cr.wanderDirZ;
+                    cr.wanderTimer = 1.1f;
+                }
+                cr.speed = roamSpeed;
+                cr.gaitPhase += dt * 9.5f * turnArcScale;
             }
-            float wantYaw = std::atan2(cr.wanderDirX, cr.wanderDirZ);
-            float diff = wantYaw - cr.yaw;
-            while (diff > PI) diff -= 2.0f * PI;
-            while (diff < -PI) diff += 2.0f * PI;
-            cr.yaw += diff * std::min(1.0f, dt * 4.5f);
+            resolveLiveRatCollisions(cr, prevY, doorHitSpeed);
+
+            cr.soundTimer -= dt;
+            if (cr.soundTimer <= 0.0f) {
+                Rng sRng(static_cast<uint64_t>(ci * 3571ULL + static_cast<int>(cr.animTime * 60.0f)));
+                cr.soundTimer = 1.8f + sRng.nextFloat() * 2.8f;
+                if (distPlayerSq < RAT_AUDIO_DIST_SQ) {
+                    SoundId sid = sRng.chance(0.60f) ? SoundId::RatChirp : SoundId::RatPurr;
+                    audio.play3D(sid, cr.pos, 0.45f, sRng.nextFloat(), 0.5f);
+                }
+            }
         }
+
+        if (intendedStep > 1e-4f) {
+            float actualMove = std::hypot(cr.pos.x - prevPos.x, cr.pos.z - prevPos.z);
+            if (actualMove < intendedStep * 0.28f) {
+                cr.stuckTimer += dt;
+                if (cr.stuckTimer >= 0.14f) {
+                    cr.stuckTimer = 0.0f;
+                    cr.avoidSideSign = -cr.avoidSideSign;
+                    cr.hasWaypoint = false;
+                    float bestClear = -1.0f;
+                    float bestEscapeAng = cr.yaw + PI;
+                    for (int k = 0; k < 12; ++k) {
+                        float a = cr.yaw + static_cast<float>(k) * (2.0f * PI / 12.0f);
+                        float dx = std::sin(a), dz = std::cos(a);
+                        float reach = 0.0f;
+                        for (float d = 0.25f; d <= 1.0f; d += 0.25f) {
+                            if (!isRatSpotClear(cr.pos.x + dx * d, cr.pos.z + dz * d, cr.floorY, 0.16f, localRatObs)) break;
+                            reach = d;
+                        }
+                        if (reach > bestClear) {
+                            bestClear = reach;
+                            bestEscapeAng = a;
+                        }
+                    }
+                    cr.wanderDirX = std::sin(bestEscapeAng);
+                    cr.wanderDirZ = std::cos(bestEscapeAng);
+                    cr.wanderTimer = 1.2f;
+                    if (cr.state == RatState::Fleeing && bestClear < 0.25f) {
+                        cr.targetBurrowIdx = -1;
+                    }
+                }
+            } else {
+                cr.stuckTimer = 0.0f;
+            }
+        }
+
+        if (doorHitSpeed > 0.35f) {
+            if (cr.state != RatState::Fleeing) triggerFlee(true);
+            if (doorHitSpeed > 3.5f) {
+                initRatRagdoll(cr, {cr.pos.x - player.position.x, 0.2f, cr.pos.z - player.position.z}, 2.8f);
+                if (distPlayerSq < RAT_AUDIO_DIST_SQ) {
+                    audio.play3D(SoundId::RatSqueal, cr.pos, 0.85f, 0.5f, 0.5f);
+                }
+                continue;
+            }
+        }
+
+        float dYaw = cr.yaw - prevYaw;
+        while (dYaw > PI) dYaw -= 2.0f * PI;
+        while (dYaw < -PI) dYaw += 2.0f * PI;
+        cr.turnRate = std::clamp(dYaw / std::max(dt, 1e-4f), -8.5f, 8.5f);
+
+        updateRatMarkersAndPaws(cr, prevPos, localRatObs);
     }
+
+    updatePlayerAnimation(dt, prevPlayerPos, playerLandedHard);
 
     if (health <= 0.0f) {
         health = 0.0f;
@@ -2633,6 +4029,12 @@ Mat4 GameWorld::backpackWorldMatrix() const {
     constexpr float W = Backpack3D::DIM_X * Backpack3D::CELL_SIZE;
     constexpr float H = Backpack3D::DIM_Y * Backpack3D::CELL_SIZE;
     constexpr float D = Backpack3D::DIM_Z * Backpack3D::CELL_SIZE;
+
+    if (backpackMode == BackpackMode::OnBack) {
+        std::array<Mat4, PLAYER_BONE_COUNT> pBones;
+        computePlayerBones(pBones, false);
+        return pBones[1] * Mat4::translate({-W * 0.5f, 1.02f, -0.118f - D});
+    }
 
     Mat4 M = Mat4::identity();
     Vec3 bX, bY, bZ, origin;
@@ -3337,32 +4739,59 @@ bool GameWorld::performMeleeAttack(AudioEngine& audio) {
         }
         if (hitRat) {
             landedHit = true;
-            hitRat->hp -= damage;
-            audio.play(SoundId::HitEnemy, 0.85f);
-            Vec3 hitPos = origin + fwd * std::min(ratBest, reach);
-            for (int s = 0; s < 5; ++s) {
-                particles.push_back({
-                    hitPos,
-                    {(rng.nextFloat() - 0.5f) * 3.5f, rng.nextFloat() * 2.5f, (rng.nextFloat() - 0.5f) * 3.5f},
-                    0.22f,
-                    {0.85f, 0.20f, 0.18f}
-                });
-            }
-            if (hitRat->hp <= 0.0f) {
-                hitRat->hp = 0.0f;
-                hitRat->state = RatState::Dead;
-                if (hitRat->hasHomePos) {
-                    burrowRespawns.push_back({hitRat->burrowIdx, settings.ratRespawnTime,
-                                              hitRat->homeBurrowPos, true, hitRat->regX, hitRat->regZ});
-                } else if (hitRat->burrowIdx >= 0 && hitRat->burrowIdx < static_cast<int>(map.ratBurrows.size())) {
-                    const auto& br = map.ratBurrows[hitRat->burrowIdx];
-                    burrowRespawns.push_back({hitRat->burrowIdx, settings.ratRespawnTime,
-                                              br.pos, true, br.regX, br.regZ});
-                } else if (hitRat->burrowIdx >= 0) {
-                    burrowRespawns.push_back({hitRat->burrowIdx, settings.ratRespawnTime});
+            if (hitRat->state == RatState::Dead && hitRat->ragdoll.active) {
+                hitRat->ragdoll.settled = false;
+                hitRat->ragdoll.settleTimer = 0.0f;
+                for (auto& n : hitRat->ragdoll.nodes) {
+                    n.vel += fwd * 3.8f + Vec3{0.0f, 1.8f, 0.0f};
                 }
-                hudNoticeText = "KILLED HORNED RAT";
-                hudNoticeTimer = 1.6f;
+                hitRat->ragdoll.rollVel += 6.0f;
+                audio.play(SoundId::HitEnemy, 0.70f);
+            } else {
+                hitRat->hp -= damage;
+                audio.play(SoundId::HitEnemy, 0.85f);
+                audio.play3D(SoundId::RatSqueal, hitRat->pos, 0.85f, 0.5f, 0.5f);
+                Vec3 hitPos = origin + fwd * std::min(ratBest, reach);
+                for (int s = 0; s < 5; ++s) {
+                    particles.push_back({
+                        hitPos,
+                        {(rng.nextFloat() - 0.5f) * 3.5f, rng.nextFloat() * 2.5f, (rng.nextFloat() - 0.5f) * 3.5f},
+                        0.22f,
+                        {0.85f, 0.20f, 0.18f}
+                    });
+                }
+                if (hitRat->hp <= 0.0f) {
+                    hitRat->hp = 0.0f;
+                    if (!hitRat->markersInitialized) hitRat->initMarkersFromPose();
+                    hitRat->state = RatState::Dead;
+                    hitRat->ragdoll.active = true;
+                    hitRat->ragdoll.settled = false;
+                    hitRat->ragdoll.settleTimer = 0.0f;
+                    Vec3 rFwd{std::sin(hitRat->yaw), 0.0f, std::cos(hitRat->yaw)};
+                    static constexpr float IMP_WEIGHT[RAT_MARKER_COUNT] = {1.15f, 1.05f, 0.85f, 0.65f, 0.50f};
+                    for (int mi = 0; mi < RAT_MARKER_COUNT; ++mi) {
+                        hitRat->ragdoll.nodes[mi].pos = hitRat->markers[mi].pos;
+                        hitRat->ragdoll.nodes[mi].radius = RAT_MARKER_RADII[mi];
+                        hitRat->ragdoll.nodes[mi].vel = hitRat->markers[mi].vel + fwd * (4.0f * IMP_WEIGHT[mi]) + Vec3{0.0f, 2.1f * IMP_WEIGHT[mi], 0.0f};
+                    }
+                    hitRat->ragdoll.rollAngle = hitRat->bodyRoll;
+                    hitRat->ragdoll.rollVel = (fwd.x * rFwd.z - fwd.z * rFwd.x >= 0.0f) ? 7.0f : -7.0f;
+                    if (hitRat->hasHomePos) {
+                        burrowRespawns.push_back({hitRat->burrowIdx, settings.ratRespawnTime,
+                                                  hitRat->homeBurrowPos, true, hitRat->regX, hitRat->regZ});
+                    } else if (hitRat->burrowIdx >= 0 && hitRat->burrowIdx < static_cast<int>(map.ratBurrows.size())) {
+                        const auto& br = map.ratBurrows[hitRat->burrowIdx];
+                        burrowRespawns.push_back({hitRat->burrowIdx, settings.ratRespawnTime,
+                                                  br.pos, true, br.regX, br.regZ});
+                    } else if (hitRat->burrowIdx >= 0) {
+                        burrowRespawns.push_back({hitRat->burrowIdx, settings.ratRespawnTime});
+                    }
+                    hudNoticeText = "KILLED HORNED RAT";
+                    hudNoticeTimer = 1.6f;
+                } else {
+                    hitRat->state = RatState::Fleeing;
+                    hitRat->stateTimer = 0.0f;
+                }
             }
         } else if (wallT < reach * 0.88f) {
             landedHit = true;
@@ -3958,7 +5387,10 @@ bool GameWorld::beginInteract(AudioEngine& audio, bool quickToggle) {
                 return true;
             }
             float bChance = d.isExitDoor ? 0.0f : settings.lockpickBreakChance;
-            lockpick.open(hoveredDoorIdx, d.lockSeed, bChance, &lockPos);
+            if (d.lockBreakSeed == 0ULL) {
+                d.lockBreakSeed = d.lockSeed ^ 0xB7E151628AED2A6BULL;
+            }
+            lockpick.open(hoveredDoorIdx, d.lockSeed, bChance, &lockPos, d.lockBreakSeed);
             return true;
         }
         if (d.isHatch && quickToggle) {
@@ -4176,27 +5608,36 @@ void GameWorld::gatherCreatureTransforms(std::vector<Mat4>& outTransforms,
         Vec3 sphereCenter{cr.pos.x, cr.pos.y + 0.24f, cr.pos.z};
         if (frustum && !frustum->intersectsSphere(sphereCenter, 0.80f)) continue;
         if (occludeWalls && !isEntityVisibleToPlayer(sphereCenter, 0.45f, 0.22f)) continue;
-        if (cr.state == RatState::Dead) {
-            // Dead rat lies flat on its side on the floor
-            Mat4 m = Mat4::translate({cr.pos.x, cr.pos.y + 0.11f, cr.pos.z})
-                   * Mat4::rotateY(cr.yaw)
-                   * Mat4::rotateZ(PI * 0.5f);
-            outTransforms.push_back(m);
-            continue;
-        }
-        float speedScale = (cr.state == RatState::Fleeing) ? 14.0f : 3.4f;
-        float breath = 1.0f + 0.018f * std::sin(cr.animTime * speedScale);
-        float sway = ((cr.state == RatState::Fleeing) ? 0.09f : 0.025f) * std::sin(cr.animTime * speedScale * 0.6f);
-        Mat4 m = Mat4::translate(cr.pos)
-               * Mat4::rotateY(cr.yaw + sway)
-               * Mat4::scale({1.0f, breath, 1.0f});
-        outTransforms.push_back(m);
+        outTransforms.push_back(cr.rootTransform());
+    }
+}
+
+void GameWorld::gatherCreatureSkinnedTransforms(std::vector<CreatureRenderInstance>& outInstances,
+                                                const Frustum* frustum,
+                                                bool occludeWalls) const {
+    outInstances.clear();
+    outInstances.reserve(creatures.size());
+    bool crossSlab = !occludeWalls || canSeeAcrossBiomeSlab();
+    bool camUpper = (player.eyePosition().y > 0.25f);
+
+    for (const auto& cr : creatures) {
+        if (cr.harvested || cr.state == RatState::InsideBurrow) continue;
+        if (!crossSlab && ((cr.pos.y > 0.25f) != camUpper)) continue;
+        Vec3 sphereCenter{cr.pos.x, cr.pos.y + 0.24f, cr.pos.z};
+        if (frustum && !frustum->intersectsSphere(sphereCenter, 0.80f)) continue;
+        if (occludeWalls && !isEntityVisibleToPlayer(sphereCenter, 0.45f, 0.22f)) continue;
+        CreatureRenderInstance inst;
+        cr.computeBoneMatrices(inst.bones, &map.ratBurrows);
+        inst.tint = {1.0f, 1.0f, 1.0f};
+        outInstances.push_back(inst);
     }
 }
 
 BackpackRenderState GameWorld::gatherBackpackState() const {
     BackpackRenderState bs;
-    bs.visible = (backpackMode == BackpackMode::InHands || backpackMode == BackpackMode::OnGround);
+    bs.visible = (backpackMode == BackpackMode::InHands ||
+                  backpackMode == BackpackMode::OnGround ||
+                  (backpackMode == BackpackMode::OnBack && isThirdPersonViewActive()));
     if (bs.visible) {
         bs.worldMatrix = backpackWorldMatrix();
         bs.hoveredItemId = hoveredBackpackItemId;
@@ -4204,6 +5645,593 @@ BackpackRenderState GameWorld::gatherBackpackState() const {
         bs.backpack = &backpack;
     }
     return bs;
+}
+
+namespace {
+
+float wrapAnglePi(float a) {
+    while (a > PI) a -= 2.0f * PI;
+    while (a < -PI) a += 2.0f * PI;
+    return a;
+}
+
+// Rest-pose joint pivots of assets/models/player_explorer.obj (+X left, +Y up, +Z forward)
+static const Vec3 PLAYER_REST_PELVIS{0.0f, 0.920f, 0.0f};
+static const Vec3 PLAYER_REST_WAIST {0.0f, 1.000f, 0.0f};
+static const Vec3 PLAYER_REST_NECK  {0.0f, 1.470f, 0.0f};
+static const Vec3 PLAYER_REST_SHOULDER[2] = {{ 0.200f, 1.380f, 0.0f}, {-0.200f, 1.380f, 0.0f}};
+static const Vec3 PLAYER_REST_ELBOW[2]    = {{ 0.215f, 1.100f, 0.0f}, {-0.215f, 1.100f, 0.0f}};
+static const Vec3 PLAYER_REST_WRIST[2]    = {{ 0.215f, 0.815f, 0.008f}, {-0.215f, 0.815f, 0.008f}};
+static const Vec3 PLAYER_REST_HIP[2]      = {{ 0.095f, 0.880f, 0.0f}, {-0.095f, 0.880f, 0.0f}};
+static const Vec3 PLAYER_REST_KNEE[2]     = {{ 0.095f, 0.480f, 0.005f}, {-0.095f, 0.480f, 0.005f}};
+static const Vec3 PLAYER_REST_ANKLE[2]    = {{ 0.095f, 0.120f, 0.0f}, {-0.095f, 0.120f, 0.0f}};
+
+// Exact 3D Pole-Vector 2-Bone Analytical IK producing orthonormal SO(3) skinning matrices
+void solveTwoBoneLimbIK(const Vec3& r0, const Vec3& r1, const Vec3& r2,
+                        const Vec3& w0, const Vec3& w2Target,
+                        const Vec3& poleDirWorld, const Vec3& twistLeftWorld,
+                        Mat4& outUpper, Mat4& outLower, Vec3* outSolvedEnd = nullptr) {
+    const float l1 = std::max(length(r1 - r0), 1e-4f);
+    const float l2 = std::max(length(r2 - r1), 1e-4f);
+
+    Vec3 toTarget = w2Target - w0;
+    float rawDist = length(toTarget);
+    float minReach = std::abs(l1 - l2) + 0.02f;
+    float maxReach = (l1 + l2) * 0.996f;
+    float d = clampf(rawDist, minReach, maxReach);
+    Vec3 dir = (rawDist > 1e-5f) ? (toTarget / rawDist) : Vec3{0.0f, -1.0f, 0.0f};
+    Vec3 w2 = w0 + dir * d;
+    if (outSolvedEnd) *outSolvedEnd = w2;
+
+    Vec3 bendAxis = poleDirWorld - dir * dot(poleDirWorld, dir);
+    if (lengthSq(bendAxis) < 1e-6f) {
+        Vec3 alt = (std::abs(dir.y) < 0.9f) ? Vec3{0.0f, 1.0f, 0.0f} : Vec3{1.0f, 0.0f, 0.0f};
+        bendAxis = normalize(cross(dir, alt));
+    } else {
+        bendAxis = normalize(bendAxis);
+    }
+
+    float cosA = clampf((l1 * l1 + d * d - l2 * l2) / (2.0f * l1 * d), -1.0f, 1.0f);
+    float sinA = std::sqrt(std::max(0.0f, 1.0f - cosA * cosA));
+    Vec3 w1 = w0 + dir * (l1 * cosA) + bendAxis * (l1 * sinA);
+
+    auto buildSegmentSkin = [&](const Vec3& ra, const Vec3& rb,
+                                const Vec3& wa, const Vec3& wb) -> Mat4 {
+        Vec3 yRest = normalize(rb - ra);
+        Vec3 xRest = Vec3{1.0f, 0.0f, 0.0f} - yRest * yRest.x;
+        xRest = (lengthSq(xRest) > 1e-6f) ? normalize(xRest) : Vec3{1.0f, 0.0f, 0.0f};
+        Vec3 zRest = cross(xRest, yRest);
+
+        Mat4 rRestT = Mat4::identity();
+        rRestT.m[0] = xRest.x; rRestT.m[4] = xRest.y; rRestT.m[8]  = xRest.z;
+        rRestT.m[1] = yRest.x; rRestT.m[5] = yRest.y; rRestT.m[9]  = yRest.z;
+        rRestT.m[2] = zRest.x; rRestT.m[6] = zRest.y; rRestT.m[10] = zRest.z;
+
+        Vec3 yWorld = normalize(wb - wa);
+        Vec3 xWorld = twistLeftWorld - yWorld * dot(twistLeftWorld, yWorld);
+        if (lengthSq(xWorld) < 1e-5f) {
+            xWorld = cross(yWorld, bendAxis);
+        }
+        xWorld = (lengthSq(xWorld) > 1e-6f) ? normalize(xWorld) : Vec3{1.0f, 0.0f, 0.0f};
+        Vec3 zWorld = cross(xWorld, yWorld);
+
+        Mat4 rWorld = makeBasisMat4(xWorld, yWorld, zWorld, wa);
+        return rWorld * rRestT * Mat4::translate(-ra);
+    };
+
+    outUpper = buildSegmentSkin(r0, r1, w0, w1);
+    outLower = buildSegmentSkin(r1, r2, w1, w2);
+}
+
+Vec3 computeDoorHandleWorld(const HingeDoor& d) {
+    if (d.isHatch) {
+        Mat4 pivot = Mat4::translate(d.hingePos) * Mat4::rotateY(d.closedYaw) * Mat4::rotateX(-d.angle);
+        return pivot.transformPoint({d.width * 0.5f, 0.02f, d.height - 0.14f});
+    }
+    float y = d.currentYaw();
+    Vec3 leafDir{std::cos(y), 0.0f, -std::sin(y)};
+    float handleX = std::max(0.07f, d.width - 0.08f);
+    return d.hingePos + leafDir * handleX + Vec3{0.0f, d.height * 0.48f, 0.0f};
+}
+
+} // namespace
+
+void GameWorld::updatePlayerAnimation(float dt, const Vec3& prevPlayerPos, bool landedHard) {
+    auto yawToFwd = [](float y) -> Vec3 { return {std::sin(y), 0.0f, -std::cos(y)}; };
+    auto yawToLeft = [](float y) -> Vec3 { return {-std::cos(y), 0.0f, -std::sin(y)}; };
+
+    if (!playerAnim.initialized ||
+        lengthSq(playerAnim.feet[0].worldPos - player.position) > 4.5f) {
+        playerAnim.bodyYaw = player.yaw;
+        Vec3 left0 = yawToLeft(playerAnim.bodyYaw);
+        for (int i = 0; i < 2; ++i) {
+            float side = (i == 0) ? 1.0f : -1.0f;
+            playerAnim.feet[i].worldPos = player.position + left0 * (side * 0.095f);
+            playerAnim.feet[i].startPos = playerAnim.feet[i].worldPos;
+            playerAnim.feet[i].targetPos = playerAnim.feet[i].worldPos;
+            playerAnim.feet[i].stepping = false;
+            playerAnim.feet[i].stepT = 0.0f;
+            playerAnim.feet[i].initialized = true;
+        }
+        playerAnim.crouchBlend = clampf((cfg::PLAYER_EYE_Y - player.currentEyeY) /
+                                        std::max(0.01f, cfg::PLAYER_EYE_Y - cfg::PLAYER_CROUCH_EYE_Y),
+                                        0.0f, 1.0f);
+        playerAnim.initialized = true;
+    }
+
+    playerAnim.animTime += dt;
+    Vec3 disp = player.position - prevPlayerPos;
+    float speedXZ = (dt > 1e-5f) ? (std::hypot(disp.x, disp.z) / dt) : std::hypot(player.velocity.x, player.velocity.z);
+    playerAnim.speedXZ = speedXZ;
+
+    // 1. Classify locomotion state
+    if (player.onLadder && !godNoclip) {
+        playerAnim.mode = PlayerAnimLocomotion::ClimbLadder;
+    } else if (!player.grounded && !godNoclip) {
+        playerAnim.mode = PlayerAnimLocomotion::Airborne;
+    } else if (player.crouched) {
+        playerAnim.mode = (speedXZ > 0.22f) ? PlayerAnimLocomotion::CrouchWalk : PlayerAnimLocomotion::Crouch;
+    } else if (speedXZ > settings.moveSpeed * 1.14f) {
+        playerAnim.mode = PlayerAnimLocomotion::Sprint;
+    } else if (speedXZ > 0.22f) {
+        playerAnim.mode = PlayerAnimLocomotion::Walk;
+    } else {
+        playerAnim.mode = PlayerAnimLocomotion::Idle;
+    }
+
+    // 2. Smooth bodyYaw tracking + turn-in-place threshold
+    float yawErr = wrapAnglePi(player.yaw - playerAnim.bodyYaw);
+    bool upperAction = (speedXZ > 0.18f || player.onLadder || hasHeldItem ||
+                        grabbedDoorIdx >= 0 || backpackMode == BackpackMode::InHands ||
+                        std::abs(player.leanAmount) > 0.05f);
+    bool turningInPlace = false;
+    if (upperAction) {
+        playerAnim.bodyYaw = wrapAnglePi(playerAnim.bodyYaw + yawErr * std::min(1.0f, dt * 14.0f));
+    } else if (std::abs(yawErr) > 0.46f) {
+        turningInPlace = true;
+        float targetBodyYaw = wrapAnglePi(player.yaw - (yawErr > 0.0f ? 0.20f : -0.20f));
+        float stepDiff = wrapAnglePi(targetBodyYaw - playerAnim.bodyYaw);
+        playerAnim.bodyYaw = wrapAnglePi(playerAnim.bodyYaw + stepDiff * std::min(1.0f, dt * 9.0f));
+    }
+
+    Vec3 bodyFwd = yawToFwd(playerAnim.bodyYaw);
+    Vec3 bodyLeft = yawToLeft(playerAnim.bodyYaw);
+
+    // 3. Smooth crouch blend & directional athletic lean
+    playerAnim.crouchBlend = clampf((cfg::PLAYER_EYE_Y - player.currentEyeY) /
+                                    std::max(0.01f, cfg::PLAYER_EYE_Y - cfg::PLAYER_CROUCH_EYE_Y),
+                                    0.0f, 1.0f);
+
+    Vec3 velXZ = (dt > 1e-5f) ? Vec3{disp.x / dt, 0.0f, disp.z / dt} : Vec3{player.velocity.x, 0.0f, player.velocity.z};
+    float fwdSpeed = dot(velXZ, bodyFwd);
+    float leftSpeed = dot(velXZ, bodyLeft);
+    float targetMovePitch = clampf(fwdSpeed * 0.032f, -0.14f, 0.24f);
+    float targetMoveRoll = clampf(-leftSpeed * 0.022f, -0.11f, 0.11f);
+    if (!player.grounded || player.onLadder) {
+        targetMovePitch *= 0.35f;
+        targetMoveRoll = 0.0f;
+    }
+    playerAnim.movePitch += (targetMovePitch - playerAnim.movePitch) * std::min(1.0f, dt * 10.0f);
+    playerAnim.moveRoll  += (targetMoveRoll - playerAnim.moveRoll) * std::min(1.0f, dt * 10.0f);
+
+    // 4. Rain World-style world-space foot stepping / airborne tuck / ladder rungs
+    if (player.onLadder && !godNoclip) {
+        playerAnim.climbPhase += disp.y * 5.2f;
+        for (int i = 0; i < 2; ++i) {
+            float side = (i == 0) ? 1.0f : -1.0f;
+            float ph = playerAnim.climbPhase + (i == 0 ? 0.0f : PI);
+            float rungY = 0.10f + 0.14f * std::sin(ph);
+            float rungZ = 0.16f + 0.04f * std::max(0.0f, std::cos(ph));
+            playerAnim.feet[i].stepping = false;
+            playerAnim.feet[i].worldPos = player.position + bodyLeft * (side * 0.10f)
+                                        + bodyFwd * rungZ + Vec3{0.0f, rungY, 0.0f};
+        }
+    } else if (!player.grounded || godNoclip) {
+        float vyFactor = clampf(player.velocity.y / 6.8f, -1.0f, 1.0f);
+        for (int i = 0; i < 2; ++i) {
+            float side = (i == 0) ? 1.0f : -1.0f;
+            float liftY = (i == 0) ? (0.10f + 0.04f * std::max(0.0f, vyFactor))
+                                   : (0.04f + 0.05f * std::max(0.0f, -vyFactor));
+            float fwdOff = (i == 0) ? 0.08f : -0.07f;
+            Vec3 airFoot = player.position + bodyLeft * (side * 0.10f)
+                         + bodyFwd * fwdOff + Vec3{0.0f, liftY, 0.0f};
+            playerAnim.feet[i].stepping = false;
+            playerAnim.feet[i].stepT = 0.0f;
+            playerAnim.feet[i].worldPos += (airFoot - playerAnim.feet[i].worldPos) * std::min(1.0f, dt * 14.0f);
+        }
+    } else {
+        float cadence = (playerAnim.mode == PlayerAnimLocomotion::Sprint) ? 13.5f
+                      : (player.crouched ? 7.2f : 9.6f);
+        if (speedXZ > 0.15f) {
+            playerAnim.gaitPhase += dt * cadence * clampf(speedXZ / std::max(1.0f, settings.moveSpeed), 0.45f, 1.65f);
+        }
+
+        const float stepDur = player.crouched
+                                  ? 0.22f
+                                  : clampf(0.27f / std::max(1.0f, speedXZ * 0.42f), 0.10f, 0.22f);
+        const float liftH   = (playerAnim.mode == PlayerAnimLocomotion::Sprint) ? 0.15f
+                            : (player.crouched ? 0.055f : 0.095f);
+        const float trigDist = (playerAnim.mode == PlayerAnimLocomotion::Sprint) ? 0.42f
+                             : (player.crouched ? 0.24f : (speedXZ > 0.18f ? 0.30f : (turningInPlace ? 0.11f : 0.18f)));
+        const float leadT   = (playerAnim.mode == PlayerAnimLocomotion::Sprint) ? 0.12f : 0.14f;
+
+        for (int pass = 0; pass < 2; ++pass) {
+            int i = (pass == 0) ? 1 : 0; // Right foot checked first for immediate responsive start
+            float side = (i == 0) ? 1.0f : -1.0f;
+            Vec3 ideal = player.position + bodyLeft * (side * 0.098f);
+            ideal.y = player.position.y;
+
+            if (playerAnim.feet[i].stepping) {
+                playerAnim.feet[i].stepT += dt / std::max(0.05f, playerAnim.feet[i].stepDuration);
+                // Keep target tracking current floor height on stairs/steps
+                playerAnim.feet[i].targetPos.y = player.position.y;
+                if (playerAnim.feet[i].stepT >= 1.0f) {
+                    playerAnim.feet[i].stepT = 0.0f;
+                    playerAnim.feet[i].stepping = false;
+                    playerAnim.feet[i].worldPos = playerAnim.feet[i].targetPos;
+                } else {
+                    float t = playerAnim.feet[i].stepT;
+                    float s = t * t * (3.0f - 2.0f * t);
+                    Vec3 cur = playerAnim.feet[i].startPos + (playerAnim.feet[i].targetPos - playerAnim.feet[i].startPos) * s;
+                    cur.y += std::sin(t * PI) * liftH;
+                    playerAnim.feet[i].worldPos = cur;
+                }
+            } else {
+                // Keep planted boot glued to current floor elevation when stepping onto stairs
+                playerAnim.feet[i].worldPos.y += (player.position.y - playerAnim.feet[i].worldPos.y) * std::min(1.0f, dt * 22.0f);
+                float dx = ideal.x - playerAnim.feet[i].worldPos.x;
+                float dz = ideal.z - playerAnim.feet[i].worldPos.z;
+                float errDist = std::hypot(dx, dz);
+                bool otherStepping = playerAnim.feet[1 - i].stepping;
+                if (errDist > trigDist && (!otherStepping || errDist > 1.15f)) {
+                    Vec3 lead = velXZ * leadT;
+                    float leadLen = length(lead);
+                    if (leadLen > 0.44f) lead = lead * (0.44f / leadLen);
+                    playerAnim.feet[i].startPos = playerAnim.feet[i].worldPos;
+                    playerAnim.feet[i].targetPos = ideal + lead;
+                    playerAnim.feet[i].targetPos.y = player.position.y;
+                    playerAnim.feet[i].stepDuration = stepDur;
+                    playerAnim.feet[i].stepT = 0.0f;
+                    playerAnim.feet[i].stepping = true;
+                }
+            }
+        }
+    }
+
+    // 5. Pelvis spring-damper vertical bounce & landing absorption
+    if (landedHard) {
+        playerAnim.pelvisVelY -= clampf((-prevPlayerVelY) * 0.22f, 0.45f, 2.25f);
+    }
+    float targetBob = 0.0f;
+    if (player.grounded && !player.onLadder && speedXZ > 0.20f) {
+        float amp = (playerAnim.mode == PlayerAnimLocomotion::Sprint) ? 0.032f
+                  : (player.crouched ? 0.012f : 0.020f);
+        targetBob = -amp * std::cos(playerAnim.gaitPhase * 2.0f);
+    } else if (player.grounded) {
+        targetBob = 0.005f * std::sin(playerAnim.animTime * 1.9f);
+    }
+    playerAnim.pelvisVelY += ((targetBob - playerAnim.pelvisOffsetY) * 95.0f - playerAnim.pelvisVelY * 14.0f) * dt;
+    playerAnim.pelvisOffsetY = clampf(playerAnim.pelvisOffsetY + playerAnim.pelvisVelY * dt, -0.22f, 0.12f);
+
+    // 6. Upper-body & Hand 2-Bone IK targets (held items, backpack, ladder rungs, door handles, minigames)
+    playerAnim.handIkActive[0] = false;
+    playerAnim.handIkActive[1] = false;
+
+    if (player.onLadder && !godNoclip) {
+        for (int i = 0; i < 2; ++i) {
+            float side = (i == 0) ? 1.0f : -1.0f;
+            float ph = playerAnim.climbPhase + (i == 0 ? PI : 0.0f); // Contra-lateral to feet!
+            playerAnim.handIkActive[i] = true;
+            playerAnim.handWorldPos[i] = player.position
+                                       + bodyLeft * (side * 0.15f)
+                                       + bodyFwd * (0.28f - 0.04f * std::max(0.0f, std::sin(ph)))
+                                       + Vec3{0.0f, 1.30f + 0.17f * std::sin(ph), 0.0f};
+        }
+    } else if (backpackMode == BackpackMode::InHands) {
+        Mat4 bpM = backpackWorldMatrix();
+        constexpr float W = Backpack3D::DIM_X * Backpack3D::CELL_SIZE;
+        constexpr float H = Backpack3D::DIM_Y * Backpack3D::CELL_SIZE;
+        constexpr float D = Backpack3D::DIM_Z * Backpack3D::CELL_SIZE;
+        playerAnim.handIkActive[0] = true;
+        playerAnim.handWorldPos[0] = bpM.transformPoint({0.0f, H * 0.42f, D * 0.55f});
+        playerAnim.handIkActive[1] = true;
+        playerAnim.handWorldPos[1] = bpM.transformPoint({W, H * 0.42f, D * 0.55f});
+    } else if (lockpick.active && lockpick.hasWorldPos) {
+        Vec3 lp = lockpick.lockWorldPos;
+        playerAnim.handIkActive[0] = true;
+        playerAnim.handWorldPos[0] = lp + bodyLeft * 0.07f - Vec3{0.0f, 0.04f, 0.0f};
+        playerAnim.handIkActive[1] = true;
+        playerAnim.handWorldPos[1] = lp - bodyLeft * 0.07f - Vec3{0.0f, 0.02f, 0.0f};
+    } else if (mossMinigame.active && mossMinigame.hasWorldPos) {
+        playerAnim.handIkActive[1] = true;
+        float scrapeOsc = mossMinigame.scrapingHeld ? std::sin(playerAnim.animTime * 22.0f) * 0.05f : 0.0f;
+        playerAnim.handWorldPos[1] = mossMinigame.patchWorldPos + mossMinigame.patchNormal * 0.10f
+                                   + Vec3{0.0f, scrapeOsc, 0.0f};
+    } else {
+        if (hasHeldItem) {
+            Mat4 hm = heldItemWorldMatrix();
+            Vec3 gripLocal{0.0f, -0.02f, 0.0f};
+            switch (heldItemType) {
+                case ItemType::Flashlight:
+                    gripLocal = {0.0f, -0.015f, -0.035f};
+                    break;
+                case ItemType::Water:
+                    gripLocal = {0.032f, -0.020f, 0.0f};
+                    if (consumeLmbHeld && consumeOpenProgress > 0.02f && consumeOpenProgress < 0.82f) {
+                        playerAnim.handIkActive[0] = true;
+                        playerAnim.handWorldPos[0] = hm.transformPoint({-0.02f, 0.075f, 0.0f});
+                    }
+                    break;
+                case ItemType::Food:
+                    gripLocal = {0.018f, -0.015f, -0.028f};
+                    if (consumeLmbHeld && consumeOpenProgress > 0.02f && consumeOpenProgress < 0.82f) {
+                        playerAnim.handIkActive[0] = true;
+                        playerAnim.handWorldPos[0] = hm.transformPoint({-0.025f, 0.01f, 0.02f});
+                    }
+                    break;
+                case ItemType::Knife:
+                    gripLocal = {0.0f, -0.085f, 0.0f};
+                    break;
+                case ItemType::Broom:
+                case ItemType::Mop:
+                case ItemType::Stick:
+                case ItemType::Spear:
+                    gripLocal = {0.0f, -0.08f, 0.0f};
+                    if (grabbedDoorIdx < 0) {
+                        playerAnim.handIkActive[0] = true;
+                        playerAnim.handWorldPos[0] = hm.transformPoint({0.0f, -0.28f, 0.0f});
+                    }
+                    break;
+                default:
+                    gripLocal = {0.0f, -0.02f, 0.0f};
+                    break;
+            }
+            playerAnim.handIkActive[1] = true;
+            playerAnim.handWorldPos[1] = hm.transformPoint(gripLocal);
+        }
+
+        if (grabbedDoorIdx >= 0 && grabbedDoorIdx < static_cast<int>(doors.size())) {
+            Vec3 handleW = computeDoorHandleWorld(doors[grabbedDoorIdx]);
+            int doorHand = hasHeldItem ? 0 : 1;
+            playerAnim.handIkActive[doorHand] = true;
+            playerAnim.handWorldPos[doorHand] = handleW;
+        }
+    }
+}
+
+void GameWorld::computePlayerBones(std::array<Mat4, PLAYER_BONE_COUNT>& outBones,
+                                   bool firstPersonView) const {
+    float bYaw = playerAnim.initialized ? playerAnim.bodyYaw : player.yaw;
+    Vec3 bodyFwd{std::sin(bYaw), 0.0f, -std::cos(bYaw)};
+    Vec3 bodyLeft{-std::cos(bYaw), 0.0f, -std::sin(bYaw)};
+    Vec3 bodyRight = -bodyLeft;
+    Vec3 worldUp{0.0f, 1.0f, 0.0f};
+
+    float crouchB = playerAnim.initialized
+                        ? playerAnim.crouchBlend
+                        : clampf((cfg::PLAYER_EYE_Y - player.currentEyeY) /
+                                 std::max(0.01f, cfg::PLAYER_EYE_Y - cfg::PLAYER_CROUCH_EYE_Y),
+                                 0.0f, 1.0f);
+
+    float crouchDrop = crouchB * 0.42f;
+    float pelvisBob  = playerAnim.pelvisOffsetY;
+    float hipSwayRoll = (player.grounded && !player.onLadder && playerAnim.speedXZ > 0.25f)
+                            ? (std::sin(playerAnim.gaitPhase) * 0.045f)
+                            : 0.0f;
+
+    // Retract trunk slightly backward in 1st-person view so looking straight down (-89 deg)
+    // shows jacket, harness, belt, knees & boots clearly without ever clipping near-plane!
+    float fpBackShift = firstPersonView ? (0.14f + crouchB * 0.04f) : 0.0f;
+    // Gentle pelvis hip-lean from planted ankles (<= 11cm) while Spine rotates cleanly at R_WAIST (0mm waist tear!)
+    Vec3 hipPeekShift = player.rightDir() * (player.currentLeanOffset * 0.22f);
+    Vec3 rootPos = player.position - bodyFwd * fpBackShift + hipPeekShift + Vec3{0.0f, pelvisBob - crouchDrop, 0.0f};
+
+    float effectiveLean = clampf(player.currentLeanOffset / std::max(0.05f, cfg::PLAYER_LEAN_MAX_OFFSET), -1.0f, 1.0f);
+    float hipPeekRoll = effectiveLean * 0.18f;
+
+    // 0: Pelvis
+    Mat4 rootM = Mat4::translate(rootPos) * Mat4::rotateY(PI - bYaw);
+    outBones[0] = rootM
+                * Mat4::translate(PLAYER_REST_PELVIS)
+                * Mat4::rotateZ(hipSwayRoll + hipPeekRoll)
+                * Mat4::translate(-PLAYER_REST_PELVIS);
+
+    // 1: Torso (crouch counter-lean + sprint lean + Q/E corner peek spine bend + breathing + melee twist)
+    float breathePitch = 0.012f * std::sin(playerAnim.animTime * 1.9f);
+    float aimTorsoPitch = (!firstPersonView && (hasHeldItem || backpackMode == BackpackMode::InHands))
+                              ? clampf(-player.pitch * 0.28f, -0.25f, 0.30f)
+                              : 0.0f;
+    float torsoPitch = crouchB * (firstPersonView ? 0.14f : 0.28f)
+                     + playerAnim.movePitch * (firstPersonView ? 0.45f : 1.0f)
+                     + breathePitch + aimTorsoPitch;
+    float meleeTwist = (meleeSwingTimer > 0.0f)
+                           ? (std::sin((meleeSwingTimer / 0.28f) * PI) * 0.34f)
+                           : 0.0f;
+    float spinePeekRoll = effectiveLean * 0.24f + playerAnim.moveRoll;
+
+    outBones[1] = outBones[0]
+                * Mat4::translate(PLAYER_REST_WAIST)
+                * Mat4::rotateZ(spinePeekRoll - hipSwayRoll)
+                * Mat4::rotateY(meleeTwist - wrapAnglePi(player.yaw - bYaw) * 0.32f)
+                * Mat4::rotateX(torsoPitch)
+                * Mat4::translate(-PLAYER_REST_WAIST);
+
+    // 2: Head (hidden via zero-scale degenerate triangles in 1st-person; full look tracking in 3rd-person!)
+    if (firstPersonView) {
+        outBones[2] = outBones[1]
+                    * Mat4::translate(PLAYER_REST_NECK)
+                    * Mat4::scale({0.0f, 0.0f, 0.0f})
+                    * Mat4::translate(-PLAYER_REST_NECK);
+    } else {
+        float relHeadYaw = clampf(wrapAnglePi(player.yaw - bYaw) * 0.68f, -1.05f, 1.05f);
+        float relHeadPitch = clampf(-player.pitch - torsoPitch * 0.65f, -0.78f, 0.78f);
+        outBones[2] = outBones[1]
+                    * Mat4::translate(PLAYER_REST_NECK)
+                    * Mat4::rotateY(-relHeadYaw)
+                    * Mat4::rotateX(relHeadPitch)
+                    * Mat4::translate(-PLAYER_REST_NECK);
+    }
+
+    // 3..6: Left (3,4) & Right (5,6) Arms via 3D Pole-Vector 2-Bone IK
+    Vec3 camEye = player.eyePosition();
+    Vec3 camFwd = player.forwardDir();
+    Vec3 camRight = player.rightDir();
+    Vec3 camUp = normalize(cross(camRight, camFwd));
+
+    for (int s = 0; s < 2; ++s) {
+        float side = (s == 0) ? 1.0f : -1.0f; // +1 = Left, -1 = Right
+        Vec3 wShoulder = outBones[1].transformPoint(PLAYER_REST_SHOULDER[s]);
+        Vec3 wWristTarget{};
+        Vec3 elbowPole = normalize(-bodyFwd * 0.78f - worldUp * 0.55f + bodyLeft * (side * 0.48f));
+        Vec3 twistLeft = bodyLeft;
+
+        if (playerAnim.handIkActive[s]) {
+            wWristTarget = playerAnim.handWorldPos[s];
+            if (firstPersonView) {
+                // Keep 1st-person active shoulder coupled to gaze pitch so hands stay locked onto held items
+                // across the entire [-89, +89] pitch range without over-stretching!
+                Vec3 fpShoulder = camEye - camUp * 0.21f - camFwd * 0.07f - camRight * (side * 0.21f);
+                wShoulder = fpShoulder;
+                elbowPole = normalize(-camFwd * 0.72f - camUp * 0.62f - camRight * (side * 0.45f));
+                twistLeft = -camRight;
+            }
+        } else {
+            // Procedural locomotion arm swing / sprint pump / crouch stealth guard / airborne balance
+            float swing = 0.0f;
+            float liftY = 0.015f * std::sin(playerAnim.animTime * 1.9f + side);
+            float outX  = side * (0.225f + crouchB * 0.025f);
+            float fwdZ  = 0.045f + crouchB * 0.095f;
+
+            if (playerAnim.mode == PlayerAnimLocomotion::Sprint) {
+                swing = std::sin(playerAnim.gaitPhase + (s == 0 ? PI : 0.0f));
+                fwdZ  = 0.13f + 0.22f * swing;
+                liftY = 0.15f + 0.09f * std::abs(swing);
+                outX  = side * 0.235f;
+            } else if (playerAnim.mode == PlayerAnimLocomotion::Walk ||
+                       playerAnim.mode == PlayerAnimLocomotion::CrouchWalk) {
+                swing = std::sin(playerAnim.gaitPhase + (s == 0 ? PI : 0.0f));
+                float amp = player.crouched ? 0.10f : 0.16f;
+                fwdZ  = (player.crouched ? 0.11f : 0.05f) + amp * swing;
+                liftY = (player.crouched ? 0.09f : 0.03f) + 0.04f * std::abs(swing);
+            } else if (playerAnim.mode == PlayerAnimLocomotion::Airborne) {
+                fwdZ  = 0.12f;
+                liftY = 0.18f;
+                outX  = side * 0.285f;
+            } else if (player.crouched) {
+                fwdZ  = 0.12f;
+                liftY = 0.08f;
+            }
+            wWristTarget = outBones[1].transformPoint({outX, 0.815f + liftY, fwdZ});
+        }
+
+        solveTwoBoneLimbIK(PLAYER_REST_SHOULDER[s], PLAYER_REST_ELBOW[s], PLAYER_REST_WRIST[s],
+                           wShoulder, wWristTarget, elbowPole, twistLeft,
+                           outBones[3 + s * 2], outBones[4 + s * 2]);
+    }
+
+    // 7..12: Left (7,8,9) & Right (10,11,12) Legs & Heavy Boots via 3D Pole-Vector 2-Bone IK
+    for (int s = 0; s < 2; ++s) {
+        float side = (s == 0) ? 1.0f : -1.0f;
+        Vec3 wHip = outBones[0].transformPoint(PLAYER_REST_HIP[s]);
+        Vec3 footGround = playerAnim.initialized
+                              ? playerAnim.feet[s].worldPos
+                              : (player.position + bodyLeft * (side * 0.095f));
+        Vec3 wAnkleTarget = footGround + Vec3{0.0f, PLAYER_REST_ANKLE[s].y, 0.0f};
+        Vec3 kneePole = normalize(bodyFwd + bodyLeft * (side * 0.08f));
+
+        Vec3 solvedAnkle{};
+        solveTwoBoneLimbIK(PLAYER_REST_HIP[s], PLAYER_REST_KNEE[s], PLAYER_REST_ANKLE[s],
+                           wHip, wAnkleTarget, kneePole, bodyLeft,
+                           outBones[7 + s * 3], outBones[8 + s * 3], &solvedAnkle);
+
+        // 9 / 12: Boot stays flat on the floor when planted; pitches heel-to-toe during swing arc!
+        float footPitch = 0.0f;
+        if (playerAnim.initialized && playerAnim.feet[s].stepping) {
+            footPitch = -0.26f * std::sin(playerAnim.feet[s].stepT * PI);
+        } else if (!player.grounded && !player.onLadder) {
+            footPitch = 0.22f;
+        }
+        Mat4 footWorld = Mat4::translate(solvedAnkle)
+                       * Mat4::rotateY(PI - bYaw)
+                       * Mat4::rotateX(footPitch)
+                       * Mat4::translate(-PLAYER_REST_ANKLE[s]);
+        outBones[9 + s * 3] = footWorld;
+    }
+
+    (void)bodyRight;
+}
+
+bool GameWorld::gatherPlayerSkinnedTransform(PlayerRenderInstance& outInstance,
+                                             bool firstPersonView) const {
+    computePlayerBones(outInstance.bones, firstPersonView);
+    if (damageFlash > 0.15f) {
+        float f = clampf(damageFlash, 0.0f, 1.0f);
+        outInstance.tint = {1.0f + 0.45f * f, 1.0f - 0.30f * f, 1.0f - 0.30f * f};
+    } else {
+        outInstance.tint = {1.0f, 1.0f, 1.0f};
+    }
+    return true;
+}
+
+bool GameWorld::isThirdPersonViewActive() const {
+    return settings.thirdPersonCamera &&
+           backpackMode != BackpackMode::InHands &&
+           !draggingItem &&
+           !lockpick.active &&
+           !mossMinigame.active;
+}
+
+Vec3 GameWorld::renderCameraPos() const {
+    Vec3 eye = player.eyePosition();
+    if (!isThirdPersonViewActive()) return eye;
+
+    Vec3 fwd = player.forwardDir();
+    Vec3 right = player.rightDir();
+    Vec3 anchor = eye + Vec3{0.0f, 0.14f, 0.0f} + right * 0.24f;
+
+    // Clamp anchor against walls first so shoulder offset never pokes into side walls
+    float anchorRay = raycastWorld(eye, normalize(anchor - eye), length(anchor - eye) + 0.16f);
+    float anchorLen = length(anchor - eye);
+    if (anchorRay < anchorLen + 0.14f) {
+        float safeA = std::max(0.0f, anchorRay - 0.15f);
+        anchor = eye + normalize(anchor - eye) * safeA;
+    }
+
+    Vec3 backDir = -fwd;
+    float desiredDist = clampf(settings.thirdPersonDistance, 0.8f, 6.0f);
+    float hitT = raycastWorld(anchor, backDir, desiredDist + 0.24f);
+
+    // Also clamp against closed non-hatch doors so camera never slips behind a closed steel door
+    for (const auto& d : doors) {
+        if (d.isHatch || d.isCabinet || d.angle > 0.35f) continue;
+        float dtHit = 0.0f;
+        if (rayIntersectAABB(anchor, backDir, d.worldBounds(), desiredDist + 0.24f, dtHit)) {
+            hitT = std::min(hitT, dtHit);
+        }
+    }
+
+    float safeDist = std::clamp(hitT - 0.22f, 0.28f, desiredDist);
+    return anchor + backDir * safeDist;
+}
+
+Mat4 GameWorld::renderViewMatrix() const {
+    if (!isThirdPersonViewActive()) {
+        return player.viewMatrix();
+    }
+    Vec3 camPos = renderCameraPos();
+    Vec3 eye = player.eyePosition();
+    Vec3 fwd = player.forwardDir();
+    float aimHit = raycastWorld(eye, fwd, 18.0f);
+    float focusDist = std::max(2.2f, aimHit);
+    Vec3 target = eye + fwd * focusDist;
+    return Mat4::lookAt(camPos, target, {0.0f, 1.0f, 0.0f});
+}
+
+Vec3 GameWorld::flashlightWorldOrigin() const {
+    if (hasHeldItem && heldItemType == ItemType::Flashlight) {
+        return heldItemWorldMatrix().transformPoint({0.0f, 0.0f, 0.08f});
+    }
+    return player.eyePosition();
 }
 
 void GameWorld::gatherRobotLights(std::vector<PointLight3D>& out) const {

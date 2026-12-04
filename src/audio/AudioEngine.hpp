@@ -31,7 +31,11 @@ enum class SoundId {
     BottleCapTwist,
     WaterSip,
     WrapperOpen,
-    FoodBite
+    FoodBite,
+    RatWheek,
+    RatPurr,
+    RatChirp,
+    RatSqueal
 };
 
 struct AcousticParams {
@@ -69,6 +73,13 @@ public:
 
     // Synthesize stereo frames (called automatically by SDL3 audio thread callback)
     void renderSamples(float* outStereo, int frames);
+    void enableHeadlessForTest() {
+        std::lock_guard<std::mutex> lock(mutex_);
+        reverbL_.assign(REVERB_BUF_LEN, 0.0f);
+        reverbR_.assign(REVERB_BUF_LEN, 0.0f);
+        reverbWrite_ = 0;
+        initialized_ = true;
+    }
     void update();
 
 private:

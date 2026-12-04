@@ -17,6 +17,7 @@ pkg_check_modules(EPOXY REQUIRED IMPORTED_TARGET epoxy)
 add_executable(mega
     src/main.cpp
     src/core/ObjLoader.cpp
+    src/core/MeshValidator.cpp
     src/render/Shader.cpp
     src/render/Framebuffer.cpp
     src/render/TextureAtlas.cpp
@@ -56,6 +57,7 @@ if(GTest_FOUND)
     add_executable(mega_tests
         tests/CoreTests.cpp
         src/core/ObjLoader.cpp
+        src/core/MeshValidator.cpp
         src/world/WorldGrid.cpp
         src/world/LightBaker.cpp
         src/world/gen/MegaGenerator.cpp

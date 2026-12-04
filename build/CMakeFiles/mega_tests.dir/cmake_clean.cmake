@@ -2,6 +2,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/mega_tests.dir/link.d"
   "CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.o"
   "CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.o.d"
+  "CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.o"
+  "CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.o.d"
   "CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.o"
   "CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.o.d"
   "CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.o"

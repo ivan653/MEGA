@@ -141,13 +141,80 @@ enum class RatState : uint8_t {
     Roaming = 0,
     Fleeing,
     InsideBurrow,
+    Emerging,
+    EnteringBurrow,
     Dead
+};
+
+static constexpr int RAT_BONE_COUNT = 11;
+static constexpr int RAT_MARKER_COUNT = 5;
+static constexpr int PLAYER_BONE_COUNT = 13;
+
+enum class PlayerAnimLocomotion : uint8_t {
+    Idle = 0,
+    Walk,
+    Sprint,
+    Crouch,
+    CrouchWalk,
+    Airborne,
+    ClimbLadder
+};
+
+struct PlayerAnimState {
+    bool initialized = false;
+    float animTime = 0.0f;
+    float gaitPhase = 0.0f;
+    float bodyYaw = 0.0f;       // Follows player.yaw with turn-in-place foot stepping
+    float pelvisOffsetY = 0.0f; // Spring-damper vertical bounce & landing compression
+    float pelvisVelY = 0.0f;
+    float crouchBlend = 0.0f;   // 0 = standing (1.75m), 1 = crouched (1.05m)
+    float movePitch = 0.0f;     // Smoothed athletic forward/backward lean
+    float moveRoll = 0.0f;      // Smoothed lateral strafe roll
+    float speedXZ = 0.0f;
+    float climbPhase = 0.0f;
+    PlayerAnimLocomotion mode = PlayerAnimLocomotion::Idle;
+    FootState feet[2]{};        // 0 = Left (+X model), 1 = Right (-X model)
+    bool handIkActive[2] = {false, false};
+    Vec3 handWorldPos[2]{};     // 0 = Left hand target, 1 = Right hand target
+};
+
+struct PlayerRenderInstance {
+    std::array<Mat4, PLAYER_BONE_COUNT> bones;
+    Vec3 tint{1.0f, 1.0f, 1.0f};
+};
+
+struct CreatureRenderInstance {
+    std::array<Mat4, RAT_BONE_COUNT> bones;
+    Vec3 tint{1.0f, 1.0f, 1.0f};
+};
+
+struct RatRagdollNode {
+    Vec3 pos{};
+    Vec3 vel{};
+    float radius = 0.08f;
+};
+
+struct RatRagdoll {
+    bool active = false;
+    bool settled = false;
+    float settleTimer = 0.0f;
+    float rollAngle = 0.0f;
+    float rollVel = 0.0f;
+    // 0: head, 1: chest, 2: pelvis, 3: tailMid, 4: tailTip
+    std::array<RatRagdollNode, RAT_MARKER_COUNT> nodes{};
 };
 
 struct WorldCreature {
     Vec3 pos;
+    Vec3 vel{};
     float yaw = 0.0f;
     float animTime = 0.0f;
+    float gaitPhase = 0.0f;
+    float stateTimer = 0.0f;
+    float speed = 0.0f;
+    float turnRate = 0.0f;
+    float soundTimer = 1.5f;
+    float wanderPauseTimer = 0.0f;
     float hp = 20.0f;
     RatState state = RatState::Roaming;
     int burrowIdx = -1;
@@ -167,7 +234,32 @@ struct WorldCreature {
     Vec3 homeBurrowPos{};
     bool hasHomePos = false;
 
+    // Obstacle bypass, local sub-cell pathfinding & anti-stuck state
+    float avoidSideSign = 1.0f;
+    float stuckTimer = 0.0f;
+    float pathTimer = 0.0f;
+    Vec3 nextWaypoint{};
+    bool hasWaypoint = false;
+
+    // Rain World-style world-space body-chunk markers & 4 anchored/stepping paws
+    // markers: 0=Head, 1=Chest, 2=Pelvis, 3=TailMid, 4=TailTip
+    // paws:    0=FrontLeft (+X), 1=FrontRight (-X), 2=HindLeft (+X), 3=HindRight (-X)
+    bool markersInitialized = false;
+    std::array<RatRagdollNode, RAT_MARKER_COUNT> markers{};
+    FootState paws[4]{};
+    float chestOffsetY = 0.0f;
+    float chestVelY = 0.0f;
+    float pelvisOffsetY = 0.0f;
+    float pelvisVelY = 0.0f;
+    float bodyRoll = 0.0f;
+    Vec3 headLookDir{0.0f, 0.0f, 1.0f};
+    RatRagdoll ragdoll{};
+
+    void initMarkersFromPose();
     AABB worldBounds() const;
+    Mat4 rootTransform() const;
+    void computeBoneMatrices(std::array<Mat4, RAT_BONE_COUNT>& outBones,
+                             const std::vector<RatBurrowPlacement>* burrows = nullptr) const;
 };
 
 struct BurrowRespawn {
@@ -206,6 +298,7 @@ struct HingeDoor {
     bool isSewerDoor = false;// Heavy metal door separating parallel sewer tunnels
     bool locked = false;
     uint64_t lockSeed = 0;
+    uint64_t lockBreakSeed = 0;
     int linkedDoorIdx = -1;  // Paired leaf index for double-door cabinets sharing 1 lock
     AABB lockerInterior{};
     int regX = 0;
@@ -328,7 +421,8 @@ public:
     int hoveredCreatureIdx = -1;
     int grabbedDoorIdx = -1;
 
-    // Player footstep, noise & HUD feedback state
+    // Player footstep, noise, procedural 13-bone IK animation & HUD feedback state
+    PlayerAnimState playerAnim{};
     float playerStepDist = 0.0f;
     bool playerWasGrounded = true;
     float prevPlayerVelY = 0.0f;
@@ -399,6 +493,18 @@ public:
     void gatherCreatureTransforms(std::vector<Mat4>& outTransforms,
                                   const Frustum* frustum = nullptr,
                                   bool occludeWalls = false) const;
+    void gatherCreatureSkinnedTransforms(std::vector<CreatureRenderInstance>& outInstances,
+                                         const Frustum* frustum = nullptr,
+                                         bool occludeWalls = false) const;
+    void updatePlayerAnimation(float dt, const Vec3& prevPlayerPos, bool landedHard);
+    void computePlayerBones(std::array<Mat4, PLAYER_BONE_COUNT>& outBones,
+                            bool firstPersonView = false) const;
+    bool gatherPlayerSkinnedTransform(PlayerRenderInstance& outInstance,
+                                      bool firstPersonView) const;
+    bool isThirdPersonViewActive() const;
+    Vec3 renderCameraPos() const;
+    Mat4 renderViewMatrix() const;
+    Vec3 flashlightWorldOrigin() const;
     BackpackRenderState gatherBackpackState() const;
     void spawnRobotsInLoadedRegions();
     void syncLockersFromMap();

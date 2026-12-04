@@ -39,5 +39,6 @@
 
 ## 4. Engineering Principles
 1. **Preserve visual & lighting integrity:** Keep exact geometry, corner AO, per-pixel normal relief, and full 16-bit `GL_RGBA16F` HDR precision during meshing or shader optimizations.
-2. **Avoid raw vector indices across streaming:** Bind entities (e.g. `homeBurrowPos`) by world coordinates rather than raw vector indices that shift during region unloading.
-3. **Configurability:** Expose new balance and generation parameters in `GameSettings` (`Config.hpp`) and wire them to `saveUserPreferences` / `ESC` menu without breaking existing configs.
+2. **Prefer procedural animation:** Drive character limbs, creatures, doors, and held items procedurally from physics/IK/simulation state (e.g., 2-bone IK, hinge inertia, articulated consumables) rather than static keyframe clips.
+3. **Avoid raw vector indices across streaming:** Bind entities (e.g. `homeBurrowPos`) by world coordinates rather than raw vector indices that shift during region unloading.
+4. **Configurability:** Expose new balance and generation parameters in `GameSettings` (`Config.hpp`) and wire them to `saveUserPreferences` / `ESC` menu without breaking existing configs.

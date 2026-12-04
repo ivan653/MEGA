@@ -44,9 +44,6 @@ cmake_force:
 #=============================================================================
 # Set environment variables for the build.
 
-# Prefix for USES_TERMINAL recipes under output sync.
-CMAKE_USES_TERMINAL_PREFIX =
-
 # The shell in which to execute make rules.
 SHELL = /bin/sh
 
@@ -71,7 +68,7 @@ CMAKE_BINARY_DIR = "/home/ivan/ImportantFiles/My Games/MEGA/build"
 # Special rule for the target test
 test:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running tests..."
-	$(CMAKE_USES_TERMINAL_PREFIX)/usr/bin/ctest $(ARGS)
+	/usr/bin/ctest $(ARGS)
 .PHONY : test
 
 # Special rule for the target test
@@ -81,7 +78,7 @@ test/fast: test
 # Special rule for the target edit_cache
 edit_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running CMake cache editor..."
-	$(CMAKE_USES_TERMINAL_PREFIX)/usr/bin/ccmake -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
+	/usr/bin/ccmake -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
 .PHONY : edit_cache
 
 # Special rule for the target edit_cache
@@ -91,7 +88,7 @@ edit_cache/fast: edit_cache
 # Special rule for the target rebuild_cache
 rebuild_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running CMake to regenerate build system..."
-	$(CMAKE_USES_TERMINAL_PREFIX)/usr/bin/cmake --regenerate-during-build -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
+	/usr/bin/cmake --regenerate-during-build -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
 .PHONY : rebuild_cache
 
 # Special rule for the target rebuild_cache
@@ -194,6 +191,33 @@ src/audio/AudioEngine.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/audio/AudioEngine.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.s
 .PHONY : src/audio/AudioEngine.cpp.s
+
+src/core/MeshValidator.o: src/core/MeshValidator.cpp.o
+.PHONY : src/core/MeshValidator.o
+
+# target to build an object file
+src/core/MeshValidator.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/core/MeshValidator.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.o
+.PHONY : src/core/MeshValidator.cpp.o
+
+src/core/MeshValidator.i: src/core/MeshValidator.cpp.i
+.PHONY : src/core/MeshValidator.i
+
+# target to preprocess a source file
+src/core/MeshValidator.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/core/MeshValidator.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.i
+.PHONY : src/core/MeshValidator.cpp.i
+
+src/core/MeshValidator.s: src/core/MeshValidator.cpp.s
+.PHONY : src/core/MeshValidator.s
+
+# target to generate assembly for a file
+src/core/MeshValidator.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/core/MeshValidator.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.s
+.PHONY : src/core/MeshValidator.cpp.s
 
 src/core/ObjLoader.o: src/core/ObjLoader.cpp.o
 .PHONY : src/core/ObjLoader.o
@@ -692,6 +716,9 @@ help:
 	@echo "... src/audio/AudioEngine.o"
 	@echo "... src/audio/AudioEngine.i"
 	@echo "... src/audio/AudioEngine.s"
+	@echo "... src/core/MeshValidator.o"
+	@echo "... src/core/MeshValidator.i"
+	@echo "... src/core/MeshValidator.s"
 	@echo "... src/core/ObjLoader.o"
 	@echo "... src/core/ObjLoader.i"
 	@echo "... src/core/ObjLoader.s"

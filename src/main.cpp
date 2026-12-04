@@ -1,6 +1,7 @@
 #include "audio/AudioEngine.hpp"
 #include "core/Config.hpp"
 #include "core/Math3D.hpp"
+#include "core/MeshValidator.hpp"
 #include "game/GameWorld.hpp"
 #include "render/BillboardRenderer.hpp"
 #include "render/Framebuffer.hpp"
@@ -89,6 +90,7 @@ out vec4 FragColor;
 
 uniform sampler2DArray uAtlas;
 uniform vec3 uCamPos;
+uniform vec3 uFlashlightPos;
 uniform vec3 uCamDir;
 uniform float uFlashlight;
 uniform vec3 uTint;
@@ -220,7 +222,7 @@ void main() {
     }
 
     if (uFlashlight > 0.5) {
-        vec3 toCam = uCamPos - samplePos;
+        vec3 toCam = uFlashlightPos - samplePos;
         float fDistSq = dot(toCam, toCam);
         if (fDistSq < uFlashlightRadius * uFlashlightRadius) {
             float fDist = sqrt(fDistSq);
@@ -266,8 +268,93 @@ void main() {
 
 int main(int argc, char** argv) {
     bool visualTest = false;
+    bool ratVisualTest = false;
+    bool validateModelsOnly = false;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--visual-test") == 0) visualTest = true;
+        if (std::strcmp(argv[i], "--rat-visual-test") == 0) ratVisualTest = true;
+        if (std::strcmp(argv[i], "--validate-models") == 0) validateModelsOnly = true;
+    }
+    if (validateModelsOnly) {
+        bool allOk = true;
+        std::vector<std::string> modelPaths;
+        for (int i = 1; i < argc; ++i) {
+            if (argv[i][0] != '-') modelPaths.emplace_back(argv[i]);
+        }
+        const bool customPaths = !modelPaths.empty();
+        if (!customPaths) {
+            modelPaths = {
+                "assets/models/player_explorer.obj",
+                "assets/models/saber_stag.obj"
+            };
+        }
+
+        for (const std::string& path : modelPaths) {
+            ObjModelData m;
+            if (!ObjLoader::loadFromFile(path, m)) {
+                std::cerr << "[FAIL] Could not load " << path << "\n";
+                allOk = false;
+                continue;
+            }
+            TopologyValidationConfig c;
+            c.checkGridCellAlignment = true;
+            if (path.find("player_explorer") != std::string::npos) {
+                c.maxAllowedIslandGap = 0.045f; // Articulated joint islands separated for rigid limb IK
+            }
+            ValidationReport rep = MeshValidator::analyzeTopology(m, path, c);
+            std::cout << rep.formatSummary(true);
+            if (!rep.ok() || rep.hasWarnings()) allOk = false;
+        }
+
+        if (!customPaths) {
+            // Simulate Player procedural IK animations & validate deformation
+            ObjModelData playerObj;
+            if (ObjLoader::loadFromFile("assets/models/player_explorer.obj", playerObj)) {
+                std::vector<SkinVertexWeight> pWeights;
+                MeshValidator::computeSkinWeights(playerObj, ModelSkinProfile::HumanoidExplorer, pWeights);
+                GameWorld gw;
+                gw.startNewRun(303ULL);
+                AudioEngine audio;
+                audio.enableHeadlessForTest();
+                std::vector<AnimationPoseSample> poses;
+                auto recordPlayerFrame = [&](const std::string& label, float dt, bool fp) {
+                    AnimationPoseSample s;
+                    s.name = label;
+                    s.rootPos = gw.player.position;
+                    s.dt = dt;
+                    std::array<Mat4, PLAYER_BONE_COUNT> b{};
+                    gw.computePlayerBones(b, fp);
+                    s.bones.assign(b.begin(), b.end());
+                    poses.push_back(std::move(s));
+                };
+                gw.player.position = {58.0f, 1.0f, 59.5f};
+                gw.player.yaw = 0.0f;
+                gw.player.grounded = true;
+                gw.playerAnim = PlayerAnimState{};
+                gw.updatePlayerAnimation(0.0f, gw.player.position, false);
+                recordPlayerFrame("Idle_0", 0.0f, false);
+
+                PlayerInput walkIn; walkIn.moveForward = 1.0f;
+                for (int f = 0; f < 20; ++f) {
+                    gw.update(walkIn, false, cfg::FIXED_DT, audio);
+                    recordPlayerFrame("Walk_" + std::to_string(f), cfg::FIXED_DT, false);
+                }
+                PlayerInput crouchIn; crouchIn.crouch = true;
+                for (int f = 0; f < 20; ++f) {
+                    gw.update(crouchIn, false, cfg::FIXED_DT, audio);
+                    recordPlayerFrame("Crouch_" + std::to_string(f), cfg::FIXED_DT, false);
+                }
+                AnimationValidationConfig pCfg;
+                pCfg.boneCount = PLAYER_BONE_COUNT;
+                pCfg.allowedZeroScaleBones = {2};
+                pCfg.jointConstraints = MeshValidator::humanoidExplorerJointConstraints();
+                ValidationReport pAnimRep = MeshValidator::analyzeAnimation(
+                    playerObj, pWeights, poses, "player_explorer Procedural IK", pCfg);
+                std::cout << pAnimRep.formatSummary(true);
+                if (!pAnimRep.ok() || pAnimRep.hasWarnings()) allOk = false;
+            }
+        }
+        return allOk ? 0 : 1;
     }
     bool autoSetGpuEnv = false;
 #if defined(__linux__)
@@ -358,12 +445,23 @@ int main(int argc, char** argv) {
 
     ModelRenderer creatureModel;
     if (!creatureModel.init()) return 1;
-    if (!creatureModel.loadModel("assets/models/horned_rat.obj")) {
+    if (!creatureModel.loadModel("assets/models/horned_rat.obj", ModelSkinProfile::HornedRat)) {
         std::cerr << "Warning: failed to load assets/models/horned_rat.obj\n";
     } else {
         Vec3 sz = creatureModel.data().size();
         std::cout << "Loaded 3D model assets/models/horned_rat.obj ("
                   << creatureModel.data().triangleCount() << " tris | size="
+                  << sz.x << "x" << sz.y << "x" << sz.z << " m)\n";
+    }
+
+    ModelRenderer playerModel;
+    if (!playerModel.init()) return 1;
+    if (!playerModel.loadModel("assets/models/player_explorer.obj", ModelSkinProfile::HumanoidExplorer)) {
+        std::cerr << "Warning: failed to load assets/models/player_explorer.obj\n";
+    } else {
+        Vec3 sz = playerModel.data().size();
+        std::cout << "Loaded 3D model assets/models/player_explorer.obj ("
+                  << playerModel.data().triangleCount() << " tris | size="
                   << sz.x << "x" << sz.y << "x" << sz.z << " m)\n";
     }
 
@@ -430,8 +528,9 @@ int main(int argc, char** argv) {
     std::vector<DoorRenderState> doorQueue;
     std::vector<ItemRenderState> itemQueue;
     std::vector<MossRenderState> mossQueue;
-    std::vector<Mat4> creatureMats;
-    std::vector<ModelRenderInstance> creatureQueue;
+    std::vector<CreatureRenderInstance> creatureSkinned;
+    std::vector<ModelSkinnedInstance> creatureQueue;
+    std::vector<ModelSkinnedInstance> playerQueue;
 
     auto reloadConfig = [&]() {
         gw.settings = GameSettings::loadOrCreate("mega.cfg");
@@ -687,6 +786,12 @@ int main(int argc, char** argv) {
                     gw.equipWeaponHotkey(4, audio);
                 } else if (ev.key.key == SDLK_M) {
                     gw.showMinimap = !gw.showMinimap;
+                } else if (ev.key.key == SDLK_F3 || ev.key.key == SDLK_P) {
+                    gw.settings.thirdPersonCamera = !gw.settings.thirdPersonCamera;
+                    gw.hudNoticeText = gw.settings.thirdPersonCamera
+                                           ? "CAMERA: 3RD PERSON [F3]"
+                                           : "CAMERA: 1ST PERSON [F3]";
+                    gw.hudNoticeTimer = 1.6f;
                 } else if (ev.key.key == SDLK_G) {
                     gw.godMode = !gw.godMode;
                     if (!gw.godMode) {
@@ -970,9 +1075,10 @@ int main(int argc, char** argv) {
 
         float aspect = static_cast<float>(cfg::RETRO_WIDTH) / static_cast<float>(cfg::RETRO_HEIGHT);
         Mat4 proj = Mat4::perspective(radians(cfg::FOV_DEGREES), aspect, cfg::NEAR_PLANE, cfg::FAR_PLANE);
-        Mat4 view = gw.player.viewMatrix();
+        Mat4 view = gw.renderViewMatrix();
         Frustum camFrustum = Frustum::fromMatrix(proj * view);
-        Vec3 camPos = gw.player.eyePosition();
+        Vec3 camPos = gw.renderCameraPos();
+        Vec3 flashPos = gw.flashlightWorldOrigin();
         Vec3 camDir = gw.player.forwardDir();
 
         worldShader.use();
@@ -985,6 +1091,7 @@ int main(int argc, char** argv) {
         worldShader.setMat4("uView", view);
         worldShader.setInt("uAtlas", 0);
         worldShader.setVec3("uCamPos", camPos);
+        worldShader.setVec3("uFlashlightPos", flashPos);
         worldShader.setVec3("uCamDir", camDir);
         worldShader.setFloat("uFlashlight", gw.flashlightOn ? 1.0f : 0.0f);
 
@@ -1053,14 +1160,30 @@ int main(int argc, char** argv) {
         gw.gatherRobots(robotQueue, &camFrustum, true);
         robotRenderer.render(view, proj, camPos, robotQueue, gw.settings);
 
-        gw.gatherCreatureTransforms(creatureMats, &camFrustum, true);
+        gw.gatherCreatureSkinnedTransforms(creatureSkinned, &camFrustum, true);
         creatureQueue.clear();
-        creatureQueue.reserve(creatureMats.size());
-        for (const auto& cm : creatureMats) {
-            creatureQueue.push_back({cm, {1.0f, 1.0f, 1.0f}});
+        creatureQueue.reserve(creatureSkinned.size());
+        for (const auto& cs : creatureSkinned) {
+            ModelSkinnedInstance msi;
+            for (int b = 0; b < RAT_BONE_COUNT; ++b) msi.bones[b] = cs.bones[b];
+            msi.tint = cs.tint;
+            creatureQueue.push_back(msi);
         }
-        creatureModel.renderInstances(view, proj, camPos, camDir, gw.flashlightOn,
-                                      gw.settings, visibleLights, creatureQueue);
+        creatureModel.renderSkinnedInstances(view, proj, camPos, camDir, gw.flashlightOn,
+                                             gw.settings, visibleLights, creatureQueue, &flashPos);
+
+        // Render Megastructure Explorer player model (1st-person full-body awareness OR 3rd-person full body!)
+        {
+            PlayerRenderInstance pInst;
+            bool fpBody = !gw.isThirdPersonViewActive();
+            if (gw.gatherPlayerSkinnedTransform(pInst, fpBody)) {
+                playerQueue.resize(1);
+                for (int b = 0; b < PLAYER_BONE_COUNT; ++b) playerQueue[0].bones[b] = pInst.bones[b];
+                playerQueue[0].tint = pInst.tint;
+                playerModel.renderSkinnedInstances(view, proj, camPos, camDir, gw.flashlightOn,
+                                                   gw.settings, visibleLights, playerQueue, &flashPos);
+            }
+        }
 
         // Update 3D cursor ray hover for diegetic backpack & 3D world-grid placement preview
         {
@@ -1090,6 +1213,84 @@ int main(int argc, char** argv) {
         hud.render(gw);
 
         fbo.present(winW, winH);
+        if (ratVisualTest) {
+            static int rvFrame = 0;
+            static int rvStage = 0;
+            auto saveFramePPM = [&](const char* path) {
+                std::vector<unsigned char> px(static_cast<size_t>(winW * winH * 3));
+                glBindFramebuffer(GL_FRAMEBUFFER, 0);
+                glReadPixels(0, 0, winW, winH, GL_RGB, GL_UNSIGNED_BYTE, px.data());
+                std::ofstream out(path, std::ios::binary);
+                out << "P6\n" << winW << " " << winH << "\n255\n";
+                for (int y = winH - 1; y >= 0; --y) {
+                    out.write(reinterpret_cast<const char*>(&px[static_cast<size_t>(y * winW * 3)]), winW * 3);
+                }
+                std::cout << "[RAT VISUAL TEST] Saved " << path << "\n";
+            };
+
+            gw.flashlightOn = true;
+            gw.godInvisible = true;
+            gw.player.crouched = true;
+            gw.player.currentEyeY = 0.55f;
+            gw.player.position = {57.45f, 1.0f, 58.65f};
+            gw.player.yaw = -2.356f; // Close-up crouched view toward (56.8, 1.0, 59.3)
+            gw.player.pitch = -0.36f;
+
+            if (rvStage == 0 && rvFrame == 0) {
+                gw.creatures.clear();
+                WorldCreature rat;
+                rat.pos = {56.80f, 1.0f, 59.30f};
+                rat.floorY = 1.0f;
+                rat.yaw = -0.785f; // Exact right-side profile matching user screenshot!
+                rat.state = RatState::Roaming;
+                rat.wanderDirX = std::sin(rat.yaw);
+                rat.wanderDirZ = std::cos(rat.yaw);
+                rat.wanderTimer = 10.0f;
+                rat.initMarkersFromPose();
+                gw.creatures.push_back(rat);
+            }
+            rvFrame++;
+            if (rvStage == 0 && rvFrame == 14) {
+                saveFramePPM("/tmp/rat_vis_1_roaming.ppm");
+                rvStage = 1;
+                rvFrame = 0;
+                gw.creatures[0].state = RatState::Fleeing;
+                gw.creatures[0].pos = {56.80f, 1.0f, 59.30f};
+                gw.creatures[0].yaw = -0.785f;
+                gw.creatures[0].initMarkersFromPose();
+            } else if (rvStage == 1 && rvFrame == 4) {
+                saveFramePPM("/tmp/rat_vis_2_fleeing.ppm");
+                rvStage = 2;
+                rvFrame = 0;
+                gw.creatures[0].state = RatState::Emerging;
+                gw.creatures[0].stateTimer = 0.09f;
+                gw.creatures[0].pos = {56.80f, 1.0f, 59.30f};
+                gw.creatures[0].yaw = -0.785f;
+            } else if (rvStage == 2 && rvFrame == 2) {
+                saveFramePPM("/tmp/rat_vis_3_emerging.ppm");
+                rvStage = 3;
+                rvFrame = 0;
+                gw.creatures[0].state = RatState::EnteringBurrow;
+                gw.creatures[0].stateTimer = 0.11f;
+                gw.creatures[0].pos = {56.80f, 1.0f, 59.30f};
+                gw.creatures[0].yaw = 2.356f;
+            } else if (rvStage == 3 && rvFrame == 2) {
+                saveFramePPM("/tmp/rat_vis_4_entering.ppm");
+                rvStage = 4;
+                rvFrame = 0;
+                gw.creatures[0].state = RatState::Roaming;
+                gw.creatures[0].pos = {56.80f, 1.0f, 59.30f};
+                gw.creatures[0].yaw = -0.785f;
+                gw.creatures[0].initMarkersFromPose();
+                gw.weapon = WeaponType::Bolter;
+                gw.ammo = 10;
+                gw.fireWeapon(audio);
+            } else if (rvStage == 4 && rvFrame == 35) {
+                saveFramePPM("/tmp/rat_vis_5_ragdoll.ppm");
+                std::cout << "[RAT VISUAL TEST] COMPLETE!\n";
+                running = false;
+            }
+        }
         SDL_GL_SwapWindow(window);
     }
     }

@@ -4,6 +4,7 @@ mega_tests: \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o \
   CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.o \
   CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.o \
+  CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.o \
   CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.o \
   CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.o \
   CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.o \
@@ -57,6 +58,8 @@ mega_tests: \
 CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.o:
 
 CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.o:
+
+CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.o:
 
 CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.o:
 

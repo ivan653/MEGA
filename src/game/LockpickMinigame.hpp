@@ -54,9 +54,11 @@ public:
     Vec3 lockWorldPos{};
     bool hasWorldPos = false;
     uint64_t rngState = 0xA5A5A5A512345678ULL;
+    uint64_t breakRngState = 0xB7E151628AED2A6BULL;
 
     void open(int doorIdx, uint64_t lockSeed, float pickBreakChance = 0.05f,
-              const Vec3* worldPos = nullptr);
+              const Vec3* worldPos = nullptr, uint64_t breakSeed = 0);
+    void advanceBreakSeed();
     void close();
     void handleMouseMove(float dx, float dy);
     void update(float dt, AudioEngine& audio);

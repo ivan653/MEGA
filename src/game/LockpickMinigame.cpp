@@ -7,7 +7,7 @@
 namespace mega {
 
 void LockpickMinigame::open(int doorIdx, uint64_t lockSeed, float pickBreakChance,
-                            const Vec3* worldPos) {
+                            const Vec3* worldPos, uint64_t breakSeed) {
     active = true;
     targetDoorIdx = doorIdx;
     breakChance = clampf(pickBreakChance, 0.0f, 1.0f);
@@ -35,12 +35,22 @@ void LockpickMinigame::open(int doorIdx, uint64_t lockSeed, float pickBreakChanc
     }
 
     rngState = (lockSeed ^ 0x9E3779B97F4A7C15ULL) | 1ULL;
+    uint64_t effectiveBreakSeed = (breakSeed != 0ULL) ? breakSeed : (lockSeed ^ 0xB7E151628AED2A6BULL);
+    breakRngState = (effectiveBreakSeed ^ 0xD6E8FEB86659FD93ULL) | 1ULL;
     Rng rng(lockSeed ^ 0x4C4F434BULL);
     for (int i = 0; i < 3; ++i) {
         pins[i] = LockPin{};
         pins[i].target = 0.44f + rng.nextFloat() * 0.38f; // [0.44 .. 0.82]
         pins[i].kinkDir = rng.chance(0.5f) ? 1.0f : -1.0f;
     }
+}
+
+void LockpickMinigame::advanceBreakSeed() {
+    breakRngState += 0x9E3779B97F4A7C15ULL;
+    uint64_t z = breakRngState;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    breakRngState = (z ^ (z >> 31)) | 1ULL;
 }
 
 void LockpickMinigame::close() {
@@ -102,10 +112,10 @@ void LockpickMinigame::update(float dt, AudioEngine& audio) {
     };
 
     auto nextRoll = [&]() -> float {
-        rngState ^= rngState >> 12;
-        rngState ^= rngState << 25;
-        rngState ^= rngState >> 27;
-        uint64_t r = rngState * 0x2545F4914F6CDD1DULL;
+        breakRngState ^= breakRngState >> 12;
+        breakRngState ^= breakRngState << 25;
+        breakRngState ^= breakRngState >> 27;
+        uint64_t r = breakRngState * 0x2545F4914F6CDD1DULL;
         return static_cast<float>((r >> 40) & 0xFFFFFFu) / static_cast<float>(0x1000000u);
     };
 
@@ -225,6 +235,7 @@ void LockpickMinigame::update(float dt, AudioEngine& audio) {
                     brokenTipRot = 0.0f;
                     pickSnappedJustNow = true;
                     pin.vel = -1.2f;
+                    advanceBreakSeed();
                     emitLockSound(SoundId::LockpickSnap, 1.0f);
                 }
             }
@@ -235,6 +246,7 @@ void LockpickMinigame::update(float dt, AudioEngine& audio) {
                 pin.pos = 0.98f;
                 pin.vel = -std::max(2.4f, std::abs(pin.vel) * 0.72f);
                 pin.brokenTimer = 1.25f;
+                advanceBreakSeed();
                 for (int c = 0; c < 4; ++c) {
                     pin.coilWaveVel[c] += (c % 2 == 0 ? 1.0f : -1.0f) * 3.5f;
                 }
@@ -255,6 +267,9 @@ void LockpickMinigame::update(float dt, AudioEngine& audio) {
                     for (int c = 0; c < 4; ++c) pin.coilWaveVel[c] += 1.0f;
                     emitLockSound(SoundId::LockPinSet, 0.9f);
                 }
+            } else if (prevVel > 0.0f && pin.vel <= 0.0f && pin.wasStruck) {
+                // Pin reached apex without catching the shear line (failed flick) -> advance break seed
+                advanceBreakSeed();
             }
 
             // Bottom stop with metallic bounce

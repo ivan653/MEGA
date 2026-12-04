@@ -4,6 +4,7 @@ mega: \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o \
   CMakeFiles/mega.dir/src/main.cpp.o \
   CMakeFiles/mega.dir/src/core/ObjLoader.cpp.o \
+  CMakeFiles/mega.dir/src/core/MeshValidator.cpp.o \
   CMakeFiles/mega.dir/src/render/Shader.cpp.o \
   CMakeFiles/mega.dir/src/render/Framebuffer.cpp.o \
   CMakeFiles/mega.dir/src/render/TextureAtlas.cpp.o \
@@ -76,6 +77,8 @@ mega: \
 CMakeFiles/mega.dir/src/main.cpp.o:
 
 CMakeFiles/mega.dir/src/core/ObjLoader.cpp.o:
+
+CMakeFiles/mega.dir/src/core/MeshValidator.cpp.o:
 
 CMakeFiles/mega.dir/src/render/Shader.cpp.o:
 

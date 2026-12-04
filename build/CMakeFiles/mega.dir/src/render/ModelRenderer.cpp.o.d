@@ -186,6 +186,7 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o: \
  /usr/include/c++/16/tr1/poly_hermite.tcc \
  /usr/include/c++/16/tr1/poly_laguerre.tcc \
  /usr/include/c++/16/tr1/riemann_zeta.tcc \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/MeshValidator.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/ObjLoader.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.hpp \
  /usr/include/epoxy/gl.h /usr/include/epoxy/common.h \
@@ -209,4 +210,7 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o: \
  /usr/include/c++/16/set /usr/include/c++/16/bits/stl_tree.h \
  /usr/include/c++/16/bits/stl_set.h \
  /usr/include/c++/16/bits/stl_multiset.h /usr/include/c++/16/utility \
- /usr/include/c++/16/bits/stl_relops.h /usr/include/c++/16/bits/intcmp.h
+ /usr/include/c++/16/bits/stl_relops.h /usr/include/c++/16/bits/intcmp.h \
+ /usr/include/c++/16/queue /usr/include/c++/16/deque \
+ /usr/include/c++/16/bits/stl_deque.h /usr/include/c++/16/bits/deque.tcc \
+ /usr/include/c++/16/bits/stl_queue.h

@@ -65,6 +65,10 @@ float durationForSound(SoundId id) {
         case SoundId::WaterSip:        return 0.26f;
         case SoundId::WrapperOpen:     return 0.22f;
         case SoundId::FoodBite:        return 0.18f;
+        case SoundId::RatWheek:        return 0.36f;
+        case SoundId::RatPurr:         return 0.32f;
+        case SoundId::RatChirp:        return 0.11f;
+        case SoundId::RatSqueal:       return 0.28f;
     }
     return 0.15f;
 }
@@ -147,6 +151,10 @@ float AudioEngine::soundVolumeScale(SoundId id) const {
         case SoundId::ShootBolter:
         case SoundId::ShootShotgun:
         case SoundId::HitEnemy:        return base * settings_.volWeapon;
+        case SoundId::RatWheek:
+        case SoundId::RatPurr:
+        case SoundId::RatChirp:
+        case SoundId::RatSqueal:       return base * settings_.volCreature;
         case SoundId::LevelDescend:    return base * 0.85f;
     }
     return base;
@@ -735,6 +743,57 @@ void AudioEngine::renderSamples(float* outStereo, int frames) {
                     float crisp = (n - v.bpState1 * 0.5f) * eCrunch * burst * 0.58f;
                     float jaw = std::sin(v.phase) * std::exp(-v.time * 48.0f) * 0.16f;
                     s = crisp + jaw;
+                    break;
+                }
+                case SoundId::RatWheek: {
+                    // Guinea pig excited/alarmed rising harmonic whistle ("wheek-wheek!")
+                    float pitchScale = 0.88f + v.param1 * 0.28f;
+                    float rise = std::pow(u, 0.55f);
+                    float f0 = (490.0f + 860.0f * rise - 180.0f * std::max(0.0f, u - 0.72f)) * pitchScale;
+                    float vib = 1.0f + 0.025f * std::sin(v.time * 32.0f * 2.0f * PI);
+                    v.phase  += dt * (f0 * vib) * 2.0f * PI;
+                    v.phase2 += dt * (f0 * 2.0f * vib) * 2.0f * PI;
+                    v.phase3 += dt * (f0 * 3.0f * vib) * 2.0f * PI;
+                    float env = std::sin(u * PI) * (0.65f + 0.35f * std::sin(u * 2.0f * PI));
+                    v.bpState1 += (n - v.bpState1) * 0.32f;
+                    float breath = (n - v.bpState1) * 0.08f * env;
+                    float tone = (std::sin(v.phase) * 0.56f + std::sin(v.phase2) * 0.24f + std::sin(v.phase3) * 0.08f) * env;
+                    s = tone + breath;
+                    break;
+                }
+                case SoundId::RatPurr: {
+                    // Guinea pig low rumbling purr while roaming/foraging
+                    float f0 = 155.0f + v.param1 * 55.0f + 18.0f * std::sin(u * 2.0f * PI);
+                    v.phase  += dt * f0 * 2.0f * PI;
+                    v.phase2 += dt * (f0 * 2.02f) * 2.0f * PI;
+                    float trill = 0.42f + 0.58f * std::pow(0.5f + 0.5f * std::sin(u * 15.0f * PI), 1.4f);
+                    float env = std::sin(u * PI);
+                    float body = std::sin(v.phase) * 0.55f + std::sin(v.phase2) * 0.22f;
+                    v.bpState1 += (body - v.bpState1) * 0.35f;
+                    s = v.bpState1 * trill * env * 0.52f;
+                    break;
+                }
+                case SoundId::RatChirp: {
+                    // Guinea pig short inquisitive "chut / chirp"
+                    float pitchScale = 0.85f + v.param1 * 0.35f;
+                    float f0 = (360.0f + 460.0f * std::pow(u, 0.7f)) * pitchScale;
+                    v.phase  += dt * f0 * 2.0f * PI;
+                    v.phase2 += dt * (f0 * 1.98f) * 2.0f * PI;
+                    float env = std::pow(std::max(0.0f, std::sin(u * PI)), 0.75f);
+                    float pop = n * std::exp(-v.time * 180.0f) * 0.14f;
+                    s = (std::sin(v.phase) * 0.52f + std::sin(v.phase2) * 0.18f) * env + pop;
+                    break;
+                }
+                case SoundId::RatSqueal: {
+                    // Guinea pig sharp distress/pain squeal
+                    float pitchScale = 0.90f + v.param1 * 0.25f;
+                    float warble = 110.0f * std::sin(v.time * 58.0f * 2.0f * PI);
+                    float f0 = (1180.0f + 680.0f * std::sin(u * PI) - 420.0f * u + warble) * pitchScale;
+                    v.phase  += dt * std::max(250.0f, f0) * 2.0f * PI;
+                    v.phase2 += dt * std::max(500.0f, f0 * 2.0f) * 2.0f * PI;
+                    float env = (1.0f - std::exp(-v.time * 140.0f)) * std::exp(-v.time * 7.5f);
+                    v.bpState1 += (n - v.bpState1) * 0.45f;
+                    s = (std::sin(v.phase) * 0.54f + std::sin(v.phase2) * 0.26f + (n - v.bpState1) * 0.16f) * env;
                     break;
                 }
             }

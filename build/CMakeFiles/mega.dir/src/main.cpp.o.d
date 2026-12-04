@@ -229,6 +229,8 @@ CMakeFiles/mega.dir/src/main.cpp.o: \
  /usr/include/c++/16/ctime /usr/include/c++/16/bits/parse_numbers.h \
  /usr/include/c++/16/bits/std_mutex.h \
  /usr/include/c++/16/bits/unique_lock.h \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/MeshValidator.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/ObjLoader.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/GameWorld.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/LootTable.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Rng.hpp \
@@ -254,7 +256,6 @@ CMakeFiles/mega.dir/src/main.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Framebuffer.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/HudRenderer.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/ModelRenderer.hpp \
- /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/ObjLoader.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/TextureAtlas.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.hpp \
  /usr/include/c++/16/cstring /usr/include/c++/16/iostream

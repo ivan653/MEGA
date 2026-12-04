@@ -1,6 +1,9 @@
 #include "render/ModelRenderer.hpp"
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
+#include <queue>
+#include <unordered_map>
 
 namespace mega {
 
@@ -18,6 +21,8 @@ layout (location = 7) in vec4 aInstCol1;
 layout (location = 8) in vec4 aInstCol2;
 layout (location = 9) in vec4 aInstCol3;
 layout (location = 10) in vec3 aInstTint;
+layout (location = 11) in vec2 aBoneIdx;
+layout (location = 12) in vec2 aBoneWeight;
 
 out vec3 vWorldPos;
 out vec3 vNormal;
@@ -30,15 +35,34 @@ out float vViewDist;
 
 uniform mat4 uView;
 uniform mat4 uProj;
+uniform int uSkinned;
+
+const int MAX_SKIN_BATCH = 16;
+layout (std140) uniform BoneBlock {
+    mat4 uBones[MAX_SKIN_BATCH * 13];
+    vec4 uSkinTints[MAX_SKIN_BATCH];
+};
 
 void main() {
-    mat4 modelMat = mat4(aInstCol0, aInstCol1, aInstCol2, aInstCol3);
+    mat4 modelMat;
+    vec3 tintCol;
+    if (uSkinned != 0) {
+        int base = gl_InstanceID * 13;
+        int b0 = int(aBoneIdx.x + 0.5);
+        int b1 = int(aBoneIdx.y + 0.5);
+        modelMat = uBones[base + b0] * aBoneWeight.x + uBones[base + b1] * aBoneWeight.y;
+        tintCol = uSkinTints[gl_InstanceID].rgb;
+    } else {
+        modelMat = mat4(aInstCol0, aInstCol1, aInstCol2, aInstCol3);
+        tintCol = aInstTint;
+    }
+
     vec4 worldPos = modelMat * vec4(aPos, 1.0);
     vWorldPos = worldPos.xyz;
     vNormal = normalize(mat3(modelMat) * aNormal);
     vUV = aUV;
     vColor = aColor;
-    vTint = aInstTint;
+    vTint = tintCol;
     vSpec = aSpec;
     vEmissive = aEmissive;
 
@@ -61,6 +85,7 @@ in float vViewDist;
 out vec4 FragColor;
 
 uniform vec3 uCamPos;
+uniform vec3 uFlashlightPos;
 uniform vec3 uCamDir;
 uniform float uFlashlight;
 
@@ -135,7 +160,7 @@ void main() {
     }
 
     if (uFlashlight > 0.5) {
-        vec3 toCam = uCamPos - vWorldPos;
+        vec3 toCam = uFlashlightPos - vWorldPos;
         float fDist = length(toCam);
         if (fDist < uFlashlightRadius) {
             vec3 L = toCam / max(fDist, 0.001);
@@ -181,17 +206,24 @@ ModelRenderer::~ModelRenderer() {
 void ModelRenderer::destroyGpuMesh() {
     if (vao_) { glDeleteVertexArrays(1, &vao_); vao_ = 0; }
     if (vbo_) { glDeleteBuffers(1, &vbo_); vbo_ = 0; }
+    if (skinVbo_) { glDeleteBuffers(1, &skinVbo_); skinVbo_ = 0; }
     if (ebo_) { glDeleteBuffers(1, &ebo_); ebo_ = 0; }
     if (instanceVbo_) { glDeleteBuffers(1, &instanceVbo_); instanceVbo_ = 0; }
+    if (boneUbo_) { glDeleteBuffers(1, &boneUbo_); boneUbo_ = 0; }
     instanceCapacity_ = 0;
     indexCount_ = 0;
 }
 
 bool ModelRenderer::init() {
-    return shader_.compile(MODEL_VS, MODEL_FS);
+    if (!shader_.compile(MODEL_VS, MODEL_FS)) return false;
+    GLuint blkIdx = glGetUniformBlockIndex(shader_.id(), "BoneBlock");
+    if (blkIdx != GL_INVALID_INDEX) {
+        glUniformBlockBinding(shader_.id(), blkIdx, 0);
+    }
+    return true;
 }
 
-bool ModelRenderer::loadModel(const std::string& objPath) {
+bool ModelRenderer::loadModel(const std::string& objPath, ModelSkinProfile profile) {
     if (!ObjLoader::loadFromFile(objPath, cpuData_)) {
         return false;
     }
@@ -199,9 +231,15 @@ bool ModelRenderer::loadModel(const std::string& objPath) {
     if (vao_ == 0) {
         glGenVertexArrays(1, &vao_);
         glGenBuffers(1, &vbo_);
+        glGenBuffers(1, &skinVbo_);
         glGenBuffers(1, &ebo_);
         glGenBuffers(1, &instanceVbo_);
+        glGenBuffers(1, &boneUbo_);
     }
+
+    // Compute connected islands & exact vertex bone weights via shared CPU MeshValidator
+    std::vector<SkinVertexWeight> skinData;
+    MeshValidator::computeSkinWeights(cpuData_, profile, skinData);
 
     indexCount_ = static_cast<GLsizei>(cpuData_.indices.size());
     glBindVertexArray(vao_);
@@ -231,6 +269,10 @@ bool ModelRenderer::loadModel(const std::string& objPath) {
 
     // Hardware instanced attributes (locations 6..9 = mat4 columns, location 10 = vec3 tint)
     glBindBuffer(GL_ARRAY_BUFFER, instanceVbo_);
+    instanceCapacity_ = 16;
+    glBufferData(GL_ARRAY_BUFFER,
+                 static_cast<GLsizeiptr>(instanceCapacity_ * sizeof(ModelRenderInstance)),
+                 nullptr, GL_DYNAMIC_DRAW);
     constexpr GLsizei instStride = static_cast<GLsizei>(sizeof(ModelRenderInstance));
     for (int col = 0; col < 4; ++col) {
         GLuint loc = static_cast<GLuint>(6 + col);
@@ -244,22 +286,36 @@ bool ModelRenderer::loadModel(const std::string& objPath) {
                           reinterpret_cast<const void*>(offsetof(ModelRenderInstance, tint)));
     glVertexAttribDivisor(10, 1);
 
+    glBindBuffer(GL_ARRAY_BUFFER, skinVbo_);
+    glBufferData(GL_ARRAY_BUFFER,
+                 static_cast<GLsizeiptr>(skinData.size() * sizeof(SkinVertexWeight)),
+                 skinData.data(), GL_STATIC_DRAW);
+    glEnableVertexAttribArray(11);
+    glVertexAttribPointer(11, 2, GL_FLOAT, GL_FALSE, sizeof(SkinVertexWeight), (void*)0);
+    glEnableVertexAttribArray(12);
+    glVertexAttribPointer(12, 2, GL_FLOAT, GL_FALSE, sizeof(SkinVertexWeight), (void*)(2 * sizeof(float)));
+
+    glBindBuffer(GL_UNIFORM_BUFFER, boneUbo_);
+    glBufferData(GL_UNIFORM_BUFFER,
+                 static_cast<GLsizeiptr>(16 * (MODEL_SKIN_BONES * sizeof(Mat4) + sizeof(float) * 4)),
+                 nullptr, GL_DYNAMIC_DRAW);
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
+
     glBindVertexArray(0);
     return true;
 }
 
-void ModelRenderer::renderInstances(const Mat4& view, const Mat4& proj,
-                                    const Vec3& camPos, const Vec3& camDir,
-                                    bool flashlightOn,
-                                    const GameSettings& settings,
-                                    const std::vector<PointLight3D>& sortedLights,
-                                    const std::vector<ModelRenderInstance>& instances) const {
-    if (vao_ == 0 || instanceVbo_ == 0 || indexCount_ <= 0 || instances.empty()) return;
-
+void ModelRenderer::bindCommonUniforms(const Mat4& view, const Mat4& proj,
+                                       const Vec3& camPos, const Vec3& camDir,
+                                       bool flashlightOn,
+                                       const GameSettings& settings,
+                                       const std::vector<PointLight3D>& sortedLights,
+                                       const Vec3* flashlightOrigin) const {
     shader_.use();
     shader_.setMat4("uView", view);
     shader_.setMat4("uProj", proj);
     shader_.setVec3("uCamPos", camPos);
+    shader_.setVec3("uFlashlightPos", flashlightOrigin ? *flashlightOrigin : camPos);
     shader_.setVec3("uCamDir", camDir);
     shader_.setFloat("uFlashlight", flashlightOn ? 1.0f : 0.0f);
     shader_.setFloat("uAmbientBrightness", settings.ambientBrightness);
@@ -290,6 +346,19 @@ void ModelRenderer::renderInstances(const Mat4& view, const Mat4& proj,
         glUniform4fv(shader_.loc("uLightPosRadius"), count, posRad);
         glUniform4fv(shader_.loc("uLightColorIntensity"), count, colInt);
     }
+}
+
+void ModelRenderer::renderInstances(const Mat4& view, const Mat4& proj,
+                                    const Vec3& camPos, const Vec3& camDir,
+                                    bool flashlightOn,
+                                    const GameSettings& settings,
+                                    const std::vector<PointLight3D>& sortedLights,
+                                    const std::vector<ModelRenderInstance>& instances,
+                                    const Vec3* flashlightOrigin) const {
+    if (vao_ == 0 || instanceVbo_ == 0 || indexCount_ <= 0 || instances.empty()) return;
+
+    bindCommonUniforms(view, proj, camPos, camDir, flashlightOn, settings, sortedLights, flashlightOrigin);
+    shader_.setInt("uSkinned", 0);
 
     glBindBuffer(GL_ARRAY_BUFFER, instanceVbo_);
     const size_t instCount = instances.size();
@@ -305,6 +374,48 @@ void ModelRenderer::renderInstances(const Mat4& view, const Mat4& proj,
     glBindVertexArray(vao_);
     glDrawElementsInstanced(GL_TRIANGLES, indexCount_, GL_UNSIGNED_INT, nullptr,
                             static_cast<GLsizei>(instCount));
+    glBindVertexArray(0);
+}
+
+void ModelRenderer::renderSkinnedInstances(const Mat4& view, const Mat4& proj,
+                                           const Vec3& camPos, const Vec3& camDir,
+                                           bool flashlightOn,
+                                           const GameSettings& settings,
+                                           const std::vector<PointLight3D>& sortedLights,
+                                           const std::vector<ModelSkinnedInstance>& instances,
+                                           const Vec3* flashlightOrigin) const {
+    if (vao_ == 0 || boneUbo_ == 0 || indexCount_ <= 0 || instances.empty()) return;
+
+    bindCommonUniforms(view, proj, camPos, camDir, flashlightOn, settings, sortedLights, flashlightOrigin);
+    shader_.setInt("uSkinned", 1);
+
+    struct SkinUboData {
+        Mat4 bones[16 * MODEL_SKIN_BONES];
+        float tints[16 * 4];
+    };
+    SkinUboData uboData{};
+
+    glBindVertexArray(vao_);
+    glBindBufferBase(GL_UNIFORM_BUFFER, 0, boneUbo_);
+
+    for (size_t offset = 0; offset < instances.size(); offset += 16) {
+        size_t batchCount = std::min<size_t>(16, instances.size() - offset);
+        for (size_t i = 0; i < batchCount; ++i) {
+            const auto& inst = instances[offset + i];
+            for (int b = 0; b < MODEL_SKIN_BONES; ++b) {
+                uboData.bones[i * MODEL_SKIN_BONES + b] = inst.bones[b];
+            }
+            uboData.tints[i * 4 + 0] = inst.tint.x;
+            uboData.tints[i * 4 + 1] = inst.tint.y;
+            uboData.tints[i * 4 + 2] = inst.tint.z;
+            uboData.tints[i * 4 + 3] = 1.0f;
+        }
+        glBindBuffer(GL_UNIFORM_BUFFER, boneUbo_);
+        glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(SkinUboData), &uboData);
+        glDrawElementsInstanced(GL_TRIANGLES, indexCount_, GL_UNSIGNED_INT, nullptr,
+                                static_cast<GLsizei>(batchCount));
+    }
+
     glBindVertexArray(0);
 }
 

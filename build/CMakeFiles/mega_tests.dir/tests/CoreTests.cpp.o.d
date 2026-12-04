@@ -331,6 +331,7 @@ CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/RobotRenderer.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/ObjLoader.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/MeshValidator.hpp \
  /usr/include/c++/16/queue /usr/include/c++/16/deque \
  /usr/include/c++/16/bits/stl_deque.h /usr/include/c++/16/bits/deque.tcc \
  /usr/include/c++/16/bits/stl_queue.h

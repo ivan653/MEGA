@@ -130,10 +130,13 @@ struct GameSettings {
     float volLockOpen       = 0.90f;
     float volLockpickSnap   = 0.95f;
     float volWeapon         = 0.85f;
+    float volCreature       = 0.85f;
 
     // --- Controls, Display & World Seed ---
     float mouseSensitivity    = cfg::MOUSE_SENS;
     bool fullscreen           = false;
+    bool thirdPersonCamera    = false;
+    float thirdPersonDistance = 2.15f;
     bool useRandomSeed        = false;
     uint64_t fixedSeed        = 0x4D4547410001ULL;
     float sewerMossSpawnChance = 0.38f; // Chance for scrapeable moss patches on sewer tunnel walls (0.0..1.0)
@@ -232,10 +235,13 @@ struct GameSettings {
             << "vol_lock_break = 0.85\n"
             << "vol_lock_open = 0.90\n"
             << "vol_lockpick_snap = 0.95\n"
-            << "vol_weapon = 0.85\n\n"
+            << "vol_weapon = 0.85\n"
+            << "vol_creature = 0.85\n\n"
             << "# --- Controls, Display & World Seed ---\n"
             << "mouse_sensitivity = 0.0020\n"
             << "fullscreen = 0\n"
+            << "third_person_camera = 0\n"
+            << "third_person_distance = 2.15\n"
             << "use_random_seed = 0\n"
             << "fixed_seed = 84960079216641\n"
             << "sewer_moss_spawn_chance = 0.38\n"
@@ -361,10 +367,13 @@ struct GameSettings {
                 else if (key == "vol_lock_open") s.volLockOpen = std::clamp(std::stof(val), 0.0f, 2.0f);
                 else if (key == "vol_lockpick_snap") s.volLockpickSnap = std::clamp(std::stof(val), 0.0f, 2.0f);
                 else if (key == "vol_weapon") s.volWeapon = std::clamp(std::stof(val), 0.0f, 2.0f);
+                else if (key == "vol_creature") s.volCreature = std::clamp(std::stof(val), 0.0f, 2.0f);
 
                 // Controls, display & world seed
                 else if (key == "mouse_sensitivity") s.mouseSensitivity = std::clamp(std::stof(val), 0.0003f, 0.0100f);
                 else if (key == "fullscreen") s.fullscreen = (std::stoi(val) != 0);
+                else if (key == "third_person_camera") s.thirdPersonCamera = (std::stoi(val) != 0);
+                else if (key == "third_person_distance") s.thirdPersonDistance = std::clamp(std::stof(val), 0.8f, 6.0f);
                 else if (key == "use_random_seed") s.useRandomSeed = (std::stoi(val) != 0);
                 else if (key == "fixed_seed") s.fixedSeed = std::stoull(val);
                 else if (key == "sewer_moss_spawn_chance") s.sewerMossSpawnChance = std::clamp(std::stof(val), 0.0f, 1.0f);
@@ -425,10 +434,12 @@ struct GameSettings {
             bool found = false;
         };
         std::string seedStr = std::to_string(fixedSeed);
-        KV prefs[10] = {
+        KV prefs[12] = {
             {"master_volume",           fmtFloat(masterVolume, "%.2f"), false},
             {"mouse_sensitivity",       fmtFloat(mouseSensitivity, "%.4f"), false},
             {"fullscreen",              fullscreen ? "1" : "0", false},
+            {"third_person_camera",     thirdPersonCamera ? "1" : "0", false},
+            {"third_person_distance",   fmtFloat(thirdPersonDistance, "%.2f"), false},
             {"use_random_seed",         useRandomSeed ? "1" : "0", false},
             {"fixed_seed",              seedStr, false},
             {"sewer_moss_spawn_chance", fmtFloat(sewerMossSpawnChance, "%.2f"), false},
