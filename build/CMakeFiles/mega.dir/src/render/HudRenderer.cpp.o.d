@@ -237,19 +237,14 @@ CMakeFiles/mega.dir/src/render/HudRenderer.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/LockpickMinigame.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/MossMinigame.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/Player.hpp \
- /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/BillboardRenderer.hpp \
- /usr/include/epoxy/gl.h /usr/include/epoxy/common.h \
- /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdbool.h \
- /usr/include/epoxy/gl_generated.h /usr/include/inttypes.h \
- /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/RobotRenderer.hpp \
- /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.hpp \
- /usr/include/c++/16/functional /usr/include/c++/16/bits/refwrap.h \
- /usr/include/c++/16/bits/std_function.h \
- /usr/include/c++/16/bits/binders.h \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RenderStates.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp \
  /usr/include/c++/16/set /usr/include/c++/16/bits/stl_tree.h \
  /usr/include/c++/16/bits/stl_set.h \
  /usr/include/c++/16/bits/stl_multiset.h /usr/include/c++/16/utility \
  /usr/include/c++/16/bits/stl_relops.h /usr/include/c++/16/bits/intcmp.h \
+ /usr/include/epoxy/gl.h /usr/include/epoxy/common.h \
+ /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdbool.h \
+ /usr/include/epoxy/gl_generated.h /usr/include/inttypes.h \
  /usr/include/c++/16/cstring

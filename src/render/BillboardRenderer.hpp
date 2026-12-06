@@ -1,33 +1,11 @@
 #pragma once
 
 #include "core/Math3D.hpp"
+#include "game/RenderStates.hpp"
 #include <epoxy/gl.h>
 #include <vector>
 
 namespace mega {
-
-enum class SpriteType : int {
-    EnemyStalker = 0,
-    EnemyDrone   = 1,
-    EnemyHeavy   = 2,
-    PickupMedkit = 3,
-    PickupOxygen = 4,
-    PickupAmmo   = 5,
-    PickupEnergy = 6,
-    ExitBeacon   = 7,
-    Projectile   = 8,
-    Spark        = 9,
-    WaterDrop    = 10,
-    COUNT
-};
-
-struct BillboardInstance {
-    Vec3 pos;
-    float width = 0.8f;
-    float height = 1.2f;
-    SpriteType sprite = SpriteType::EnemyStalker;
-    Vec3 tint{1.0f, 1.0f, 1.0f};
-};
 
 class BillboardRenderer {
 public:

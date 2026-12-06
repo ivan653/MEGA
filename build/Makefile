@@ -127,6 +127,19 @@ depend:
 .PHONY : depend
 
 #=============================================================================
+# Target rules for targets named mega_sim
+
+# Build rule for target.
+mega_sim: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mega_sim
+.PHONY : mega_sim
+
+# fast build rule for target.
+mega_sim/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/build
+.PHONY : mega_sim/fast
+
+#=============================================================================
 # Target rules for targets named mega
 
 # Build rule for target.
@@ -170,8 +183,7 @@ src/audio/AudioEngine.o: src/audio/AudioEngine.cpp.o
 
 # target to build an object file
 src/audio/AudioEngine.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/audio/AudioEngine.cpp.o
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o
 .PHONY : src/audio/AudioEngine.cpp.o
 
 src/audio/AudioEngine.i: src/audio/AudioEngine.cpp.i
@@ -179,8 +191,7 @@ src/audio/AudioEngine.i: src/audio/AudioEngine.cpp.i
 
 # target to preprocess a source file
 src/audio/AudioEngine.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/audio/AudioEngine.cpp.i
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.i
 .PHONY : src/audio/AudioEngine.cpp.i
 
 src/audio/AudioEngine.s: src/audio/AudioEngine.cpp.s
@@ -188,8 +199,7 @@ src/audio/AudioEngine.s: src/audio/AudioEngine.cpp.s
 
 # target to generate assembly for a file
 src/audio/AudioEngine.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/audio/AudioEngine.cpp.s
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.s
 .PHONY : src/audio/AudioEngine.cpp.s
 
 src/core/MeshValidator.o: src/core/MeshValidator.cpp.o
@@ -197,8 +207,7 @@ src/core/MeshValidator.o: src/core/MeshValidator.cpp.o
 
 # target to build an object file
 src/core/MeshValidator.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/core/MeshValidator.cpp.o
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.o
 .PHONY : src/core/MeshValidator.cpp.o
 
 src/core/MeshValidator.i: src/core/MeshValidator.cpp.i
@@ -206,8 +215,7 @@ src/core/MeshValidator.i: src/core/MeshValidator.cpp.i
 
 # target to preprocess a source file
 src/core/MeshValidator.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/core/MeshValidator.cpp.i
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.i
 .PHONY : src/core/MeshValidator.cpp.i
 
 src/core/MeshValidator.s: src/core/MeshValidator.cpp.s
@@ -215,8 +223,7 @@ src/core/MeshValidator.s: src/core/MeshValidator.cpp.s
 
 # target to generate assembly for a file
 src/core/MeshValidator.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/core/MeshValidator.cpp.s
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.s
 .PHONY : src/core/MeshValidator.cpp.s
 
 src/core/ObjLoader.o: src/core/ObjLoader.cpp.o
@@ -224,8 +231,7 @@ src/core/ObjLoader.o: src/core/ObjLoader.cpp.o
 
 # target to build an object file
 src/core/ObjLoader.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/core/ObjLoader.cpp.o
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/core/ObjLoader.cpp.o
 .PHONY : src/core/ObjLoader.cpp.o
 
 src/core/ObjLoader.i: src/core/ObjLoader.cpp.i
@@ -233,8 +239,7 @@ src/core/ObjLoader.i: src/core/ObjLoader.cpp.i
 
 # target to preprocess a source file
 src/core/ObjLoader.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/core/ObjLoader.cpp.i
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/core/ObjLoader.cpp.i
 .PHONY : src/core/ObjLoader.cpp.i
 
 src/core/ObjLoader.s: src/core/ObjLoader.cpp.s
@@ -242,17 +247,39 @@ src/core/ObjLoader.s: src/core/ObjLoader.cpp.s
 
 # target to generate assembly for a file
 src/core/ObjLoader.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/core/ObjLoader.cpp.s
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/core/ObjLoader.cpp.s
 .PHONY : src/core/ObjLoader.cpp.s
+
+src/game/BackpackAndCrafting.o: src/game/BackpackAndCrafting.cpp.o
+.PHONY : src/game/BackpackAndCrafting.o
+
+# target to build an object file
+src/game/BackpackAndCrafting.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o
+.PHONY : src/game/BackpackAndCrafting.cpp.o
+
+src/game/BackpackAndCrafting.i: src/game/BackpackAndCrafting.cpp.i
+.PHONY : src/game/BackpackAndCrafting.i
+
+# target to preprocess a source file
+src/game/BackpackAndCrafting.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.i
+.PHONY : src/game/BackpackAndCrafting.cpp.i
+
+src/game/BackpackAndCrafting.s: src/game/BackpackAndCrafting.cpp.s
+.PHONY : src/game/BackpackAndCrafting.s
+
+# target to generate assembly for a file
+src/game/BackpackAndCrafting.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.s
+.PHONY : src/game/BackpackAndCrafting.cpp.s
 
 src/game/GameWorld.o: src/game/GameWorld.cpp.o
 .PHONY : src/game/GameWorld.o
 
 # target to build an object file
 src/game/GameWorld.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/game/GameWorld.cpp.o
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o
 .PHONY : src/game/GameWorld.cpp.o
 
 src/game/GameWorld.i: src/game/GameWorld.cpp.i
@@ -260,8 +287,7 @@ src/game/GameWorld.i: src/game/GameWorld.cpp.i
 
 # target to preprocess a source file
 src/game/GameWorld.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/game/GameWorld.cpp.i
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.i
 .PHONY : src/game/GameWorld.cpp.i
 
 src/game/GameWorld.s: src/game/GameWorld.cpp.s
@@ -269,17 +295,39 @@ src/game/GameWorld.s: src/game/GameWorld.cpp.s
 
 # target to generate assembly for a file
 src/game/GameWorld.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/game/GameWorld.cpp.s
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.s
 .PHONY : src/game/GameWorld.cpp.s
+
+src/game/HeldItemsAndCombat.o: src/game/HeldItemsAndCombat.cpp.o
+.PHONY : src/game/HeldItemsAndCombat.o
+
+# target to build an object file
+src/game/HeldItemsAndCombat.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o
+.PHONY : src/game/HeldItemsAndCombat.cpp.o
+
+src/game/HeldItemsAndCombat.i: src/game/HeldItemsAndCombat.cpp.i
+.PHONY : src/game/HeldItemsAndCombat.i
+
+# target to preprocess a source file
+src/game/HeldItemsAndCombat.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.i
+.PHONY : src/game/HeldItemsAndCombat.cpp.i
+
+src/game/HeldItemsAndCombat.s: src/game/HeldItemsAndCombat.cpp.s
+.PHONY : src/game/HeldItemsAndCombat.s
+
+# target to generate assembly for a file
+src/game/HeldItemsAndCombat.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.s
+.PHONY : src/game/HeldItemsAndCombat.cpp.s
 
 src/game/Inventory3D.o: src/game/Inventory3D.cpp.o
 .PHONY : src/game/Inventory3D.o
 
 # target to build an object file
 src/game/Inventory3D.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/game/Inventory3D.cpp.o
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o
 .PHONY : src/game/Inventory3D.cpp.o
 
 src/game/Inventory3D.i: src/game/Inventory3D.cpp.i
@@ -287,8 +335,7 @@ src/game/Inventory3D.i: src/game/Inventory3D.cpp.i
 
 # target to preprocess a source file
 src/game/Inventory3D.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/game/Inventory3D.cpp.i
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.i
 .PHONY : src/game/Inventory3D.cpp.i
 
 src/game/Inventory3D.s: src/game/Inventory3D.cpp.s
@@ -296,8 +343,7 @@ src/game/Inventory3D.s: src/game/Inventory3D.cpp.s
 
 # target to generate assembly for a file
 src/game/Inventory3D.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/game/Inventory3D.cpp.s
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.s
 .PHONY : src/game/Inventory3D.cpp.s
 
 src/game/LockpickMinigame.o: src/game/LockpickMinigame.cpp.o
@@ -305,8 +351,7 @@ src/game/LockpickMinigame.o: src/game/LockpickMinigame.cpp.o
 
 # target to build an object file
 src/game/LockpickMinigame.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/game/LockpickMinigame.cpp.o
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o
 .PHONY : src/game/LockpickMinigame.cpp.o
 
 src/game/LockpickMinigame.i: src/game/LockpickMinigame.cpp.i
@@ -314,8 +359,7 @@ src/game/LockpickMinigame.i: src/game/LockpickMinigame.cpp.i
 
 # target to preprocess a source file
 src/game/LockpickMinigame.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/game/LockpickMinigame.cpp.i
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.i
 .PHONY : src/game/LockpickMinigame.cpp.i
 
 src/game/LockpickMinigame.s: src/game/LockpickMinigame.cpp.s
@@ -323,8 +367,7 @@ src/game/LockpickMinigame.s: src/game/LockpickMinigame.cpp.s
 
 # target to generate assembly for a file
 src/game/LockpickMinigame.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/game/LockpickMinigame.cpp.s
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.s
 .PHONY : src/game/LockpickMinigame.cpp.s
 
 src/game/MossMinigame.o: src/game/MossMinigame.cpp.o
@@ -332,8 +375,7 @@ src/game/MossMinigame.o: src/game/MossMinigame.cpp.o
 
 # target to build an object file
 src/game/MossMinigame.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/game/MossMinigame.cpp.o
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o
 .PHONY : src/game/MossMinigame.cpp.o
 
 src/game/MossMinigame.i: src/game/MossMinigame.cpp.i
@@ -341,8 +383,7 @@ src/game/MossMinigame.i: src/game/MossMinigame.cpp.i
 
 # target to preprocess a source file
 src/game/MossMinigame.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/game/MossMinigame.cpp.i
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.i
 .PHONY : src/game/MossMinigame.cpp.i
 
 src/game/MossMinigame.s: src/game/MossMinigame.cpp.s
@@ -350,8 +391,7 @@ src/game/MossMinigame.s: src/game/MossMinigame.cpp.s
 
 # target to generate assembly for a file
 src/game/MossMinigame.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/game/MossMinigame.cpp.s
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.s
 .PHONY : src/game/MossMinigame.cpp.s
 
 src/game/Player.o: src/game/Player.cpp.o
@@ -359,8 +399,7 @@ src/game/Player.o: src/game/Player.cpp.o
 
 # target to build an object file
 src/game/Player.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/game/Player.cpp.o
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/game/Player.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/Player.cpp.o
 .PHONY : src/game/Player.cpp.o
 
 src/game/Player.i: src/game/Player.cpp.i
@@ -368,8 +407,7 @@ src/game/Player.i: src/game/Player.cpp.i
 
 # target to preprocess a source file
 src/game/Player.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/game/Player.cpp.i
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/game/Player.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/Player.cpp.i
 .PHONY : src/game/Player.cpp.i
 
 src/game/Player.s: src/game/Player.cpp.s
@@ -377,9 +415,176 @@ src/game/Player.s: src/game/Player.cpp.s
 
 # target to generate assembly for a file
 src/game/Player.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/game/Player.cpp.s
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/game/Player.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/Player.cpp.s
 .PHONY : src/game/Player.cpp.s
+
+src/game/PlayerAnimation.o: src/game/PlayerAnimation.cpp.o
+.PHONY : src/game/PlayerAnimation.o
+
+# target to build an object file
+src/game/PlayerAnimation.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o
+.PHONY : src/game/PlayerAnimation.cpp.o
+
+src/game/PlayerAnimation.i: src/game/PlayerAnimation.cpp.i
+.PHONY : src/game/PlayerAnimation.i
+
+# target to preprocess a source file
+src/game/PlayerAnimation.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.i
+.PHONY : src/game/PlayerAnimation.cpp.i
+
+src/game/PlayerAnimation.s: src/game/PlayerAnimation.cpp.s
+.PHONY : src/game/PlayerAnimation.s
+
+# target to generate assembly for a file
+src/game/PlayerAnimation.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.s
+.PHONY : src/game/PlayerAnimation.cpp.s
+
+src/game/RatEcology.o: src/game/RatEcology.cpp.o
+.PHONY : src/game/RatEcology.o
+
+# target to build an object file
+src/game/RatEcology.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o
+.PHONY : src/game/RatEcology.cpp.o
+
+src/game/RatEcology.i: src/game/RatEcology.cpp.i
+.PHONY : src/game/RatEcology.i
+
+# target to preprocess a source file
+src/game/RatEcology.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.i
+.PHONY : src/game/RatEcology.cpp.i
+
+src/game/RatEcology.s: src/game/RatEcology.cpp.s
+.PHONY : src/game/RatEcology.s
+
+# target to generate assembly for a file
+src/game/RatEcology.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.s
+.PHONY : src/game/RatEcology.cpp.s
+
+src/game/RatKinematics.o: src/game/RatKinematics.cpp.o
+.PHONY : src/game/RatKinematics.o
+
+# target to build an object file
+src/game/RatKinematics.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o
+.PHONY : src/game/RatKinematics.cpp.o
+
+src/game/RatKinematics.i: src/game/RatKinematics.cpp.i
+.PHONY : src/game/RatKinematics.i
+
+# target to preprocess a source file
+src/game/RatKinematics.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.i
+.PHONY : src/game/RatKinematics.cpp.i
+
+src/game/RatKinematics.s: src/game/RatKinematics.cpp.s
+.PHONY : src/game/RatKinematics.s
+
+# target to generate assembly for a file
+src/game/RatKinematics.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.s
+.PHONY : src/game/RatKinematics.cpp.s
+
+src/game/RobotAI.o: src/game/RobotAI.cpp.o
+.PHONY : src/game/RobotAI.o
+
+# target to build an object file
+src/game/RobotAI.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o
+.PHONY : src/game/RobotAI.cpp.o
+
+src/game/RobotAI.i: src/game/RobotAI.cpp.i
+.PHONY : src/game/RobotAI.i
+
+# target to preprocess a source file
+src/game/RobotAI.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.i
+.PHONY : src/game/RobotAI.cpp.i
+
+src/game/RobotAI.s: src/game/RobotAI.cpp.s
+.PHONY : src/game/RobotAI.s
+
+# target to generate assembly for a file
+src/game/RobotAI.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.s
+.PHONY : src/game/RobotAI.cpp.s
+
+src/game/WorldInteraction.o: src/game/WorldInteraction.cpp.o
+.PHONY : src/game/WorldInteraction.o
+
+# target to build an object file
+src/game/WorldInteraction.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o
+.PHONY : src/game/WorldInteraction.cpp.o
+
+src/game/WorldInteraction.i: src/game/WorldInteraction.cpp.i
+.PHONY : src/game/WorldInteraction.i
+
+# target to preprocess a source file
+src/game/WorldInteraction.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.i
+.PHONY : src/game/WorldInteraction.cpp.i
+
+src/game/WorldInteraction.s: src/game/WorldInteraction.cpp.s
+.PHONY : src/game/WorldInteraction.s
+
+# target to generate assembly for a file
+src/game/WorldInteraction.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.s
+.PHONY : src/game/WorldInteraction.cpp.s
+
+src/game/WorldRenderGather.o: src/game/WorldRenderGather.cpp.o
+.PHONY : src/game/WorldRenderGather.o
+
+# target to build an object file
+src/game/WorldRenderGather.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o
+.PHONY : src/game/WorldRenderGather.cpp.o
+
+src/game/WorldRenderGather.i: src/game/WorldRenderGather.cpp.i
+.PHONY : src/game/WorldRenderGather.i
+
+# target to preprocess a source file
+src/game/WorldRenderGather.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.i
+.PHONY : src/game/WorldRenderGather.cpp.i
+
+src/game/WorldRenderGather.s: src/game/WorldRenderGather.cpp.s
+.PHONY : src/game/WorldRenderGather.s
+
+# target to generate assembly for a file
+src/game/WorldRenderGather.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.s
+.PHONY : src/game/WorldRenderGather.cpp.s
+
+src/game/WorldStreaming.o: src/game/WorldStreaming.cpp.o
+.PHONY : src/game/WorldStreaming.o
+
+# target to build an object file
+src/game/WorldStreaming.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o
+.PHONY : src/game/WorldStreaming.cpp.o
+
+src/game/WorldStreaming.i: src/game/WorldStreaming.cpp.i
+.PHONY : src/game/WorldStreaming.i
+
+# target to preprocess a source file
+src/game/WorldStreaming.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.i
+.PHONY : src/game/WorldStreaming.cpp.i
+
+src/game/WorldStreaming.s: src/game/WorldStreaming.cpp.s
+.PHONY : src/game/WorldStreaming.s
+
+# target to generate assembly for a file
+src/game/WorldStreaming.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.s
+.PHONY : src/game/WorldStreaming.cpp.s
 
 src/main.o: src/main.cpp.o
 .PHONY : src/main.o
@@ -602,8 +807,7 @@ src/world/LightBaker.o: src/world/LightBaker.cpp.o
 
 # target to build an object file
 src/world/LightBaker.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/world/LightBaker.cpp.o
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o
 .PHONY : src/world/LightBaker.cpp.o
 
 src/world/LightBaker.i: src/world/LightBaker.cpp.i
@@ -611,8 +815,7 @@ src/world/LightBaker.i: src/world/LightBaker.cpp.i
 
 # target to preprocess a source file
 src/world/LightBaker.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/world/LightBaker.cpp.i
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.i
 .PHONY : src/world/LightBaker.cpp.i
 
 src/world/LightBaker.s: src/world/LightBaker.cpp.s
@@ -620,8 +823,7 @@ src/world/LightBaker.s: src/world/LightBaker.cpp.s
 
 # target to generate assembly for a file
 src/world/LightBaker.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/world/LightBaker.cpp.s
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.s
 .PHONY : src/world/LightBaker.cpp.s
 
 src/world/WorldGrid.o: src/world/WorldGrid.cpp.o
@@ -629,8 +831,7 @@ src/world/WorldGrid.o: src/world/WorldGrid.cpp.o
 
 # target to build an object file
 src/world/WorldGrid.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/world/WorldGrid.cpp.o
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o
 .PHONY : src/world/WorldGrid.cpp.o
 
 src/world/WorldGrid.i: src/world/WorldGrid.cpp.i
@@ -638,8 +839,7 @@ src/world/WorldGrid.i: src/world/WorldGrid.cpp.i
 
 # target to preprocess a source file
 src/world/WorldGrid.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/world/WorldGrid.cpp.i
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.i
 .PHONY : src/world/WorldGrid.cpp.i
 
 src/world/WorldGrid.s: src/world/WorldGrid.cpp.s
@@ -647,8 +847,7 @@ src/world/WorldGrid.s: src/world/WorldGrid.cpp.s
 
 # target to generate assembly for a file
 src/world/WorldGrid.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/world/WorldGrid.cpp.s
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.s
 .PHONY : src/world/WorldGrid.cpp.s
 
 src/world/gen/MegaGenerator.o: src/world/gen/MegaGenerator.cpp.o
@@ -656,8 +855,7 @@ src/world/gen/MegaGenerator.o: src/world/gen/MegaGenerator.cpp.o
 
 # target to build an object file
 src/world/gen/MegaGenerator.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/world/gen/MegaGenerator.cpp.o
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o
 .PHONY : src/world/gen/MegaGenerator.cpp.o
 
 src/world/gen/MegaGenerator.i: src/world/gen/MegaGenerator.cpp.i
@@ -665,8 +863,7 @@ src/world/gen/MegaGenerator.i: src/world/gen/MegaGenerator.cpp.i
 
 # target to preprocess a source file
 src/world/gen/MegaGenerator.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/world/gen/MegaGenerator.cpp.i
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.i
 .PHONY : src/world/gen/MegaGenerator.cpp.i
 
 src/world/gen/MegaGenerator.s: src/world/gen/MegaGenerator.cpp.s
@@ -674,33 +871,248 @@ src/world/gen/MegaGenerator.s: src/world/gen/MegaGenerator.cpp.s
 
 # target to generate assembly for a file
 src/world/gen/MegaGenerator.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/world/gen/MegaGenerator.cpp.s
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.s
 .PHONY : src/world/gen/MegaGenerator.cpp.s
 
-tests/CoreTests.o: tests/CoreTests.cpp.o
-.PHONY : tests/CoreTests.o
+src/world/gen/SewerBiomeGen.o: src/world/gen/SewerBiomeGen.cpp.o
+.PHONY : src/world/gen/SewerBiomeGen.o
 
 # target to build an object file
-tests/CoreTests.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.o
-.PHONY : tests/CoreTests.cpp.o
+src/world/gen/SewerBiomeGen.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o
+.PHONY : src/world/gen/SewerBiomeGen.cpp.o
 
-tests/CoreTests.i: tests/CoreTests.cpp.i
-.PHONY : tests/CoreTests.i
+src/world/gen/SewerBiomeGen.i: src/world/gen/SewerBiomeGen.cpp.i
+.PHONY : src/world/gen/SewerBiomeGen.i
 
 # target to preprocess a source file
-tests/CoreTests.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.i
-.PHONY : tests/CoreTests.cpp.i
+src/world/gen/SewerBiomeGen.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.i
+.PHONY : src/world/gen/SewerBiomeGen.cpp.i
 
-tests/CoreTests.s: tests/CoreTests.cpp.s
-.PHONY : tests/CoreTests.s
+src/world/gen/SewerBiomeGen.s: src/world/gen/SewerBiomeGen.cpp.s
+.PHONY : src/world/gen/SewerBiomeGen.s
 
 # target to generate assembly for a file
-tests/CoreTests.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.s
-.PHONY : tests/CoreTests.cpp.s
+src/world/gen/SewerBiomeGen.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.s
+.PHONY : src/world/gen/SewerBiomeGen.cpp.s
+
+src/world/gen/SewerProps.o: src/world/gen/SewerProps.cpp.o
+.PHONY : src/world/gen/SewerProps.o
+
+# target to build an object file
+src/world/gen/SewerProps.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o
+.PHONY : src/world/gen/SewerProps.cpp.o
+
+src/world/gen/SewerProps.i: src/world/gen/SewerProps.cpp.i
+.PHONY : src/world/gen/SewerProps.i
+
+# target to preprocess a source file
+src/world/gen/SewerProps.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.i
+.PHONY : src/world/gen/SewerProps.cpp.i
+
+src/world/gen/SewerProps.s: src/world/gen/SewerProps.cpp.s
+.PHONY : src/world/gen/SewerProps.s
+
+# target to generate assembly for a file
+src/world/gen/SewerProps.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.s
+.PHONY : src/world/gen/SewerProps.cpp.s
+
+src/world/gen/UtilityComplexGen.o: src/world/gen/UtilityComplexGen.cpp.o
+.PHONY : src/world/gen/UtilityComplexGen.o
+
+# target to build an object file
+src/world/gen/UtilityComplexGen.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o
+.PHONY : src/world/gen/UtilityComplexGen.cpp.o
+
+src/world/gen/UtilityComplexGen.i: src/world/gen/UtilityComplexGen.cpp.i
+.PHONY : src/world/gen/UtilityComplexGen.i
+
+# target to preprocess a source file
+src/world/gen/UtilityComplexGen.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.i
+.PHONY : src/world/gen/UtilityComplexGen.cpp.i
+
+src/world/gen/UtilityComplexGen.s: src/world/gen/UtilityComplexGen.cpp.s
+.PHONY : src/world/gen/UtilityComplexGen.s
+
+# target to generate assembly for a file
+src/world/gen/UtilityComplexGen.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.s
+.PHONY : src/world/gen/UtilityComplexGen.cpp.s
+
+src/world/gen/UtilityProps.o: src/world/gen/UtilityProps.cpp.o
+.PHONY : src/world/gen/UtilityProps.o
+
+# target to build an object file
+src/world/gen/UtilityProps.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o
+.PHONY : src/world/gen/UtilityProps.cpp.o
+
+src/world/gen/UtilityProps.i: src/world/gen/UtilityProps.cpp.i
+.PHONY : src/world/gen/UtilityProps.i
+
+# target to preprocess a source file
+src/world/gen/UtilityProps.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.i
+.PHONY : src/world/gen/UtilityProps.cpp.i
+
+src/world/gen/UtilityProps.s: src/world/gen/UtilityProps.cpp.s
+.PHONY : src/world/gen/UtilityProps.s
+
+# target to generate assembly for a file
+src/world/gen/UtilityProps.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.s
+.PHONY : src/world/gen/UtilityProps.cpp.s
+
+tests/InteractionAndMinigameTests.o: tests/InteractionAndMinigameTests.cpp.o
+.PHONY : tests/InteractionAndMinigameTests.o
+
+# target to build an object file
+tests/InteractionAndMinigameTests.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o
+.PHONY : tests/InteractionAndMinigameTests.cpp.o
+
+tests/InteractionAndMinigameTests.i: tests/InteractionAndMinigameTests.cpp.i
+.PHONY : tests/InteractionAndMinigameTests.i
+
+# target to preprocess a source file
+tests/InteractionAndMinigameTests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.i
+.PHONY : tests/InteractionAndMinigameTests.cpp.i
+
+tests/InteractionAndMinigameTests.s: tests/InteractionAndMinigameTests.cpp.s
+.PHONY : tests/InteractionAndMinigameTests.s
+
+# target to generate assembly for a file
+tests/InteractionAndMinigameTests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.s
+.PHONY : tests/InteractionAndMinigameTests.cpp.s
+
+tests/InventoryAndCraftingTests.o: tests/InventoryAndCraftingTests.cpp.o
+.PHONY : tests/InventoryAndCraftingTests.o
+
+# target to build an object file
+tests/InventoryAndCraftingTests.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o
+.PHONY : tests/InventoryAndCraftingTests.cpp.o
+
+tests/InventoryAndCraftingTests.i: tests/InventoryAndCraftingTests.cpp.i
+.PHONY : tests/InventoryAndCraftingTests.i
+
+# target to preprocess a source file
+tests/InventoryAndCraftingTests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.i
+.PHONY : tests/InventoryAndCraftingTests.cpp.i
+
+tests/InventoryAndCraftingTests.s: tests/InventoryAndCraftingTests.cpp.s
+.PHONY : tests/InventoryAndCraftingTests.s
+
+# target to generate assembly for a file
+tests/InventoryAndCraftingTests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.s
+.PHONY : tests/InventoryAndCraftingTests.cpp.s
+
+tests/ModelAndAnimTests.o: tests/ModelAndAnimTests.cpp.o
+.PHONY : tests/ModelAndAnimTests.o
+
+# target to build an object file
+tests/ModelAndAnimTests.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o
+.PHONY : tests/ModelAndAnimTests.cpp.o
+
+tests/ModelAndAnimTests.i: tests/ModelAndAnimTests.cpp.i
+.PHONY : tests/ModelAndAnimTests.i
+
+# target to preprocess a source file
+tests/ModelAndAnimTests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.i
+.PHONY : tests/ModelAndAnimTests.cpp.i
+
+tests/ModelAndAnimTests.s: tests/ModelAndAnimTests.cpp.s
+.PHONY : tests/ModelAndAnimTests.s
+
+# target to generate assembly for a file
+tests/ModelAndAnimTests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.s
+.PHONY : tests/ModelAndAnimTests.cpp.s
+
+tests/PhysicsAndWorldGenTests.o: tests/PhysicsAndWorldGenTests.cpp.o
+.PHONY : tests/PhysicsAndWorldGenTests.o
+
+# target to build an object file
+tests/PhysicsAndWorldGenTests.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o
+.PHONY : tests/PhysicsAndWorldGenTests.cpp.o
+
+tests/PhysicsAndWorldGenTests.i: tests/PhysicsAndWorldGenTests.cpp.i
+.PHONY : tests/PhysicsAndWorldGenTests.i
+
+# target to preprocess a source file
+tests/PhysicsAndWorldGenTests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.i
+.PHONY : tests/PhysicsAndWorldGenTests.cpp.i
+
+tests/PhysicsAndWorldGenTests.s: tests/PhysicsAndWorldGenTests.cpp.s
+.PHONY : tests/PhysicsAndWorldGenTests.s
+
+# target to generate assembly for a file
+tests/PhysicsAndWorldGenTests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.s
+.PHONY : tests/PhysicsAndWorldGenTests.cpp.s
+
+tests/RatEcologyTests.o: tests/RatEcologyTests.cpp.o
+.PHONY : tests/RatEcologyTests.o
+
+# target to build an object file
+tests/RatEcologyTests.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.o
+.PHONY : tests/RatEcologyTests.cpp.o
+
+tests/RatEcologyTests.i: tests/RatEcologyTests.cpp.i
+.PHONY : tests/RatEcologyTests.i
+
+# target to preprocess a source file
+tests/RatEcologyTests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.i
+.PHONY : tests/RatEcologyTests.cpp.i
+
+tests/RatEcologyTests.s: tests/RatEcologyTests.cpp.s
+.PHONY : tests/RatEcologyTests.s
+
+# target to generate assembly for a file
+tests/RatEcologyTests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.s
+.PHONY : tests/RatEcologyTests.cpp.s
+
+tests/RobotTests.o: tests/RobotTests.cpp.o
+.PHONY : tests/RobotTests.o
+
+# target to build an object file
+tests/RobotTests.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o
+.PHONY : tests/RobotTests.cpp.o
+
+tests/RobotTests.i: tests/RobotTests.cpp.i
+.PHONY : tests/RobotTests.i
+
+# target to preprocess a source file
+tests/RobotTests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.i
+.PHONY : tests/RobotTests.cpp.i
+
+tests/RobotTests.s: tests/RobotTests.cpp.s
+.PHONY : tests/RobotTests.s
+
+# target to generate assembly for a file
+tests/RobotTests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.s
+.PHONY : tests/RobotTests.cpp.s
 
 # Help Target
 help:
@@ -712,6 +1124,7 @@ help:
 	@echo "... rebuild_cache"
 	@echo "... test"
 	@echo "... mega"
+	@echo "... mega_sim"
 	@echo "... mega_tests"
 	@echo "... src/audio/AudioEngine.o"
 	@echo "... src/audio/AudioEngine.i"
@@ -722,9 +1135,15 @@ help:
 	@echo "... src/core/ObjLoader.o"
 	@echo "... src/core/ObjLoader.i"
 	@echo "... src/core/ObjLoader.s"
+	@echo "... src/game/BackpackAndCrafting.o"
+	@echo "... src/game/BackpackAndCrafting.i"
+	@echo "... src/game/BackpackAndCrafting.s"
 	@echo "... src/game/GameWorld.o"
 	@echo "... src/game/GameWorld.i"
 	@echo "... src/game/GameWorld.s"
+	@echo "... src/game/HeldItemsAndCombat.o"
+	@echo "... src/game/HeldItemsAndCombat.i"
+	@echo "... src/game/HeldItemsAndCombat.s"
 	@echo "... src/game/Inventory3D.o"
 	@echo "... src/game/Inventory3D.i"
 	@echo "... src/game/Inventory3D.s"
@@ -737,6 +1156,27 @@ help:
 	@echo "... src/game/Player.o"
 	@echo "... src/game/Player.i"
 	@echo "... src/game/Player.s"
+	@echo "... src/game/PlayerAnimation.o"
+	@echo "... src/game/PlayerAnimation.i"
+	@echo "... src/game/PlayerAnimation.s"
+	@echo "... src/game/RatEcology.o"
+	@echo "... src/game/RatEcology.i"
+	@echo "... src/game/RatEcology.s"
+	@echo "... src/game/RatKinematics.o"
+	@echo "... src/game/RatKinematics.i"
+	@echo "... src/game/RatKinematics.s"
+	@echo "... src/game/RobotAI.o"
+	@echo "... src/game/RobotAI.i"
+	@echo "... src/game/RobotAI.s"
+	@echo "... src/game/WorldInteraction.o"
+	@echo "... src/game/WorldInteraction.i"
+	@echo "... src/game/WorldInteraction.s"
+	@echo "... src/game/WorldRenderGather.o"
+	@echo "... src/game/WorldRenderGather.i"
+	@echo "... src/game/WorldRenderGather.s"
+	@echo "... src/game/WorldStreaming.o"
+	@echo "... src/game/WorldStreaming.i"
+	@echo "... src/game/WorldStreaming.s"
 	@echo "... src/main.o"
 	@echo "... src/main.i"
 	@echo "... src/main.s"
@@ -773,9 +1213,36 @@ help:
 	@echo "... src/world/gen/MegaGenerator.o"
 	@echo "... src/world/gen/MegaGenerator.i"
 	@echo "... src/world/gen/MegaGenerator.s"
-	@echo "... tests/CoreTests.o"
-	@echo "... tests/CoreTests.i"
-	@echo "... tests/CoreTests.s"
+	@echo "... src/world/gen/SewerBiomeGen.o"
+	@echo "... src/world/gen/SewerBiomeGen.i"
+	@echo "... src/world/gen/SewerBiomeGen.s"
+	@echo "... src/world/gen/SewerProps.o"
+	@echo "... src/world/gen/SewerProps.i"
+	@echo "... src/world/gen/SewerProps.s"
+	@echo "... src/world/gen/UtilityComplexGen.o"
+	@echo "... src/world/gen/UtilityComplexGen.i"
+	@echo "... src/world/gen/UtilityComplexGen.s"
+	@echo "... src/world/gen/UtilityProps.o"
+	@echo "... src/world/gen/UtilityProps.i"
+	@echo "... src/world/gen/UtilityProps.s"
+	@echo "... tests/InteractionAndMinigameTests.o"
+	@echo "... tests/InteractionAndMinigameTests.i"
+	@echo "... tests/InteractionAndMinigameTests.s"
+	@echo "... tests/InventoryAndCraftingTests.o"
+	@echo "... tests/InventoryAndCraftingTests.i"
+	@echo "... tests/InventoryAndCraftingTests.s"
+	@echo "... tests/ModelAndAnimTests.o"
+	@echo "... tests/ModelAndAnimTests.i"
+	@echo "... tests/ModelAndAnimTests.s"
+	@echo "... tests/PhysicsAndWorldGenTests.o"
+	@echo "... tests/PhysicsAndWorldGenTests.i"
+	@echo "... tests/PhysicsAndWorldGenTests.s"
+	@echo "... tests/RatEcologyTests.o"
+	@echo "... tests/RatEcologyTests.i"
+	@echo "... tests/RatEcologyTests.s"
+	@echo "... tests/RobotTests.o"
+	@echo "... tests/RobotTests.i"
+	@echo "... tests/RobotTests.s"
 .PHONY : help
 
 

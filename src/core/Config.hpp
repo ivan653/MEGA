@@ -140,10 +140,10 @@ struct GameSettings {
     bool useRandomSeed        = false;
     uint64_t fixedSeed        = 0x4D4547410001ULL;
     float sewerMossSpawnChance = 0.38f; // Chance for scrapeable moss patches on sewer tunnel walls (0.0..1.0)
-    float ratBurrowSpawnChance = 0.22f; // Chance for rat burrows along corridor & sewer walls (0.0..1.0)
-    int   maxRatsPerBurrow     = 2;     // Max living rats spawned per burrow (1..5)
+    float ratBurrowSpawnChance = 0.11f; // Chance for rat burrows along corridor & sewer walls (0.0..1.0)
+    int   maxRatsPerBurrow     = 1;     // Max living rats spawned per burrow (1..5)
     float ratRespawnTime       = 40.0f; // Seconds for a killed rat to respawn from its burrow
-    float ratHideDuration      = 8.0f;  // Seconds a frightened rat stays hidden inside a burrow
+    float ratHideDuration      = 24.0f; // Seconds a frightened rat stays hidden inside a burrow
 
     // --- Corridor Generation & Streaming ---
     int corridorMinLen        = 30;
@@ -245,10 +245,10 @@ struct GameSettings {
             << "use_random_seed = 0\n"
             << "fixed_seed = 84960079216641\n"
             << "sewer_moss_spawn_chance = 0.38\n"
-            << "rat_burrow_spawn_chance = 0.22\n"
-            << "max_rats_per_burrow = 2\n"
+            << "rat_burrow_spawn_chance = 0.11\n"
+            << "max_rats_per_burrow = 1\n"
             << "rat_respawn_time = 40.0\n"
-            << "rat_hide_duration = 8.0\n\n"
+            << "rat_hide_duration = 24.0\n\n"
             << "# --- Utility Complex Corridor Generator ---\n"
             << "corridor_min_len = 30\n"
             << "corridor_max_len = 80\n"

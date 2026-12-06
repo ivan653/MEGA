@@ -8,8 +8,8 @@
       "testsuite": [
         {
           "name": "BoundsAndBlockPlacement",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 14
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
+          "line": 15
         }
       ]
     },
@@ -19,8 +19,8 @@
       "testsuite": [
         {
           "name": "GravityLandsOnFloorAndStepUpWorks",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 30
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
+          "line": 31
         }
       ]
     },
@@ -30,8 +30,8 @@
       "testsuite": [
         {
           "name": "GeneratesConnectedMultiBiomeMegastructureQuickly",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 63
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
+          "line": 64
         }
       ]
     },
@@ -41,35 +41,8 @@
       "testsuite": [
         {
           "name": "RaycastAndStarterRoomSurvivalWork",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 89
-        }
-      ]
-    },
-    {
-      "name": "LockpickTest",
-      "tests": 1,
-      "testsuite": [
-        {
-          "name": "SlowPushOverforceBreakAndGentleTapPhysics",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 214
-        }
-      ]
-    },
-    {
-      "name": "RobotSimTest",
-      "tests": 2,
-      "testsuite": [
-        {
-          "name": "ObservePatrolAndChaseFootKinematics",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 300
-        },
-        {
-          "name": "ObserveMapNavigationPatrolAndChase",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 374
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
+          "line": 91
         }
       ]
     },
@@ -79,19 +52,8 @@
       "testsuite": [
         {
           "name": "PanningObstacleThicknessAndConditionalEcho",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 483
-        }
-      ]
-    },
-    {
-      "name": "LockpickItemAndExitDoorTest",
-      "tests": 1,
-      "testsuite": [
-        {
-          "name": "FivePercentBreakChanceAndSafeExitDoor",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 578
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
+          "line": 216
         }
       ]
     },
@@ -101,19 +63,8 @@
       "testsuite": [
         {
           "name": "ParsesPlayerLightingAndAudioSettings",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 718
-        }
-      ]
-    },
-    {
-      "name": "RobotNavigationTest",
-      "tests": 1,
-      "testsuite": [
-        {
-          "name": "CenterlineBypassAndCooperativePassing",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 751
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
+          "line": 311
         }
       ]
     },
@@ -123,30 +74,8 @@
       "testsuite": [
         {
           "name": "NoclipInvisibilityAndSpeedWork",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 837
-        }
-      ]
-    },
-    {
-      "name": "Inventory3DTest",
-      "tests": 1,
-      "testsuite": [
-        {
-          "name": "VolumeRotationTopBlockingAndWorldGridPlacement",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 909
-        }
-      ]
-    },
-    {
-      "name": "DoubleDoorAndLootTableTest",
-      "tests": 1,
-      "testsuite": [
-        {
-          "name": "Lockers90PercentOpenMetalCabinetsAlwaysLockedAndLootTablesWork",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 983
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
+          "line": 344
         }
       ]
     },
@@ -156,30 +85,8 @@
       "testsuite": [
         {
           "name": "DeadEndsConvertToRingLoopsAndRareCabinetRooms",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 1043
-        }
-      ]
-    },
-    {
-      "name": "BackSlotMeleeAndCraftingTest",
-      "tests": 1,
-      "testsuite": [
-        {
-          "name": "RearStrapSlotBreakingWeaponsAndSurfaceSpearCraft",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 1148
-        }
-      ]
-    },
-    {
-      "name": "RealisticConsumptionAndFixedHandPoseTest",
-      "tests": 1,
-      "testsuite": [
-        {
-          "name": "FixedHandGripWaterDrinkingAndFoodBitingWork",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 1273
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
+          "line": 416
         }
       ]
     },
@@ -189,19 +96,41 @@
       "testsuite": [
         {
           "name": "HatchRoomsLaddersAndSewerTopologyWork",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 1362
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
+          "line": 522
         }
       ]
     },
     {
-      "name": "GameplayUpgradesTest",
+      "name": "LockpickTest",
       "tests": 1,
       "testsuite": [
         {
-          "name": "ColumnPackingWorldDragBatteryLmbWeaponHotkeysAndSafePeekWork",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 1521
+          "name": "SlowPushOverforceBreakAndGentleTapPhysics",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/InteractionAndMinigameTests.cpp",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "name": "LockpickItemAndExitDoorTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "FivePercentBreakChanceAndSafeExitDoor",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/InteractionAndMinigameTests.cpp",
+          "line": 97
+        }
+      ]
+    },
+    {
+      "name": "DoubleDoorAndLootTableTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "Lockers90PercentOpenMetalCabinetsAlwaysLockedAndLootTablesWork",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/InteractionAndMinigameTests.cpp",
+          "line": 237
         }
       ]
     },
@@ -211,8 +140,79 @@
       "testsuite": [
         {
           "name": "SettingsPersistConfigurableMossSpawnAndKnifeScrapingWork",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 1714
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/InteractionAndMinigameTests.cpp",
+          "line": 297
+        }
+      ]
+    },
+    {
+      "name": "Inventory3DTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "VolumeRotationTopBlockingAndWorldGridPlacement",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/InventoryAndCraftingTests.cpp",
+          "line": 10
+        }
+      ]
+    },
+    {
+      "name": "BackSlotMeleeAndCraftingTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "RearStrapSlotBreakingWeaponsAndSurfaceSpearCraft",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/InventoryAndCraftingTests.cpp",
+          "line": 84
+        }
+      ]
+    },
+    {
+      "name": "RealisticConsumptionAndFixedHandPoseTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "FixedHandGripWaterDrinkingAndFoodBitingWork",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/InventoryAndCraftingTests.cpp",
+          "line": 215
+        }
+      ]
+    },
+    {
+      "name": "GameplayUpgradesTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "ColumnPackingWorldDragBatteryLmbWeaponHotkeysAndSafePeekWork",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/InventoryAndCraftingTests.cpp",
+          "line": 304
+        }
+      ]
+    },
+    {
+      "name": "RobotSimTest",
+      "tests": 2,
+      "testsuite": [
+        {
+          "name": "ObservePatrolAndChaseFootKinematics",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/RobotTests.cpp",
+          "line": 7
+        },
+        {
+          "name": "ObserveMapNavigationPatrolAndChase",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/RobotTests.cpp",
+          "line": 81
+        }
+      ]
+    },
+    {
+      "name": "RobotNavigationTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "CenterlineBypassAndCooperativePassing",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/RobotTests.cpp",
+          "line": 190
         }
       ]
     },
@@ -222,8 +222,8 @@
       "testsuite": [
         {
           "name": "LoadsHornedCreatureObjAtExactFiveCmPerGridCellScale",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 1852
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/RatEcologyTests.cpp",
+          "line": 8
         }
       ]
     },
@@ -233,8 +233,8 @@
       "testsuite": [
         {
           "name": "DualBiomeBurrowsSoundStealthFleeHideRespawnBackSlotAndButcherWork",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 1882
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/RatEcologyTests.cpp",
+          "line": 38
         }
       ]
     },
@@ -244,8 +244,8 @@
       "testsuite": [
         {
           "name": "RatAi100mCutoffAndCameraFrustumCulling",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 2075
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/RatEcologyTests.cpp",
+          "line": 236
         }
       ]
     },
@@ -255,8 +255,8 @@
       "testsuite": [
         {
           "name": "RagdollPhysicsProceduralGaitsObjectCollisionsAndGuineaPigAudio",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 2215
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/RatEcologyTests.cpp",
+          "line": 376
         }
       ]
     },
@@ -266,8 +266,8 @@
       "testsuite": [
         {
           "name": "FacetedAssetBoundsNormalsSymmetryAndProceduralIKAnimations",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 2441
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/ModelAndAnimTests.cpp",
+          "line": 11
         }
       ]
     },
@@ -277,8 +277,8 @@
       "testsuite": [
         {
           "name": "ValidatesFacetedPredatorObjBoundsMaterialsSymmetryAndOutwardNormals",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 2630
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/ModelAndAnimTests.cpp",
+          "line": 200
         }
       ]
     },
@@ -288,8 +288,8 @@
       "testsuite": [
         {
           "name": "ValidatesProductionAssetsAnimationsAndDetectsInjectedTopologyAndSkinningBugs",
-          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/CoreTests.cpp",
-          "line": 2676
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/ModelAndAnimTests.cpp",
+          "line": 246
         }
       ]
     }

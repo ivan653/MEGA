@@ -523,20 +523,20 @@ void RobotRenderer::renderInteractables(const Shader& worldShader, const Mat4& v
                         {sx * 0.18f, sy * 0.18f, sz * 0.66f}, 4.0f, forceEmissive, Vec3{1.25f, 1.30f, 1.38f} * tint.x);
             drawLitPart(centerM * Mat4::translate({sx * 0.25f, 0.0f, sz * 0.42f}) * Mat4::scale({sx * 0.50f, sy * 0.18f, sz * 0.10f}),
                         {sx * 0.50f, sy * 0.18f, sz * 0.10f}, 4.0f, forceEmissive, Vec3{1.25f, 1.30f, 1.38f} * tint.x);
-        } else if (type == ItemType::Broom) { // 2 x 30 x 2 -> wooden pole + wide straw bristle head
-            drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.11f, 0.0f}) * Mat4::scale({0.032f, sy * 0.78f, 0.032f}),
-                        {0.032f, sy * 0.78f, 0.032f}, 3.0f, forceEmissive, Vec3{0.82f, 0.58f, 0.34f} * tint.x);
-            drawLitPart(centerM * Mat4::translate({0.0f, -sy * 0.29f, 0.0f}) * Mat4::scale({sx * 0.72f, sy * 0.045f, sz * 0.55f}),
-                        {sx * 0.72f, sy * 0.045f, sz * 0.55f}, 10.0f, forceEmissive, Vec3{0.42f, 0.45f, 0.48f} * tint.x);
-            drawLitPart(centerM * Mat4::translate({0.0f, -sy * 0.40f, 0.0f}) * Mat4::scale({sx * 1.48f, sy * 0.20f, sz * 0.72f}),
-                        {sx * 1.48f, sy * 0.20f, sz * 0.72f}, 3.0f, forceEmissive, Vec3{0.96f, 0.80f, 0.38f} * tint.x);
-        } else if (type == ItemType::Mop) { // 2 x 30 x 2 -> long pole + clamp + cotton mop head
-            drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.09f, 0.0f}) * Mat4::scale({0.032f, sy * 0.82f, 0.032f}),
-                        {0.032f, sy * 0.82f, 0.032f}, 3.0f, forceEmissive, Vec3{0.72f, 0.68f, 0.60f} * tint.x);
-            drawLitPart(centerM * Mat4::translate({0.0f, -sy * 0.33f, 0.0f}) * Mat4::scale({sx * 1.38f, sy * 0.04f, sz * 0.46f}),
-                        {sx * 1.38f, sy * 0.04f, sz * 0.46f}, 9.0f, forceEmissive, Vec3{0.34f, 0.54f, 0.78f} * tint.x);
-            drawLitPart(centerM * Mat4::translate({0.0f, -sy * 0.42f, 0.0f}) * Mat4::scale({sx * 1.56f, sy * 0.16f, sz * 0.90f}),
-                        {sx * 1.56f, sy * 0.16f, sz * 0.90f}, 1.0f, forceEmissive, Vec3{0.90f, 0.90f, 0.84f} * tint.x);
+        } else if (type == ItemType::Broom) { // 1 x 30 x 1 -> wooden pole + compact straw bristle head
+            drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.11f, 0.0f}) * Mat4::scale({0.028f, sy * 0.78f, 0.028f}),
+                        {0.028f, sy * 0.78f, 0.028f}, 3.0f, forceEmissive, Vec3{0.82f, 0.58f, 0.34f} * tint.x);
+            drawLitPart(centerM * Mat4::translate({0.0f, -sy * 0.29f, 0.0f}) * Mat4::scale({sx * 0.96f, sy * 0.045f, sz * 0.80f}),
+                        {sx * 0.96f, sy * 0.045f, sz * 0.80f}, 10.0f, forceEmissive, Vec3{0.42f, 0.45f, 0.48f} * tint.x);
+            drawLitPart(centerM * Mat4::translate({0.0f, -sy * 0.40f, 0.0f}) * Mat4::scale({sx * 1.45f, sy * 0.20f, sz * 0.92f}),
+                        {sx * 1.45f, sy * 0.20f, sz * 0.92f}, 3.0f, forceEmissive, Vec3{0.96f, 0.80f, 0.38f} * tint.x);
+        } else if (type == ItemType::Mop) { // 1 x 30 x 1 -> long pole + clamp + cotton mop head
+            drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.09f, 0.0f}) * Mat4::scale({0.028f, sy * 0.82f, 0.028f}),
+                        {0.028f, sy * 0.82f, 0.028f}, 3.0f, forceEmissive, Vec3{0.72f, 0.68f, 0.60f} * tint.x);
+            drawLitPart(centerM * Mat4::translate({0.0f, -sy * 0.33f, 0.0f}) * Mat4::scale({sx * 1.35f, sy * 0.04f, sz * 0.76f}),
+                        {sx * 1.35f, sy * 0.04f, sz * 0.76f}, 9.0f, forceEmissive, Vec3{0.34f, 0.54f, 0.78f} * tint.x);
+            drawLitPart(centerM * Mat4::translate({0.0f, -sy * 0.42f, 0.0f}) * Mat4::scale({sx * 1.50f, sy * 0.16f, sz * 1.05f}),
+                        {sx * 1.50f, sy * 0.16f, sz * 1.05f}, 1.0f, forceEmissive, Vec3{0.90f, 0.90f, 0.84f} * tint.x);
         } else if (type == ItemType::Tape) { // 2 x 1 x 2 -> electrical tape roll
             drawLitPart(centerM * Mat4::scale({sx * 0.90f, sy * 0.84f, sz * 0.90f}),
                         {sx * 0.90f, sy * 0.84f, sz * 0.90f}, 9.0f, forceEmissive, Vec3{0.20f, 0.46f, 0.96f} * tint.x);
@@ -570,22 +570,66 @@ void RobotRenderer::renderInteractables(const Shader& worldShader, const Mat4& v
                         {sx * 0.54f, sy * 0.52f, sz * 0.52f}, 15.0f, forceEmissive, brightMoss);
             drawLitPart(centerM * Mat4::translate({sx * 0.18f, sy * 0.06f, -sz * 0.14f}) * Mat4::scale({sx * 0.46f, sy * 0.46f, sz * 0.48f}),
                         {sx * 0.46f, sy * 0.46f, sz * 0.48f}, 15.0f, forceEmissive, brightMoss * 0.92f);
-        } else if (type == ItemType::RatCarcass) { // 4 x 20 x 2 -> horned rat strapped vertically to rear backpack slot!
-            Vec3 furCol = Vec3{0.56f, 0.51f, 0.47f} * tint.x;
-            Vec3 bellyCol = Vec3{0.82f, 0.78f, 0.72f} * tint.x;
+        } else if (type == ItemType::RatCarcass) { // 4 x 20 x 2 -> articulated horned rat matching horned_rat.obj!
+            Vec3 furCol    = Vec3{0.56f, 0.51f, 0.47f} * tint.x;
+            Vec3 darkCol   = Vec3{0.36f, 0.32f, 0.30f} * tint.x;
+            Vec3 bellyCol  = Vec3{0.84f, 0.80f, 0.74f} * tint.x;
+            Vec3 earInCol  = Vec3{0.78f, 0.56f, 0.54f} * tint.x;
+            Vec3 noseCol   = Vec3{0.72f, 0.44f, 0.44f} * tint.x;
+            Vec3 pawCol    = Vec3{0.66f, 0.50f, 0.48f} * tint.x;
             Vec3 antlerCol = Vec3{0.80f, 0.73f, 0.58f} * tint.x;
-            // Torso & head hanging vertically
-            drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.08f, 0.0f}) * Mat4::scale({sx * 0.86f, sy * 0.42f, sz * 0.88f}),
-                        {sx * 0.86f, sy * 0.42f, sz * 0.88f}, 3.0f, forceEmissive, furCol);
-            drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.34f, sz * 0.06f}) * Mat4::scale({sx * 0.62f, sy * 0.16f, sz * 0.72f}),
-                        {sx * 0.62f, sy * 0.16f, sz * 0.72f}, 3.0f, forceEmissive, bellyCol);
-            // Twin antler prongs & dangling S-tail
+            Vec3 eyeCol    = Vec3{0.05f, 0.05f, 0.07f} * tint.x;
+            Vec3 whiskCol  = Vec3{0.16f, 0.15f, 0.17f} * tint.x;
+
+            // Pelvis, ribcage, and dorsal/ventral fur split (hanging vertically: head +Y, rump -Y)
+            drawLitPart(centerM * Mat4::translate({0.0f, -sy * 0.04f, -sz * 0.04f}) * Mat4::scale({sx * 0.86f, sy * 0.24f, sz * 0.88f}),
+                        {sx * 0.86f, sy * 0.24f, sz * 0.88f}, 3.0f, forceEmissive, furCol);
+            drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.12f, -sz * 0.02f}) * Mat4::scale({sx * 0.76f, sy * 0.18f, sz * 0.82f}),
+                        {sx * 0.76f, sy * 0.18f, sz * 0.82f}, 3.0f, forceEmissive, furCol);
+            drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.05f, sz * 0.26f}) * Mat4::scale({sx * 0.62f, sy * 0.30f, sz * 0.38f}),
+                        {sx * 0.62f, sy * 0.30f, sz * 0.38f}, 3.0f, forceEmissive, bellyCol);
+
+            // Neck, sculpted skull, tapered snout, pink nose, and whiskers
+            drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.26f, sz * 0.05f}) * Mat4::scale({sx * 0.62f, sy * 0.13f, sz * 0.68f}),
+                        {sx * 0.62f, sy * 0.13f, sz * 0.68f}, 3.0f, forceEmissive, furCol);
+            drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.35f, sz * 0.14f}) * Mat4::scale({sx * 0.42f, sy * 0.10f, sz * 0.46f}),
+                        {sx * 0.42f, sy * 0.10f, sz * 0.46f}, 3.0f, forceEmissive, furCol * 0.95f);
+            drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.405f, sz * 0.19f}) * Mat4::scale({sx * 0.18f, sy * 0.032f, sz * 0.22f}),
+                        {sx * 0.18f, sy * 0.032f, sz * 0.22f}, 3.0f, forceEmissive, noseCol);
+
+            // Eyes with glowing catchlights, rounded ears, and branching antlers
             for (float side : {-1.0f, 1.0f}) {
-                drawLitPart(centerM * Mat4::translate({side * sx * 0.24f, sy * 0.45f, 0.0f}) * Mat4::scale({0.014f, sy * 0.10f, 0.014f}),
-                            {0.014f, sy * 0.10f, 0.014f}, 3.0f, forceEmissive, antlerCol);
+                drawLitPart(centerM * Mat4::translate({side * sx * 0.28f, sy * 0.31f, sz * 0.16f}) * Mat4::scale({0.016f, 0.022f, 0.020f}),
+                            {0.016f, 0.022f, 0.020f}, 4.0f, forceEmissive, eyeCol);
+                drawLitPart(centerM * Mat4::translate({side * sx * 0.31f, sy * 0.318f, sz * 0.21f}) * Mat4::scale({0.008f, 0.009f, 0.009f}),
+                            {0.008f, 0.009f, 0.009f}, 6.0f, 1.0f, {0.96f, 0.98f, 1.0f});
+                // Rounded ears with pink inner recess
+                drawLitPart(centerM * Mat4::translate({side * sx * 0.34f, sy * 0.25f, -sz * 0.18f}) * Mat4::rotateZ(side * 0.35f) * Mat4::scale({0.022f, 0.044f, 0.034f}),
+                            {0.022f, 0.044f, 0.034f}, 3.0f, forceEmissive, darkCol);
+                drawLitPart(centerM * Mat4::translate({side * sx * 0.32f, sy * 0.25f, -sz * 0.12f}) * Mat4::rotateZ(side * 0.35f) * Mat4::scale({0.014f, 0.028f, 0.018f}),
+                            {0.014f, 0.028f, 0.018f}, 3.0f, forceEmissive, earInCol);
+                // Whiskers
+                drawLitPart(centerM * Mat4::translate({side * sx * 0.22f, sy * 0.385f, sz * 0.20f}) * Mat4::rotateZ(side * 0.25f) * Mat4::scale({0.044f, 0.004f, 0.004f}),
+                            {0.044f, 0.004f, 0.004f}, 10.0f, forceEmissive, whiskCol);
+                // Twin branching antlers (main beam + brow tine)
+                drawLitPart(centerM * Mat4::translate({side * sx * 0.24f, sy * 0.38f, -sz * 0.20f}) * Mat4::rotateZ(side * 0.26f) * Mat4::rotateX(-0.22f) * Mat4::scale({0.015f, sy * 0.13f, 0.015f}),
+                            {0.015f, sy * 0.13f, 0.015f}, 3.0f, forceEmissive, antlerCol);
+                drawLitPart(centerM * Mat4::translate({side * sx * 0.30f, sy * 0.44f, -sz * 0.08f}) * Mat4::rotateZ(-side * 0.32f) * Mat4::scale({0.011f, sy * 0.06f, 0.011f}),
+                            {0.011f, sy * 0.06f, 0.011f}, 3.0f, forceEmissive, antlerCol);
+                // Hanging forelegs + hind legs + paws
+                drawLitPart(centerM * Mat4::translate({side * sx * 0.28f, sy * 0.14f, sz * 0.32f}) * Mat4::rotateX(0.35f) * Mat4::scale({0.026f, sy * 0.09f, 0.026f}),
+                            {0.026f, sy * 0.09f, 0.026f}, 3.0f, forceEmissive, pawCol);
+                drawLitPart(centerM * Mat4::translate({side * sx * 0.30f, -sy * 0.16f, sz * 0.22f}) * Mat4::rotateX(-0.22f) * Mat4::scale({0.032f, sy * 0.11f, 0.036f}),
+                            {0.032f, sy * 0.11f, 0.036f}, 3.0f, forceEmissive, furCol * 0.90f);
+                drawLitPart(centerM * Mat4::translate({side * sx * 0.30f, -sy * 0.22f, sz * 0.32f}) * Mat4::scale({0.024f, 0.032f, 0.042f}),
+                            {0.024f, 0.032f, 0.042f}, 3.0f, forceEmissive, pawCol);
             }
-            drawLitPart(centerM * Mat4::translate({0.0f, -sy * 0.30f, 0.0f}) * Mat4::scale({sx * 0.26f, sy * 0.38f, sz * 0.38f}),
-                        {sx * 0.26f, sy * 0.38f, sz * 0.38f}, 3.0f, forceEmissive, furCol * 0.88f);
+
+            // Curled segmented S-tail dangling below rump
+            drawLitPart(centerM * Mat4::translate({0.0f, -sy * 0.23f, -sz * 0.14f}) * Mat4::rotateX(0.28f) * Mat4::scale({sx * 0.24f, sy * 0.18f, sz * 0.26f}),
+                        {sx * 0.24f, sy * 0.18f, sz * 0.26f}, 3.0f, forceEmissive, furCol * 0.90f);
+            drawLitPart(centerM * Mat4::translate({0.0f, -sy * 0.38f, -sz * 0.02f}) * Mat4::rotateX(-0.42f) * Mat4::scale({sx * 0.16f, sy * 0.16f, sz * 0.18f}),
+                        {sx * 0.16f, sy * 0.16f, sz * 0.18f}, 3.0f, forceEmissive, darkCol);
         } else { // ItemType::RatMeat: 3 x 2 x 2 -> raw crimson meat cut with pale bone/fat marbling
             Vec3 meatRed = Vec3{0.84f, 0.26f, 0.24f} * tint.x;
             Vec3 fatCream = Vec3{0.96f, 0.86f, 0.78f} * tint.x;

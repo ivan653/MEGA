@@ -72,211 +72,163 @@ include CMakeFiles/mega_tests.dir/flags.make
 CMakeFiles/mega_tests.dir/codegen:
 .PHONY : CMakeFiles/mega_tests.dir/codegen
 
-CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.o: CMakeFiles/mega_tests.dir/flags.make
-CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/tests/CoreTests.cpp
-CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.o -MF CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.o.d -o CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/tests/CoreTests.cpp"
+CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o: CMakeFiles/mega_tests.dir/flags.make
+CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/tests/PhysicsAndWorldGenTests.cpp
+CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o -MF CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o.d -o CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/tests/PhysicsAndWorldGenTests.cpp"
 
-CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/tests/CoreTests.cpp" > CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.i
+CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/tests/PhysicsAndWorldGenTests.cpp" > CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.i
 
-CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/tests/CoreTests.cpp" -o CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.s
+CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/tests/PhysicsAndWorldGenTests.cpp" -o CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.s
 
-CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.o: CMakeFiles/mega_tests.dir/flags.make
-CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/ObjLoader.cpp
-CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.o -MF CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.o.d -o CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/core/ObjLoader.cpp"
+CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o: CMakeFiles/mega_tests.dir/flags.make
+CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/tests/InteractionAndMinigameTests.cpp
+CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o -MF CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o.d -o CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/tests/InteractionAndMinigameTests.cpp"
 
-CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/core/ObjLoader.cpp" > CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.i
+CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/tests/InteractionAndMinigameTests.cpp" > CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.i
 
-CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/core/ObjLoader.cpp" -o CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.s
+CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/tests/InteractionAndMinigameTests.cpp" -o CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.s
 
-CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.o: CMakeFiles/mega_tests.dir/flags.make
-CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/MeshValidator.cpp
-CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.o -MF CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.o.d -o CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/core/MeshValidator.cpp"
+CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o: CMakeFiles/mega_tests.dir/flags.make
+CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/tests/InventoryAndCraftingTests.cpp
+CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o -MF CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o.d -o CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/tests/InventoryAndCraftingTests.cpp"
 
-CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/core/MeshValidator.cpp" > CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.i
+CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/tests/InventoryAndCraftingTests.cpp" > CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.i
 
-CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/core/MeshValidator.cpp" -o CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.s
+CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/tests/InventoryAndCraftingTests.cpp" -o CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.s
 
-CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.o: CMakeFiles/mega_tests.dir/flags.make
-CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.cpp
-CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.o -MF CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.o.d -o CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/WorldGrid.cpp"
+CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o: CMakeFiles/mega_tests.dir/flags.make
+CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/tests/RobotTests.cpp
+CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o -MF CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o.d -o CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/tests/RobotTests.cpp"
 
-CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/world/WorldGrid.cpp" > CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.i
+CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/tests/RobotTests.cpp" > CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.i
 
-CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/world/WorldGrid.cpp" -o CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.s
+CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/tests/RobotTests.cpp" -o CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.s
 
-CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.o: CMakeFiles/mega_tests.dir/flags.make
-CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/LightBaker.cpp
-CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.o -MF CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.o.d -o CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/LightBaker.cpp"
+CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.o: CMakeFiles/mega_tests.dir/flags.make
+CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/tests/RatEcologyTests.cpp
+CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.o -MF CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.o.d -o CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/tests/RatEcologyTests.cpp"
 
-CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/world/LightBaker.cpp" > CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.i
+CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/tests/RatEcologyTests.cpp" > CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.i
 
-CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/world/LightBaker.cpp" -o CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.s
+CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/tests/RatEcologyTests.cpp" -o CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.s
 
-CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.o: CMakeFiles/mega_tests.dir/flags.make
-CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.cpp
-CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.o -MF CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.o.d -o CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/MegaGenerator.cpp"
+CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o: CMakeFiles/mega_tests.dir/flags.make
+CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/tests/ModelAndAnimTests.cpp
+CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o -MF CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o.d -o CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/tests/ModelAndAnimTests.cpp"
 
-CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/MegaGenerator.cpp" > CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.i
+CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/tests/ModelAndAnimTests.cpp" > CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.i
 
-CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/MegaGenerator.cpp" -o CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.s
-
-CMakeFiles/mega_tests.dir/src/game/Player.cpp.o: CMakeFiles/mega_tests.dir/flags.make
-CMakeFiles/mega_tests.dir/src/game/Player.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/Player.cpp
-CMakeFiles/mega_tests.dir/src/game/Player.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/mega_tests.dir/src/game/Player.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/src/game/Player.cpp.o -MF CMakeFiles/mega_tests.dir/src/game/Player.cpp.o.d -o CMakeFiles/mega_tests.dir/src/game/Player.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/Player.cpp"
-
-CMakeFiles/mega_tests.dir/src/game/Player.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/src/game/Player.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/game/Player.cpp" > CMakeFiles/mega_tests.dir/src/game/Player.cpp.i
-
-CMakeFiles/mega_tests.dir/src/game/Player.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/src/game/Player.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/game/Player.cpp" -o CMakeFiles/mega_tests.dir/src/game/Player.cpp.s
-
-CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.o: CMakeFiles/mega_tests.dir/flags.make
-CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/GameWorld.cpp
-CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.o -MF CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.o.d -o CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/GameWorld.cpp"
-
-CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/game/GameWorld.cpp" > CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.i
-
-CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/game/GameWorld.cpp" -o CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.s
-
-CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.o: CMakeFiles/mega_tests.dir/flags.make
-CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/Inventory3D.cpp
-CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.o -MF CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.o.d -o CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/Inventory3D.cpp"
-
-CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/game/Inventory3D.cpp" > CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.i
-
-CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/game/Inventory3D.cpp" -o CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.s
-
-CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.o: CMakeFiles/mega_tests.dir/flags.make
-CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/LockpickMinigame.cpp
-CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.o -MF CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.o.d -o CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/LockpickMinigame.cpp"
-
-CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/game/LockpickMinigame.cpp" > CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.i
-
-CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/game/LockpickMinigame.cpp" -o CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.s
-
-CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.o: CMakeFiles/mega_tests.dir/flags.make
-CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/MossMinigame.cpp
-CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.o -MF CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.o.d -o CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/MossMinigame.cpp"
-
-CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/game/MossMinigame.cpp" > CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.i
-
-CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/game/MossMinigame.cpp" -o CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.s
-
-CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.o: CMakeFiles/mega_tests.dir/flags.make
-CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/audio/AudioEngine.cpp
-CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.o -MF CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.o.d -o CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/audio/AudioEngine.cpp"
-
-CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/audio/AudioEngine.cpp" > CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.i
-
-CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/audio/AudioEngine.cpp" -o CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.s
+CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/tests/ModelAndAnimTests.cpp" -o CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.s
 
 # Object files for target mega_tests
 mega_tests_OBJECTS = \
-"CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.o" \
-"CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.o" \
-"CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.o" \
-"CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.o" \
-"CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.o" \
-"CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.o" \
-"CMakeFiles/mega_tests.dir/src/game/Player.cpp.o" \
-"CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.o" \
-"CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.o" \
-"CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.o" \
-"CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.o" \
-"CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.o"
+"CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o" \
+"CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o" \
+"CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o" \
+"CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o" \
+"CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.o" \
+"CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o"
 
 # External object files for target mega_tests
-mega_tests_EXTERNAL_OBJECTS =
+mega_tests_EXTERNAL_OBJECTS = \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/core/ObjLoader.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/Player.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o"
 
-mega_tests: CMakeFiles/mega_tests.dir/tests/CoreTests.cpp.o
-mega_tests: CMakeFiles/mega_tests.dir/src/core/ObjLoader.cpp.o
-mega_tests: CMakeFiles/mega_tests.dir/src/core/MeshValidator.cpp.o
-mega_tests: CMakeFiles/mega_tests.dir/src/world/WorldGrid.cpp.o
-mega_tests: CMakeFiles/mega_tests.dir/src/world/LightBaker.cpp.o
-mega_tests: CMakeFiles/mega_tests.dir/src/world/gen/MegaGenerator.cpp.o
-mega_tests: CMakeFiles/mega_tests.dir/src/game/Player.cpp.o
-mega_tests: CMakeFiles/mega_tests.dir/src/game/GameWorld.cpp.o
-mega_tests: CMakeFiles/mega_tests.dir/src/game/Inventory3D.cpp.o
-mega_tests: CMakeFiles/mega_tests.dir/src/game/LockpickMinigame.cpp.o
-mega_tests: CMakeFiles/mega_tests.dir/src/game/MossMinigame.cpp.o
-mega_tests: CMakeFiles/mega_tests.dir/src/audio/AudioEngine.cpp.o
+mega_tests: CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o
+mega_tests: CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o
+mega_tests: CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o
+mega_tests: CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o
+mega_tests: CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.o
+mega_tests: CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/core/ObjLoader.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/game/Player.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o
 mega_tests: CMakeFiles/mega_tests.dir/build.make
 mega_tests: CMakeFiles/mega_tests.dir/compiler_depend.ts
 mega_tests: /usr/lib/libgtest_main.so.1.18.0
 mega_tests: /usr/lib/libSDL3.so.0.4.20
 mega_tests: /usr/lib/libgtest.so.1.18.0
 mega_tests: CMakeFiles/mega_tests.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_13) "Linking CXX executable mega_tests"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_7) "Linking CXX executable mega_tests"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/mega_tests.dir/link.txt --verbose=$(VERBOSE)
 	/usr/bin/cmake -P /home/ivan/ImportantFiles/My\ Games/MEGA/build/mega_tests_e3b0c442_discovery.cmake -- 
 

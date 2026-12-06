@@ -5,36 +5,6 @@
 
 namespace mega {
 
-namespace {
-
-bool rayAABB(const Vec3& orig, const Vec3& dir, const AABB& b, float maxDist, float& outT) {
-    float tmin = 0.0f;
-    float tmax = maxDist;
-    float o[3] = {orig.x, orig.y, orig.z};
-    float d[3] = {dir.x, dir.y, dir.z};
-    float mn[3] = {b.min.x, b.min.y, b.min.z};
-    float mx[3] = {b.max.x, b.max.y, b.max.z};
-
-    for (int i = 0; i < 3; ++i) {
-        if (std::abs(d[i]) < 1e-6f) {
-            if (o[i] < mn[i] || o[i] > mx[i]) return false;
-        } else {
-            float inv = 1.0f / d[i];
-            float t1 = (mn[i] - o[i]) * inv;
-            float t2 = (mx[i] - o[i]) * inv;
-            if (t1 > t2) std::swap(t1, t2);
-            tmin = std::max(tmin, t1);
-            tmax = std::min(tmax, t2);
-            if (tmin > tmax) return false;
-        }
-    }
-    if (tmax < 0.0f) return false;
-    outT = std::max(0.0f, tmin);
-    return outT <= maxDist;
-}
-
-} // namespace
-
 Int3 itemBaseGridSize(ItemType type) {
     switch (type) {
         case ItemType::Flashlight: return {2, 2, 4};  // 2 x 2 x 4
@@ -42,8 +12,8 @@ Int3 itemBaseGridSize(ItemType type) {
         case ItemType::Food:       return {1, 1, 2};  // 1 x 1 x 2
         case ItemType::Water:      return {2, 3, 2};  // 2 x 3 x 2
         case ItemType::Lockpick:   return {1, 1, 3};  // 1 x 1 x 3
-        case ItemType::Broom:      return {2, 30, 2}; // 2 x 30 x 2
-        case ItemType::Mop:        return {2, 30, 2}; // 2 x 30 x 2
+        case ItemType::Broom:      return {1, 30, 1}; // 1 x 30 x 1
+        case ItemType::Mop:        return {1, 30, 1}; // 1 x 30 x 1
         case ItemType::Tape:       return {2, 1, 2};  // 2 x 1 x 2
         case ItemType::Knife:      return {1, 6, 1};  // 1 x 6 x 1
         case ItemType::Stick:      return {1, 26, 1}; // 1 x 26 x 1 (broken broom/mop handle)
@@ -407,7 +377,7 @@ int Backpack3D::raycastItemsLocal(const Vec3& localOrigin, const Vec3& localDir,
     float bestT = maxDist;
     for (const auto& it : items) {
         float t = 0.0f;
-        if (rayAABB(localOrigin, localDir, itemLocalBounds(it), bestT, t)) {
+        if (rayIntersectAABB(localOrigin, localDir, itemLocalBounds(it), bestT, t)) {
             bestT = t;
             bestId = it.id;
         }
@@ -425,7 +395,7 @@ bool Backpack3D::raycastPlacementLocal(const Vec3& localOrigin, const Vec3& loca
     if (isEligibleForBackSlot(type, orient)) {
         AABB backBox = backSlotOuterBounds();
         float backT = 0.0f;
-        if (rayAABB(localOrigin, localDir, backBox, maxDist, backT)) {
+        if (rayIntersectAABB(localOrigin, localDir, backBox, maxDist, backT)) {
             Vec3 bp = localOrigin + localDir * backT;
             int cx = static_cast<int>(std::floor(bp.x / CELL_SIZE - sz.x * 0.5f + 0.5f));
             int cz = static_cast<int>(std::floor((bp.z - BACK_OFFSET_Z) / CELL_SIZE - sz.z * 0.5f + 0.5f));
@@ -456,7 +426,7 @@ bool Backpack3D::raycastPlacementLocal(const Vec3& localOrigin, const Vec3& loca
         {DIM_X * CELL_SIZE, DIM_Y * CELL_SIZE, DIM_Z * CELL_SIZE}
     };
     float boxT = 0.0f;
-    if (!rayAABB(localOrigin, localDir, innerBox, maxDist, boxT)) return false;
+    if (!rayIntersectAABB(localOrigin, localDir, innerBox, maxDist, boxT)) return false;
 
     float bestT = maxDist;
     bool hitSurface = false;
@@ -465,7 +435,7 @@ bool Backpack3D::raycastPlacementLocal(const Vec3& localOrigin, const Vec3& loca
     for (const auto& it : items) {
         if (it.inBackSlot) continue;
         float t = 0.0f;
-        if (rayAABB(localOrigin, localDir, itemLocalBounds(it), bestT, t)) {
+        if (rayIntersectAABB(localOrigin, localDir, itemLocalBounds(it), bestT, t)) {
             bestT = t;
             hitPt = localOrigin + localDir * t;
             hitSurface = true;

@@ -8,9 +8,9 @@
 #include "game/LockpickMinigame.hpp"
 #include "game/MossMinigame.hpp"
 #include "game/Player.hpp"
-#include "render/BillboardRenderer.hpp"
-#include "render/RobotRenderer.hpp"
+#include "game/RenderStates.hpp"
 #include "world/gen/MegaGenerator.hpp"
+#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -515,6 +515,21 @@ public:
 
     float raycastWorld(const Vec3& origin, const Vec3& dir, float maxDist,
                        Vec3* outNormal = nullptr) const;
+
+private:
+    void updateDoorsAndMinigames(float dt, AudioEngine& audio);
+    void updateRobots(float dt, AudioEngine& audio);
+    void updateRatEcology(float dt, AudioEngine& audio);
+    void initRatRagdoll(WorldCreature& cr, const Vec3& impulseDir, float impulseSpeed);
+    void killRatWithRagdoll(WorldCreature& cr, const Vec3& impulseDir,
+                            float horizSpeed, float upLift, float rollMag);
+    void updateDeadRatRagdoll(WorldCreature& cr, float dt,
+                              float dxPlayer, float dzPlayer, float distPlayerSq);
+    void updateRatMarkersAndPaws(WorldCreature& cr, float dt,
+                                 const Vec3& prevPos, const std::vector<AABB>& localObs);
+    void resolveNodeWorldCollisions(Vec3& p, Vec3& v, float r, float restitution,
+                                    float friction, bool& outOnGround, float& outDoorHitSpeed,
+                                    bool collideFloorItems) const;
 };
 
 } // namespace mega

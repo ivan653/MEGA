@@ -6,5 +6,5 @@ CXX_DEFINES = -DGTEST_LINKED_AS_SHARED_LIBRARY=1
 
 CXX_INCLUDES = -I"/home/ivan/ImportantFiles/My Games/MEGA/src"
 
-CXX_FLAGS = -O3 -DNDEBUG -std=c++20
+CXX_FLAGS = -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -O3
 

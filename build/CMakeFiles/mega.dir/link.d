@@ -3,8 +3,6 @@ mega: \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o \
   CMakeFiles/mega.dir/src/main.cpp.o \
-  CMakeFiles/mega.dir/src/core/ObjLoader.cpp.o \
-  CMakeFiles/mega.dir/src/core/MeshValidator.cpp.o \
   CMakeFiles/mega.dir/src/render/Shader.cpp.o \
   CMakeFiles/mega.dir/src/render/Framebuffer.cpp.o \
   CMakeFiles/mega.dir/src/render/TextureAtlas.cpp.o \
@@ -13,15 +11,30 @@ mega: \
   CMakeFiles/mega.dir/src/render/RobotRenderer.cpp.o \
   CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o \
   CMakeFiles/mega.dir/src/render/HudRenderer.cpp.o \
-  CMakeFiles/mega.dir/src/world/WorldGrid.cpp.o \
-  CMakeFiles/mega.dir/src/world/LightBaker.cpp.o \
-  CMakeFiles/mega.dir/src/world/gen/MegaGenerator.cpp.o \
-  CMakeFiles/mega.dir/src/game/Player.cpp.o \
-  CMakeFiles/mega.dir/src/game/GameWorld.cpp.o \
-  CMakeFiles/mega.dir/src/game/Inventory3D.cpp.o \
-  CMakeFiles/mega.dir/src/game/LockpickMinigame.cpp.o \
-  CMakeFiles/mega.dir/src/game/MossMinigame.cpp.o \
-  CMakeFiles/mega.dir/src/audio/AudioEngine.cpp.o \
+  CMakeFiles/mega_sim.dir/src/core/ObjLoader.cpp.o \
+  CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/Player.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o \
+  CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o \
   /usr/lib/libSDL3.so.0.4.20 \
   /usr/lib/libGLX.so \
   /usr/lib/libOpenGL.so \
@@ -76,10 +89,6 @@ mega: \
 
 CMakeFiles/mega.dir/src/main.cpp.o:
 
-CMakeFiles/mega.dir/src/core/ObjLoader.cpp.o:
-
-CMakeFiles/mega.dir/src/core/MeshValidator.cpp.o:
-
 CMakeFiles/mega.dir/src/render/Shader.cpp.o:
 
 CMakeFiles/mega.dir/src/render/Framebuffer.cpp.o:
@@ -96,23 +105,53 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o:
 
 CMakeFiles/mega.dir/src/render/HudRenderer.cpp.o:
 
-CMakeFiles/mega.dir/src/world/WorldGrid.cpp.o:
+CMakeFiles/mega_sim.dir/src/core/ObjLoader.cpp.o:
 
-CMakeFiles/mega.dir/src/world/LightBaker.cpp.o:
+CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.o:
 
-CMakeFiles/mega.dir/src/world/gen/MegaGenerator.cpp.o:
+CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o:
 
-CMakeFiles/mega.dir/src/game/Player.cpp.o:
+CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o:
 
-CMakeFiles/mega.dir/src/game/GameWorld.cpp.o:
+CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o:
 
-CMakeFiles/mega.dir/src/game/Inventory3D.cpp.o:
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o:
 
-CMakeFiles/mega.dir/src/game/LockpickMinigame.cpp.o:
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o:
 
-CMakeFiles/mega.dir/src/game/MossMinigame.cpp.o:
+CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o:
 
-CMakeFiles/mega.dir/src/audio/AudioEngine.cpp.o:
+CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o:
 
 /usr/lib/libSDL3.so.0.4.20:
 

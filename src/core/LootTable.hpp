@@ -14,8 +14,8 @@ enum class ItemType : int {
     Food       = 2,
     Water      = 3,
     Lockpick   = 4,
-    Broom      = 5, // 2 x 30 x 2 (breaks into Stick after 1..3 hits)
-    Mop        = 6, // 2 x 30 x 2 (breaks into Stick after 1..3 hits)
+    Broom      = 5, // 1 x 30 x 1 (breaks into Stick after 1..3 hits)
+    Mop        = 6, // 1 x 30 x 1 (breaks into Stick after 1..3 hits)
     Tape       = 7, // 2 x 1 x 2  (electrical tape)
     Knife      = 8, // 1 x 6 x 1
     Stick      = 9, // 1 x 26 x 1 (broken broom/mop handle)

@@ -190,6 +190,7 @@ CMakeFiles/mega.dir/src/render/RobotRenderer.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/LootTable.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Rng.hpp \
  /usr/include/c++/16/array \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RenderStates.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.hpp \
  /usr/include/epoxy/gl.h /usr/include/epoxy/common.h \
  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdbool.h \

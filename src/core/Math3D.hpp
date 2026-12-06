@@ -10,6 +10,11 @@ inline constexpr float PI = 3.14159265358979323846f;
 
 inline float radians(float deg) { return deg * (PI / 180.0f); }
 inline float clampf(float v, float lo, float hi) { return std::max(lo, std::min(hi, v)); }
+inline float wrapAnglePi(float a) {
+    while (a > PI) a -= 2.0f * PI;
+    while (a < -PI) a += 2.0f * PI;
+    return a;
+}
 
 struct Vec2 {
     float x = 0.0f, y = 0.0f;
@@ -162,6 +167,15 @@ struct Mat4 {
         };
     }
 
+    static Mat4 fromColumns(const Vec3& colX, const Vec3& colY, const Vec3& colZ, const Vec3& trans = {}) {
+        Mat4 r = identity();
+        r.m[0] = colX.x; r.m[1] = colX.y; r.m[2]  = colX.z; r.m[3]  = 0.0f;
+        r.m[4] = colY.x; r.m[5] = colY.y; r.m[6]  = colY.z; r.m[7]  = 0.0f;
+        r.m[8] = colZ.x; r.m[9] = colZ.y; r.m[10] = colZ.z; r.m[11] = 0.0f;
+        r.m[12] = trans.x; r.m[13] = trans.y; r.m[14] = trans.z; r.m[15] = 1.0f;
+        return r;
+    }
+
     // Exact inverse for rigid body transforms (orthonormal rotation + translation)
     Mat4 inverseRigid() const {
         Mat4 r = identity();
@@ -189,6 +203,49 @@ struct AABB {
                (min.z < o.max.z && max.z > o.min.z);
     }
 };
+
+inline bool rayIntersectAABB(const Vec3& orig, const Vec3& dir, const AABB& b, float maxDist,
+                             float& outT, Vec3* outNormal = nullptr) {
+    float tmin = 0.0f;
+    float tmax = maxDist;
+    float o[3] = {orig.x, orig.y, orig.z};
+    float d[3] = {dir.x, dir.y, dir.z};
+    float mn[3] = {b.min.x, b.min.y, b.min.z};
+    float mx[3] = {b.max.x, b.max.y, b.max.z};
+    int hitAxis = -1;
+    float hitSign = 1.0f;
+
+    for (int i = 0; i < 3; ++i) {
+        if (std::abs(d[i]) < 1e-6f) {
+            if (o[i] < mn[i] || o[i] > mx[i]) return false;
+        } else {
+            float inv = 1.0f / d[i];
+            float t1 = (mn[i] - o[i]) * inv;
+            float t2 = (mx[i] - o[i]) * inv;
+            float s = -1.0f;
+            if (t1 > t2) {
+                std::swap(t1, t2);
+                s = 1.0f;
+            }
+            if (t1 > tmin) {
+                tmin = t1;
+                hitAxis = i;
+                hitSign = s;
+            }
+            tmax = std::min(tmax, t2);
+            if (tmin > tmax) return false;
+        }
+    }
+    if (tmax < 0.0f) return false;
+    outT = tmin;
+    if (outNormal) {
+        *outNormal = {0.0f, 1.0f, 0.0f};
+        if (hitAxis == 0) *outNormal = {hitSign, 0.0f, 0.0f};
+        else if (hitAxis == 1) *outNormal = {0.0f, hitSign, 0.0f};
+        else if (hitAxis == 2) *outNormal = {0.0f, 0.0f, hitSign};
+    }
+    return outT <= maxDist;
+}
 
 struct FrustumPlane {
     float nx = 0.0f;
