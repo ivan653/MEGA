@@ -100,6 +100,7 @@ add_executable(mega_editor
     src/editor/editor_main.cpp
     src/editor/EditorApp.cpp
     src/editor/EditorPanels.cpp
+    src/editor/TileEditorView.cpp
     src/editor/Preview2DView.cpp
     src/editor/Preview3DView.cpp
     src/render/Shader.cpp

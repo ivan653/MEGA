@@ -1,5 +1,5 @@
 {
-  "tests": 45,
+  "tests": 46,
   "name": "AllTests",
   "testsuites": [
     {
@@ -380,7 +380,7 @@
     },
     {
       "name": "WorldGenEditorTests",
-      "tests": 7,
+      "tests": 8,
       "testsuite": [
         {
           "name": "DefaultTileSetIsValidAndExportsJsonAndCpp",
@@ -416,6 +416,11 @@
           "name": "MegaGeneratorCanLoadCustomTileSetJson",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/WorldGenEditorTests.cpp",
           "line": 125
+        },
+        {
+          "name": "CustomPaintedWallsAndExact5cmPropsWorkAndSerialize",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/WorldGenEditorTests.cpp",
+          "line": 140
         }
       ]
     }

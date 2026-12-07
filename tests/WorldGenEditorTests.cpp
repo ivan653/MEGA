@@ -136,3 +136,48 @@ TEST(WorldGenEditorTests, MegaGeneratorCanLoadCustomTileSetJson) {
 
     std::filesystem::remove(jsonPath);
 }
+
+TEST(WorldGenEditorTests, CustomPaintedWallsAndExact5cmPropsWorkAndSerialize) {
+    TileSetConfig cfg = createDefaultTileSetConfig();
+    cfg.targetTileCount = 1;
+
+    // Paint an interior wall at local (2, 2) with DarkSteel, and erase a perimeter wall cell at (0, 2)
+    cfg.tiles[0].customCells.push_back({2, 2, BlockType::DarkSteel, true});
+    cfg.tiles[0].customCells.push_back({0, 2, BlockType::Air, true});
+
+    // Place a Crate at exact 5cm-snapped tile-local position (3.35, 0.0, 2.15)
+    TilePropSpawnDef exactCrate;
+    exactCrate.kind = TilePropKind::Crate;
+    exactCrate.spawnChance = 1.0f;
+    exactCrate.useExactPos = true;
+    exactCrate.exactPos = {3.35f, 0.0f, 2.15f};
+    exactCrate.yawDeg = 90.0f;
+    exactCrate.lootTableId = "crate_default";
+    cfg.tiles[0].props.clear();
+    cfg.tiles[0].props.push_back(exactCrate);
+
+    // JSON round-trip
+    const std::string jsonPath = "/tmp/mega_custom_walls_props_test.json";
+    ASSERT_TRUE(saveTileSetToJson(jsonPath, cfg));
+    TileSetConfig loaded;
+    ASSERT_TRUE(loadTileSetFromJson(jsonPath, loaded));
+    ASSERT_EQ(loaded.tiles[0].customCells.size(), 2u);
+    ASSERT_EQ(loaded.tiles[0].props.size(), 1u);
+    EXPECT_TRUE(loaded.tiles[0].props[0].useExactPos);
+    EXPECT_NEAR(loaded.tiles[0].props[0].exactPos.x, 3.35f, 1e-4f);
+    EXPECT_NEAR(loaded.tiles[0].props[0].exactPos.z, 2.15f, 1e-4f);
+    EXPECT_NEAR(loaded.tiles[0].props[0].yawDeg, 90.0f, 1e-4f);
+
+    // Generate and verify carved walls & exact prop placement
+    ModularGenOutput out = ModularTileGenerator::generate(loaded, 12345ULL);
+    ASSERT_EQ(out.placedTiles.size(), 1u);
+    int fy = out.placedTiles[0].floorY;
+    EXPECT_EQ(out.result.world.getCell(2, fy, 2).type, BlockType::DarkSteel);
+    EXPECT_EQ(out.result.world.getCell(0, fy, 2).type, BlockType::Air);
+    ASSERT_EQ(out.result.lootSurfaces.size(), 1u);
+    Vec3 lsCenter = (out.result.lootSurfaces[0].surfaceBox.min + out.result.lootSurfaces[0].surfaceBox.max) * 0.5f;
+    EXPECT_NEAR(lsCenter.x, 3.35f, 0.05f);
+    EXPECT_NEAR(lsCenter.z, 2.15f, 0.05f);
+
+    std::filesystem::remove(jsonPath);
+}

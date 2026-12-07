@@ -372,6 +372,30 @@ src/editor/Preview3DView.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.s
 .PHONY : src/editor/Preview3DView.cpp.s
 
+src/editor/TileEditorView.o: src/editor/TileEditorView.cpp.o
+.PHONY : src/editor/TileEditorView.o
+
+# target to build an object file
+src/editor/TileEditorView.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o
+.PHONY : src/editor/TileEditorView.cpp.o
+
+src/editor/TileEditorView.i: src/editor/TileEditorView.cpp.i
+.PHONY : src/editor/TileEditorView.i
+
+# target to preprocess a source file
+src/editor/TileEditorView.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.i
+.PHONY : src/editor/TileEditorView.cpp.i
+
+src/editor/TileEditorView.s: src/editor/TileEditorView.cpp.s
+.PHONY : src/editor/TileEditorView.s
+
+# target to generate assembly for a file
+src/editor/TileEditorView.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.s
+.PHONY : src/editor/TileEditorView.cpp.s
+
 src/editor/editor_main.o: src/editor/editor_main.cpp.o
 .PHONY : src/editor/editor_main.o
 
@@ -1688,6 +1712,9 @@ help:
 	@echo "... src/editor/Preview3DView.o"
 	@echo "... src/editor/Preview3DView.i"
 	@echo "... src/editor/Preview3DView.s"
+	@echo "... src/editor/TileEditorView.o"
+	@echo "... src/editor/TileEditorView.i"
+	@echo "... src/editor/TileEditorView.s"
 	@echo "... src/editor/editor_main.o"
 	@echo "... src/editor/editor_main.i"
 	@echo "... src/editor/editor_main.s"

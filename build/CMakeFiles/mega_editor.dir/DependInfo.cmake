@@ -12,6 +12,7 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/EditorPanels.cpp" "CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o" "gcc" "CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/Preview2DView.cpp" "CMakeFiles/mega_editor.dir/src/editor/Preview2DView.cpp.o" "gcc" "CMakeFiles/mega_editor.dir/src/editor/Preview2DView.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/Preview3DView.cpp" "CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.o" "gcc" "CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.o.d"
+  "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/TileEditorView.cpp" "CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o" "gcc" "CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/editor_main.cpp" "CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o" "gcc" "CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/src/render/Shader.cpp" "CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o" "gcc" "CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/src/render/TextureAtlas.cpp" "CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o" "gcc" "CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o.d"

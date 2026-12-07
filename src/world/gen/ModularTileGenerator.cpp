@@ -223,7 +223,25 @@ void spawnTileProps(MegaResult& res, const PlacedTileRecord& rec,
         for (int i = 0; i < count; ++i) {
             Vec3 jitter{(i > 0 ? (rng.nextFloat() * 1.2f - 0.6f) : 0.0f), 0.0f,
                         (i > 0 ? (rng.nextFloat() * 1.2f - 0.6f) : 0.0f)};
-            Vec3 p = resolveAnchorPos(rec, pr.anchor, pr.localOffset + jitter);
+            Vec3 p;
+            if (pr.useExactPos) {
+                float lx = pr.exactPos.x;
+                float lz = pr.exactPos.z;
+                float curW = static_cast<float>(tile.width);
+                float curD = static_cast<float>(tile.depth);
+                for (int r = 0; r < (rec.rotation90 & 3); ++r) {
+                    float nx = curD - lz;
+                    float nz = lx;
+                    lx = nx;
+                    lz = nz;
+                    std::swap(curW, curD);
+                }
+                p = Vec3{static_cast<float>(rec.worldX) + lx,
+                         static_cast<float>(rec.floorY) + pr.exactPos.y,
+                         static_cast<float>(rec.worldZ) + lz} + jitter;
+            } else {
+                p = resolveAnchorPos(rec, pr.anchor, pr.localOffset + jitter);
+            }
 
             switch (pr.kind) {
                 case TilePropKind::Crate: {

@@ -71,6 +71,28 @@ void carveBoxRoom(WorldGrid& world, const TileCarveContext& ctx, Rng& /*rng*/) {
             }
         }
     }
+
+    // Apply custom wall / opening overrides painted in the Tile Editor (rotated with tile)
+    for (const auto& ov : ctx.tile.customCells) {
+        if (ov.x < 0 || ov.x >= ctx.tile.width || ov.z < 0 || ov.z >= ctx.tile.depth) continue;
+        int rx = ov.x;
+        int rz = ov.z;
+        int curW = ctx.tile.width;
+        int curD = ctx.tile.depth;
+        for (int r = 0; r < (ctx.rotation90 & 3); ++r) {
+            int nx = curD - 1 - rz;
+            int nz = rx;
+            rx = nx;
+            rz = nz;
+            std::swap(curW, curD);
+        }
+        int wx = x0 + rx;
+        int wz = z0 + rz;
+        int topY = ov.fullHeight ? cy : std::min(cy, fy + 1);
+        for (int y = fy; y < topY; ++y) {
+            world.setBlock(wx, y, wz, ov.block);
+        }
+    }
 }
 
 void carveCorridorDrain(WorldGrid& world, const TileCarveContext& ctx, Rng& rng) {
@@ -569,10 +591,24 @@ bool saveTileSetToJson(const std::string& path, const TileSetConfig& cfg, std::s
                     {"spawnChance", pr.spawnChance},
                     {"minCount", pr.minCount},
                     {"maxCount", pr.maxCount},
-                    {"lootTableId", pr.lootTableId}
+                    {"lootTableId", pr.lootTableId},
+                    {"useExactPos", pr.useExactPos},
+                    {"exactPos", {pr.exactPos.x, pr.exactPos.y, pr.exactPos.z}},
+                    {"yawDeg", pr.yawDeg}
                 });
             }
             jt["props"] = jProps;
+
+            json jCells = json::array();
+            for (const auto& ov : t.customCells) {
+                jCells.push_back({
+                    {"x", ov.x},
+                    {"z", ov.z},
+                    {"block", static_cast<int>(ov.block)},
+                    {"fullHeight", ov.fullHeight}
+                });
+            }
+            jt["customCells"] = jCells;
             jTiles.push_back(jt);
         }
         j["tiles"] = jTiles;
@@ -701,7 +737,26 @@ bool loadTileSetFromJson(const std::string& path, TileSetConfig& out, std::strin
                         pr.minCount = jpr.value("minCount", 1);
                         pr.maxCount = jpr.value("maxCount", 1);
                         pr.lootTableId = jpr.value("lootTableId", "");
+                        pr.useExactPos = jpr.value("useExactPos", false);
+                        if (jpr.contains("exactPos") && jpr["exactPos"].is_array() && jpr["exactPos"].size() == 3) {
+                            pr.exactPos = {
+                                jpr["exactPos"][0].get<float>(),
+                                jpr["exactPos"][1].get<float>(),
+                                jpr["exactPos"][2].get<float>()
+                            };
+                        }
+                        pr.yawDeg = jpr.value("yawDeg", 0.0f);
                         t.props.push_back(pr);
+                    }
+                }
+                if (jt.contains("customCells") && jt["customCells"].is_array()) {
+                    for (const auto& jc : jt["customCells"]) {
+                        TileCellOverride ov;
+                        ov.x = jc.value("x", 0);
+                        ov.z = jc.value("z", 0);
+                        ov.block = static_cast<BlockType>(jc.value("block", 1));
+                        ov.fullHeight = jc.value("fullHeight", true);
+                        t.customCells.push_back(ov);
                     }
                 }
                 cfg.tiles.push_back(t);
@@ -795,7 +850,14 @@ bool exportTileSetToCpp(const std::string& path, const TileSetConfig& cfg, std::
                 << "), static_cast<PropAnchor>(" << static_cast<int>(pr.anchor)
                 << "), {" << pr.localOffset.x << "f, " << pr.localOffset.y << "f, " << pr.localOffset.z << "f}, "
                 << pr.spawnChance << "f, " << pr.minCount << ", " << pr.maxCount << ", "
-                << std::quoted(pr.lootTableId) << "});\n";
+                << std::quoted(pr.lootTableId) << ", " << (pr.useExactPos ? "true" : "false")
+                << ", {" << pr.exactPos.x << "f, " << pr.exactPos.y << "f, " << pr.exactPos.z << "f}, "
+                << pr.yawDeg << "f});\n";
+        }
+        for (const auto& ov : t.customCells) {
+            out << "        t.customCells.push_back({" << ov.x << ", " << ov.z
+                << ", static_cast<BlockType>(" << static_cast<int>(ov.block) << "), "
+                << (ov.fullHeight ? "true" : "false") << "});\n";
         }
         out << "        cfg.tiles.push_back(std::move(t));\n";
         out << "    }\n";

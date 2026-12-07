@@ -9,6 +9,8 @@ namespace mega {
 class EditorPanels {
 public:
     bool renderSidebar(TileSetConfig& cfg);
+    int selectedTileIndex() const { return selectedTileIdx_; }
+    void setSelectedTileIndex(int idx) { selectedTileIdx_ = idx; }
 
 private:
     int selectedTileIdx_ = 0;

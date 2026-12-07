@@ -8,6 +8,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/mega_editor.dir/src/editor/Preview2DView.cpp.o.d"
   "CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.o"
   "CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.o.d"
+  "CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o"
+  "CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o.d"
   "CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o"
   "CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o.d"
   "CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o"

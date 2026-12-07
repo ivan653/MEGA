@@ -112,6 +112,17 @@ struct TilePropSpawnDef {
     int minCount = 1;
     int maxCount = 1;
     std::string lootTableId = "crate_default";
+    bool useExactPos = false;             // True when placed/dragged directly in Tile Editor
+    Vec3 exactPos{2.0f, 0.0f, 2.0f};      // Tile-local coordinates in meters (5cm / 1m grid snap)
+    float yawDeg = 0.0f;                  // Local rotation in degrees (0, 90, 180, 270)
+};
+
+// Per-cell custom wall / opening override authored in the Tile Editor
+struct TileCellOverride {
+    int x = 0;                            // Local X in [0 .. width-1]
+    int z = 0;                            // Local Z in [0 .. depth-1]
+    BlockType block = BlockType::Concrete;// Air = remove wall / open space; solid = paint wall/pillar
+    bool fullHeight = true;               // True: floorY..ceilingY-1, False: waist-high (1m)
 };
 
 // Modular generation tile type (Code-First: binds optional C++ carverId)
@@ -129,6 +140,7 @@ struct TileTypeDef {
     std::vector<TilePort> ports;
     std::vector<TileVariantDef> variants;
     std::vector<TilePropSpawnDef> props;
+    std::vector<TileCellOverride> customCells;
 };
 
 // Pairwise tile-to-tile adjacency & interaction rule
