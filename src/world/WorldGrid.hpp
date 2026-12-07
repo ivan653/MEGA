@@ -23,7 +23,23 @@ enum class BlockType : uint8_t {
     SewerBrick = 13,  // Damp stained sewer masonry/concrete wall
     SewerFloor = 14,  // Wet cracked dark sewer walkway
     SewerWater = 15,  // Murky flowing wastewater surface
-    SewerLamp  = 16   // Warm amber-green caged sewer lamp
+    SewerLamp  = 16,  // Warm amber-green caged sewer lamp
+    Glass      = 17,  // Translucent architectural window glass (skybridges & facades)
+    // Downtown Soviet-style grocery store & cafe interior materials
+    GreyTile         = 18, // Square grey floor tile
+    WhiteTile        = 19, // Glossy white square wall tile
+    GreenPaint       = 20, // Soviet pale green upper wall paint
+    WhitePaint       = 21, // Matte white ceiling & wall paint
+    BlackWhiteMosaic = 22, // Black & white checkered cafe mosaic
+    RedLeather       = 23, // Red leatherette (дермантин) chair upholstery
+    Granite          = 24, // Speckled granite serving counter top
+    WoodWarm         = 25, // Varnished warm wood counters, shelves & frames
+    WallClock        = 26, // Square wall clock face (stretchUV)
+    PortraitLenin    = 27, // Framed portrait decal (stretchUV)
+    CafeMenuBoard    = 28, // Cafe price menu board (stretchUV)
+    GroceryGoods     = 29, // Shelves with cans, grains, sugar & salt boxes
+    BakeryGoods      = 30, // Bread loaves, dark rye & cheese buns
+    WarmBulb         = 31  // Emissive warm incandescent ceiling bulb
 };
 
 struct Cell {
@@ -38,11 +54,15 @@ struct Cell {
     }
 
     bool isOpaque() const {
-        return type != BlockType::Air && !halfSlab;
+        return type != BlockType::Air && !halfSlab && type != BlockType::Glass;
+    }
+
+    bool isTranslucent() const {
+        return type == BlockType::Glass;
     }
 
     bool isEmissive() const {
-        return type == BlockType::ReactorGlow || type == BlockType::SewerLamp;
+        return type == BlockType::ReactorGlow || type == BlockType::SewerLamp || type == BlockType::WarmBulb;
     }
 
     float topHeight() const {

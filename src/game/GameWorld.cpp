@@ -47,6 +47,7 @@ void GameWorld::startNewRun(uint64_t seed) {
     hoveredItemIdx = -1;
     hoveredMossIdx = -1;
     hoveredCreatureIdx = -1;
+    hoveredStagIdx = -1;
     grabbedDoorIdx = -1;
     playerAnim = PlayerAnimState{};
     playerStepDist = 0.0f;
@@ -82,6 +83,9 @@ void GameWorld::generateLevel(uint64_t seed) {
     worldItems.clear();
     mossPatches.clear();
     creatures.clear();
+    saberStags.clear();
+    spawnedStagRegions.clear();
+    nextStagEntityId = 1;
     burrowRespawns.clear();
     pickups.clear();
 
@@ -156,6 +160,7 @@ void GameWorld::generateLevel(uint64_t seed) {
 
     syncLockersFromMap();
     spawnRobotsInLoadedRegions();
+    spawnSaberStagsInLoadedRegions();
     playerAnim = PlayerAnimState{};
     updatePlayerAnimation(0.0f, player.position, false);
 }
@@ -189,6 +194,7 @@ void GameWorld::fireWeapon(AudioEngine& audio) {
 
         Enemy* hitEnemy = nullptr;
         WorldCreature* hitRat = nullptr;
+        SaberStag* hitStag = nullptr;
         float bestT = wallDist;
 
         for (auto& e : enemies) {
@@ -215,6 +221,18 @@ void GameWorld::fireWeapon(AudioEngine& audio) {
                 bestT = tHit;
                 hitEnemy = nullptr;
                 hitRat = &cr;
+                hitStag = nullptr;
+            }
+        }
+
+        for (auto& st : saberStags) {
+            if (st.harvested) continue;
+            float tHit = 0.0f;
+            if (rayIntersectAABB(origin, dir, st.worldBounds(), bestT, tHit)) {
+                bestT = tHit;
+                hitEnemy = nullptr;
+                hitRat = nullptr;
+                hitStag = &st;
             }
         }
 
@@ -224,7 +242,7 @@ void GameWorld::fireWeapon(AudioEngine& audio) {
                 hitPos,
                 {(rng.nextFloat() - 0.5f) * 4.0f, rng.nextFloat() * 3.0f, (rng.nextFloat() - 0.5f) * 4.0f},
                 0.22f,
-                (hitEnemy || hitRat) ? Vec3{1.0f, 0.25f, 0.2f} : Vec3{1.0f, 0.85f, 0.3f}
+                (hitEnemy || hitRat || hitStag) ? Vec3{1.0f, 0.25f, 0.2f} : Vec3{1.0f, 0.85f, 0.3f}
             });
         }
 
@@ -254,6 +272,17 @@ void GameWorld::fireWeapon(AudioEngine& audio) {
                     hitRat->state = RatState::Fleeing;
                     hitRat->stateTimer = 0.0f;
                 }
+            }
+        } else if (hitStag) {
+            if (hitStag->state == StagState::Dead && hitStag->ragdoll.active) {
+                hitStag->ragdoll.settled = false;
+                hitStag->ragdoll.settleTimer = 0.0f;
+                for (auto& n : hitStag->ragdoll.nodes) {
+                    n.vel += dir * 2.2f + Vec3{0.0f, 0.9f, 0.0f};
+                }
+            } else if (hitStag->state != StagState::Dead) {
+                audio.play(SoundId::HitEnemy);
+                damageSaberStag(*hitStag, damage, dir, player.position, audio);
             }
         }
     }
@@ -447,6 +476,7 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
             worldStreamChanged = true;
             syncLockersFromMap();
             spawnRobotsInLoadedRegions();
+            spawnSaberStagsInLoadedRegions();
         }
     }
 
@@ -517,6 +547,9 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
 
     // Horned Rat ecology, burrow respawns, ragdolls & 4-paw IK stepping
     updateRatEcology(dt, audio);
+
+    // Saber Stag sewer predator ecology, dominance, hunting, sleep/stealth & 4-leg IK
+    updateSaberStags(dt, audio);
 
     // Procedural 13-bone player locomotion & hand IK
     updatePlayerAnimation(dt, prevPlayerPos, playerLandedHard);

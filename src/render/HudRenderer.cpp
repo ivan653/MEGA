@@ -372,6 +372,18 @@ void HudRenderer::render(const GameWorld& gw) {
             fillRect(cx - 3, cy - 3, 6, 6, rgba(220, 210, 175, 190));
             drawText(cx - 60, cy + 16, "HORNED RAT", rgba(235, 225, 195, 225), 2);
         }
+    } else if (gw.hoveredStagIdx >= 0 && gw.hoveredStagIdx < static_cast<int>(gw.saberStags.size())) {
+        if (gw.saberStags[gw.hoveredStagIdx].state == StagState::Dead) {
+            fillRect(cx - 4, cy - 4, 8, 8, rgba(245, 145, 115, 225));
+            const char* sPrompt = (gw.hasHeldItem && gw.heldItemType == ItemType::Knife)
+                                      ? "[LMB] BUTCHER SABER STAG (6X MEAT)"
+                                      : "SABER STAG CARCASS - NEED KNIFE";
+            int sw = static_cast<int>(std::strlen(sPrompt)) * 4;
+            drawText(cx - sw, cy + 16, sPrompt, rgba(255, 195, 155, 245), 2);
+        } else {
+            fillRect(cx - 3, cy - 3, 6, 6, rgba(240, 120, 100, 215));
+            drawText(cx - 64, cy + 16, "SABER STAG", rgba(255, 165, 140, 235), 2);
+        }
     } else if (gw.hoveredMossIdx >= 0) {
         if (gw.playerHasKnifeForMoss()) {
             fillRect(cx - 4, cy - 4, 8, 8, rgba(130, 235, 110, 215));
@@ -814,7 +826,10 @@ void HudRenderer::drawMossMinigame(const GameWorld& gw) {
         }
     }
 
-    bool isButcher = (mm.mode == ScrapeMode::ButcherRat);
+    bool isButcher = (mm.mode == ScrapeMode::ButcherRat || mm.mode == ScrapeMode::ButcherStag);
+    const char* modeTitle = (mm.mode == ScrapeMode::ButcherStag)
+                                ? "BUTCHER SABER STAG"
+                                : (mm.mode == ScrapeMode::ButcherRat ? "BUTCHER RAT" : "SCRAPE MOSS");
     fillRect(bx, by, bw, 3, isButcher ? rgba(205, 85, 75, 240) : rgba(95, 185, 85, 240));
     fillRect(bx, by + bh - 3, bw, 3, isButcher ? rgba(205, 85, 75, 240) : rgba(95, 185, 85, 240));
     fillRect(bx, by, 3, bh, isButcher ? rgba(145, 60, 55, 220) : rgba(65, 125, 60, 220));
@@ -823,7 +838,7 @@ void HudRenderer::drawMossMinigame(const GameWorld& gw) {
     int pct = std::clamp(static_cast<int>(std::round(mm.progress() * 100.0f)), 0, 100);
     char hdr[80];
     std::snprintf(hdr, sizeof(hdr), "%s (%d%%)   [HOLD LMB + DRAG]   ESC EXIT",
-                  isButcher ? "BUTCHER RAT" : "SCRAPE MOSS", pct);
+                  modeTitle, pct);
     int hw = static_cast<int>(std::strlen(hdr)) * 4;
     drawText(cx - hw, by + 14, hdr, isButcher ? rgba(245, 175, 160, 245) : rgba(175, 240, 155, 245), 2);
 

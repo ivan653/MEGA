@@ -101,6 +101,8 @@ uniform float uFlashlightRadius;
 uniform vec3 uFlashlightColor;
 uniform float uObjectEmissiveScale;
 uniform float uFogDensity;
+uniform float uFogStart;
+uniform float uFogEnd;
 uniform float uLightTexelSnap;
 uniform float uLightSteps;
 uniform float uLightDitherStrength;
@@ -110,6 +112,7 @@ const int MAX_LIGHTS = 36;
 uniform int uLightCount;
 uniform vec4 uLightPosRadius[MAX_LIGHTS];
 uniform vec4 uLightColorIntensity[MAX_LIGHTS];
+uniform float uLightDownSpot[MAX_LIGHTS];
 
 float texLuma(vec3 uvl) {
     vec3 c = texture(uAtlas, uvl).rgb;
@@ -124,15 +127,22 @@ float bayer2x2(vec2 p) {
     return m[idx];
 }
 
+float computeFog(float dist) {
+    if (dist <= uFogStart) return 0.0;
+    float range = max(1.0, uFogEnd - uFogStart);
+    return clamp((dist - uFogStart) / range, 0.0, 1.0);
+}
+
 void main() {
     vec3 fogColor = vec3(0.014, 0.018, 0.024);
-    float fogFactor = 1.0 - exp(-max(0.0, vViewDist - 4.0) * uFogDensity);
-    if (fogFactor > 0.992 && vEmissive < 0.5) {
+    float fogFactor = computeFog(vViewDist);
+    int layerId = int(vUVLayer.z + 0.5);
+    bool isGlass = (layerId == 17);
+    if (!isGlass && fogFactor > 0.992 && vEmissive < 0.5) {
         FragColor = vec4(fogColor, 1.0);
         return;
     }
 
-    int layerId = int(vUVLayer.z + 0.5);
     vec3 uvLayer = vUVLayer;
     if (layerId == 15) {
         // Gentle pixel-snapped sewer water flow animation along channel
@@ -140,10 +150,13 @@ void main() {
         uvLayer.y += floor(uTime * 4.0) / 32.0;
     }
     // Opaque atlas surfaces: no discard -> unlocks full Hardware Early-Z rejection!
-    vec3 texRgb = texture(uAtlas, uvLayer).rgb;
+    vec4 texSample = texture(uAtlas, uvLayer);
+    vec3 texRgb = texSample.rgb;
 
     if (vEmissive > 0.5) {
-        vec3 emBoost = (layerId == 16) ? vec3(1.65, 1.80, 1.05) : vec3(1.55, 1.75, 2.05);
+        vec3 emBoost = (layerId == 16) ? vec3(1.65, 1.80, 1.05)
+                     : (layerId == 31) ? vec3(2.15, 1.72, 1.02)
+                                       : vec3(1.55, 1.75, 2.05);
         vec3 lampCol = texRgb * emBoost * uObjectEmissiveScale;
         FragColor = vec4(mix(lampCol, vec3(0.015, 0.02, 0.028), clamp(fogFactor * 0.65, 0.0, 1.0)), 1.0);
         return;
@@ -205,6 +218,9 @@ void main() {
         float normDist = dist / radius;
         float window = clamp(1.0 - normDist * normDist, 0.0, 1.0);
         float atten = (window * window) / (1.0 + 0.20 * dist + 0.08 * distSq);
+        if (uLightDownSpot[i] > 0.5) {
+            atten *= smoothstep(0.35, 0.78, L.y);
+        }
 
         vec3 lCol = uLightColorIntensity[i].rgb * uLightColorIntensity[i].w;
         float rawDot = dot(N, L);
@@ -260,9 +276,14 @@ void main() {
     }
 
     vec3 litColor = (texRgb * uTint) * (totalDiffuse * mix(0.35, 1.0, vAO)) + totalSpec * mix(0.5, 1.0, vAO);
+    if (isGlass) {
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+        litColor += totalDiffuse * (0.28 + 0.55 * fresnel);
+    }
     vec3 finalCol = mix(litColor, fogColor, clamp(fogFactor, 0.0, 1.0));
 
-    FragColor = vec4(finalCol, 1.0);
+    float outAlpha = isGlass ? clamp(texSample.a + fogFactor * 0.25, 0.0, 0.95) : 1.0;
+    FragColor = vec4(finalCol, outAlpha);
 }
 )";
 
@@ -270,10 +291,12 @@ int main(int argc, char** argv) {
     bool visualTest = false;
     bool ratVisualTest = false;
     bool validateModelsOnly = false;
+    bool forceDowntown = false;
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--visual-test") == 0) visualTest = true;
         if (std::strcmp(argv[i], "--rat-visual-test") == 0) ratVisualTest = true;
         if (std::strcmp(argv[i], "--validate-models") == 0) validateModelsOnly = true;
+        if (std::strcmp(argv[i], "--downtown") == 0) forceDowntown = true;
     }
     if (validateModelsOnly) {
         bool allOk = true;
@@ -352,6 +375,43 @@ int main(int argc, char** argv) {
                     playerObj, pWeights, poses, "player_explorer Procedural IK", pCfg);
                 std::cout << pAnimRep.formatSummary(true);
                 if (!pAnimRep.ok() || pAnimRep.hasWarnings()) allOk = false;
+            }
+
+            // Simulate SaberStag procedural 4-leg IK animations & validate deformation
+            ObjModelData stagObj;
+            if (ObjLoader::loadFromFile("assets/models/saber_stag.obj", stagObj)) {
+                std::vector<SkinVertexWeight> sWeights;
+                MeshValidator::computeSkinWeights(stagObj, ModelSkinProfile::SaberStag, sWeights);
+                std::vector<AnimationPoseSample> sPoses;
+                SaberStag st;
+                st.pos = {10.0f, -5.0f, 10.0f};
+                st.homePos = st.pos;
+                st.initRigFromPose();
+                auto recStag = [&](const std::string& label, float dt) {
+                    AnimationPoseSample s;
+                    s.name = label;
+                    s.rootPos = st.pos;
+                    s.dt = dt;
+                    std::array<Mat4, STAG_BONE_COUNT> b{};
+                    st.computeBoneMatrices(b);
+                    s.bones.assign(b.begin(), b.end());
+                    sPoses.push_back(std::move(s));
+                };
+                recStag("Rest", 0.0f);
+                st.state = StagState::ThreatDisplay;
+                st.threatBlend = 1.0f;
+                recStag("Threat", 0.0f);
+                st.state = StagState::Sleeping;
+                st.threatBlend = 0.0f;
+                st.sleepBlend = 1.0f;
+                recStag("Sleep", 0.0f);
+                AnimationValidationConfig sCfg;
+                sCfg.boneCount = STAG_BONE_COUNT;
+                sCfg.jointConstraints = MeshValidator::saberStagJointConstraints();
+                ValidationReport sAnimRep = MeshValidator::analyzeAnimation(
+                    stagObj, sWeights, sPoses, "saber_stag Procedural IK", sCfg);
+                std::cout << sAnimRep.formatSummary(true);
+                if (!sAnimRep.ok() || sAnimRep.hasWarnings()) allOk = false;
             }
         }
         return allOk ? 0 : 1;
@@ -465,6 +525,17 @@ int main(int argc, char** argv) {
                   << sz.x << "x" << sz.y << "x" << sz.z << " m)\n";
     }
 
+    ModelRenderer saberStagModel;
+    if (!saberStagModel.init()) return 1;
+    if (!saberStagModel.loadModel("assets/models/saber_stag.obj", ModelSkinProfile::SaberStag)) {
+        std::cerr << "Warning: failed to load assets/models/saber_stag.obj\n";
+    } else {
+        Vec3 sz = saberStagModel.data().size();
+        std::cout << "Loaded 3D model assets/models/saber_stag.obj ("
+                  << saberStagModel.data().triangleCount() << " tris | size="
+                  << sz.x << "x" << sz.y << "x" << sz.z << " m)\n";
+    }
+
     HudRenderer hud;
     if (!hud.init(cfg::RETRO_WIDTH, cfg::RETRO_HEIGHT)) return 1;
 
@@ -473,6 +544,7 @@ int main(int argc, char** argv) {
 
     GameWorld gw;
     gw.settings = GameSettings::loadOrCreate("mega.cfg");
+    if (forceDowntown) gw.settings.startBiome = "downtown";
     gw.lootTables = LootTables::loadOrCreate("loot_tables.cfg");
     audio.applySettings(gw.settings);
     if (gw.settings.fullscreen) {
@@ -530,6 +602,8 @@ int main(int argc, char** argv) {
     std::vector<MossRenderState> mossQueue;
     std::vector<CreatureRenderInstance> creatureSkinned;
     std::vector<ModelSkinnedInstance> creatureQueue;
+    std::vector<StagRenderInstance> stagSkinned;
+    std::vector<ModelSkinnedInstance> stagQueue;
     std::vector<ModelSkinnedInstance> playerQueue;
 
     auto reloadConfig = [&]() {
@@ -1073,13 +1147,21 @@ int main(int argc, char** argv) {
         glClearColor(0.014f, 0.018f, 0.024f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        float aspect = static_cast<float>(cfg::RETRO_WIDTH) / static_cast<float>(cfg::RETRO_HEIGHT);
-        Mat4 proj = Mat4::perspective(radians(cfg::FOV_DEGREES), aspect, cfg::NEAR_PLANE, cfg::FAR_PLANE);
-        Mat4 view = gw.renderViewMatrix();
-        Frustum camFrustum = Frustum::fromMatrix(proj * view);
         Vec3 camPos = gw.renderCameraPos();
         Vec3 flashPos = gw.flashlightWorldOrigin();
         Vec3 camDir = gw.player.forwardDir();
+
+        BiomeType renderBiome = gw.map.activeBiome;
+        if (renderBiome == BiomeType::UtilityComplex && camPos.y < 0.25f) {
+            renderBiome = BiomeType::CorrosionSewers;
+        }
+        BiomeFogConfig activeFog = getBiomeFog(renderBiome, gw.settings);
+        float activeFarPlane = std::max(cfg::FAR_PLANE, activeFog.end + 20.0f);
+
+        float aspect = static_cast<float>(cfg::RETRO_WIDTH) / static_cast<float>(cfg::RETRO_HEIGHT);
+        Mat4 proj = Mat4::perspective(radians(cfg::FOV_DEGREES), aspect, cfg::NEAR_PLANE, activeFarPlane);
+        Mat4 view = gw.renderViewMatrix();
+        Frustum camFrustum = Frustum::fromMatrix(proj * view);
 
         worldShader.use();
         worldShader.setMat4("uModel", Mat4::identity());
@@ -1100,13 +1182,15 @@ int main(int argc, char** argv) {
         worldShader.setFloat("uFlashlightRadius", gw.settings.flashlightRadius);
         worldShader.setVec3("uFlashlightColor", {gw.settings.flashlightColorR, gw.settings.flashlightColorG, gw.settings.flashlightColorB});
         worldShader.setFloat("uObjectEmissiveScale", gw.settings.objectEmissiveScale);
-        worldShader.setFloat("uFogDensity", gw.settings.fogDensity);
+        worldShader.setFloat("uFogDensity", activeFog.density);
+        worldShader.setFloat("uFogStart", activeFog.start);
+        worldShader.setFloat("uFogEnd", activeFog.end);
         worldShader.setFloat("uLightTexelSnap", gw.settings.lightTexelSnap);
         worldShader.setFloat("uLightSteps", gw.settings.lightSteps);
         worldShader.setFloat("uLightDitherStrength", gw.settings.lightDitherStrength);
         worldShader.setFloat("uTime", totalTime);
 
-        bool crossSlab = gw.canSeeAcrossBiomeSlab();
+        bool crossSlab = (gw.map.activeBiome == BiomeType::Downtown) || gw.canSeeAcrossBiomeSlab();
         bool camUpper = (camPos.y > 0.25f);
         bool allowUpper = crossSlab || camUpper;
         bool allowLower = crossSlab || !camUpper;
@@ -1117,12 +1201,13 @@ int main(int argc, char** argv) {
         tempRobotLights.clear();
         gw.gatherRobotLights(tempRobotLights);
 
+        const float lightCullBase = std::max(88.0f, activeFog.end * 0.85f);
         auto tryAcceptLight = [&](const PointLight3D& l) {
             bool lUpper = (l.pos.y > 0.25f);
             if (!allowUpper && lUpper) return;
             if (!allowLower && !lUpper) return;
             if (!camFrustum.intersectsSphere(l.pos, l.radius + 2.0f)) return;
-            float maxDist = 88.0f + l.radius;
+            float maxDist = lightCullBase + l.radius;
             if (lengthSq(l.pos - camPos) > maxDist * maxDist) return;
             visibleLights.push_back(l);
         };
@@ -1139,7 +1224,15 @@ int main(int argc, char** argv) {
         if (count > 0) {
             float posRad[36 * 4];
             float colInt[36 * 4];
+            float downSpot[36];
             for (int i = 0; i < count; ++i) {
+                float intensity = visibleLights[i].intensity;
+                if (visibleLights[i].flickers) {
+                    float t = totalTime * 7.5f + visibleLights[i].flickerPhase;
+                    float wave = std::sin(t) * std::sin(t * 2.7f + 1.3f) + 0.45f * std::sin(t * 11.3f);
+                    float mod = (wave > 0.35f) ? 0.12f : (wave > 0.05f ? 0.62f : 1.0f);
+                    intensity *= mod;
+                }
                 posRad[i * 4 + 0] = visibleLights[i].pos.x;
                 posRad[i * 4 + 1] = visibleLights[i].pos.y;
                 posRad[i * 4 + 2] = visibleLights[i].pos.z;
@@ -1148,17 +1241,20 @@ int main(int argc, char** argv) {
                 colInt[i * 4 + 0] = visibleLights[i].color.x;
                 colInt[i * 4 + 1] = visibleLights[i].color.y;
                 colInt[i * 4 + 2] = visibleLights[i].color.z;
-                colInt[i * 4 + 3] = visibleLights[i].intensity;
+                colInt[i * 4 + 3] = intensity;
+
+                downSpot[i] = visibleLights[i].downSpot ? 1.0f : 0.0f;
             }
             glUniform4fv(worldShader.loc("uLightPosRadius"), count, posRad);
             glUniform4fv(worldShader.loc("uLightColorIntensity"), count, colInt);
+            glUniform1fv(worldShader.loc("uLightDownSpot"), count, downSpot);
         }
 
         atlas.bind(0);
         mesher.render(&camFrustum, &camPos, allowUpper, allowLower);
 
         gw.gatherRobots(robotQueue, &camFrustum, true);
-        robotRenderer.render(view, proj, camPos, robotQueue, gw.settings);
+        robotRenderer.render(view, proj, camPos, robotQueue, gw.settings, &activeFog);
 
         gw.gatherCreatureSkinnedTransforms(creatureSkinned, &camFrustum, true);
         creatureQueue.clear();
@@ -1170,7 +1266,19 @@ int main(int argc, char** argv) {
             creatureQueue.push_back(msi);
         }
         creatureModel.renderSkinnedInstances(view, proj, camPos, camDir, gw.flashlightOn,
-                                             gw.settings, visibleLights, creatureQueue, &flashPos);
+                                             gw.settings, visibleLights, creatureQueue, &flashPos, &activeFog);
+
+        gw.gatherSaberStagSkinnedTransforms(stagSkinned, &camFrustum, true);
+        stagQueue.clear();
+        stagQueue.reserve(stagSkinned.size());
+        for (const auto& ss : stagSkinned) {
+            ModelSkinnedInstance msi;
+            for (int b = 0; b < STAG_BONE_COUNT; ++b) msi.bones[b] = ss.bones[b];
+            msi.tint = ss.tint;
+            stagQueue.push_back(msi);
+        }
+        saberStagModel.renderSkinnedInstances(view, proj, camPos, camDir, gw.flashlightOn,
+                                              gw.settings, visibleLights, stagQueue, &flashPos, &activeFog);
 
         // Render Megastructure Explorer player model (1st-person full-body awareness OR 3rd-person full body!)
         {
@@ -1181,7 +1289,7 @@ int main(int argc, char** argv) {
                 for (int b = 0; b < PLAYER_BONE_COUNT; ++b) playerQueue[0].bones[b] = pInst.bones[b];
                 playerQueue[0].tint = pInst.tint;
                 playerModel.renderSkinnedInstances(view, proj, camPos, camDir, gw.flashlightOn,
-                                                   gw.settings, visibleLights, playerQueue, &flashPos);
+                                                   gw.settings, visibleLights, playerQueue, &flashPos, &activeFog);
             }
         }
 
@@ -1206,6 +1314,16 @@ int main(int argc, char** argv) {
                                           bpState, gw.placementPreview,
                                           gw.hasHeldItem, gw.heldItemType, gw.heldItemOrient,
                                           gw.heldItemWorldMatrix(), heldCons, mossQueue);
+
+        // Translucent architectural glass pass (skybridges & facades) rendered back-to-front after opaque scene
+        worldShader.use();
+        worldShader.setMat4("uModel", Mat4::identity());
+        worldShader.setVec3("uPartScale", {0.0f, 0.0f, 0.0f});
+        worldShader.setFloat("uTexLayerOverride", -1.0f);
+        worldShader.setFloat("uEmissiveOverride", -1.0f);
+        worldShader.setVec3("uTint", {1.0f, 1.0f, 1.0f});
+        atlas.bind(0);
+        mesher.renderTranslucent(&camFrustum, &camPos, allowUpper, allowLower);
 
         gw.gatherBillboards(spriteQueue, totalTime, &camFrustum, true);
         billboards.render(view, proj, camPos, spriteQueue);

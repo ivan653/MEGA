@@ -131,10 +131,18 @@ uniform vec3 uCamPos;
 uniform float uEmissive;
 uniform vec3 uEmissiveColor;
 uniform float uFogDensity;
+uniform float uFogStart;
+uniform float uFogEnd;
+
+float computeFog(float dist) {
+    if (dist <= uFogStart) return 0.0;
+    float range = max(1.0, uFogEnd - uFogStart);
+    return clamp((dist - uFogStart) / range, 0.0, 1.0);
+}
 
 void main() {
     if (uEmissive > 0.5) {
-        float fog = 1.0 - exp(-max(0.0, vViewDist - 4.0) * uFogDensity);
+        float fog = computeFog(vViewDist);
         vec3 col = mix(uEmissiveColor, vec3(0.014, 0.018, 0.024), clamp(fog * 0.5, 0.0, 1.0));
         FragColor = vec4(col, 1.0);
         return;
@@ -153,7 +161,7 @@ void main() {
     float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.22;
     vec3 lit = tex.rgb * (diff * vAO + uEmissiveColor * 0.14) + vec3(spec + rim) * 0.45;
 
-    float fog = 1.0 - exp(-max(0.0, vViewDist - 4.0) * uFogDensity);
+    float fog = computeFog(vViewDist);
     FragColor = vec4(mix(lit, vec3(0.014, 0.018, 0.024), clamp(fog, 0.0, 1.0)), 1.0);
 })";
 
@@ -172,15 +180,22 @@ void RobotRenderer::drawPart(const Mat4& model, const Vec3& partScale, float tex
 
 void RobotRenderer::render(const Mat4& view, const Mat4& proj, const Vec3& camPos,
                            const std::vector<RobotRenderState>& robots,
-                           const GameSettings& settings) {
+                           const GameSettings& settings,
+                           const BiomeFogConfig* fogOverride) {
     if (robots.empty()) return;
+
+    const float fogStart = fogOverride ? fogOverride->start : settings.fogStart;
+    const float fogEnd = fogOverride ? fogOverride->end : settings.fogEnd;
+    const float fogDensity = fogOverride ? fogOverride->density : settings.fogDensity;
 
     robotShader_.use();
     robotShader_.setMat4("uView", view);
     robotShader_.setMat4("uProj", proj);
     robotShader_.setVec3("uCamPos", camPos);
     robotShader_.setInt("uAtlas", 0);
-    robotShader_.setFloat("uFogDensity", settings.fogDensity);
+    robotShader_.setFloat("uFogDensity", fogDensity);
+    robotShader_.setFloat("uFogStart", fogStart);
+    robotShader_.setFloat("uFogEnd", fogEnd);
 
     glBindVertexArray(vao_);
 

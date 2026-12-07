@@ -8,12 +8,15 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
+  "/home/ivan/ImportantFiles/My Games/MEGA/tests/DowntownTests.cpp" "CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.o" "gcc" "CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/tests/InteractionAndMinigameTests.cpp" "CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o" "gcc" "CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/tests/InventoryAndCraftingTests.cpp" "CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o" "gcc" "CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/tests/ModelAndAnimTests.cpp" "CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o" "gcc" "CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/tests/PhysicsAndWorldGenTests.cpp" "CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o" "gcc" "CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/tests/RatEcologyTests.cpp" "CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.o" "gcc" "CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/tests/RobotTests.cpp" "CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o" "gcc" "CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o.d"
+  "/home/ivan/ImportantFiles/My Games/MEGA/tests/SaberStagTests.cpp" "CMakeFiles/mega_tests.dir/tests/SaberStagTests.cpp.o" "gcc" "CMakeFiles/mega_tests.dir/tests/SaberStagTests.cpp.o.d"
+  "/home/ivan/ImportantFiles/My Games/MEGA/tests/WorldGenEditorTests.cpp" "CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.o" "gcc" "CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.o.d"
   "" "mega_tests" "gcc" "CMakeFiles/mega_tests.dir/link.d"
   )
 

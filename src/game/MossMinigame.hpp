@@ -22,7 +22,8 @@ struct MossFallingChunk {
 
 enum class ScrapeMode : uint8_t {
     Moss = 0,
-    ButcherRat = 1
+    ButcherRat = 1,
+    ButcherStag = 2
 };
 
 class MossMinigame {
@@ -34,6 +35,7 @@ public:
     ScrapeMode mode = ScrapeMode::Moss;
     int targetMossIdx = -1;
     int targetCreatureIdx = -1;
+    int targetStagIdx = -1;
     int targetWorldItemIdx = -1;
     // 0 = bare wall / butchered, 1..3 = moss or fur/meat layer thickness
     std::array<uint8_t, GRID_W * GRID_H> cells{};

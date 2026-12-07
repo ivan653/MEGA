@@ -19,6 +19,8 @@ inline constexpr int RETRO_HEIGHT  = 720;
 // World & Chunk dimensions (1 unit = 1 meter)
 inline constexpr int CHUNK_SIZE  = 16;
 inline constexpr int REGION_SIZE = 128; // 128x128m streaming region
+inline constexpr int WORLD_MIN_Y = -16; // -1 chunk (Corrosion Sewers)
+inline constexpr int WORLD_MAX_Y = 160; // 10 chunks (Downtown ceiling at 150m + slab)
 
 // Physics & Player defaults
 inline constexpr float FIXED_DT        = 1.0f / 60.0f;
@@ -48,6 +50,12 @@ inline constexpr float FAR_PLANE       = 140.0f;
 
 namespace mega {
 
+struct BiomeFogConfig {
+    float start   = 4.0f;
+    float end     = 120.0f;
+    float density = 0.032f;
+};
+
 struct GameSettings {
     // --- Lighting & Object Glow ---
     float ambientBrightness     = 0.036f;
@@ -56,12 +64,34 @@ struct GameSettings {
     float lampColorR            = 0.72f;
     float lampColorG            = 0.88f;
     float lampColorB            = 1.00f;
+    // --- Downtown Streetlamp & Courtyard Lighting ---
+    float streetLampIntensity      = 1.70f;
+    float streetLampRadius         = 34.0f;
+    float streetLampColorR         = 0.78f;
+    float streetLampColorG         = 0.90f;
+    float streetLampColorB         = 1.00f;
+    float courtyardLampIntensity   = 1.30f;
+    float courtyardLampRadius      = 20.0f;
+    float streetLampSpacing        = 30.0f;
+    float streetLampFlickerChance  = 0.05f; // 1/20 flickering lamps
+    float windowLightChance        = 0.05f; // 1/20 lit building windows
     float flashlightIntensity   = 1.50f;
     float flashlightRadius      = 28.0f;
     float flashlightColorR      = 0.88f;
     float flashlightColorG      = 0.93f;
     float flashlightColorB      = 1.00f;
     float fogDensity            = 0.032f;
+    float fogStart              = 4.0f;
+    float fogEnd                = 120.0f;
+    // Per-biome fog configurations (start, end, density)
+    BiomeFogConfig fogUtility       {4.0f,  95.0f,  0.032f};
+    BiomeFogConfig fogFoundry       {6.0f,  110.0f, 0.028f};
+    BiomeFogConfig fogReactor       {8.0f,  120.0f, 0.025f};
+    BiomeFogConfig fogHabitation    {4.0f,  90.0f,  0.032f};
+    BiomeFogConfig fogSewers        {3.0f,  65.0f,  0.042f};
+    BiomeFogConfig fogBioRift       {4.0f,  80.0f,  0.036f};
+    BiomeFogConfig fogAtrium        {15.0f, 180.0f, 0.014f};
+    BiomeFogConfig fogDowntown      {20.0f, 210.0f, 0.011f};
     float objectEmissiveScale   = 1.00f;
 
     // Robot LED light & visual glow settings
@@ -145,6 +175,21 @@ struct GameSettings {
     float ratRespawnTime       = 40.0f; // Seconds for a killed rat to respawn from its burrow
     float ratHideDuration      = 24.0f; // Seconds a frightened rat stays hidden inside a burrow
 
+    // --- Saber Stag Predator Balance (Corrosion Sewers) ---
+    int   saberStagMinPerRegion    = 1;     // Min stags spawned per 128x128m sewer region
+    int   saberStagMaxPerRegion    = 2;     // Max stags spawned per 128x128m sewer region
+    float saberStagTerritoryRadius = 150.0f;// Home patrol radius (m) so neighboring territories overlap
+    float saberStagMaxHp           = 85.0f; // Base health pool
+    float saberStagAttackDamage    = 22.0f; // Fang & antler lunge damage
+    float saberStagRunSpeed        = 4.8f;  // Chase/charge gallop speed (m/s)
+    float saberStagPatrolSpeed     = 1.65f; // Territorial patrol walk speed (m/s)
+    float saberStagFleeHpRatio     = 0.30f; // HP ratio threshold for potential flight
+    float saberStagFleeChance      = 0.40f; // Probability of fleeing once HP drops <= threshold
+    float saberStagSleepStartChance = 0.30f;// Fraction of stags initially sleeping on spawn
+    float saberStagSleepCycleSec   = 95.0f; // Active seconds before getting fatigued and sleeping
+    float saberStagSleepDurationSec = 32.0f;// Seconds spent asleep per cycle
+    int   saberStagButcherMeatCount = 6;    // Meat chunks yielded when butchered with Knife
+
     // --- Corridor Generation & Streaming ---
     int corridorMinLen        = 30;
     int corridorMaxLen        = 80;
@@ -154,6 +199,8 @@ struct GameSettings {
     int maxConnections        = 3;
     int minParallelSpacing    = 22;
     int streamRadius          = 1;
+    std::string startBiome    = "utility"; // "utility" or "downtown"
+    std::string worldGenConfigPath = "";   // Optional JSON TileSetConfig path for modular generation
 
     static void writeDefaultFile(const std::string& path) {
         std::ofstream out(path);
@@ -173,7 +220,44 @@ struct GameSettings {
             << "flashlight_color_g = 0.93\n"
             << "flashlight_color_b = 1.00\n"
             << "fog_density = 0.032\n"
+            << "fog_start = 4.0\n"
+            << "fog_end = 120.0\n"
             << "object_emissive_scale = 1.00\n\n"
+            << "# --- Downtown Streetlamps & Per-Biome Fog ---\n"
+            << "street_lamp_intensity = 1.70\n"
+            << "street_lamp_radius = 34.0\n"
+            << "street_lamp_color_r = 0.78\n"
+            << "street_lamp_color_g = 0.90\n"
+            << "street_lamp_color_b = 1.00\n"
+            << "courtyard_lamp_intensity = 1.30\n"
+            << "courtyard_lamp_radius = 20.0\n"
+            << "street_lamp_spacing = 30.0\n"
+            << "street_lamp_flicker_chance = 0.05\n"
+            << "window_light_chance = 0.05\n"
+            << "utility_fog_start = 4.0\n"
+            << "utility_fog_end = 95.0\n"
+            << "utility_fog_density = 0.032\n"
+            << "foundry_fog_start = 6.0\n"
+            << "foundry_fog_end = 110.0\n"
+            << "foundry_fog_density = 0.028\n"
+            << "reactor_fog_start = 8.0\n"
+            << "reactor_fog_end = 120.0\n"
+            << "reactor_fog_density = 0.025\n"
+            << "habitation_fog_start = 4.0\n"
+            << "habitation_fog_end = 90.0\n"
+            << "habitation_fog_density = 0.032\n"
+            << "sewers_fog_start = 3.0\n"
+            << "sewers_fog_end = 65.0\n"
+            << "sewers_fog_density = 0.042\n"
+            << "biorift_fog_start = 4.0\n"
+            << "biorift_fog_end = 80.0\n"
+            << "biorift_fog_density = 0.036\n"
+            << "atrium_fog_start = 15.0\n"
+            << "atrium_fog_end = 180.0\n"
+            << "atrium_fog_density = 0.014\n"
+            << "downtown_fog_start = 20.0\n"
+            << "downtown_fog_end = 210.0\n"
+            << "downtown_fog_density = 0.011\n\n"
             << "# --- Robot LED Glow & Light ---\n"
             << "robot_led_intensity = 0.90\n"
             << "robot_led_radius = 7.0\n"
@@ -248,7 +332,20 @@ struct GameSettings {
             << "rat_burrow_spawn_chance = 0.11\n"
             << "max_rats_per_burrow = 1\n"
             << "rat_respawn_time = 40.0\n"
-            << "rat_hide_duration = 24.0\n\n"
+            << "rat_hide_duration = 24.0\n"
+            << "saber_stag_min_per_region = 1\n"
+            << "saber_stag_max_per_region = 2\n"
+            << "saber_stag_territory_radius = 150.0\n"
+            << "saber_stag_max_hp = 85.0\n"
+            << "saber_stag_attack_damage = 22.0\n"
+            << "saber_stag_run_speed = 4.8\n"
+            << "saber_stag_patrol_speed = 1.65\n"
+            << "saber_stag_flee_hp_ratio = 0.30\n"
+            << "saber_stag_flee_chance = 0.40\n"
+            << "saber_stag_sleep_start_chance = 0.30\n"
+            << "saber_stag_sleep_cycle_sec = 95.0\n"
+            << "saber_stag_sleep_duration_sec = 32.0\n"
+            << "saber_stag_butcher_meat_count = 6\n\n"
             << "# --- Utility Complex Corridor Generator ---\n"
             << "corridor_min_len = 30\n"
             << "corridor_max_len = 80\n"
@@ -257,7 +354,8 @@ struct GameSettings {
             << "min_connections = 2\n"
             << "max_connections = 3\n"
             << "min_parallel_spacing = 22\n"
-            << "stream_radius = 1\n";
+            << "stream_radius = 1\n"
+            << "start_biome = utility\n";
     }
 
     static GameSettings loadOrCreate(const std::string& path = "mega.cfg") {
@@ -300,7 +398,45 @@ struct GameSettings {
                 else if (key == "flashlight_color_g") s.flashlightColorG = std::max(0.0f, std::stof(val));
                 else if (key == "flashlight_color_b") s.flashlightColorB = std::max(0.0f, std::stof(val));
                 else if (key == "fog_density") s.fogDensity = std::max(0.0f, std::stof(val));
+                else if (key == "fog_start") s.fogStart = std::max(0.0f, std::stof(val));
+                else if (key == "fog_end") s.fogEnd = std::max(1.0f, std::stof(val));
                 else if (key == "object_emissive_scale") s.objectEmissiveScale = std::max(0.0f, std::stof(val));
+
+                // Downtown Streetlamps & Per-Biome Fog
+                else if (key == "street_lamp_intensity") s.streetLampIntensity = std::max(0.0f, std::stof(val));
+                else if (key == "street_lamp_radius") s.streetLampRadius = std::max(1.0f, std::stof(val));
+                else if (key == "street_lamp_color_r") s.streetLampColorR = std::max(0.0f, std::stof(val));
+                else if (key == "street_lamp_color_g") s.streetLampColorG = std::max(0.0f, std::stof(val));
+                else if (key == "street_lamp_color_b") s.streetLampColorB = std::max(0.0f, std::stof(val));
+                else if (key == "courtyard_lamp_intensity") s.courtyardLampIntensity = std::max(0.0f, std::stof(val));
+                else if (key == "courtyard_lamp_radius") s.courtyardLampRadius = std::max(1.0f, std::stof(val));
+                else if (key == "street_lamp_spacing") s.streetLampSpacing = std::clamp(std::stof(val), 8.0f, 100.0f);
+                else if (key == "street_lamp_flicker_chance") s.streetLampFlickerChance = std::clamp(std::stof(val), 0.0f, 1.0f);
+                else if (key == "window_light_chance") s.windowLightChance = std::clamp(std::stof(val), 0.0f, 1.0f);
+                else if (key == "utility_fog_start") s.fogUtility.start = std::max(0.0f, std::stof(val));
+                else if (key == "utility_fog_end") s.fogUtility.end = std::max(1.0f, std::stof(val));
+                else if (key == "utility_fog_density") s.fogUtility.density = std::max(0.0f, std::stof(val));
+                else if (key == "foundry_fog_start") s.fogFoundry.start = std::max(0.0f, std::stof(val));
+                else if (key == "foundry_fog_end") s.fogFoundry.end = std::max(1.0f, std::stof(val));
+                else if (key == "foundry_fog_density") s.fogFoundry.density = std::max(0.0f, std::stof(val));
+                else if (key == "reactor_fog_start") s.fogReactor.start = std::max(0.0f, std::stof(val));
+                else if (key == "reactor_fog_end") s.fogReactor.end = std::max(1.0f, std::stof(val));
+                else if (key == "reactor_fog_density") s.fogReactor.density = std::max(0.0f, std::stof(val));
+                else if (key == "habitation_fog_start") s.fogHabitation.start = std::max(0.0f, std::stof(val));
+                else if (key == "habitation_fog_end") s.fogHabitation.end = std::max(1.0f, std::stof(val));
+                else if (key == "habitation_fog_density") s.fogHabitation.density = std::max(0.0f, std::stof(val));
+                else if (key == "sewers_fog_start") s.fogSewers.start = std::max(0.0f, std::stof(val));
+                else if (key == "sewers_fog_end") s.fogSewers.end = std::max(1.0f, std::stof(val));
+                else if (key == "sewers_fog_density") s.fogSewers.density = std::max(0.0f, std::stof(val));
+                else if (key == "biorift_fog_start") s.fogBioRift.start = std::max(0.0f, std::stof(val));
+                else if (key == "biorift_fog_end") s.fogBioRift.end = std::max(1.0f, std::stof(val));
+                else if (key == "biorift_fog_density") s.fogBioRift.density = std::max(0.0f, std::stof(val));
+                else if (key == "atrium_fog_start") s.fogAtrium.start = std::max(0.0f, std::stof(val));
+                else if (key == "atrium_fog_end") s.fogAtrium.end = std::max(1.0f, std::stof(val));
+                else if (key == "atrium_fog_density") s.fogAtrium.density = std::max(0.0f, std::stof(val));
+                else if (key == "downtown_fog_start") s.fogDowntown.start = std::max(0.0f, std::stof(val));
+                else if (key == "downtown_fog_end") s.fogDowntown.end = std::max(1.0f, std::stof(val));
+                else if (key == "downtown_fog_density") s.fogDowntown.density = std::max(0.0f, std::stof(val));
 
                 // Robot LED
                 else if (key == "robot_led_intensity") s.robotLedIntensity = std::max(0.0f, std::stof(val));
@@ -381,6 +517,19 @@ struct GameSettings {
                 else if (key == "max_rats_per_burrow") s.maxRatsPerBurrow = std::clamp(std::stoi(val), 1, 5);
                 else if (key == "rat_respawn_time") s.ratRespawnTime = std::clamp(std::stof(val), 2.0f, 600.0f);
                 else if (key == "rat_hide_duration") s.ratHideDuration = std::clamp(std::stof(val), 1.0f, 120.0f);
+                else if (key == "saber_stag_min_per_region") s.saberStagMinPerRegion = std::clamp(std::stoi(val), 0, 4);
+                else if (key == "saber_stag_max_per_region") s.saberStagMaxPerRegion = std::clamp(std::stoi(val), 0, 6);
+                else if (key == "saber_stag_territory_radius") s.saberStagTerritoryRadius = std::clamp(std::stof(val), 20.0f, 400.0f);
+                else if (key == "saber_stag_max_hp") s.saberStagMaxHp = std::clamp(std::stof(val), 20.0f, 400.0f);
+                else if (key == "saber_stag_attack_damage") s.saberStagAttackDamage = std::clamp(std::stof(val), 5.0f, 100.0f);
+                else if (key == "saber_stag_run_speed") s.saberStagRunSpeed = std::clamp(std::stof(val), 1.5f, 12.0f);
+                else if (key == "saber_stag_patrol_speed") s.saberStagPatrolSpeed = std::clamp(std::stof(val), 0.5f, 6.0f);
+                else if (key == "saber_stag_flee_hp_ratio") s.saberStagFleeHpRatio = std::clamp(std::stof(val), 0.05f, 0.80f);
+                else if (key == "saber_stag_flee_chance") s.saberStagFleeChance = std::clamp(std::stof(val), 0.0f, 1.0f);
+                else if (key == "saber_stag_sleep_start_chance") s.saberStagSleepStartChance = std::clamp(std::stof(val), 0.0f, 1.0f);
+                else if (key == "saber_stag_sleep_cycle_sec") s.saberStagSleepCycleSec = std::clamp(std::stof(val), 10.0f, 600.0f);
+                else if (key == "saber_stag_sleep_duration_sec") s.saberStagSleepDurationSec = std::clamp(std::stof(val), 5.0f, 300.0f);
+                else if (key == "saber_stag_butcher_meat_count") s.saberStagButcherMeatCount = std::clamp(std::stoi(val), 1, 12);
 
                 // World generation
                 else if (key == "corridor_min_len") s.corridorMinLen = std::clamp(std::stoi(val), 16, 120);
@@ -391,6 +540,8 @@ struct GameSettings {
                 else if (key == "max_connections") s.maxConnections = std::clamp(std::stoi(val), 2, 6);
                 else if (key == "min_parallel_spacing") s.minParallelSpacing = std::clamp(std::stoi(val), 10, 50);
                 else if (key == "stream_radius") s.streamRadius = std::clamp(std::stoi(val), 1, 3);
+                else if (key == "start_biome") s.startBiome = val;
+                else if (key == "world_gen_config") s.worldGenConfigPath = val;
             } catch (...) {
             }
         }

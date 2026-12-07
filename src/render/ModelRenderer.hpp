@@ -45,7 +45,8 @@ public:
                          const GameSettings& settings,
                          const std::vector<PointLight3D>& sortedLights,
                          const std::vector<ModelRenderInstance>& instances,
-                         const Vec3* flashlightOrigin = nullptr) const;
+                         const Vec3* flashlightOrigin = nullptr,
+                         const BiomeFogConfig* fogOverride = nullptr) const;
 
     void renderSkinnedInstances(const Mat4& view, const Mat4& proj,
                                 const Vec3& camPos, const Vec3& camDir,
@@ -53,7 +54,8 @@ public:
                                 const GameSettings& settings,
                                 const std::vector<PointLight3D>& sortedLights,
                                 const std::vector<ModelSkinnedInstance>& instances,
-                                const Vec3* flashlightOrigin = nullptr) const;
+                                const Vec3* flashlightOrigin = nullptr,
+                                const BiomeFogConfig* fogOverride = nullptr) const;
 
 private:
     GLuint vao_ = 0;
@@ -73,7 +75,8 @@ private:
                             bool flashlightOn,
                             const GameSettings& settings,
                             const std::vector<PointLight3D>& sortedLights,
-                            const Vec3* flashlightOrigin = nullptr) const;
+                            const Vec3* flashlightOrigin = nullptr,
+                            const BiomeFogConfig* fogOverride = nullptr) const;
 };
 
 } // namespace mega

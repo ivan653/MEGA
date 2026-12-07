@@ -353,6 +353,51 @@ void MeshValidator::computeSkinWeights(const ObjModelData& model,
             continue;
         }
 
+        if (profile == ModelSkinProfile::SaberStag) {
+            // 12-bone SaberStag profile:
+            // 0=Head, 1=Chest, 2=Pelvis, 3=Tail,
+            // 4/5=FL Upper/Lower, 6/7=FR Upper/Lower, 8/9=HL Upper/Lower, 10/11=HR Upper/Lower
+            float midX = 0.5f * (ib.min.x + ib.max.x);
+            float midZ = 0.5f * (ib.min.z + ib.max.z);
+            if (ib.max.z <= -0.200f) {
+                sv = {3.0f, 3.0f, 1.0f, 0.0f};
+            } else if (ib.min.y >= 0.355f && ib.max.z > -0.200f) {
+                // Antlers, antler tines, ears, eyes, brows, fangs, teeth, jaw, nose, whiskers
+                sv = {0.0f, 0.0f, 1.0f, 0.0f};
+            } else if (ib.max.y <= 0.470f && ib.max.z > -0.250f && std::abs(midX) >= 0.030f) {
+                if (midZ > 0.0f) {
+                    float uBone = (midX > 0.0f) ? 4.0f : 6.0f;
+                    float lBone = uBone + 1.0f;
+                    if (ib.max.y <= 0.080f) {
+                        sv = {lBone, lBone, 1.0f, 0.0f};
+                    } else {
+                        float tUpper = std::clamp((v.y - 0.130f) / 0.140f, 0.0f, 1.0f);
+                        sv = {uBone, lBone, tUpper, 1.0f - tUpper};
+                    }
+                } else {
+                    float uBone = (midX > 0.0f) ? 8.0f : 10.0f;
+                    float lBone = uBone + 1.0f;
+                    if (ib.max.y <= 0.080f) {
+                        sv = {lBone, lBone, 1.0f, 0.0f};
+                    } else {
+                        float tUpper = std::clamp((v.y - 0.135f) / 0.140f, 0.0f, 1.0f);
+                        sv = {uBone, lBone, tUpper, 1.0f - tUpper};
+                    }
+                }
+            } else {
+                // Lofted trunk / neck / skull spine
+                if (v.z >= 0.105f) {
+                    float tHead = std::clamp((v.z - 0.105f) / 0.125f, 0.0f, 1.0f);
+                    sv = {0.0f, 1.0f, tHead, 1.0f - tHead};
+                } else {
+                    float tPelvis = std::clamp((0.105f - v.z) / 0.220f, 0.0f, 1.0f);
+                    sv = {2.0f, 1.0f, tPelvis, 1.0f - tPelvis};
+                }
+            }
+            outWeights[i] = sv;
+            continue;
+        }
+
         // HornedRat 11-bone profile
         if (ib.max.z <= -0.22f) {
             int hop = tailHop[static_cast<size_t>(weldedId[i])];
@@ -1187,6 +1232,21 @@ std::vector<JointSocketConstraint> MeshValidator::humanoidExplorerJointConstrain
         {"RightHip",     0, 10, {-0.095f, 0.880f, 0.000f}, 0.003f},
         {"RightKnee",   10, 11, {-0.095f, 0.480f, 0.005f}, 0.003f},
         {"RightAnkle",  11, 12, {-0.095f, 0.120f, 0.000f}, 0.003f}
+    };
+}
+
+std::vector<JointSocketConstraint> MeshValidator::saberStagJointConstraints() {
+    return {
+        {"Neck",         1,  0, { 0.000f, 0.560f,  0.190f}, 0.006f},
+        {"TailBase",     2,  3, { 0.000f, 0.390f, -0.250f}, 0.006f},
+        {"FL_Shoulder",  1,  4, { 0.082f, 0.440f,  0.129f}, 0.006f},
+        {"FL_Knee",      4,  5, { 0.092f, 0.196f,  0.106f}, 0.006f},
+        {"FR_Shoulder",  1,  6, {-0.082f, 0.440f,  0.129f}, 0.006f},
+        {"FR_Knee",      6,  7, {-0.092f, 0.196f,  0.106f}, 0.006f},
+        {"HL_Hip",       2,  8, { 0.086f, 0.425f, -0.161f}, 0.006f},
+        {"HL_Hock",      8,  9, { 0.091f, 0.205f, -0.227f}, 0.006f},
+        {"HR_Hip",       2, 10, {-0.086f, 0.425f, -0.161f}, 0.006f},
+        {"HR_Hock",     10, 11, {-0.091f, 0.205f, -0.227f}, 0.006f}
     };
 }
 

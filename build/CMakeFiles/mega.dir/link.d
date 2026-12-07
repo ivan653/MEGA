@@ -16,16 +16,23 @@ mega: \
   CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/Player.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o \
@@ -115,6 +122,10 @@ CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o:
 
+CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o:
+
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o:
@@ -122,6 +133,12 @@ CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o:
 CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 
@@ -134,6 +151,10 @@ CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o:
 CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o:
 

@@ -76,5 +76,7 @@ set(CMAKE_MAKEFILE_PRODUCTS
 set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/mega_sim.dir/DependInfo.cmake"
   "CMakeFiles/mega.dir/DependInfo.cmake"
+  "CMakeFiles/imgui_editor.dir/DependInfo.cmake"
+  "CMakeFiles/mega_editor.dir/DependInfo.cmake"
   "CMakeFiles/mega_tests.dir/DependInfo.cmake"
   )

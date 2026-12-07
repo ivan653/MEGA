@@ -1,0 +1,2 @@
+/usr/bin/ar qc libimgui_editor.a CMakeFiles/imgui_editor.dir/third_party/imgui/imgui.cpp.o CMakeFiles/imgui_editor.dir/third_party/imgui/imgui_draw.cpp.o CMakeFiles/imgui_editor.dir/third_party/imgui/imgui_tables.cpp.o CMakeFiles/imgui_editor.dir/third_party/imgui/imgui_widgets.cpp.o CMakeFiles/imgui_editor.dir/third_party/imgui/backends/imgui_impl_sdl3.cpp.o CMakeFiles/imgui_editor.dir/third_party/imgui/backends/imgui_impl_opengl3.cpp.o
+/usr/bin/ranlib libimgui_editor.a

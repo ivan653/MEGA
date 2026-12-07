@@ -405,19 +405,51 @@ bool GameWorld::performMeleeAttack(AudioEngine& audio) {
                 hitRat->state = RatState::Fleeing;
                 hitRat->stateTimer = 0.0f;
             }
-        } else if (wallT < reach * 0.88f) {
-            landedHit = true;
-            Vec3 hitPos = origin + fwd * wallT;
-            audio.play3D(SoundId::DoorImpact, hitPos, 0.45f, 0.0f, 0.55f);
-            for (int s = 0; s < 4; ++s) {
-                particles.push_back({
-                    hitPos,
-                    {(rng.nextFloat() - 0.5f) * 3.0f, rng.nextFloat() * 2.2f, (rng.nextFloat() - 0.5f) * 3.0f},
-                    0.18f,
-                    {0.95f, 0.85f, 0.45f}
-                });
-            }
         } else {
+            // Check if melee strike hits a live Saber Stag!
+            SaberStag* hitStag = nullptr;
+            float stagBest = std::min(wallT, reach);
+            for (auto& st : saberStags) {
+                if (st.harvested || st.state == StagState::Dead) continue;
+                Vec3 sCenter{st.pos.x, st.pos.y + 0.52f, st.pos.z};
+                Vec3 toS = sCenter - origin;
+                float dist = length(toS);
+                if (dist > reach + 0.55f || dist < 0.05f) continue;
+                Vec3 dirS = toS / dist;
+                if (dot(fwd, dirS) < 0.50f) continue;
+                if (dist < stagBest + 0.55f) {
+                    stagBest = dist;
+                    hitStag = &st;
+                }
+            }
+            if (hitStag) {
+                landedHit = true;
+                audio.play(SoundId::HitEnemy, 0.95f);
+                Vec3 hitPos = origin + fwd * std::min(stagBest, reach);
+                for (int s = 0; s < 6; ++s) {
+                    particles.push_back({
+                        hitPos,
+                        {(rng.nextFloat() - 0.5f) * 3.8f, rng.nextFloat() * 2.8f, (rng.nextFloat() - 0.5f) * 3.8f},
+                        0.24f,
+                        {0.88f, 0.18f, 0.16f}
+                    });
+                }
+                damageSaberStag(*hitStag, damage, fwd, player.position, audio);
+            } else if (wallT < reach * 0.88f) {
+                landedHit = true;
+                Vec3 hitPos = origin + fwd * wallT;
+                audio.play3D(SoundId::DoorImpact, hitPos, 0.45f, 0.0f, 0.55f);
+                for (int s = 0; s < 4; ++s) {
+                    particles.push_back({
+                        hitPos,
+                        {(rng.nextFloat() - 0.5f) * 3.0f, rng.nextFloat() * 2.2f, (rng.nextFloat() - 0.5f) * 3.0f},
+                        0.18f,
+                        {0.95f, 0.85f, 0.45f}
+                    });
+                }
+            }
+        }
+        if (!landedHit) {
             // Air swing swoosh
             audio.play(SoundId::PlayerStep, 0.28f, 0.8f, 0.6f);
         }

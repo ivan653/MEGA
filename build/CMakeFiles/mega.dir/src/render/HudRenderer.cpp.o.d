@@ -238,6 +238,7 @@ CMakeFiles/mega.dir/src/render/HudRenderer.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/MossMinigame.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/Player.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RenderStates.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/SaberStag.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp \
  /usr/include/c++/16/set /usr/include/c++/16/bits/stl_tree.h \

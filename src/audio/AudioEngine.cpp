@@ -69,6 +69,11 @@ float durationForSound(SoundId id) {
         case SoundId::RatPurr:         return 0.32f;
         case SoundId::RatChirp:        return 0.11f;
         case SoundId::RatSqueal:       return 0.28f;
+        case SoundId::StagHoof:        return 0.11f;
+        case SoundId::StagGrowl:       return 0.68f;
+        case SoundId::StagAttack:      return 0.34f;
+        case SoundId::StagDeath:       return 0.85f;
+        case SoundId::StagSnore:       return 0.95f;
     }
     return 0.15f;
 }
@@ -154,7 +159,12 @@ float AudioEngine::soundVolumeScale(SoundId id) const {
         case SoundId::RatWheek:
         case SoundId::RatPurr:
         case SoundId::RatChirp:
-        case SoundId::RatSqueal:       return base * settings_.volCreature;
+        case SoundId::RatSqueal:
+        case SoundId::StagHoof:
+        case SoundId::StagGrowl:
+        case SoundId::StagAttack:
+        case SoundId::StagDeath:
+        case SoundId::StagSnore:       return base * settings_.volCreature;
         case SoundId::LevelDescend:    return base * 0.85f;
     }
     return base;
@@ -794,6 +804,78 @@ void AudioEngine::renderSamples(float* outStereo, int frames) {
                     float env = (1.0f - std::exp(-v.time * 140.0f)) * std::exp(-v.time * 7.5f);
                     v.bpState1 += (n - v.bpState1) * 0.45f;
                     s = (std::sin(v.phase) * 0.54f + std::sin(v.phase2) * 0.26f + (n - v.bpState1) * 0.16f) * env;
+                    break;
+                }
+                case SoundId::StagHoof: {
+                    // Cloven hoof clack + wet sewer concrete thud (param1=pitch, param2=run intensity)
+                    float pitch = 0.88f + v.param1 * 0.26f;
+                    float clackEnv = std::exp(-v.time * 95.0f);
+                    float thudEnv  = std::exp(-v.time * 38.0f);
+                    v.phase  += dt * (620.0f * pitch) * 2.0f * PI;
+                    v.phase2 += dt * (118.0f * pitch) * 2.0f * PI;
+                    v.bpState1 += (n - v.bpState1) * 0.42f;
+                    float clack = (std::sin(v.phase) * 0.35f + (n - v.bpState1) * 0.48f) * clackEnv;
+                    float thud  = std::sin(v.phase2) * thudEnv * (0.42f + 0.28f * v.param2);
+                    s = clack + thud;
+                    break;
+                }
+                case SoundId::StagGrowl: {
+                    // Deep guttural predator growl / territorial roar (param1=dominance pitch, param2=aggression)
+                    float pitch = 1.08f - v.param1 * 0.26f;
+                    float f0 = (78.0f + 42.0f * std::sin(u * PI) - 18.0f * u + 28.0f * v.param2) * pitch;
+                    float rasp = 1.0f + 0.14f * std::sin(v.time * (26.0f + 14.0f * v.param2) * 2.0f * PI);
+                    v.phase  += dt * (f0 * rasp) * 2.0f * PI;
+                    v.phase2 += dt * (f0 * 2.03f * rasp) * 2.0f * PI;
+                    v.phase3 += dt * (f0 * 3.12f) * 2.0f * PI;
+                    float env = std::pow(std::max(0.0f, std::sin(u * PI)), 0.55f);
+                    float vocal = std::tanh((std::sin(v.phase) * 0.85f + std::sin(v.phase2) * 0.45f +
+                                             std::sin(v.phase3) * 0.22f) * (1.5f + 0.7f * v.param2));
+                    v.bpState1 += (n - v.bpState1) * 0.18f;
+                    float breath = v.bpState1 * 0.32f * (0.5f + 0.5f * v.param2);
+                    s = (vocal * 0.62f + breath) * env;
+                    break;
+                }
+                case SoundId::StagAttack: {
+                    // Fierce lunging snarl + sharp antler/fang strike (param2 > 0.6 = antler clash)
+                    float pitch = 0.90f + v.param1 * 0.22f;
+                    float f0 = (165.0f - 70.0f * u) * pitch;
+                    v.phase  += dt * f0 * 2.0f * PI;
+                    v.phase2 += dt * (440.0f * pitch) * 2.0f * PI;
+                    float snarlEnv = (1.0f - std::exp(-v.time * 85.0f)) * std::exp(-v.time * 6.5f);
+                    float snapEnv  = std::exp(-v.time * 52.0f);
+                    v.bpState1 += (n - v.bpState1) * 0.50f;
+                    float snarl = std::tanh(std::sin(v.phase) * 1.9f) * 0.48f * snarlEnv;
+                    float clash = (std::sin(v.phase2) * 0.45f + (n - v.bpState1) * 0.65f) * snapEnv *
+                                  (0.45f + 0.55f * v.param2);
+                    s = snarl + clash;
+                    break;
+                }
+                case SoundId::StagDeath: {
+                    // Descending guttural death groan + heavy carcass collapse thud
+                    float f0 = 105.0f * std::exp(-u * 1.15f) + 28.0f;
+                    v.phase  += dt * f0 * 2.0f * PI;
+                    v.phase2 += dt * (f0 * 1.95f) * 2.0f * PI;
+                    float groanEnv = std::sin(std::min(1.0f, u * 1.25f) * PI) * (1.0f - u * 0.45f);
+                    float thudT = std::max(0.0f, v.time - 0.38f);
+                    float thudEnv = (v.time > 0.38f) ? std::exp(-thudT * 18.0f) : 0.0f;
+                    v.phase3 += dt * 52.0f * 2.0f * PI;
+                    v.bpState1 += (n - v.bpState1) * 0.14f;
+                    float groan = (std::tanh(std::sin(v.phase) * 1.4f + std::sin(v.phase2) * 0.45f) * 0.48f +
+                                   v.bpState1 * 0.25f) * groanEnv;
+                    float thud = (std::sin(v.phase3) * 0.65f + v.bpState1 * 0.40f) * thudEnv;
+                    s = groan + thud;
+                    break;
+                }
+                case SoundId::StagSnore: {
+                    // Soft low-frequency rhythmic sleeping breath / snuffle
+                    float env = std::sin(u * PI) * std::sin(u * PI);
+                    float f0 = 58.0f + 12.0f * std::sin(u * PI);
+                    v.phase += dt * f0 * 2.0f * PI;
+                    v.bpState1 += (n - v.bpState1) * 0.07f;
+                    v.bpState2 += (v.bpState1 - v.bpState2) * 0.05f;
+                    float rumble = std::sin(v.phase) * 0.16f * (0.6f + 0.4f * std::sin(u * 11.0f * PI));
+                    float air = (v.bpState1 - v.bpState2) * 0.36f;
+                    s = (rumble + air) * env * 0.55f;
                     break;
                 }
             }

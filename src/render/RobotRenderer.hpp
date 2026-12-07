@@ -18,7 +18,8 @@ public:
     bool init();
     void render(const Mat4& view, const Mat4& proj, const Vec3& camPos,
                 const std::vector<RobotRenderState>& robots,
-                const GameSettings& settings = GameSettings{});
+                const GameSettings& settings = GameSettings{},
+                const BiomeFogConfig* fogOverride = nullptr);
     void renderInteractables(const Shader& worldShader, const Mat4& view, const Mat4& proj,
                              const Vec3& camPos,
                              const std::vector<DoorRenderState>& doors,

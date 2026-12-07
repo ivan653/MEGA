@@ -52,6 +52,7 @@
 2. **Prefer procedural animation:** Drive character limbs, creatures, doors, and held items procedurally from physics/IK/simulation state (e.g., 2-bone IK, hinge inertia, articulated consumables) rather than static keyframe clips.
 3. **Avoid raw vector indices across streaming:** Bind entities (e.g. `homeBurrowPos`) by world coordinates rather than raw vector indices that shift during region unloading.
 4. **Configurability:** Expose new balance and generation parameters in `GameSettings` (`Config.hpp`) and wire them to `saveUserPreferences` / `ESC` menu without breaking existing configs.
+5. **Modular file sizing (token & compile efficiency):** Keep source and test files focused and compact (target ~300–700 lines per file; split into cohesive subsystem modules before exceeding ~900–1,000 lines) to minimize context-window token usage when reading files, speed up incremental builds, and simplify navigation.
 
 ## 5. Agent Workflow & Communication Rules
 1. **Strict scope adherence:** Do not perform unrequested actions or self-initiative outside what was explicitly asked in the user's prompt (e.g., do not re-run model validation on existing models unless requested or directly modifying those models/animations).

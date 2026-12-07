@@ -217,16 +217,23 @@ mega_EXTERNAL_OBJECTS = \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/Player.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o" \
@@ -251,16 +258,23 @@ mega: CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o
+mega: CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o
+mega: CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o
+mega: CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o
+mega: CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o
+mega: CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/game/Player.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o
+mega: CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o
+mega: CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o

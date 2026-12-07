@@ -17,6 +17,9 @@ struct PointLight3D {
     Vec3 color{0.72f, 0.88f, 1.0f};
     float radius = 18.0f;
     float intensity = 1.45f;
+    bool flickers = false;
+    bool downSpot = false;
+    float flickerPhase = 0.0f;
     int regX = 0;
     int regZ = 0;
 };
@@ -166,9 +169,20 @@ struct MegaResult {
     int hatchRoomsCreated = 0;
     int sewerTJunctionsCreated = 0;
     int sewerParallelDoorsCreated = 0;
+    int downtownStreetLampsCreated = 0;
+    int downtownFlickerLampsCreated = 0;
+    int downtownLitWindowsCreated = 0;
+    int downtownTotalWindowsCreated = 0;
+    int downtownSkybridgesCreated = 0;
+    int downtownBuildingsCreated = 0;
+    int downtownShopsCreated = 0;
+    int downtownCafesCreated = 0;
+    BiomeType activeBiome = BiomeType::UtilityComplex;
     double generationMs = 0.0;
 
-    MegaResult() : world(WorldGrid::createInfinite(BlockType::Concrete)) {}
+    explicit MegaResult(BiomeType biome = BiomeType::UtilityComplex)
+        : world(WorldGrid::createInfinite(biome == BiomeType::Downtown ? BlockType::Air : BlockType::Concrete)),
+          activeBiome(biome) {}
 };
 
 class MegaGenerator {
@@ -196,6 +210,11 @@ public:
     }
 
     static MegaResult generate(uint64_t seed, const GameSettings& settings = GameSettings{});
+    static MegaResult generateBiome(BiomeType biome, uint64_t seed, const GameSettings& settings = GameSettings{});
+    static MegaResult generateFromTileSet(const struct TileSetConfig& cfg,
+                                          uint64_t seed,
+                                          const GameSettings& settings = GameSettings{},
+                                          const struct HeightMapOverride* heightOverride = nullptr);
 
     // Streams new regions into the world as the player moves, and unloads far regions.
     static bool updateInfiniteStream(MegaResult& state, const Vec3& playerPos,

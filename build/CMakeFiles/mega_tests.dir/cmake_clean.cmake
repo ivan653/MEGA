@@ -1,5 +1,7 @@
 file(REMOVE_RECURSE
   "CMakeFiles/mega_tests.dir/link.d"
+  "CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.o"
+  "CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.o.d"
   "CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o"
   "CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o.d"
   "CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o"
@@ -12,6 +14,10 @@ file(REMOVE_RECURSE
   "CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.o.d"
   "CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o"
   "CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o.d"
+  "CMakeFiles/mega_tests.dir/tests/SaberStagTests.cpp.o"
+  "CMakeFiles/mega_tests.dir/tests/SaberStagTests.cpp.o.d"
+  "CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.o"
+  "CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.o.d"
   "mega_tests"
   "mega_tests.pdb"
   "mega_tests_e3b0c442_tests.cmake"

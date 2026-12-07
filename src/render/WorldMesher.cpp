@@ -69,8 +69,14 @@ WorldMesher::~WorldMesher() {
     for (auto& [_, m] : meshes_) {
         m.destroy();
     }
+    for (auto& [_, tm] : translucentMeshes_) {
+        tm.destroy();
+    }
     for (auto& [_, pm] : propMeshes_) {
         pm.destroy();
+    }
+    for (auto& [_, tpm] : translucentPropMeshes_) {
+        tpm.destroy();
     }
 }
 
@@ -86,11 +92,19 @@ void WorldMesher::syncWorld(WorldGrid& world) {
             ++it;
         }
     }
+    for (auto it = translucentMeshes_.begin(); it != translucentMeshes_.end();) {
+        if (chunkMap.find(it->first) == chunkMap.end()) {
+            it->second.destroy();
+            it = translucentMeshes_.erase(it);
+        } else {
+            ++it;
+        }
+    }
 
     // Build or update dirty chunks
     for (auto& [coord, chunk] : chunkMap) {
         if (chunk.dirty || meshes_.find(coord) == meshes_.end()) {
-            buildChunkMesh(world, chunk, meshes_[coord]);
+            buildChunkMesh(world, chunk, meshes_[coord], translucentMeshes_[coord]);
             chunk.dirty = false;
         }
     }
@@ -148,6 +162,61 @@ void WorldMesher::render(const Frustum* frustum,
         glDrawElements(GL_TRIANGLES, cmd.indexCount, GL_UNSIGNED_INT, nullptr);
     }
     glBindVertexArray(0);
+}
+
+void WorldMesher::renderTranslucent(const Frustum* frustum,
+                                    const Vec3* camPos,
+                                    bool allowUpper,
+                                    bool allowLower) const {
+    struct DrawItem {
+        float distSq;
+        GLuint vao;
+        GLsizei indexCount;
+    };
+    static std::vector<DrawItem> drawList;
+    drawList.clear();
+
+    auto aabbDistSq = [](const AABB& b, const Vec3& p) -> float {
+        float dx = std::max({b.min.x - p.x, 0.0f, p.x - b.max.x});
+        float dy = std::max({b.min.y - p.y, 0.0f, p.y - b.max.y});
+        float dz = std::max({b.min.z - p.z, 0.0f, p.z - b.max.z});
+        return dx * dx + dy * dy + dz * dz;
+    };
+
+    for (const auto& [coord, m] : translucentMeshes_) {
+        if (m.indexCount == 0 || m.vao == 0) continue;
+        if (!allowLower && coord.cy < 0) continue;
+        if (!allowUpper && coord.cy >= 0) continue;
+        if (frustum && !frustum->intersectsAABB(m.bounds)) continue;
+        float d2 = camPos ? aabbDistSq(m.bounds, *camPos) : 0.0f;
+        drawList.push_back({d2, m.vao, m.indexCount});
+    }
+    for (const auto& [coord, pm] : translucentPropMeshes_) {
+        if (pm.indexCount == 0 || pm.vao == 0) continue;
+        if (!allowLower && coord.cy < 0) continue;
+        if (!allowUpper && coord.cy >= 0) continue;
+        if (frustum && !frustum->intersectsAABB(pm.bounds)) continue;
+        float d2 = camPos ? aabbDistSq(pm.bounds, *camPos) : 0.0f;
+        drawList.push_back({d2, pm.vao, pm.indexCount});
+    }
+    if (drawList.empty()) return;
+
+    if (camPos && drawList.size() > 1) {
+        // Back-to-front sort for proper alpha blending
+        std::sort(drawList.begin(), drawList.end(),
+                  [](const DrawItem& a, const DrawItem& b) { return a.distSq > b.distSq; });
+    }
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_FALSE);
+    for (const auto& cmd : drawList) {
+        glBindVertexArray(cmd.vao);
+        glDrawElements(GL_TRIANGLES, cmd.indexCount, GL_UNSIGNED_INT, nullptr);
+    }
+    glBindVertexArray(0);
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
 }
 
 namespace {
@@ -209,9 +278,12 @@ inline float vertexAO(const WorldGrid& world, int x, int y, int z,
 
 } // namespace
 
-void WorldMesher::buildChunkMesh(const WorldGrid& world, const Chunk& chunk, ChunkMesh& outMesh) {
+void WorldMesher::buildChunkMesh(const WorldGrid& world, const Chunk& chunk,
+                                 ChunkMesh& outOpaqueMesh, ChunkMesh& outTranslucentMesh) {
     std::vector<WorldVertex> verts;
     std::vector<uint32_t> indices;
+    std::vector<WorldVertex> tVerts;
+    std::vector<uint32_t> tIndices;
     verts.reserve(1024);
     indices.reserve(1536);
 
@@ -224,6 +296,10 @@ void WorldMesher::buildChunkMesh(const WorldGrid& world, const Chunk& chunk, Chu
             for (int lx = 0; lx < Chunk::SIZE; ++lx) {
                 const Cell& cell = chunk.at(lx, ly, lz);
                 if (!cell.isSolid()) continue;
+
+                const bool isGlass = cell.isTranslucent();
+                auto& dstVerts = isGlass ? tVerts : verts;
+                auto& dstIndices = isGlass ? tIndices : indices;
 
                 int wx = baseX + lx;
                 int wy = baseY + ly;
@@ -239,12 +315,13 @@ void WorldMesher::buildChunkMesh(const WorldGrid& world, const Chunk& chunk, Chu
 
                     Cell neighbor = world.getCell(nx, ny, nz);
                     if (neighbor.isOpaque()) continue;
+                    if (isGlass && neighbor.type == cell.type) continue;
 
-                    uint32_t baseIdx = static_cast<uint32_t>(verts.size());
+                    uint32_t baseIdx = static_cast<uint32_t>(dstVerts.size());
                     float ao[4];
                     float topY = cell.topHeight();
                     for (int c = 0; c < 4; ++c) {
-                        ao[c] = cell.isEmissive()
+                        ao[c] = (cell.isEmissive() || isGlass)
                                     ? 1.0f
                                     : vertexAO(world, wx, wy, wz,
                                                fd.nx, fd.ny, fd.nz,
@@ -261,30 +338,31 @@ void WorldMesher::buildChunkMesh(const WorldGrid& world, const Chunk& chunk, Chu
                         v.texLayer = layer;
                         v.ao = ao[c];
                         v.emissive = emissive;
-                        verts.push_back(v);
+                        dstVerts.push_back(v);
                     }
 
                     if (ao[0] + ao[2] > ao[1] + ao[3]) {
-                        indices.push_back(baseIdx + 0);
-                        indices.push_back(baseIdx + 1);
-                        indices.push_back(baseIdx + 2);
-                        indices.push_back(baseIdx + 0);
-                        indices.push_back(baseIdx + 2);
-                        indices.push_back(baseIdx + 3);
+                        dstIndices.push_back(baseIdx + 0);
+                        dstIndices.push_back(baseIdx + 1);
+                        dstIndices.push_back(baseIdx + 2);
+                        dstIndices.push_back(baseIdx + 0);
+                        dstIndices.push_back(baseIdx + 2);
+                        dstIndices.push_back(baseIdx + 3);
                     } else {
-                        indices.push_back(baseIdx + 1);
-                        indices.push_back(baseIdx + 2);
-                        indices.push_back(baseIdx + 3);
-                        indices.push_back(baseIdx + 1);
-                        indices.push_back(baseIdx + 3);
-                        indices.push_back(baseIdx + 0);
+                        dstIndices.push_back(baseIdx + 1);
+                        dstIndices.push_back(baseIdx + 2);
+                        dstIndices.push_back(baseIdx + 3);
+                        dstIndices.push_back(baseIdx + 1);
+                        dstIndices.push_back(baseIdx + 3);
+                        dstIndices.push_back(baseIdx + 0);
                     }
                 }
             }
         }
     }
 
-    outMesh.upload(verts, indices);
+    outOpaqueMesh.upload(verts, indices);
+    outTranslucentMesh.upload(tVerts, tIndices);
 }
 
 void WorldMesher::buildPropMeshes(const WorldGrid& world) {
@@ -293,6 +371,7 @@ void WorldMesher::buildPropMeshes(const WorldGrid& world) {
         std::vector<uint32_t> indices;
     };
     std::unordered_map<ChunkCoord, PropBucket, ChunkCoordHash> buckets;
+    std::unordered_map<ChunkCoord, PropBucket, ChunkCoordHash> tBuckets;
 
     const auto& props = world.props();
     for (const auto& p : props) {
@@ -301,10 +380,10 @@ void WorldMesher::buildPropMeshes(const WorldGrid& world) {
         float czWorld = 0.5f * (p.box.min.z + p.box.max.z);
         ChunkCoord key{
             WorldGrid::floorDiv(static_cast<int>(std::floor(cxWorld)), cfg::CHUNK_SIZE),
-            (cyWorld < 0.0f) ? -1 : 0,
+            WorldGrid::floorDiv(static_cast<int>(std::floor(cyWorld)), cfg::CHUNK_SIZE),
             WorldGrid::floorDiv(static_cast<int>(std::floor(czWorld)), cfg::CHUNK_SIZE)
         };
-        auto& b = buckets[key];
+        auto& b = (p.material == BlockType::Glass) ? tBuckets[key] : buckets[key];
 
         float sx = p.box.max.x - p.box.min.x;
         float sy = p.box.max.y - p.box.min.y;
@@ -328,7 +407,11 @@ void WorldMesher::buildPropMeshes(const WorldGrid& world) {
                 v.nx = static_cast<float>(fd.nx);
                 v.ny = static_cast<float>(fd.ny);
                 v.nz = static_cast<float>(fd.nz);
-                if (p.emissive) {
+                if (p.stretchUV) {
+                    // 1:1 full-texture mapping for clocks, portraits, and menu boards
+                    v.u = fd.uvs[c][0];
+                    v.v = fd.uvs[c][1];
+                } else if (p.emissive) {
                     // Keep lamp tube centered while preserving 1m = 32px scale
                     v.u = 0.5f + (fd.uvs[c][0] - 0.5f) * faceW;
                     v.v = 0.5f + (fd.uvs[c][1] - 0.5f) * faceH;
@@ -362,10 +445,21 @@ void WorldMesher::buildPropMeshes(const WorldGrid& world) {
             ++it;
         }
     }
+    for (auto it = translucentPropMeshes_.begin(); it != translucentPropMeshes_.end();) {
+        if (tBuckets.find(it->first) == tBuckets.end()) {
+            it->second.destroy();
+            it = translucentPropMeshes_.erase(it);
+        } else {
+            ++it;
+        }
+    }
 
     // Upload active prop chunk buffers
     for (const auto& [coord, bucket] : buckets) {
         propMeshes_[coord].upload(bucket.verts, bucket.indices);
+    }
+    for (const auto& [coord, bucket] : tBuckets) {
+        translucentPropMeshes_[coord].upload(bucket.verts, bucket.indices);
     }
 }
 

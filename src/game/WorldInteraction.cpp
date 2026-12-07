@@ -256,6 +256,25 @@ void GameWorld::updateDoorsAndMinigames(float dt, AudioEngine& audio) {
                 hudNoticeText = (packedMeat == 3) ? "BUTCHERED: 3X RAT MEAT (3X2X2)"
                                                   : "BUTCHERED: 3X MEAT (PACK FULL -> DROPPED)";
                 hudNoticeTimer = 2.4f;
+            } else if (mossMinigame.mode == ScrapeMode::ButcherStag) {
+                if (mossMinigame.targetStagIdx >= 0 &&
+                    mossMinigame.targetStagIdx < static_cast<int>(saberStags.size())) {
+                    saberStags[mossMinigame.targetStagIdx].harvested = true;
+                }
+                int meatCount = std::max(1, settings.saberStagButcherMeatCount);
+                int packedMeat = 0;
+                for (int m = 0; m < meatCount; ++m) {
+                    if (backpack.tryAutoAdd(ItemType::RatMeat, 100) >= 0) {
+                        packedMeat++;
+                    } else {
+                        worldItems.push_back({player.position, ItemType::RatMeat, false,
+                                              map.currentRegX, map.currentRegZ, {}, 100});
+                    }
+                }
+                hudNoticeText = (packedMeat == meatCount)
+                                    ? "BUTCHERED STAG: 6X MEAT"
+                                    : "BUTCHERED STAG: 6X MEAT (PACK FULL -> DROPPED)";
+                hudNoticeTimer = 2.4f;
             } else {
                 if (mossMinigame.targetMossIdx >= 0 && mossMinigame.targetMossIdx < static_cast<int>(mossPatches.size())) {
                     mossPatches[mossMinigame.targetMossIdx].scraped = true;
@@ -298,6 +317,7 @@ void GameWorld::updateHover() {
     hoveredItemIdx = -1;
     hoveredMossIdx = -1;
     hoveredCreatureIdx = -1;
+    hoveredStagIdx = -1;
     Vec3 orig = player.eyePosition();
     Vec3 dir = player.forwardDir();
     float wallT = raycastWorld(orig, dir, 2.7f);
@@ -337,6 +357,20 @@ void GameWorld::updateHover() {
         if (rayIntersectAABB(orig, dir, creatures[i].worldBounds(), bestT, t)) {
             bestT = t;
             hoveredCreatureIdx = static_cast<int>(i);
+            hoveredStagIdx = -1;
+            hoveredItemIdx = -1;
+            hoveredDoorIdx = -1;
+            hoveredMossIdx = -1;
+        }
+    }
+
+    for (size_t i = 0; i < saberStags.size(); ++i) {
+        if (saberStags[i].harvested) continue;
+        float t = 0.0f;
+        if (rayIntersectAABB(orig, dir, saberStags[i].worldBounds(), bestT, t)) {
+            bestT = t;
+            hoveredStagIdx = static_cast<int>(i);
+            hoveredCreatureIdx = -1;
             hoveredItemIdx = -1;
             hoveredDoorIdx = -1;
             hoveredMossIdx = -1;
@@ -348,7 +382,7 @@ void GameWorld::updateHover() {
         if (mossPatches[i].scraped) continue;
         float t = 0.0f;
         if (rayIntersectAABB(orig, dir, mossPatches[i].worldBounds(), mossLimitT, t)) {
-            if (hoveredDoorIdx < 0 && hoveredItemIdx < 0 && hoveredCreatureIdx < 0) {
+            if (hoveredDoorIdx < 0 && hoveredItemIdx < 0 && hoveredCreatureIdx < 0 && hoveredStagIdx < 0) {
                 mossLimitT = t;
                 hoveredMossIdx = static_cast<int>(i);
             }
@@ -466,6 +500,23 @@ bool GameWorld::beginInteract(AudioEngine& audio, bool quickToggle) {
             }
             hudNoticeText = "BACKPACK REAR SLOT FULL";
             hudNoticeTimer = 1.8f;
+            return true;
+        }
+        return false;
+    }
+    if (hoveredStagIdx >= 0 && hoveredStagIdx < static_cast<int>(saberStags.size())) {
+        auto& st = saberStags[hoveredStagIdx];
+        if (st.state == StagState::Dead && !st.harvested) {
+            if (hasHeldItem && heldItemType == ItemType::Knife) {
+                Vec3 norm{0.0f, 1.0f, 0.0f};
+                uint64_t seed = baseSeed ^ static_cast<uint64_t>(st.entityId * 4099 + 91);
+                mossMinigame.open(-1, seed, &st.pos, &norm, ScrapeMode::ButcherStag);
+                mossMinigame.targetStagIdx = hoveredStagIdx;
+                return true;
+            }
+            hudNoticeText = "NEED KNIFE IN HAND TO BUTCHER STAG";
+            hudNoticeTimer = 1.8f;
+            audio.play(SoundId::DoorImpact, 0.25f, 0.0f, 0.3f);
             return true;
         }
         return false;

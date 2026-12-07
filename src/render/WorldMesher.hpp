@@ -38,11 +38,18 @@ public:
                 const Vec3* camPos = nullptr,
                 bool allowUpper = true,
                 bool allowLower = true) const;
+    void renderTranslucent(const Frustum* frustum = nullptr,
+                           const Vec3* camPos = nullptr,
+                           bool allowUpper = true,
+                           bool allowLower = true) const;
 
 private:
     std::unordered_map<ChunkCoord, ChunkMesh, ChunkCoordHash> meshes_;
+    std::unordered_map<ChunkCoord, ChunkMesh, ChunkCoordHash> translucentMeshes_;
     std::unordered_map<ChunkCoord, ChunkMesh, ChunkCoordHash> propMeshes_;
-    void buildChunkMesh(const WorldGrid& world, const Chunk& chunk, ChunkMesh& outMesh);
+    std::unordered_map<ChunkCoord, ChunkMesh, ChunkCoordHash> translucentPropMeshes_;
+    void buildChunkMesh(const WorldGrid& world, const Chunk& chunk,
+                        ChunkMesh& outOpaqueMesh, ChunkMesh& outTranslucentMesh);
     void buildPropMeshes(const WorldGrid& world);
 };
 

@@ -35,7 +35,12 @@ enum class SoundId {
     RatWheek,
     RatPurr,
     RatChirp,
-    RatSqueal
+    RatSqueal,
+    StagHoof,
+    StagGrowl,
+    StagAttack,
+    StagDeath,
+    StagSnore
 };
 
 struct AcousticParams {

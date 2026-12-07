@@ -153,6 +153,32 @@ mega/fast:
 .PHONY : mega/fast
 
 #=============================================================================
+# Target rules for targets named imgui_editor
+
+# Build rule for target.
+imgui_editor: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 imgui_editor
+.PHONY : imgui_editor
+
+# fast build rule for target.
+imgui_editor/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/build
+.PHONY : imgui_editor/fast
+
+#=============================================================================
+# Target rules for targets named mega_editor
+
+# Build rule for target.
+mega_editor: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mega_editor
+.PHONY : mega_editor
+
+# fast build rule for target.
+mega_editor/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/build
+.PHONY : mega_editor/fast
+
+#=============================================================================
 # Target rules for targets named mega_tests
 
 # Build rule for target.
@@ -249,6 +275,126 @@ src/core/ObjLoader.s: src/core/ObjLoader.cpp.s
 src/core/ObjLoader.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/core/ObjLoader.cpp.s
 .PHONY : src/core/ObjLoader.cpp.s
+
+src/editor/EditorApp.o: src/editor/EditorApp.cpp.o
+.PHONY : src/editor/EditorApp.o
+
+# target to build an object file
+src/editor/EditorApp.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o
+.PHONY : src/editor/EditorApp.cpp.o
+
+src/editor/EditorApp.i: src/editor/EditorApp.cpp.i
+.PHONY : src/editor/EditorApp.i
+
+# target to preprocess a source file
+src/editor/EditorApp.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.i
+.PHONY : src/editor/EditorApp.cpp.i
+
+src/editor/EditorApp.s: src/editor/EditorApp.cpp.s
+.PHONY : src/editor/EditorApp.s
+
+# target to generate assembly for a file
+src/editor/EditorApp.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.s
+.PHONY : src/editor/EditorApp.cpp.s
+
+src/editor/EditorPanels.o: src/editor/EditorPanels.cpp.o
+.PHONY : src/editor/EditorPanels.o
+
+# target to build an object file
+src/editor/EditorPanels.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o
+.PHONY : src/editor/EditorPanels.cpp.o
+
+src/editor/EditorPanels.i: src/editor/EditorPanels.cpp.i
+.PHONY : src/editor/EditorPanels.i
+
+# target to preprocess a source file
+src/editor/EditorPanels.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.i
+.PHONY : src/editor/EditorPanels.cpp.i
+
+src/editor/EditorPanels.s: src/editor/EditorPanels.cpp.s
+.PHONY : src/editor/EditorPanels.s
+
+# target to generate assembly for a file
+src/editor/EditorPanels.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.s
+.PHONY : src/editor/EditorPanels.cpp.s
+
+src/editor/Preview2DView.o: src/editor/Preview2DView.cpp.o
+.PHONY : src/editor/Preview2DView.o
+
+# target to build an object file
+src/editor/Preview2DView.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/Preview2DView.cpp.o
+.PHONY : src/editor/Preview2DView.cpp.o
+
+src/editor/Preview2DView.i: src/editor/Preview2DView.cpp.i
+.PHONY : src/editor/Preview2DView.i
+
+# target to preprocess a source file
+src/editor/Preview2DView.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/Preview2DView.cpp.i
+.PHONY : src/editor/Preview2DView.cpp.i
+
+src/editor/Preview2DView.s: src/editor/Preview2DView.cpp.s
+.PHONY : src/editor/Preview2DView.s
+
+# target to generate assembly for a file
+src/editor/Preview2DView.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/Preview2DView.cpp.s
+.PHONY : src/editor/Preview2DView.cpp.s
+
+src/editor/Preview3DView.o: src/editor/Preview3DView.cpp.o
+.PHONY : src/editor/Preview3DView.o
+
+# target to build an object file
+src/editor/Preview3DView.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.o
+.PHONY : src/editor/Preview3DView.cpp.o
+
+src/editor/Preview3DView.i: src/editor/Preview3DView.cpp.i
+.PHONY : src/editor/Preview3DView.i
+
+# target to preprocess a source file
+src/editor/Preview3DView.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.i
+.PHONY : src/editor/Preview3DView.cpp.i
+
+src/editor/Preview3DView.s: src/editor/Preview3DView.cpp.s
+.PHONY : src/editor/Preview3DView.s
+
+# target to generate assembly for a file
+src/editor/Preview3DView.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.s
+.PHONY : src/editor/Preview3DView.cpp.s
+
+src/editor/editor_main.o: src/editor/editor_main.cpp.o
+.PHONY : src/editor/editor_main.o
+
+# target to build an object file
+src/editor/editor_main.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o
+.PHONY : src/editor/editor_main.cpp.o
+
+src/editor/editor_main.i: src/editor/editor_main.cpp.i
+.PHONY : src/editor/editor_main.i
+
+# target to preprocess a source file
+src/editor/editor_main.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.i
+.PHONY : src/editor/editor_main.cpp.i
+
+src/editor/editor_main.s: src/editor/editor_main.cpp.s
+.PHONY : src/editor/editor_main.s
+
+# target to generate assembly for a file
+src/editor/editor_main.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.s
+.PHONY : src/editor/editor_main.cpp.s
 
 src/game/BackpackAndCrafting.o: src/game/BackpackAndCrafting.cpp.o
 .PHONY : src/game/BackpackAndCrafting.o
@@ -514,6 +660,54 @@ src/game/RobotAI.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.s
 .PHONY : src/game/RobotAI.cpp.s
 
+src/game/SaberStag.o: src/game/SaberStag.cpp.o
+.PHONY : src/game/SaberStag.o
+
+# target to build an object file
+src/game/SaberStag.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o
+.PHONY : src/game/SaberStag.cpp.o
+
+src/game/SaberStag.i: src/game/SaberStag.cpp.i
+.PHONY : src/game/SaberStag.i
+
+# target to preprocess a source file
+src/game/SaberStag.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.i
+.PHONY : src/game/SaberStag.cpp.i
+
+src/game/SaberStag.s: src/game/SaberStag.cpp.s
+.PHONY : src/game/SaberStag.s
+
+# target to generate assembly for a file
+src/game/SaberStag.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.s
+.PHONY : src/game/SaberStag.cpp.s
+
+src/game/SaberStagKinematics.o: src/game/SaberStagKinematics.cpp.o
+.PHONY : src/game/SaberStagKinematics.o
+
+# target to build an object file
+src/game/SaberStagKinematics.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o
+.PHONY : src/game/SaberStagKinematics.cpp.o
+
+src/game/SaberStagKinematics.i: src/game/SaberStagKinematics.cpp.i
+.PHONY : src/game/SaberStagKinematics.i
+
+# target to preprocess a source file
+src/game/SaberStagKinematics.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.i
+.PHONY : src/game/SaberStagKinematics.cpp.i
+
+src/game/SaberStagKinematics.s: src/game/SaberStagKinematics.cpp.s
+.PHONY : src/game/SaberStagKinematics.s
+
+# target to generate assembly for a file
+src/game/SaberStagKinematics.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.s
+.PHONY : src/game/SaberStagKinematics.cpp.s
+
 src/game/WorldInteraction.o: src/game/WorldInteraction.cpp.o
 .PHONY : src/game/WorldInteraction.o
 
@@ -736,6 +930,7 @@ src/render/Shader.o: src/render/Shader.cpp.o
 # target to build an object file
 src/render/Shader.cpp.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/render/Shader.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o
 .PHONY : src/render/Shader.cpp.o
 
 src/render/Shader.i: src/render/Shader.cpp.i
@@ -744,6 +939,7 @@ src/render/Shader.i: src/render/Shader.cpp.i
 # target to preprocess a source file
 src/render/Shader.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/render/Shader.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/render/Shader.cpp.i
 .PHONY : src/render/Shader.cpp.i
 
 src/render/Shader.s: src/render/Shader.cpp.s
@@ -752,6 +948,7 @@ src/render/Shader.s: src/render/Shader.cpp.s
 # target to generate assembly for a file
 src/render/Shader.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/render/Shader.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/render/Shader.cpp.s
 .PHONY : src/render/Shader.cpp.s
 
 src/render/TextureAtlas.o: src/render/TextureAtlas.cpp.o
@@ -760,6 +957,7 @@ src/render/TextureAtlas.o: src/render/TextureAtlas.cpp.o
 # target to build an object file
 src/render/TextureAtlas.cpp.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/render/TextureAtlas.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o
 .PHONY : src/render/TextureAtlas.cpp.o
 
 src/render/TextureAtlas.i: src/render/TextureAtlas.cpp.i
@@ -768,6 +966,7 @@ src/render/TextureAtlas.i: src/render/TextureAtlas.cpp.i
 # target to preprocess a source file
 src/render/TextureAtlas.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/render/TextureAtlas.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.i
 .PHONY : src/render/TextureAtlas.cpp.i
 
 src/render/TextureAtlas.s: src/render/TextureAtlas.cpp.s
@@ -776,6 +975,7 @@ src/render/TextureAtlas.s: src/render/TextureAtlas.cpp.s
 # target to generate assembly for a file
 src/render/TextureAtlas.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/render/TextureAtlas.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.s
 .PHONY : src/render/TextureAtlas.cpp.s
 
 src/render/WorldMesher.o: src/render/WorldMesher.cpp.o
@@ -784,6 +984,7 @@ src/render/WorldMesher.o: src/render/WorldMesher.cpp.o
 # target to build an object file
 src/render/WorldMesher.cpp.o:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/render/WorldMesher.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.o
 .PHONY : src/render/WorldMesher.cpp.o
 
 src/render/WorldMesher.i: src/render/WorldMesher.cpp.i
@@ -792,6 +993,7 @@ src/render/WorldMesher.i: src/render/WorldMesher.cpp.i
 # target to preprocess a source file
 src/render/WorldMesher.cpp.i:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/render/WorldMesher.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.i
 .PHONY : src/render/WorldMesher.cpp.i
 
 src/render/WorldMesher.s: src/render/WorldMesher.cpp.s
@@ -800,6 +1002,7 @@ src/render/WorldMesher.s: src/render/WorldMesher.cpp.s
 # target to generate assembly for a file
 src/render/WorldMesher.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega.dir/build.make CMakeFiles/mega.dir/src/render/WorldMesher.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.s
 .PHONY : src/render/WorldMesher.cpp.s
 
 src/world/LightBaker.o: src/world/LightBaker.cpp.o
@@ -850,6 +1053,78 @@ src/world/WorldGrid.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.s
 .PHONY : src/world/WorldGrid.cpp.s
 
+src/world/gen/DowntownGen.o: src/world/gen/DowntownGen.cpp.o
+.PHONY : src/world/gen/DowntownGen.o
+
+# target to build an object file
+src/world/gen/DowntownGen.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o
+.PHONY : src/world/gen/DowntownGen.cpp.o
+
+src/world/gen/DowntownGen.i: src/world/gen/DowntownGen.cpp.i
+.PHONY : src/world/gen/DowntownGen.i
+
+# target to preprocess a source file
+src/world/gen/DowntownGen.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.i
+.PHONY : src/world/gen/DowntownGen.cpp.i
+
+src/world/gen/DowntownGen.s: src/world/gen/DowntownGen.cpp.s
+.PHONY : src/world/gen/DowntownGen.s
+
+# target to generate assembly for a file
+src/world/gen/DowntownGen.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.s
+.PHONY : src/world/gen/DowntownGen.cpp.s
+
+src/world/gen/DowntownInteriors.o: src/world/gen/DowntownInteriors.cpp.o
+.PHONY : src/world/gen/DowntownInteriors.o
+
+# target to build an object file
+src/world/gen/DowntownInteriors.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o
+.PHONY : src/world/gen/DowntownInteriors.cpp.o
+
+src/world/gen/DowntownInteriors.i: src/world/gen/DowntownInteriors.cpp.i
+.PHONY : src/world/gen/DowntownInteriors.i
+
+# target to preprocess a source file
+src/world/gen/DowntownInteriors.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.i
+.PHONY : src/world/gen/DowntownInteriors.cpp.i
+
+src/world/gen/DowntownInteriors.s: src/world/gen/DowntownInteriors.cpp.s
+.PHONY : src/world/gen/DowntownInteriors.s
+
+# target to generate assembly for a file
+src/world/gen/DowntownInteriors.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.s
+.PHONY : src/world/gen/DowntownInteriors.cpp.s
+
+src/world/gen/DowntownProps.o: src/world/gen/DowntownProps.cpp.o
+.PHONY : src/world/gen/DowntownProps.o
+
+# target to build an object file
+src/world/gen/DowntownProps.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o
+.PHONY : src/world/gen/DowntownProps.cpp.o
+
+src/world/gen/DowntownProps.i: src/world/gen/DowntownProps.cpp.i
+.PHONY : src/world/gen/DowntownProps.i
+
+# target to preprocess a source file
+src/world/gen/DowntownProps.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.i
+.PHONY : src/world/gen/DowntownProps.cpp.i
+
+src/world/gen/DowntownProps.s: src/world/gen/DowntownProps.cpp.s
+.PHONY : src/world/gen/DowntownProps.s
+
+# target to generate assembly for a file
+src/world/gen/DowntownProps.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.s
+.PHONY : src/world/gen/DowntownProps.cpp.s
+
 src/world/gen/MegaGenerator.o: src/world/gen/MegaGenerator.cpp.o
 .PHONY : src/world/gen/MegaGenerator.o
 
@@ -873,6 +1148,30 @@ src/world/gen/MegaGenerator.s: src/world/gen/MegaGenerator.cpp.s
 src/world/gen/MegaGenerator.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.s
 .PHONY : src/world/gen/MegaGenerator.cpp.s
+
+src/world/gen/ModularTileGenerator.o: src/world/gen/ModularTileGenerator.cpp.o
+.PHONY : src/world/gen/ModularTileGenerator.o
+
+# target to build an object file
+src/world/gen/ModularTileGenerator.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o
+.PHONY : src/world/gen/ModularTileGenerator.cpp.o
+
+src/world/gen/ModularTileGenerator.i: src/world/gen/ModularTileGenerator.cpp.i
+.PHONY : src/world/gen/ModularTileGenerator.i
+
+# target to preprocess a source file
+src/world/gen/ModularTileGenerator.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.i
+.PHONY : src/world/gen/ModularTileGenerator.cpp.i
+
+src/world/gen/ModularTileGenerator.s: src/world/gen/ModularTileGenerator.cpp.s
+.PHONY : src/world/gen/ModularTileGenerator.s
+
+# target to generate assembly for a file
+src/world/gen/ModularTileGenerator.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.s
+.PHONY : src/world/gen/ModularTileGenerator.cpp.s
 
 src/world/gen/SewerBiomeGen.o: src/world/gen/SewerBiomeGen.cpp.o
 .PHONY : src/world/gen/SewerBiomeGen.o
@@ -922,6 +1221,30 @@ src/world/gen/SewerProps.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.s
 .PHONY : src/world/gen/SewerProps.cpp.s
 
+src/world/gen/TileSetConfig.o: src/world/gen/TileSetConfig.cpp.o
+.PHONY : src/world/gen/TileSetConfig.o
+
+# target to build an object file
+src/world/gen/TileSetConfig.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o
+.PHONY : src/world/gen/TileSetConfig.cpp.o
+
+src/world/gen/TileSetConfig.i: src/world/gen/TileSetConfig.cpp.i
+.PHONY : src/world/gen/TileSetConfig.i
+
+# target to preprocess a source file
+src/world/gen/TileSetConfig.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.i
+.PHONY : src/world/gen/TileSetConfig.cpp.i
+
+src/world/gen/TileSetConfig.s: src/world/gen/TileSetConfig.cpp.s
+.PHONY : src/world/gen/TileSetConfig.s
+
+# target to generate assembly for a file
+src/world/gen/TileSetConfig.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.s
+.PHONY : src/world/gen/TileSetConfig.cpp.s
+
 src/world/gen/UtilityComplexGen.o: src/world/gen/UtilityComplexGen.cpp.o
 .PHONY : src/world/gen/UtilityComplexGen.o
 
@@ -969,6 +1292,30 @@ src/world/gen/UtilityProps.s: src/world/gen/UtilityProps.cpp.s
 src/world/gen/UtilityProps.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.s
 .PHONY : src/world/gen/UtilityProps.cpp.s
+
+tests/DowntownTests.o: tests/DowntownTests.cpp.o
+.PHONY : tests/DowntownTests.o
+
+# target to build an object file
+tests/DowntownTests.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.o
+.PHONY : tests/DowntownTests.cpp.o
+
+tests/DowntownTests.i: tests/DowntownTests.cpp.i
+.PHONY : tests/DowntownTests.i
+
+# target to preprocess a source file
+tests/DowntownTests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.i
+.PHONY : tests/DowntownTests.cpp.i
+
+tests/DowntownTests.s: tests/DowntownTests.cpp.s
+.PHONY : tests/DowntownTests.s
+
+# target to generate assembly for a file
+tests/DowntownTests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.s
+.PHONY : tests/DowntownTests.cpp.s
 
 tests/InteractionAndMinigameTests.o: tests/InteractionAndMinigameTests.cpp.o
 .PHONY : tests/InteractionAndMinigameTests.o
@@ -1114,6 +1461,198 @@ tests/RobotTests.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.s
 .PHONY : tests/RobotTests.cpp.s
 
+tests/SaberStagTests.o: tests/SaberStagTests.cpp.o
+.PHONY : tests/SaberStagTests.o
+
+# target to build an object file
+tests/SaberStagTests.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/SaberStagTests.cpp.o
+.PHONY : tests/SaberStagTests.cpp.o
+
+tests/SaberStagTests.i: tests/SaberStagTests.cpp.i
+.PHONY : tests/SaberStagTests.i
+
+# target to preprocess a source file
+tests/SaberStagTests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/SaberStagTests.cpp.i
+.PHONY : tests/SaberStagTests.cpp.i
+
+tests/SaberStagTests.s: tests/SaberStagTests.cpp.s
+.PHONY : tests/SaberStagTests.s
+
+# target to generate assembly for a file
+tests/SaberStagTests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/SaberStagTests.cpp.s
+.PHONY : tests/SaberStagTests.cpp.s
+
+tests/WorldGenEditorTests.o: tests/WorldGenEditorTests.cpp.o
+.PHONY : tests/WorldGenEditorTests.o
+
+# target to build an object file
+tests/WorldGenEditorTests.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.o
+.PHONY : tests/WorldGenEditorTests.cpp.o
+
+tests/WorldGenEditorTests.i: tests/WorldGenEditorTests.cpp.i
+.PHONY : tests/WorldGenEditorTests.i
+
+# target to preprocess a source file
+tests/WorldGenEditorTests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.i
+.PHONY : tests/WorldGenEditorTests.cpp.i
+
+tests/WorldGenEditorTests.s: tests/WorldGenEditorTests.cpp.s
+.PHONY : tests/WorldGenEditorTests.s
+
+# target to generate assembly for a file
+tests/WorldGenEditorTests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.s
+.PHONY : tests/WorldGenEditorTests.cpp.s
+
+third_party/imgui/backends/imgui_impl_opengl3.o: third_party/imgui/backends/imgui_impl_opengl3.cpp.o
+.PHONY : third_party/imgui/backends/imgui_impl_opengl3.o
+
+# target to build an object file
+third_party/imgui/backends/imgui_impl_opengl3.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/backends/imgui_impl_opengl3.cpp.o
+.PHONY : third_party/imgui/backends/imgui_impl_opengl3.cpp.o
+
+third_party/imgui/backends/imgui_impl_opengl3.i: third_party/imgui/backends/imgui_impl_opengl3.cpp.i
+.PHONY : third_party/imgui/backends/imgui_impl_opengl3.i
+
+# target to preprocess a source file
+third_party/imgui/backends/imgui_impl_opengl3.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/backends/imgui_impl_opengl3.cpp.i
+.PHONY : third_party/imgui/backends/imgui_impl_opengl3.cpp.i
+
+third_party/imgui/backends/imgui_impl_opengl3.s: third_party/imgui/backends/imgui_impl_opengl3.cpp.s
+.PHONY : third_party/imgui/backends/imgui_impl_opengl3.s
+
+# target to generate assembly for a file
+third_party/imgui/backends/imgui_impl_opengl3.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/backends/imgui_impl_opengl3.cpp.s
+.PHONY : third_party/imgui/backends/imgui_impl_opengl3.cpp.s
+
+third_party/imgui/backends/imgui_impl_sdl3.o: third_party/imgui/backends/imgui_impl_sdl3.cpp.o
+.PHONY : third_party/imgui/backends/imgui_impl_sdl3.o
+
+# target to build an object file
+third_party/imgui/backends/imgui_impl_sdl3.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/backends/imgui_impl_sdl3.cpp.o
+.PHONY : third_party/imgui/backends/imgui_impl_sdl3.cpp.o
+
+third_party/imgui/backends/imgui_impl_sdl3.i: third_party/imgui/backends/imgui_impl_sdl3.cpp.i
+.PHONY : third_party/imgui/backends/imgui_impl_sdl3.i
+
+# target to preprocess a source file
+third_party/imgui/backends/imgui_impl_sdl3.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/backends/imgui_impl_sdl3.cpp.i
+.PHONY : third_party/imgui/backends/imgui_impl_sdl3.cpp.i
+
+third_party/imgui/backends/imgui_impl_sdl3.s: third_party/imgui/backends/imgui_impl_sdl3.cpp.s
+.PHONY : third_party/imgui/backends/imgui_impl_sdl3.s
+
+# target to generate assembly for a file
+third_party/imgui/backends/imgui_impl_sdl3.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/backends/imgui_impl_sdl3.cpp.s
+.PHONY : third_party/imgui/backends/imgui_impl_sdl3.cpp.s
+
+third_party/imgui/imgui.o: third_party/imgui/imgui.cpp.o
+.PHONY : third_party/imgui/imgui.o
+
+# target to build an object file
+third_party/imgui/imgui.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/imgui.cpp.o
+.PHONY : third_party/imgui/imgui.cpp.o
+
+third_party/imgui/imgui.i: third_party/imgui/imgui.cpp.i
+.PHONY : third_party/imgui/imgui.i
+
+# target to preprocess a source file
+third_party/imgui/imgui.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/imgui.cpp.i
+.PHONY : third_party/imgui/imgui.cpp.i
+
+third_party/imgui/imgui.s: third_party/imgui/imgui.cpp.s
+.PHONY : third_party/imgui/imgui.s
+
+# target to generate assembly for a file
+third_party/imgui/imgui.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/imgui.cpp.s
+.PHONY : third_party/imgui/imgui.cpp.s
+
+third_party/imgui/imgui_draw.o: third_party/imgui/imgui_draw.cpp.o
+.PHONY : third_party/imgui/imgui_draw.o
+
+# target to build an object file
+third_party/imgui/imgui_draw.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/imgui_draw.cpp.o
+.PHONY : third_party/imgui/imgui_draw.cpp.o
+
+third_party/imgui/imgui_draw.i: third_party/imgui/imgui_draw.cpp.i
+.PHONY : third_party/imgui/imgui_draw.i
+
+# target to preprocess a source file
+third_party/imgui/imgui_draw.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/imgui_draw.cpp.i
+.PHONY : third_party/imgui/imgui_draw.cpp.i
+
+third_party/imgui/imgui_draw.s: third_party/imgui/imgui_draw.cpp.s
+.PHONY : third_party/imgui/imgui_draw.s
+
+# target to generate assembly for a file
+third_party/imgui/imgui_draw.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/imgui_draw.cpp.s
+.PHONY : third_party/imgui/imgui_draw.cpp.s
+
+third_party/imgui/imgui_tables.o: third_party/imgui/imgui_tables.cpp.o
+.PHONY : third_party/imgui/imgui_tables.o
+
+# target to build an object file
+third_party/imgui/imgui_tables.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/imgui_tables.cpp.o
+.PHONY : third_party/imgui/imgui_tables.cpp.o
+
+third_party/imgui/imgui_tables.i: third_party/imgui/imgui_tables.cpp.i
+.PHONY : third_party/imgui/imgui_tables.i
+
+# target to preprocess a source file
+third_party/imgui/imgui_tables.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/imgui_tables.cpp.i
+.PHONY : third_party/imgui/imgui_tables.cpp.i
+
+third_party/imgui/imgui_tables.s: third_party/imgui/imgui_tables.cpp.s
+.PHONY : third_party/imgui/imgui_tables.s
+
+# target to generate assembly for a file
+third_party/imgui/imgui_tables.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/imgui_tables.cpp.s
+.PHONY : third_party/imgui/imgui_tables.cpp.s
+
+third_party/imgui/imgui_widgets.o: third_party/imgui/imgui_widgets.cpp.o
+.PHONY : third_party/imgui/imgui_widgets.o
+
+# target to build an object file
+third_party/imgui/imgui_widgets.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/imgui_widgets.cpp.o
+.PHONY : third_party/imgui/imgui_widgets.cpp.o
+
+third_party/imgui/imgui_widgets.i: third_party/imgui/imgui_widgets.cpp.i
+.PHONY : third_party/imgui/imgui_widgets.i
+
+# target to preprocess a source file
+third_party/imgui/imgui_widgets.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/imgui_widgets.cpp.i
+.PHONY : third_party/imgui/imgui_widgets.cpp.i
+
+third_party/imgui/imgui_widgets.s: third_party/imgui/imgui_widgets.cpp.s
+.PHONY : third_party/imgui/imgui_widgets.s
+
+# target to generate assembly for a file
+third_party/imgui/imgui_widgets.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/imgui_editor.dir/build.make CMakeFiles/imgui_editor.dir/third_party/imgui/imgui_widgets.cpp.s
+.PHONY : third_party/imgui/imgui_widgets.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -1123,7 +1662,9 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... test"
+	@echo "... imgui_editor"
 	@echo "... mega"
+	@echo "... mega_editor"
 	@echo "... mega_sim"
 	@echo "... mega_tests"
 	@echo "... src/audio/AudioEngine.o"
@@ -1135,6 +1676,21 @@ help:
 	@echo "... src/core/ObjLoader.o"
 	@echo "... src/core/ObjLoader.i"
 	@echo "... src/core/ObjLoader.s"
+	@echo "... src/editor/EditorApp.o"
+	@echo "... src/editor/EditorApp.i"
+	@echo "... src/editor/EditorApp.s"
+	@echo "... src/editor/EditorPanels.o"
+	@echo "... src/editor/EditorPanels.i"
+	@echo "... src/editor/EditorPanels.s"
+	@echo "... src/editor/Preview2DView.o"
+	@echo "... src/editor/Preview2DView.i"
+	@echo "... src/editor/Preview2DView.s"
+	@echo "... src/editor/Preview3DView.o"
+	@echo "... src/editor/Preview3DView.i"
+	@echo "... src/editor/Preview3DView.s"
+	@echo "... src/editor/editor_main.o"
+	@echo "... src/editor/editor_main.i"
+	@echo "... src/editor/editor_main.s"
 	@echo "... src/game/BackpackAndCrafting.o"
 	@echo "... src/game/BackpackAndCrafting.i"
 	@echo "... src/game/BackpackAndCrafting.s"
@@ -1168,6 +1724,12 @@ help:
 	@echo "... src/game/RobotAI.o"
 	@echo "... src/game/RobotAI.i"
 	@echo "... src/game/RobotAI.s"
+	@echo "... src/game/SaberStag.o"
+	@echo "... src/game/SaberStag.i"
+	@echo "... src/game/SaberStag.s"
+	@echo "... src/game/SaberStagKinematics.o"
+	@echo "... src/game/SaberStagKinematics.i"
+	@echo "... src/game/SaberStagKinematics.s"
 	@echo "... src/game/WorldInteraction.o"
 	@echo "... src/game/WorldInteraction.i"
 	@echo "... src/game/WorldInteraction.s"
@@ -1210,21 +1772,39 @@ help:
 	@echo "... src/world/WorldGrid.o"
 	@echo "... src/world/WorldGrid.i"
 	@echo "... src/world/WorldGrid.s"
+	@echo "... src/world/gen/DowntownGen.o"
+	@echo "... src/world/gen/DowntownGen.i"
+	@echo "... src/world/gen/DowntownGen.s"
+	@echo "... src/world/gen/DowntownInteriors.o"
+	@echo "... src/world/gen/DowntownInteriors.i"
+	@echo "... src/world/gen/DowntownInteriors.s"
+	@echo "... src/world/gen/DowntownProps.o"
+	@echo "... src/world/gen/DowntownProps.i"
+	@echo "... src/world/gen/DowntownProps.s"
 	@echo "... src/world/gen/MegaGenerator.o"
 	@echo "... src/world/gen/MegaGenerator.i"
 	@echo "... src/world/gen/MegaGenerator.s"
+	@echo "... src/world/gen/ModularTileGenerator.o"
+	@echo "... src/world/gen/ModularTileGenerator.i"
+	@echo "... src/world/gen/ModularTileGenerator.s"
 	@echo "... src/world/gen/SewerBiomeGen.o"
 	@echo "... src/world/gen/SewerBiomeGen.i"
 	@echo "... src/world/gen/SewerBiomeGen.s"
 	@echo "... src/world/gen/SewerProps.o"
 	@echo "... src/world/gen/SewerProps.i"
 	@echo "... src/world/gen/SewerProps.s"
+	@echo "... src/world/gen/TileSetConfig.o"
+	@echo "... src/world/gen/TileSetConfig.i"
+	@echo "... src/world/gen/TileSetConfig.s"
 	@echo "... src/world/gen/UtilityComplexGen.o"
 	@echo "... src/world/gen/UtilityComplexGen.i"
 	@echo "... src/world/gen/UtilityComplexGen.s"
 	@echo "... src/world/gen/UtilityProps.o"
 	@echo "... src/world/gen/UtilityProps.i"
 	@echo "... src/world/gen/UtilityProps.s"
+	@echo "... tests/DowntownTests.o"
+	@echo "... tests/DowntownTests.i"
+	@echo "... tests/DowntownTests.s"
 	@echo "... tests/InteractionAndMinigameTests.o"
 	@echo "... tests/InteractionAndMinigameTests.i"
 	@echo "... tests/InteractionAndMinigameTests.s"
@@ -1243,6 +1823,30 @@ help:
 	@echo "... tests/RobotTests.o"
 	@echo "... tests/RobotTests.i"
 	@echo "... tests/RobotTests.s"
+	@echo "... tests/SaberStagTests.o"
+	@echo "... tests/SaberStagTests.i"
+	@echo "... tests/SaberStagTests.s"
+	@echo "... tests/WorldGenEditorTests.o"
+	@echo "... tests/WorldGenEditorTests.i"
+	@echo "... tests/WorldGenEditorTests.s"
+	@echo "... third_party/imgui/backends/imgui_impl_opengl3.o"
+	@echo "... third_party/imgui/backends/imgui_impl_opengl3.i"
+	@echo "... third_party/imgui/backends/imgui_impl_opengl3.s"
+	@echo "... third_party/imgui/backends/imgui_impl_sdl3.o"
+	@echo "... third_party/imgui/backends/imgui_impl_sdl3.i"
+	@echo "... third_party/imgui/backends/imgui_impl_sdl3.s"
+	@echo "... third_party/imgui/imgui.o"
+	@echo "... third_party/imgui/imgui.i"
+	@echo "... third_party/imgui/imgui.s"
+	@echo "... third_party/imgui/imgui_draw.o"
+	@echo "... third_party/imgui/imgui_draw.i"
+	@echo "... third_party/imgui/imgui_draw.s"
+	@echo "... third_party/imgui/imgui_tables.o"
+	@echo "... third_party/imgui/imgui_tables.i"
+	@echo "... third_party/imgui/imgui_tables.s"
+	@echo "... third_party/imgui/imgui_widgets.o"
+	@echo "... third_party/imgui/imgui_widgets.i"
+	@echo "... third_party/imgui/imgui_widgets.s"
 .PHONY : help
 
 

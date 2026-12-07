@@ -9,6 +9,7 @@
 #include "game/MossMinigame.hpp"
 #include "game/Player.hpp"
 #include "game/RenderStates.hpp"
+#include "game/SaberStag.hpp"
 #include "world/gen/MegaGenerator.hpp"
 #include <array>
 #include <cstdint>
@@ -338,6 +339,9 @@ public:
     std::vector<WorldItem> worldItems;
     std::vector<WorldMossPatch> mossPatches;
     std::vector<WorldCreature> creatures;
+    std::vector<SaberStag> saberStags;
+    std::set<std::pair<int, int>> spawnedStagRegions;
+    int nextStagEntityId = 1;
     std::vector<BurrowRespawn> burrowRespawns;
     std::vector<Pickup> pickups;
     std::vector<Projectile> projectiles;
@@ -419,6 +423,7 @@ public:
     int hoveredItemIdx = -1;
     int hoveredMossIdx = -1;
     int hoveredCreatureIdx = -1;
+    int hoveredStagIdx = -1;
     int grabbedDoorIdx = -1;
 
     // Player footstep, noise, procedural 13-bone IK animation & HUD feedback state
@@ -496,6 +501,14 @@ public:
     void gatherCreatureSkinnedTransforms(std::vector<CreatureRenderInstance>& outInstances,
                                          const Frustum* frustum = nullptr,
                                          bool occludeWalls = false) const;
+    void gatherSaberStagSkinnedTransforms(std::vector<StagRenderInstance>& outInstances,
+                                          const Frustum* frustum = nullptr,
+                                          bool occludeWalls = false) const;
+    void spawnSaberStagsInLoadedRegions();
+    void damageSaberStag(SaberStag& stag, float damage, const Vec3& hitDir,
+                         const Vec3& attackerPos, AudioEngine& audio);
+    void killSaberStagWithRagdoll(SaberStag& stag, const Vec3& impulseDir,
+                                  float horizSpeed, AudioEngine& audio);
     void updatePlayerAnimation(float dt, const Vec3& prevPlayerPos, bool landedHard);
     void computePlayerBones(std::array<Mat4, PLAYER_BONE_COUNT>& outBones,
                             bool firstPersonView = false) const;
@@ -520,6 +533,10 @@ private:
     void updateDoorsAndMinigames(float dt, AudioEngine& audio);
     void updateRobots(float dt, AudioEngine& audio);
     void updateRatEcology(float dt, AudioEngine& audio);
+    void updateSaberStags(float dt, AudioEngine& audio);
+    void initSaberStagRagdoll(SaberStag& stag, const Vec3& impulseDir, float impulseSpeed);
+    void updateSaberStagRagdoll(SaberStag& stag, float dt);
+    void updateSaberStagHooves(SaberStag& stag, float dt, AudioEngine& audio);
     void initRatRagdoll(WorldCreature& cr, const Vec3& impulseDir, float impulseSpeed);
     void killRatWithRagdoll(WorldCreature& cr, const Vec3& impulseDir,
                             float horizSpeed, float upLift, float rollMag);

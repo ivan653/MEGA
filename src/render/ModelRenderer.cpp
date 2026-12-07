@@ -95,6 +95,8 @@ uniform float uFlashlightRadius;
 uniform vec3 uFlashlightColor;
 uniform float uObjectEmissiveScale;
 uniform float uFogDensity;
+uniform float uFogStart;
+uniform float uFogEnd;
 uniform float uLightSteps;
 uniform float uLightDitherStrength;
 
@@ -102,6 +104,7 @@ const int MAX_LIGHTS = 48;
 uniform int uLightCount;
 uniform vec4 uLightPosRadius[MAX_LIGHTS];
 uniform vec4 uLightColorIntensity[MAX_LIGHTS];
+uniform float uLightDownSpot[MAX_LIGHTS];
 
 float bayer2x2(vec2 p) {
     int x = int(mod(p.x, 2.0));
@@ -111,10 +114,16 @@ float bayer2x2(vec2 p) {
     return m[idx];
 }
 
+float computeFog(float dist) {
+    if (dist <= uFogStart) return 0.0;
+    float range = max(1.0, uFogEnd - uFogStart);
+    return clamp((dist - uFogStart) / range, 0.0, 1.0);
+}
+
 void main() {
     if (vEmissive > 0.5) {
         vec3 emCol = vColor * vTint * 1.35 * uObjectEmissiveScale;
-        float fog = 1.0 - exp(-max(0.0, vViewDist - 4.0) * uFogDensity);
+        float fog = computeFog(vViewDist);
         FragColor = vec4(mix(emCol, vec3(0.014, 0.018, 0.024), clamp(fog, 0.0, 1.0)), 1.0);
         return;
     }
@@ -146,6 +155,9 @@ void main() {
         float normDist = dist / radius;
         float window = clamp(1.0 - normDist * normDist, 0.0, 1.0);
         float atten = (window * window) / (1.0 + 0.20 * dist + 0.08 * distSq);
+        if (uLightDownSpot[i] > 0.5) {
+            atten *= smoothstep(0.35, 0.78, L.y);
+        }
 
         vec3 lCol = uLightColorIntensity[i].rgb * uLightColorIntensity[i].w;
         float ndotl = max(dot(N, L), 0.0);
@@ -191,7 +203,7 @@ void main() {
     }
 
     vec3 litColor = baseAlbedo * totalDiffuse + totalSpec;
-    float fogFactor = 1.0 - exp(-max(0.0, vViewDist - 4.0) * uFogDensity);
+    float fogFactor = computeFog(vViewDist);
     vec3 finalCol = mix(litColor, vec3(0.014, 0.018, 0.024), clamp(fogFactor, 0.0, 1.0));
     FragColor = vec4(finalCol, 1.0);
 }
@@ -310,7 +322,12 @@ void ModelRenderer::bindCommonUniforms(const Mat4& view, const Mat4& proj,
                                        bool flashlightOn,
                                        const GameSettings& settings,
                                        const std::vector<PointLight3D>& sortedLights,
-                                       const Vec3* flashlightOrigin) const {
+                                       const Vec3* flashlightOrigin,
+                                       const BiomeFogConfig* fogOverride) const {
+    const float fogStart = fogOverride ? fogOverride->start : settings.fogStart;
+    const float fogEnd = fogOverride ? fogOverride->end : settings.fogEnd;
+    const float fogDensity = fogOverride ? fogOverride->density : settings.fogDensity;
+
     shader_.use();
     shader_.setMat4("uView", view);
     shader_.setMat4("uProj", proj);
@@ -323,7 +340,9 @@ void ModelRenderer::bindCommonUniforms(const Mat4& view, const Mat4& proj,
     shader_.setFloat("uFlashlightRadius", settings.flashlightRadius);
     shader_.setVec3("uFlashlightColor", {settings.flashlightColorR, settings.flashlightColorG, settings.flashlightColorB});
     shader_.setFloat("uObjectEmissiveScale", settings.objectEmissiveScale);
-    shader_.setFloat("uFogDensity", settings.fogDensity);
+    shader_.setFloat("uFogDensity", fogDensity);
+    shader_.setFloat("uFogStart", fogStart);
+    shader_.setFloat("uFogEnd", fogEnd);
     shader_.setFloat("uLightSteps", settings.lightSteps);
     shader_.setFloat("uLightDitherStrength", settings.lightDitherStrength);
 
@@ -332,6 +351,7 @@ void ModelRenderer::bindCommonUniforms(const Mat4& view, const Mat4& proj,
     if (count > 0) {
         float posRad[24 * 4];
         float colInt[24 * 4];
+        float downSpot[24];
         for (int i = 0; i < count; ++i) {
             posRad[i * 4 + 0] = sortedLights[i].pos.x;
             posRad[i * 4 + 1] = sortedLights[i].pos.y;
@@ -342,9 +362,12 @@ void ModelRenderer::bindCommonUniforms(const Mat4& view, const Mat4& proj,
             colInt[i * 4 + 1] = sortedLights[i].color.y;
             colInt[i * 4 + 2] = sortedLights[i].color.z;
             colInt[i * 4 + 3] = sortedLights[i].intensity;
+
+            downSpot[i] = sortedLights[i].downSpot ? 1.0f : 0.0f;
         }
         glUniform4fv(shader_.loc("uLightPosRadius"), count, posRad);
         glUniform4fv(shader_.loc("uLightColorIntensity"), count, colInt);
+        glUniform1fv(shader_.loc("uLightDownSpot"), count, downSpot);
     }
 }
 
@@ -354,10 +377,11 @@ void ModelRenderer::renderInstances(const Mat4& view, const Mat4& proj,
                                     const GameSettings& settings,
                                     const std::vector<PointLight3D>& sortedLights,
                                     const std::vector<ModelRenderInstance>& instances,
-                                    const Vec3* flashlightOrigin) const {
+                                    const Vec3* flashlightOrigin,
+                                    const BiomeFogConfig* fogOverride) const {
     if (vao_ == 0 || instanceVbo_ == 0 || indexCount_ <= 0 || instances.empty()) return;
 
-    bindCommonUniforms(view, proj, camPos, camDir, flashlightOn, settings, sortedLights, flashlightOrigin);
+    bindCommonUniforms(view, proj, camPos, camDir, flashlightOn, settings, sortedLights, flashlightOrigin, fogOverride);
     shader_.setInt("uSkinned", 0);
 
     glBindBuffer(GL_ARRAY_BUFFER, instanceVbo_);
@@ -383,10 +407,11 @@ void ModelRenderer::renderSkinnedInstances(const Mat4& view, const Mat4& proj,
                                            const GameSettings& settings,
                                            const std::vector<PointLight3D>& sortedLights,
                                            const std::vector<ModelSkinnedInstance>& instances,
-                                           const Vec3* flashlightOrigin) const {
+                                           const Vec3* flashlightOrigin,
+                                           const BiomeFogConfig* fogOverride) const {
     if (vao_ == 0 || boneUbo_ == 0 || indexCount_ <= 0 || instances.empty()) return;
 
-    bindCommonUniforms(view, proj, camPos, camDir, flashlightOn, settings, sortedLights, flashlightOrigin);
+    bindCommonUniforms(view, proj, camPos, camDir, flashlightOn, settings, sortedLights, flashlightOrigin, fogOverride);
     shader_.setInt("uSkinned", 1);
 
     struct SkinUboData {

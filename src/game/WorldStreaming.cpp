@@ -226,6 +226,22 @@ void GameWorld::syncLockersFromMap() {
                                       std::abs(cr.regZ - map.currentRegZ) > keepRadius;
                            }),
             creatures.end());
+        saberStags.erase(
+            std::remove_if(saberStags.begin(), saberStags.end(),
+                           [&](const SaberStag& st) {
+                               return st.harvested ||
+                                      std::abs(st.regX - map.currentRegX) > keepRadius ||
+                                      std::abs(st.regZ - map.currentRegZ) > keepRadius;
+                           }),
+            saberStags.end());
+        for (auto it = spawnedStagRegions.begin(); it != spawnedStagRegions.end(); ) {
+            if (std::abs(it->first - map.currentRegX) > keepRadius ||
+                std::abs(it->second - map.currentRegZ) > keepRadius) {
+                it = spawnedStagRegions.erase(it);
+            } else {
+                ++it;
+            }
+        }
         burrowRespawns.erase(
             std::remove_if(burrowRespawns.begin(), burrowRespawns.end(),
                            [&](const BurrowRespawn& br) {
@@ -245,6 +261,7 @@ void GameWorld::syncLockersFromMap() {
             worldItems.end());
         hoveredMossIdx = -1;
         hoveredCreatureIdx = -1;
+        hoveredStagIdx = -1;
         hoveredItemIdx = -1;
     }
 

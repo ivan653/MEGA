@@ -11,6 +11,7 @@ void MossMinigame::open(int mossIdx, uint64_t seed, const Vec3* worldPos, const 
     mode = scrapeMode;
     targetMossIdx = (scrapeMode == ScrapeMode::Moss) ? mossIdx : -1;
     targetCreatureIdx = -1;
+    targetStagIdx = -1;
     targetWorldItemIdx = -1;
     completedJustNow = false;
     scrapingHeld = false;
@@ -36,15 +37,16 @@ void MossMinigame::open(int mossIdx, uint64_t seed, const Vec3* worldPos, const 
     initialMossCells = 0;
     Rng rng(seed ^ 0x4D4F5353BEEFULL);
 
-    if (mode == ScrapeMode::ButcherRat) {
-        // Generate horned rat carcass silhouette for skinning & butchering!
+    if (mode == ScrapeMode::ButcherRat || mode == ScrapeMode::ButcherStag) {
+        // Generate carcass silhouette for skinning & butchering (larger muscular silhouette for SaberStag)
+        float bodyRx = (mode == ScrapeMode::ButcherStag) ? 0.36f : 0.31f;
+        float bodyRy = (mode == ScrapeMode::ButcherStag) ? 0.27f : 0.23f;
         for (int gy = 0; gy < GRID_H; ++gy) {
             for (int gx = 0; gx < GRID_W; ++gx) {
                 float nx = (gx + 0.5f) / static_cast<float>(GRID_W); // 0..1
                 float ny = (gy + 0.5f) / static_cast<float>(GRID_H); // 0..1
-                // Torso ellipse + head oval + haunch
-                float dxBody = (nx - 0.54f) / 0.31f;
-                float dyBody = (ny - 0.55f) / 0.23f;
+                float dxBody = (nx - 0.54f) / bodyRx;
+                float dyBody = (ny - 0.55f) / bodyRy;
                 float dxHead = (nx - 0.22f) / 0.14f;
                 float dyHead = (ny - 0.44f) / 0.14f;
                 bool inBody = (dxBody * dxBody + dyBody * dyBody) <= 1.0f;

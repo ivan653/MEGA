@@ -1,5 +1,8 @@
 #include "world/gen/MegaGenerator.hpp"
+#include "world/gen/DowntownInternal.hpp"
 #include "world/gen/GeneratorInternal.hpp"
+#include "world/gen/ModularTileGenerator.hpp"
+#include "world/gen/TileSetConfig.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -25,6 +28,13 @@ void eraseFarRegionEntries(std::vector<T>& vec, int rx, int rz, int keepRadius) 
 
 void MegaGenerator::generateRegion(MegaResult& state, int regX, int regZ,
                                    const GameSettings& settings) {
+    if (state.activeBiome == BiomeType::Downtown) {
+        if (state.loadedRegions.count({regX, regZ}) > 0) return;
+        state.loadedRegions.insert({regX, regZ});
+        downtown::generateDowntownRegion(state, regX, regZ, settings);
+        return;
+    }
+
     if (!isInsideUtilityBiome(regX, regZ)) return;
     if (state.loadedRegions.count({regX, regZ}) > 0) return;
     state.loadedRegions.insert({regX, regZ});
@@ -90,12 +100,17 @@ bool MegaGenerator::updateInfiniteStream(MegaResult& state, const Vec3& playerPo
     return changed;
 }
 
-MegaResult MegaGenerator::generate(uint64_t seed, const GameSettings& settings) {
+MegaResult MegaGenerator::generateBiome(BiomeType biome, uint64_t seed, const GameSettings& settings) {
     auto t0 = std::chrono::steady_clock::now();
-    MegaResult res;
+    MegaResult res(biome);
     res.seed = seed;
-    // Spawn player inside the central starter room (x=[55..60], z=[55..60])
-    res.spawnPos = {58.0f, static_cast<float>(gen_detail::FLOOR_Y), 58.2f};
+    if (biome == BiomeType::Downtown) {
+        // Spawn player on the 10m sidewalk of Street 0 looking down the 30m roadway
+        res.spawnPos = {45.0f, 1.0f, 65.0f};
+    } else {
+        // Spawn player inside the central starter room (x=[55..60], z=[55..60])
+        res.spawnPos = {58.0f, static_cast<float>(gen_detail::FLOOR_Y), 58.2f};
+    }
 
     // Generate initial active region window around spawn
     updateInfiniteStream(res, res.spawnPos, settings);
@@ -103,6 +118,26 @@ MegaResult MegaGenerator::generate(uint64_t seed, const GameSettings& settings) 
     auto t1 = std::chrono::steady_clock::now();
     res.generationMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
     return res;
+}
+
+MegaResult MegaGenerator::generateFromTileSet(const TileSetConfig& cfg,
+                                              uint64_t seed,
+                                              const GameSettings& settings,
+                                              const HeightMapOverride* heightOverride) {
+    return ModularTileGenerator::generate(cfg, seed, settings, heightOverride).result;
+}
+
+MegaResult MegaGenerator::generate(uint64_t seed, const GameSettings& settings) {
+    if (!settings.worldGenConfigPath.empty()) {
+        TileSetConfig customCfg;
+        if (loadTileSetFromJson(settings.worldGenConfigPath, customCfg)) {
+            return generateFromTileSet(customCfg, seed, settings);
+        }
+    }
+    BiomeType biome = (settings.startBiome == "downtown")
+                          ? BiomeType::Downtown
+                          : BiomeType::UtilityComplex;
+    return generateBiome(biome, seed, settings);
 }
 
 } // namespace mega

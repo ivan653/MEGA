@@ -11,7 +11,8 @@ namespace mega {
 enum class ModelSkinProfile : uint8_t {
     HornedRat = 0,
     HumanoidExplorer = 1,
-    RigidSingleBone = 2
+    RigidSingleBone = 2,
+    SaberStag = 3
 };
 
 struct SkinVertexWeight {
@@ -136,6 +137,9 @@ public:
 
     // Standard joint constraints for the 13-bone HumanoidExplorer rig
     static std::vector<JointSocketConstraint> humanoidExplorerJointConstraints();
+
+    // Standard joint constraints for the 12-bone SaberStag rig
+    static std::vector<JointSocketConstraint> saberStagJointConstraints();
 };
 
 } // namespace mega

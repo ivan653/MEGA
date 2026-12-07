@@ -27,16 +27,23 @@ add_library(mega_sim OBJECT
     src/world/WorldGrid.cpp
     src/world/LightBaker.cpp
     src/world/gen/MegaGenerator.cpp
+    src/world/gen/TileSetConfig.cpp
+    src/world/gen/ModularTileGenerator.cpp
     src/world/gen/UtilityProps.cpp
     src/world/gen/UtilityComplexGen.cpp
     src/world/gen/SewerProps.cpp
     src/world/gen/SewerBiomeGen.cpp
+    src/world/gen/DowntownProps.cpp
+    src/world/gen/DowntownInteriors.cpp
+    src/world/gen/DowntownGen.cpp
     src/game/Player.cpp
     src/game/GameWorld.cpp
     src/game/WorldStreaming.cpp
     src/game/RobotAI.cpp
     src/game/RatEcology.cpp
     src/game/RatKinematics.cpp
+    src/game/SaberStag.cpp
+    src/game/SaberStagKinematics.cpp
     src/game/WorldInteraction.cpp
     src/game/BackpackAndCrafting.cpp
     src/game/HeldItemsAndCombat.cpp
@@ -73,6 +80,42 @@ target_link_libraries(mega PRIVATE
 )
 target_compile_options(mega PRIVATE ${MEGA_WARN_AND_OPT_FLAGS})
 
+# Dear ImGui static library (editor-only, kept isolated from mega & mega_tests)
+add_library(imgui_editor STATIC
+    third_party/imgui/imgui.cpp
+    third_party/imgui/imgui_draw.cpp
+    third_party/imgui/imgui_tables.cpp
+    third_party/imgui/imgui_widgets.cpp
+    third_party/imgui/backends/imgui_impl_sdl3.cpp
+    third_party/imgui/backends/imgui_impl_opengl3.cpp
+)
+target_include_directories(imgui_editor PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/imgui
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/imgui/backends
+)
+target_link_libraries(imgui_editor PUBLIC SDL3::SDL3 OpenGL::GL)
+
+# Standalone Code-First World Generation Engine & Visual Editor
+add_executable(mega_editor
+    src/editor/editor_main.cpp
+    src/editor/EditorApp.cpp
+    src/editor/EditorPanels.cpp
+    src/editor/Preview2DView.cpp
+    src/editor/Preview3DView.cpp
+    src/render/Shader.cpp
+    src/render/TextureAtlas.cpp
+    src/render/WorldMesher.cpp
+    $<TARGET_OBJECTS:mega_sim>
+)
+target_include_directories(mega_editor PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(mega_editor PRIVATE
+    imgui_editor
+    SDL3::SDL3
+    OpenGL::GL
+    PkgConfig::EPOXY
+)
+target_compile_options(mega_editor PRIVATE ${MEGA_WARN_AND_OPT_FLAGS})
+
 # Optional GoogleTest for generator, physics, AI, inventory & model unit tests
 find_package(GTest QUIET)
 if(GTest_FOUND)
@@ -83,7 +126,10 @@ if(GTest_FOUND)
         tests/InventoryAndCraftingTests.cpp
         tests/RobotTests.cpp
         tests/RatEcologyTests.cpp
+        tests/SaberStagTests.cpp
         tests/ModelAndAnimTests.cpp
+        tests/DowntownTests.cpp
+        tests/WorldGenEditorTests.cpp
         $<TARGET_OBJECTS:mega_sim>
     )
     target_include_directories(mega_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)

@@ -1,5 +1,5 @@
 {
-  "tests": 27,
+  "tests": 45,
   "name": "AllTests",
   "testsuites": [
     {
@@ -261,6 +261,42 @@
       ]
     },
     {
+      "name": "SaberStagTest",
+      "tests": 6,
+      "testsuite": [
+        {
+          "name": "SpawnsOneToTwoPerRegionAndRespectsTerritoryAndClosedDoors",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/SaberStagTests.cpp",
+          "line": 75
+        },
+        {
+          "name": "DominanceStandOffWeakerRetreatsAndEqualDuels",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/SaberStagTests.cpp",
+          "line": 123
+        },
+        {
+          "name": "HuntsKillsAndEatsSewerRatToRestoreHp",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/SaberStagTests.cpp",
+          "line": 181
+        },
+        {
+          "name": "SleepStealthCrouchPassesQuietlyButNoiseAndFlashlightWake",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/SaberStagTests.cpp",
+          "line": 216
+        },
+        {
+          "name": "AttacksPlayerAndFleesAtLowHpAndButchersForSixMeat",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/SaberStagTests.cpp",
+          "line": 281
+        },
+        {
+          "name": "SkinningProceduralIKAnimationAnd3DAudioValidation",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/SaberStagTests.cpp",
+          "line": 337
+        }
+      ]
+    },
+    {
       "name": "PlayerExplorerModelAndAnimTest",
       "tests": 1,
       "testsuite": [
@@ -290,6 +326,96 @@
           "name": "ValidatesProductionAssetsAnimationsAndDetectsInjectedTopologyAndSkinningBugs",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/ModelAndAnimTests.cpp",
           "line": 246
+        }
+      ]
+    },
+    {
+      "name": "DowntownConfigTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "PerBiomeFogAndStreetLampConfigLoadsFromTempFile",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/DowntownTests.cpp",
+          "line": 13
+        }
+      ]
+    },
+    {
+      "name": "DowntownEngineTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "TranslucentGlassAndHighVerticalBounds",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/DowntownTests.cpp",
+          "line": 54
+        }
+      ]
+    },
+    {
+      "name": "DowntownGenTest",
+      "tests": 2,
+      "testsuite": [
+        {
+          "name": "MacroGridStreetsBlocksAndDimensionsMatchSpec",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/DowntownTests.cpp",
+          "line": 69
+        },
+        {
+          "name": "GeneratesCeilingStreetsLampsBuildingsSkybridgesAndLadders",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/DowntownTests.cpp",
+          "line": 98
+        }
+      ]
+    },
+    {
+      "name": "DowntownInteriorTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "GroceryStoreAndCafeInteriorsMatchSpecifications",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/DowntownTests.cpp",
+          "line": 157
+        }
+      ]
+    },
+    {
+      "name": "WorldGenEditorTests",
+      "tests": 7,
+      "testsuite": [
+        {
+          "name": "DefaultTileSetIsValidAndExportsJsonAndCpp",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/WorldGenEditorTests.cpp",
+          "line": 11
+        },
+        {
+          "name": "ValidatorCatchesBadReferencesAndNegativeWeights",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/WorldGenEditorTests.cpp",
+          "line": 39
+        },
+        {
+          "name": "ModularGeneratorIsDeterministicAndPopulatesPropsAndLoot",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/WorldGenEditorTests.cpp",
+          "line": 49
+        },
+        {
+          "name": "InteractionDenyRuleBlocksDisallowedConnections",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/WorldGenEditorTests.cpp",
+          "line": 69
+        },
+        {
+          "name": "HeightMapOverrideShiftsFloorAndCeilingInWorldGrid",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/WorldGenEditorTests.cpp",
+          "line": 81
+        },
+        {
+          "name": "CustomCodeFirstCarverHookIsInvoked",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/WorldGenEditorTests.cpp",
+          "line": 107
+        },
+        {
+          "name": "MegaGeneratorCanLoadCustomTileSetJson",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/WorldGenEditorTests.cpp",
+          "line": 125
         }
       ]
     }
