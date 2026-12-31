@@ -66,6 +66,7 @@ CMAKE_BINARY_DIR = "/home/ivan/ImportantFiles/My Games/MEGA/build"
 all: CMakeFiles/mega_sim.dir/all
 all: CMakeFiles/mega.dir/all
 all: CMakeFiles/imgui_editor.dir/all
+all: CMakeFiles/mega_editor_core.dir/all
 all: CMakeFiles/mega_editor.dir/all
 all: CMakeFiles/mega_tests.dir/all
 .PHONY : all
@@ -74,6 +75,7 @@ all: CMakeFiles/mega_tests.dir/all
 codegen: CMakeFiles/mega_sim.dir/codegen
 codegen: CMakeFiles/mega.dir/codegen
 codegen: CMakeFiles/imgui_editor.dir/codegen
+codegen: CMakeFiles/mega_editor_core.dir/codegen
 codegen: CMakeFiles/mega_editor.dir/codegen
 codegen: CMakeFiles/mega_tests.dir/codegen
 .PHONY : codegen
@@ -86,6 +88,7 @@ preinstall:
 clean: CMakeFiles/mega_sim.dir/clean
 clean: CMakeFiles/mega.dir/clean
 clean: CMakeFiles/imgui_editor.dir/clean
+clean: CMakeFiles/mega_editor_core.dir/clean
 clean: CMakeFiles/mega_editor.dir/clean
 clean: CMakeFiles/mega_tests.dir/clean
 .PHONY : clean
@@ -97,12 +100,12 @@ clean: CMakeFiles/mega_tests.dir/clean
 CMakeFiles/mega_sim.dir/all:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58 "Built target mega_sim"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76 "Built target mega_sim"
 .PHONY : CMakeFiles/mega_sim.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/mega_sim.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" 31
+	$(CMAKE_COMMAND) -E cmake_progress_start "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" 33
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/mega_sim.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" 0
 .PHONY : CMakeFiles/mega_sim.dir/rule
@@ -114,7 +117,7 @@ mega_sim: CMakeFiles/mega_sim.dir/rule
 # codegen rule for target.
 CMakeFiles/mega_sim.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58 "Finished codegen for target mega_sim"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76 "Finished codegen for target mega_sim"
 .PHONY : CMakeFiles/mega_sim.dir/codegen
 
 # clean rule for target.
@@ -134,7 +137,7 @@ CMakeFiles/mega.dir/all: CMakeFiles/mega_sim.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/mega.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" 41
+	$(CMAKE_COMMAND) -E cmake_progress_start "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" 43
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/mega.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" 0
 .PHONY : CMakeFiles/mega.dir/rule
@@ -187,19 +190,52 @@ CMakeFiles/imgui_editor.dir/clean:
 .PHONY : CMakeFiles/imgui_editor.dir/clean
 
 #=============================================================================
+# Target rules for target CMakeFiles/mega_editor_core.dir
+
+# All Build rule for target.
+CMakeFiles/mega_editor_core.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=38,39,40,41,42,43 "Built target mega_editor_core"
+.PHONY : CMakeFiles/mega_editor_core.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/mega_editor_core.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" 6
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/mega_editor_core.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" 0
+.PHONY : CMakeFiles/mega_editor_core.dir/rule
+
+# Convenience name for target.
+mega_editor_core: CMakeFiles/mega_editor_core.dir/rule
+.PHONY : mega_editor_core
+
+# codegen rule for target.
+CMakeFiles/mega_editor_core.dir/codegen:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/codegen
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=38,39,40,41,42,43 "Finished codegen for target mega_editor_core"
+.PHONY : CMakeFiles/mega_editor_core.dir/codegen
+
+# clean rule for target.
+CMakeFiles/mega_editor_core.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/clean
+.PHONY : CMakeFiles/mega_editor_core.dir/clean
+
+#=============================================================================
 # Target rules for target CMakeFiles/mega_editor.dir
 
 # All Build rule for target.
 CMakeFiles/mega_editor.dir/all: CMakeFiles/mega_sim.dir/all
 CMakeFiles/mega_editor.dir/all: CMakeFiles/imgui_editor.dir/all
+CMakeFiles/mega_editor.dir/all: CMakeFiles/mega_editor_core.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=18,19,20,21,22,23,24,25,26,27 "Built target mega_editor"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37 "Built target mega_editor"
 .PHONY : CMakeFiles/mega_editor.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/mega_editor.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" 48
+	$(CMAKE_COMMAND) -E cmake_progress_start "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" 66
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/mega_editor.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" 0
 .PHONY : CMakeFiles/mega_editor.dir/rule
@@ -211,7 +247,7 @@ mega_editor: CMakeFiles/mega_editor.dir/rule
 # codegen rule for target.
 CMakeFiles/mega_editor.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=18,19,20,21,22,23,24,25,26,27 "Finished codegen for target mega_editor"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37 "Finished codegen for target mega_editor"
 .PHONY : CMakeFiles/mega_editor.dir/codegen
 
 # clean rule for target.
@@ -224,14 +260,15 @@ CMakeFiles/mega_editor.dir/clean:
 
 # All Build rule for target.
 CMakeFiles/mega_tests.dir/all: CMakeFiles/mega_sim.dir/all
+CMakeFiles/mega_tests.dir/all: CMakeFiles/mega_editor_core.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=59,60,61,62,63,64,65,66,67,68 "Built target mega_tests"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=77,78,79,80,81,82,83,84,85,86,87 "Built target mega_tests"
 .PHONY : CMakeFiles/mega_tests.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/mega_tests.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" 41
+	$(CMAKE_COMMAND) -E cmake_progress_start "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" 50
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/mega_tests.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" 0
 .PHONY : CMakeFiles/mega_tests.dir/rule
@@ -243,7 +280,7 @@ mega_tests: CMakeFiles/mega_tests.dir/rule
 # codegen rule for target.
 CMakeFiles/mega_tests.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=59,60,61,62,63,64,65,66,67,68 "Finished codegen for target mega_tests"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=77,78,79,80,81,82,83,84,85,86,87 "Finished codegen for target mega_tests"
 .PHONY : CMakeFiles/mega_tests.dir/codegen
 
 # clean rule for target.

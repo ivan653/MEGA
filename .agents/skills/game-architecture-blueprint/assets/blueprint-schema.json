@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MEGA Architectural Blueprint",
+  "type": "object",
+  "required": ["metadata", "levels"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": ["name", "target_mode", "units", "voxel_grid", "prop_snap", "coordinate_system", "player_metrics"],
+      "properties": {
+        "name": { "type": "string" },
+        "target_mode": {
+          "type": "string",
+          "enum": ["world_generator", "modular_tile", "hybrid"],
+          "default": "hybrid"
+        },
+        "biome": {
+          "type": "string",
+          "enum": ["UtilityComplex", "CorrosionSewers", "Downtown", "Custom"],
+          "default": "UtilityComplex"
+        },
+        "units": { "type": "string", "enum": ["meters"], "default": "meters" },
+        "voxel_grid": { "type": "number", "const": 1.0, "default": 1.0 },
+        "prop_snap": { "type": "number", "const": 0.05, "default": 0.05 },
+        "coordinate_system": { "type": "string", "const": "opengl-yup-rh", "default": "opengl-yup-rh" },
+        "player_metrics": {
+          "type": "object",
+          "required": ["radius", "height", "crouch_height", "step_height"],
+          "properties": {
+            "radius": { "type": "number", "default": 0.30 },
+            "height": { "type": "number", "default": 1.75 },
+            "crouch_height": { "type": "number", "default": 1.05 },
+            "step_height": { "type": "number", "default": 0.52 }
+          }
+        }
+      }
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "base_floor_y", "ceiling_y"],
+        "properties": {
+          "id": { "type": "string" },
+          "base_floor_y": { "type": "integer" },
+          "ceiling_y": { "type": "integer" },
+          "tile_def": {
+            "type": "object",
+            "description": "Optional TileTypeDef metadata when target_mode is modular_tile or hybrid",
+            "required": ["id", "width", "depth"],
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "category": { "type": "string", "enum": ["Corridor", "Room", "Junction", "Shaft", "DeadEnd", "Custom"] },
+              "width": { "type": "integer", "minimum": 1 },
+              "depth": { "type": "integer", "minimum": 1 },
+              "carver_id": { "type": "string" },
+              "allow_rotation": { "type": "boolean", "default": true }
+            }
+          },
+          "voxel_rooms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "bounds"],
+              "properties": {
+                "id": { "type": "string" },
+                "label": { "type": "string" },
+                "bounds": {
+                  "type": "object",
+                  "required": ["x", "z", "width", "depth"],
+                  "properties": {
+                    "x": { "type": "integer" },
+                    "z": { "type": "integer" },
+                    "width": { "type": "integer", "minimum": 1 },
+                    "depth": { "type": "integer", "minimum": 1 }
+                  }
+                },
+                "floor_block": { "type": "string", "default": "TechPanel" },
+                "wall_block": { "type": "string", "default": "Concrete" },
+                "ceiling_block": { "type": "string", "default": "DarkSteel" }
+              }
+            }
+          },
+          "voxel_overrides": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["x", "z", "block"],
+              "properties": {
+                "x": { "type": "integer" },
+                "y": { "type": "integer" },
+                "z": { "type": "integer" },
+                "block": { "type": "string" },
+                "half_slab": { "type": "boolean", "default": false },
+                "full_height": { "type": "boolean", "default": true }
+              }
+            }
+          },
+          "prop_boxes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "kind", "pos", "size", "block"],
+              "properties": {
+                "id": { "type": "string" },
+                "kind": { "type": "string", "enum": ["Wall", "Window", "Pillar", "FloorSlab", "Cutout", "Furniture", "Decal"] },
+                "shape": { "type": "string", "enum": ["Box", "Arch", "LShape", "Sloped"], "default": "Box" },
+                "pos": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                "size": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                "block": { "type": "string" },
+                "collidable": { "type": "boolean", "default": true },
+                "emissive": { "type": "boolean", "default": false },
+                "stretch_uv": { "type": "boolean", "default": false }
+              }
+            }
+          },
+          "ports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["side", "offset_along", "width", "height", "port_tag"],
+              "properties": {
+                "side": { "type": "string", "enum": ["North", "East", "South", "West", "Up", "Down"] },
+                "offset_along": { "type": "integer" },
+                "offset_depth": { "type": "integer", "default": 1 },
+                "local_y": { "type": "integer", "default": 0 },
+                "width": { "type": "integer", "minimum": 1 },
+                "height": { "type": "integer", "minimum": 1 },
+                "port_tag": { "type": "string" },
+                "required": { "type": "boolean", "default": false }
+              }
+            }
+          },
+          "vertical_connectors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "type", "pos", "size"],
+              "properties": {
+                "id": { "type": "string" },
+                "type": { "type": "string", "enum": ["stairs_halfslab", "ladder", "hatch", "ramp"] },
+                "pos": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                "size": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                "facing": { "type": "string", "enum": ["North", "East", "South", "West"] }
+              }
+            }
+          },
+          "lights": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "kind", "position", "block"],
+              "properties": {
+                "id": { "type": "string" },
+                "kind": { "type": "string", "enum": ["emissive_voxel", "emissive_prop", "street_lamp", "courtyard_lamp"] },
+                "position": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                "block": { "type": "string", "enum": ["ReactorGlow", "SewerLamp", "WarmBulb"] }
+              }
+            }
+          },
+          "spawns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "kind", "position"],
+              "properties": {
+                "id": { "type": "string" },
+                "kind": {
+                  "type": "string",
+                  "enum": ["player", "robot", "rat_burrow", "moss_patch", "door", "hatch", "ladder", "crate", "cabinet", "rare_cabinet", "shelving_rack", "locker", "lamp"]
+                },
+                "position": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                "yaw_deg": { "type": "number", "default": 0 },
+                "scale": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+                "loot_table_id": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

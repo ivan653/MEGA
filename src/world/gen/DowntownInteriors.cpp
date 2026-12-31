@@ -1,4 +1,5 @@
 #include "world/gen/DowntownInternal.hpp"
+#include "world/gen/TileSetConfig.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -110,14 +111,32 @@ void buildGroceryStore(MegaResult& state, int entryX, int entryZ, int inDirX, in
     LocalRoomBuilder rb{state, entryX, entryZ, inDirX, inDirZ, -inDirZ, inDirX,
                         rx0, rx1, rz0, rz1, regX, regZ};
 
+    const TileTypeDef* tileDef = state.activeTileSet ? state.activeTileSet->findTile("downtown_grocery") : nullptr;
+    BlockType floorMat = BlockType::GreyTile;
+    BlockType lowerWallMat = BlockType::WhiteTile;
+    BlockType upperWallMat = BlockType::GreenPaint;
+    BlockType ceilMat = BlockType::WhitePaint;
+    if (tileDef && !tileDef->variants.empty()) {
+        const auto& v = tileDef->variants.front();
+        floorMat = v.floorBlock;
+        lowerWallMat = v.trimBlock;
+        upperWallMat = v.wallBlock;
+        ceilMat = v.ceilingBlock;
+    }
+
     // Always carve the clipped voxel shell across region boundaries
-    carveInteriorShell(rb, BlockType::GreyTile, BlockType::WhiteTile,
-                       BlockType::GreenPaint, BlockType::WhitePaint);
+    carveInteriorShell(rb, floorMat, lowerWallMat, upperWallMat, ceilMat);
 
     // Only emit interior props & lights once (owned by the region containing room center)
     int cx = entryX + inDirX * 8;
     int cz = entryZ + inDirZ * 8;
-    if (!inReg(cx, cz, rx0, rx1, rz0, rz1)) return;
+    if (!inReg(cx, cz, rx0, rx1, rz0, rz1)) {
+        if (tileDef) {
+            applyTileEditsInRoomFrame(state, *tileDef, entryX, 1, entryZ, inDirX, inDirZ,
+                                      rx0, rx1, rz0, rz1, regX, regZ);
+        }
+        return;
+    }
 
     state.downtownShopsCreated++;
 
@@ -237,6 +256,11 @@ void buildGroceryStore(MegaResult& state, int entryX, int entryZ, int inDirX, in
             }
         }
     }
+
+    if (tileDef) {
+        applyTileEditsInRoomFrame(state, *tileDef, entryX, 1, entryZ, inDirX, inDirZ,
+                                  rx0, rx1, rz0, rz1, regX, regZ);
+    }
 }
 
 // Soviet Cafe ("Кафе"):
@@ -252,12 +276,30 @@ void buildCafe(MegaResult& state, int entryX, int entryZ, int inDirX, int inDirZ
     LocalRoomBuilder rb{state, entryX, entryZ, inDirX, inDirZ, -inDirZ, inDirX,
                         rx0, rx1, rz0, rz1, regX, regZ};
 
-    carveInteriorShell(rb, BlockType::GreyTile, BlockType::BlackWhiteMosaic,
-                       BlockType::WhitePaint, BlockType::WhitePaint);
+    const TileTypeDef* tileDef = state.activeTileSet ? state.activeTileSet->findTile("downtown_cafe") : nullptr;
+    BlockType floorMat = BlockType::GreyTile;
+    BlockType lowerWallMat = BlockType::BlackWhiteMosaic;
+    BlockType upperWallMat = BlockType::WhitePaint;
+    BlockType ceilMat = BlockType::WhitePaint;
+    if (tileDef && !tileDef->variants.empty()) {
+        const auto& v = tileDef->variants.front();
+        floorMat = v.floorBlock;
+        lowerWallMat = v.trimBlock;
+        upperWallMat = v.wallBlock;
+        ceilMat = v.ceilingBlock;
+    }
+
+    carveInteriorShell(rb, floorMat, lowerWallMat, upperWallMat, ceilMat);
 
     int cx = entryX + inDirX * 8;
     int cz = entryZ + inDirZ * 8;
-    if (!inReg(cx, cz, rx0, rx1, rz0, rz1)) return;
+    if (!inReg(cx, cz, rx0, rx1, rz0, rz1)) {
+        if (tileDef) {
+            applyTileEditsInRoomFrame(state, *tileDef, entryX, 1, entryZ, inDirX, inDirZ,
+                                      rx0, rx1, rz0, rz1, regX, regZ);
+        }
+        return;
+    }
 
     state.downtownCafesCreated++;
 
@@ -373,6 +415,220 @@ void buildCafe(MegaResult& state, int entryX, int entryZ, int inDirX, int inDirZ
     //    Displays: пельмені 30 коп, чай 5 коп, кава 6 коп, булка із сиром/вишнею 8 коп, бутерброди з ковбасою 6 коп
     rb.addProp(5.4f, 2.75f, 6.38f, 10.4f, 4.05f, 6.48f,
                BlockType::CafeMenuBoard, false, false, true);
+
+    if (tileDef) {
+        applyTileEditsInRoomFrame(state, *tileDef, entryX, 1, entryZ, inDirX, inDirZ,
+                                  rx0, rx1, rz0, rz1, regX, regZ);
+    }
+}
+
+void applyTileEditsInRoomFrame(MegaResult& state, const TileTypeDef& def,
+                               int originX, int floorY, int originZ,
+                               int inDirX, int inDirZ,
+                               int rx0, int rx1, int rz0, int rz1,
+                               int regX, int regZ) {
+    bool oriented = (inDirX != 0 || inDirZ != 0);
+    int fX = oriented ? inDirX : 0;
+    int fZ = oriented ? inDirZ : 1;
+    int rX = oriented ? -inDirZ : 1;
+    int rZ = oriented ? inDirX : 0;
+
+    int ceilingY = floorY + std::max(2, def.baseCeilingY - def.baseFloorY);
+
+    auto localToWorld = [&](float lx, float ly, float lz) -> Vec3 {
+        if (!oriented) {
+            return {static_cast<float>(originX) + lx,
+                    static_cast<float>(floorY) + ly,
+                    static_cast<float>(originZ) + lz};
+        }
+        float right = lx - static_cast<float>(def.width) * 0.5f;
+        float fwd = (static_cast<float>(def.depth) - 0.5f) - lz;
+        float ox = static_cast<float>(originX) + 0.5f;
+        float oz = static_cast<float>(originZ) + 0.5f;
+        return {
+            ox + static_cast<float>(fX) * fwd + static_cast<float>(rX) * right,
+            static_cast<float>(floorY) + ly,
+            oz + static_cast<float>(fZ) * fwd + static_cast<float>(rZ) * right
+        };
+    };
+
+    auto inRegionFloat = [&](float wx, float wz) -> bool {
+        int ix = static_cast<int>(std::floor(wx));
+        int iz = static_cast<int>(std::floor(wz));
+        return ix >= rx0 && ix < rx1 && iz >= rz0 && iz < rz1;
+    };
+
+    // 1. Custom voxel cell overrides
+    for (const auto& ov : def.customCells) {
+        if (ov.x < 0 || ov.x >= def.width || ov.z < 0 || ov.z >= def.depth) continue;
+        int wx = 0, wz = 0;
+        if (!oriented) {
+            wx = originX + ov.x;
+            wz = originZ + ov.z;
+        } else {
+            int right_i = ov.x - (def.width / 2);
+            int fwd_i = (def.depth - 1) - ov.z;
+            wx = originX + fX * fwd_i + rX * right_i;
+            wz = originZ + fZ * fwd_i + rZ * right_i;
+        }
+        if (!inReg(wx, wz, rx0, rx1, rz0, rz1)) continue;
+        int topY = ov.fullHeight ? ceilingY : std::min(ceilingY, floorY + 1);
+        for (int y = floorY; y < topY; ++y) {
+            state.world.setBlock(wx, y, wz, ov.block);
+        }
+    }
+
+    // 2. Custom 3D boxes (Walls, Pillars, Windows, Cutouts, Arches)
+    for (const auto& bx : def.customBoxes) {
+        Vec3 sz{std::max(0.05f, bx.size.x), std::max(0.05f, bx.size.y), std::max(0.05f, bx.size.z)};
+        Vec3 pA = localToWorld(bx.pos.x, bx.pos.y, bx.pos.z);
+        Vec3 pB = localToWorld(bx.pos.x + sz.x, bx.pos.y + sz.y, bx.pos.z + sz.z);
+        AABB wb{
+            {std::min(pA.x, pB.x), std::min(pA.y, pB.y), std::min(pA.z, pB.z)},
+            {std::max(pA.x, pB.x), std::max(pA.y, pB.y), std::max(pA.z, pB.z)}
+        };
+
+        if (bx.kind == TileBoxKind::Window || bx.kind == TileBoxKind::Cutout) {
+            int ix0 = std::max(rx0, static_cast<int>(std::floor(wb.min.x)));
+            int ix1 = std::min(rx1 - 1, static_cast<int>(std::floor(wb.max.x - 0.001f)));
+            int iy0 = static_cast<int>(std::floor(wb.min.y));
+            int iy1 = static_cast<int>(std::floor(wb.max.y - 0.001f));
+            int iz0 = std::max(rz0, static_cast<int>(std::floor(wb.min.z)));
+            int iz1 = std::min(rz1 - 1, static_cast<int>(std::floor(wb.max.z - 0.001f)));
+            for (int vx = ix0; vx <= ix1; ++vx) {
+                for (int vy = iy0; vy <= iy1; ++vy) {
+                    for (int vz = iz0; vz <= iz1; ++vz) {
+                        state.world.setBlock(vx, vy, vz, BlockType::Air);
+                    }
+                }
+            }
+            if (bx.kind == TileBoxKind::Cutout) continue;
+
+            float cxp = (wb.min.x + wb.max.x) * 0.5f;
+            float czp = (wb.min.z + wb.max.z) * 0.5f;
+            if (!inRegionFloat(cxp, czp)) continue;
+
+            state.world.addProp(wb, BlockType::Glass, bx.collidable, bx.emissive, true, regX, regZ);
+            float fT = 0.08f;
+            state.world.addProp({{wb.min.x, wb.min.y, wb.min.z}, {wb.max.x, wb.min.y + fT, wb.max.z}},
+                                BlockType::DarkSteel, false, false, true, regX, regZ);
+            state.world.addProp({{wb.min.x, wb.max.y - fT, wb.min.z}, {wb.max.x, wb.max.y, wb.max.z}},
+                                BlockType::DarkSteel, false, false, true, regX, regZ);
+            continue;
+        }
+
+        float cxp = (wb.min.x + wb.max.x) * 0.5f;
+        float czp = (wb.min.z + wb.max.z) * 0.5f;
+        if (!inRegionFloat(cxp, czp)) continue;
+
+        if (bx.shape == TileBoxShape::Arch) {
+            float spanX = wb.max.x - wb.min.x;
+            float spanZ = wb.max.z - wb.min.z;
+            float h = wb.max.y - wb.min.y;
+            float lintelH = std::clamp(h * 0.28f, 0.25f, 1.2f);
+            float archTop = wb.max.y - lintelH;
+            state.world.addProp({{wb.min.x, archTop, wb.min.z}, {wb.max.x, wb.max.y, wb.max.z}},
+                                bx.block, bx.collidable, bx.emissive, true, regX, regZ);
+            if (spanX >= spanZ) {
+                float jambW = std::clamp(spanX * 0.22f, 0.20f, 1.0f);
+                state.world.addProp({{wb.min.x, wb.min.y, wb.min.z}, {wb.min.x + jambW, archTop, wb.max.z}},
+                                    bx.block, bx.collidable, bx.emissive, true, regX, regZ);
+                state.world.addProp({{wb.max.x - jambW, wb.min.y, wb.min.z}, {wb.max.x, archTop, wb.max.z}},
+                                    bx.block, bx.collidable, bx.emissive, true, regX, regZ);
+            } else {
+                float jambD = std::clamp(spanZ * 0.22f, 0.20f, 1.0f);
+                state.world.addProp({{wb.min.x, wb.min.y, wb.min.z}, {wb.max.x, archTop, wb.min.z + jambD}},
+                                    bx.block, bx.collidable, bx.emissive, true, regX, regZ);
+                state.world.addProp({{wb.min.x, wb.min.y, wb.max.z - jambD}, {wb.max.x, archTop, wb.max.z}},
+                                    bx.block, bx.collidable, bx.emissive, true, regX, regZ);
+            }
+            continue;
+        }
+
+        state.world.addProp(wb, bx.block, bx.collidable, bx.emissive, true, regX, regZ);
+    }
+
+    // 3. Extra TilePropSpawnDefs authored in Tile Editor
+    for (const auto& prop : def.props) {
+        Vec3 lp = prop.useExactPos
+            ? prop.exactPos
+            : Vec3{static_cast<float>(def.width) * 0.5f + prop.localOffset.x,
+                   prop.localOffset.y,
+                   static_cast<float>(def.depth) * 0.5f + prop.localOffset.z};
+        Vec3 wp = localToWorld(lp.x, lp.y, lp.z);
+        if (!inRegionFloat(wp.x, wp.z)) continue;
+        float sx = std::clamp(prop.scale.x, 0.2f, 6.0f);
+        float sy = std::clamp(prop.scale.y, 0.2f, 6.0f);
+        float sz = std::clamp(prop.scale.z, 0.2f, 6.0f);
+        switch (prop.kind) {
+            case TilePropKind::Lamp: {
+                PointLight3D pl;
+                pl.pos = wp;
+                pl.color = {1.0f, 0.85f, 0.60f};
+                pl.radius = 14.0f;
+                pl.intensity = 1.25f;
+                pl.flickers = false;
+                pl.regX = regX;
+                pl.regZ = regZ;
+                state.pointLights.push_back(pl);
+                break;
+            }
+            case TilePropKind::Crate: {
+                AABB box{{wp.x - 0.42f * sx, wp.y, wp.z - 0.42f * sz},
+                         {wp.x + 0.42f * sx, wp.y + 0.84f * sy, wp.z + 0.42f * sz}};
+                state.world.addProp(box, BlockType::HazardStripe, true, false, true, regX, regZ);
+                LootSurface ls;
+                ls.source = LootSource::Crate;
+                ls.surfaceBox = {{box.min.x + 0.06f, box.max.y, box.min.z + 0.06f},
+                                 {box.max.x - 0.06f, box.max.y + 0.7f, box.max.z - 0.06f}};
+                ls.regX = regX;
+                ls.regZ = regZ;
+                state.lootSurfaces.push_back(ls);
+                break;
+            }
+            case TilePropKind::Cabinet:
+            case TilePropKind::RareCabinet: {
+                bool rare = (prop.kind == TilePropKind::RareCabinet);
+                DoubleCabinetPlacement cab;
+                cab.leftHingePos = {wp.x - 0.56f * sx, wp.y, wp.z};
+                cab.rightHingePos = {wp.x + 0.56f * sx, wp.y, wp.z};
+                cab.isRare = rare;
+                cab.regX = regX;
+                cab.regZ = regZ;
+                state.cabinets.push_back(cab);
+                AABB body{{wp.x - 0.58f * sx, wp.y, wp.z - 0.28f * sz},
+                          {wp.x + 0.58f * sx, wp.y + 1.96f * sy, wp.z + 0.28f * sz}};
+                state.world.addProp(body, rare ? BlockType::DarkSteel : BlockType::RustPlate, true, false, true, regX, regZ);
+                break;
+            }
+            case TilePropKind::ShelvingRack: {
+                AABB rack{{wp.x - 0.65f * sx, wp.y, wp.z - 0.28f * sz},
+                          {wp.x + 0.65f * sx, wp.y + 1.85f * sy, wp.z + 0.28f * sz}};
+                state.world.addProp(rack, BlockType::Grate, true, false, true, regX, regZ);
+                LootSurface ls;
+                ls.source = LootSource::ShelvingRack;
+                ls.surfaceBox = {{wp.x - 0.55f * sx, wp.y + 0.9f * sy, wp.z - 0.22f * sz},
+                                 {wp.x + 0.55f * sx, wp.y + 1.55f * sy, wp.z + 0.22f * sz}};
+                ls.regX = regX;
+                ls.regZ = regZ;
+                state.lootSurfaces.push_back(ls);
+                break;
+            }
+            case TilePropKind::Locker: {
+                LockerPlacement loc;
+                loc.hingePos = wp;
+                loc.interiorBox = {{wp.x - 0.45f * sx, wp.y, wp.z - 0.45f * sz},
+                                   {wp.x + 0.45f * sx, wp.y + 2.05f * sy, wp.z + 0.45f * sz}};
+                loc.regX = regX;
+                loc.regZ = regZ;
+                state.lockers.push_back(loc);
+                state.world.addProp(loc.interiorBox, BlockType::RustPlate, true, false, true, regX, regZ);
+                break;
+            }
+            default:
+                break;
+        }
+    }
 }
 
 } // namespace mega::downtown

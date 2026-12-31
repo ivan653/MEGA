@@ -27,6 +27,7 @@
 - `src/world/gen/MegaGenerator.hpp/.cpp`, `GeneratorInternal.hpp`: Infinite `128×128 m` region streaming coordinator (`generate`, `updateInfiniteStream`).
 - `src/world/gen/UtilityComplexGen.cpp`, `UtilityProps.cpp`: Utility Complex spines, branching corridors, ring loops, `3×4` rare-cabinet rooms, `3×3` hatch rooms, starter room, furniture, lockers, and wall burrows.
 - `src/world/gen/SewerBiomeGen.cpp`, `SewerProps.cpp`: Corrosion Sewers staggered portals, `6 m` ladder shafts, T-junctions, parallel door-separated tunnels, drainage channels, bridges, wastewater, and moss patches.
+- `src/world/gen/DowntownGen.cpp`, `DowntownInternal.hpp`, `DowntownResidential.cpp`, `DowntownInteriors.cpp`, `DowntownProps.cpp`, `DowntownTileSet.cpp`: Downtown blocks/streets, `38×18 m` standard panel sections (`docs/blueprints/building_blueprint.json`), parametric `24×[16+12N] m` DBN deep corridor sections (`docs/blueprints/deep_building_blueprint.json`, spawned on `minSide >= 160 m` blocks with `~25%` chance), shops/cafes, and code-first tile presets.
 - `src/game/Player.hpp/.cpp`: Movement, gravity, crouch, lean, ladders, and `detectionEyePosition()`.
 - `src/game/RenderStates.hpp`: OpenGL-free CPU render state structs (`SpriteType`, `BillboardInstance`, `RobotRenderState`, `DoorRenderState`, `ItemRenderState`, `MossRenderState`, `ConsumableVisualState`, `GhostPreviewState`, `BackpackRenderState`).
 - `src/game/GameWorld.hpp/.cpp`: Main simulation coordinator (`FIXED_DT = 1/60`), run/level lifecycle, survival drain, footsteps, weapons, projectiles, and particles.
@@ -44,7 +45,7 @@
 - `src/render/RobotRenderer.hpp/.cpp`: Procedural skeletal robots (2-bone IK), doors, 3D items, and moss patches.
 - `src/render/BillboardRenderer.hpp/.cpp`, `HudRenderer.hpp/.cpp`, `TextureAtlas.hpp/.cpp`, `Shader.hpp/.cpp`: Particles, dirty-row double-buffered HUD, 17-layer `32×32` atlas, and cached uniform locations (`Shader::loc`).
 - `src/audio/AudioEngine.hpp/.cpp`: 3D spatial audio with wall/door occlusion and conditional echo.
-- `tests/`: Modular CPU-only GoogleTest suites (`PhysicsAndWorldGenTests.cpp`, `InteractionAndMinigameTests.cpp`, `InventoryAndCraftingTests.cpp`, `RobotTests.cpp`, `RatEcologyTests.cpp`, `ModelAndAnimTests.cpp`).
+- `tests/`: Modular CPU-only GoogleTest suites (`PhysicsAndWorldGenTests.cpp`, `InteractionAndMinigameTests.cpp`, `InventoryAndCraftingTests.cpp`, `RobotTests.cpp`, `RatEcologyTests.cpp`, `ModelAndAnimTests.cpp`, `DowntownTests.cpp`, `WorldGenEditorTests.cpp`, `EditorCoreTests.cpp`).
 - `assets/models/`: External `.obj` + `.mtl` models (e.g. `horned_rat.obj`, `player_explorer.obj`, `saber_stag.obj`).
 
 ## 4. Engineering Principles
@@ -58,3 +59,6 @@
 1. **Strict scope adherence:** Do not perform unrequested actions or self-initiative outside what was explicitly asked in the user's prompt (e.g., do not re-run model validation on existing models unless requested or directly modifying those models/animations).
 2. **Clarify ambiguities first:** Whenever there are inaccuracies, ambiguities, or missing details in the user's prompt, ask the user for clarification before making assumptions or proceeding.
 3. **3D model & animation validation (`MeshValidator` / `tools/validate_obj.py`):** When creating or modifying `.obj` creature/character assets or procedural IK animations, use `tools/validate_obj.py` and `MeshValidator` (`src/core/MeshValidator.hpp`, `--validate-models`) to verify watertightness, inter-island gaps, outward normals, and LBS/IK deformation without stretching or joint dislocation.
+4. **Propose skill updates on approved complex results:** Whenever a complex, iterative workflow in any domain (texturing, 3D modeling, procedural animation, world generation, loot, items, audio, etc.) reaches a result that satisfies the user, proactively propose updating the relevant skill (e.g. `.agents/skills/create-creature/SKILL.md` or a dedicated domain skill) so the agreed artistic direction, technical constraints, and pipeline are preserved for future sessions.
+5. **Sync command (`-s` / `-sync`):** Whenever the user's message includes the `-s` or `-sync` flag, synchronize relevant skills (`.agents/skills/*/SKILL.md`) and instructions (`AGENTS.md`), incorporating all experience, decisions, conventions, and guidelines gained in the current chat.
+6. **Objectivity & honesty:** Never distort, tailor, or soften facts to favor the user. Evaluate prompt content objectively, without unwarranted optimism or flattery.

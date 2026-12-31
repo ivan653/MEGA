@@ -100,10 +100,24 @@ CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/EditorApp.cpp" -o CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.s
 
+CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o: CMakeFiles/mega_editor.dir/flags.make
+CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorTheme.cpp
+CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o -MF CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o.d -o CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/EditorTheme.cpp"
+
+CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/EditorTheme.cpp" > CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.i
+
+CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/EditorTheme.cpp" -o CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.s
+
 CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o: CMakeFiles/mega_editor.dir/flags.make
 CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorPanels.cpp
 CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o -MF CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o.d -o CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/EditorPanels.cpp"
 
 CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.i: cmake_force
@@ -113,20 +127,6 @@ CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.i: cmake_force
 CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/EditorPanels.cpp" -o CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.s
-
-CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o: CMakeFiles/mega_editor.dir/flags.make
-CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/TileEditorView.cpp
-CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o -MF CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o.d -o CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/TileEditorView.cpp"
-
-CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.i"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/TileEditorView.cpp" > CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.i
-
-CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.s"
-	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/TileEditorView.cpp" -o CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.s
 
 CMakeFiles/mega_editor.dir/src/editor/Preview2DView.cpp.o: CMakeFiles/mega_editor.dir/flags.make
 CMakeFiles/mega_editor.dir/src/editor/Preview2DView.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/Preview2DView.cpp
@@ -156,10 +156,150 @@ CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/Preview3DView.cpp" -o CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.s
 
+CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o: CMakeFiles/mega_editor.dir/flags.make
+CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ViewportFbo.cpp
+CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o -MF CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o.d -o CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/render/ViewportFbo.cpp"
+
+CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/render/ViewportFbo.cpp" > CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.i
+
+CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/render/ViewportFbo.cpp" -o CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.s
+
+CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o: CMakeFiles/mega_editor.dir/flags.make
+CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/DebugDraw3D.cpp
+CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o -MF CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o.d -o CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/render/DebugDraw3D.cpp"
+
+CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/render/DebugDraw3D.cpp" > CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.i
+
+CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/render/DebugDraw3D.cpp" -o CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.s
+
+CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o: CMakeFiles/mega_editor.dir/flags.make
+CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/OutlinerPanel.cpp
+CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o -MF CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o.d -o CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/OutlinerPanel.cpp"
+
+CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/OutlinerPanel.cpp" > CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.i
+
+CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/OutlinerPanel.cpp" -o CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.s
+
+CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o: CMakeFiles/mega_editor.dir/flags.make
+CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/PlacePalettePanel.cpp
+CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o -MF CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o.d -o CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/PlacePalettePanel.cpp"
+
+CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/PlacePalettePanel.cpp" > CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.i
+
+CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/PlacePalettePanel.cpp" -o CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.s
+
+CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o: CMakeFiles/mega_editor.dir/flags.make
+CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/InspectorPanel.cpp
+CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o -MF CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o.d -o CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/InspectorPanel.cpp"
+
+CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/InspectorPanel.cpp" > CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.i
+
+CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/InspectorPanel.cpp" -o CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.s
+
+CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.o: CMakeFiles/mega_editor.dir/flags.make
+CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/AssetBrowserPanel.cpp
+CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.o -MF CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.o.d -o CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/AssetBrowserPanel.cpp"
+
+CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/AssetBrowserPanel.cpp" > CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.i
+
+CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/AssetBrowserPanel.cpp" -o CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.s
+
+CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o: CMakeFiles/mega_editor.dir/flags.make
+CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/DiagnosticsPanel.cpp
+CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o -MF CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o.d -o CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/DiagnosticsPanel.cpp"
+
+CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/DiagnosticsPanel.cpp" > CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.i
+
+CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/DiagnosticsPanel.cpp" -o CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.s
+
+CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o: CMakeFiles/mega_editor.dir/flags.make
+CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/ConsolePanel.cpp
+CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o -MF CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o.d -o CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/ConsolePanel.cpp"
+
+CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/ConsolePanel.cpp" > CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.i
+
+CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/ConsolePanel.cpp" -o CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.s
+
+CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.o: CMakeFiles/mega_editor.dir/flags.make
+CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/CommandPalette.cpp
+CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.o -MF CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.o.d -o CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/CommandPalette.cpp"
+
+CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/CommandPalette.cpp" > CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.i
+
+CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/panels/CommandPalette.cpp" -o CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.s
+
+CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o: CMakeFiles/mega_editor.dir/flags.make
+CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/viewports/TileViewport.cpp
+CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o -MF CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o.d -o CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/viewports/TileViewport.cpp"
+
+CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/viewports/TileViewport.cpp" > CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.i
+
+CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/viewports/TileViewport.cpp" -o CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.s
+
 CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o: CMakeFiles/mega_editor.dir/flags.make
 CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.cpp
 CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o -MF CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o.d -o CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/render/Shader.cpp"
 
 CMakeFiles/mega_editor.dir/src/render/Shader.cpp.i: cmake_force
@@ -173,7 +313,7 @@ CMakeFiles/mega_editor.dir/src/render/Shader.cpp.s: cmake_force
 CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o: CMakeFiles/mega_editor.dir/flags.make
 CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/TextureAtlas.cpp
 CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_18) "Building CXX object CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o -MF CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o.d -o CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/render/TextureAtlas.cpp"
 
 CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.i: cmake_force
@@ -187,7 +327,7 @@ CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.s: cmake_force
 CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.o: CMakeFiles/mega_editor.dir/flags.make
 CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.cpp
 CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.o: CMakeFiles/mega_editor.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_19) "Building CXX object CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.o -MF CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.o.d -o CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/render/WorldMesher.cpp"
 
 CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.i: cmake_force
@@ -202,10 +342,20 @@ CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.s: cmake_force
 mega_editor_OBJECTS = \
 "CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o" \
 "CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o" \
+"CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o" \
 "CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o" \
-"CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o" \
 "CMakeFiles/mega_editor.dir/src/editor/Preview2DView.cpp.o" \
 "CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.o" \
+"CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o" \
+"CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o" \
+"CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o" \
+"CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o" \
+"CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o" \
+"CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.o" \
+"CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o" \
+"CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o" \
+"CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.o" \
+"CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o" \
 "CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o" \
 "CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o" \
 "CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.o"
@@ -225,7 +375,9 @@ mega_editor_EXTERNAL_OBJECTS = \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/Player.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o" \
@@ -242,14 +394,30 @@ mega_editor_EXTERNAL_OBJECTS = \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o" \
-"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o"
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o"
 
 mega_editor: CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o
 mega_editor: CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o
+mega_editor: CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o
 mega_editor: CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o
-mega_editor: CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o
 mega_editor: CMakeFiles/mega_editor.dir/src/editor/Preview2DView.cpp.o
 mega_editor: CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.o
+mega_editor: CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o
+mega_editor: CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o
+mega_editor: CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o
+mega_editor: CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o
+mega_editor: CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o
+mega_editor: CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.o
+mega_editor: CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o
+mega_editor: CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o
+mega_editor: CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.o
+mega_editor: CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o
 mega_editor: CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o
 mega_editor: CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o
 mega_editor: CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.o
@@ -266,7 +434,9 @@ mega_editor: CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o
 mega_editor: CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o
 mega_editor: CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o
 mega_editor: CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o
+mega_editor: CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o
 mega_editor: CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o
+mega_editor: CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o
 mega_editor: CMakeFiles/mega_sim.dir/src/game/Player.cpp.o
 mega_editor: CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o
 mega_editor: CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o
@@ -284,15 +454,21 @@ mega_editor: CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o
 mega_editor: CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o
 mega_editor: CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o
 mega_editor: CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o
+mega_editor: CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o
+mega_editor: CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o
+mega_editor: CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.o
+mega_editor: CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o
+mega_editor: CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o
+mega_editor: CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o
 mega_editor: CMakeFiles/mega_editor.dir/build.make
 mega_editor: CMakeFiles/mega_editor.dir/compiler_depend.ts
 mega_editor: libimgui_editor.a
-mega_editor: /usr/lib/libSDL3.so.0.4.20
+mega_editor: /usr/lib/libSDL3.so.0.4.22
 mega_editor: /usr/lib/libGLX.so
 mega_editor: /usr/lib/libOpenGL.so
 mega_editor: /usr/lib/libepoxy.so
 mega_editor: CMakeFiles/mega_editor.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_10) "Linking CXX executable mega_editor"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_20) "Linking CXX executable mega_editor"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/mega_editor.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

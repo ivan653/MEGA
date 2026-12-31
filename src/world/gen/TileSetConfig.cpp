@@ -71,27 +71,134 @@ void carveBoxRoom(WorldGrid& world, const TileCarveContext& ctx, Rng& /*rng*/) {
             }
         }
     }
+}
 
-    // Apply custom wall / opening overrides painted in the Tile Editor (rotated with tile)
-    for (const auto& ov : ctx.tile.customCells) {
-        if (ov.x < 0 || ov.x >= ctx.tile.width || ov.z < 0 || ov.z >= ctx.tile.depth) continue;
-        int rx = ov.x;
-        int rz = ov.z;
-        int curW = ctx.tile.width;
-        int curD = ctx.tile.depth;
-        for (int r = 0; r < (ctx.rotation90 & 3); ++r) {
-            int nx = curD - 1 - rz;
-            int nz = rx;
-            rx = nx;
-            rz = nz;
-            std::swap(curW, curD);
+void carveOpenGround(WorldGrid& world, const TileCarveContext& ctx, Rng& /*rng*/) {
+    int x0 = ctx.worldX;
+    int z0 = ctx.worldZ;
+    int x1 = x0 + ctx.sizeX - 1;
+    int z1 = z0 + ctx.sizeZ - 1;
+    int fy = ctx.floorY;
+    int cy = std::max(fy + 2, ctx.ceilingY);
+
+    for (int x = x0; x <= x1; ++x) {
+        for (int z = z0; z <= z1; ++z) {
+            world.setBlock(x, fy - 1, z, ctx.variant.floorBlock);
+            for (int y = fy; y <= cy; ++y) {
+                world.setBlock(x, y, z, BlockType::Air);
+            }
         }
-        int wx = x0 + rx;
-        int wz = z0 + rz;
-        int topY = ov.fullHeight ? cy : std::min(cy, fy + 1);
-        for (int y = fy; y < topY; ++y) {
-            world.setBlock(wx, y, wz, ov.block);
+    }
+}
+
+void applySingleBoxOverride(WorldGrid& world, const TileCarveContext& ctx, const TileWallBoxDef& boxDef) {
+    int x0 = ctx.worldX;
+    int z0 = ctx.worldZ;
+    int fy = ctx.floorY;
+
+    Vec3 p0 = boxDef.pos;
+    Vec3 sz = {std::max(0.05f, boxDef.size.x),
+               std::max(0.05f, boxDef.size.y),
+               std::max(0.05f, boxDef.size.z)};
+
+    // Apply box local yawDeg around its XZ center
+    float yawRad = radians(boxDef.yawDeg);
+    float c = std::abs(std::cos(yawRad));
+    float s = std::abs(std::sin(yawRad));
+    Vec3 center = p0 + sz * 0.5f;
+    float rotSX = sz.x * c + sz.z * s;
+    float rotSZ = sz.x * s + sz.z * c;
+    Vec3 rp0{center.x - rotSX * 0.5f, p0.y, center.z - rotSZ * 0.5f};
+    Vec3 rp1{center.x + rotSX * 0.5f, p0.y + sz.y, center.z + rotSZ * 0.5f};
+
+    // Rotate [rp0, rp1] CW inside tile footprint
+    float minX = rp0.x, maxX = rp1.x;
+    float minZ = rp0.z, maxZ = rp1.z;
+    float curW = static_cast<float>(ctx.tile.width);
+    float curD = static_cast<float>(ctx.tile.depth);
+    for (int r = 0; r < (ctx.rotation90 & 3); ++r) {
+        float nMinX = curD - maxZ;
+        float nMaxX = curD - minZ;
+        float nMinZ = minX;
+        float nMaxZ = maxX;
+        minX = nMinX; maxX = nMaxX;
+        minZ = nMinZ; maxZ = nMaxZ;
+        std::swap(curW, curD);
+    }
+
+    AABB wb{
+        {static_cast<float>(x0) + minX, static_cast<float>(fy) + rp0.y, static_cast<float>(z0) + minZ},
+        {static_cast<float>(x0) + maxX, static_cast<float>(fy) + rp1.y, static_cast<float>(z0) + maxZ}
+    };
+
+    // Windows & cutouts carve intersecting voxel cells so you can see/walk through
+    if (boxDef.kind == TileBoxKind::Window || boxDef.kind == TileBoxKind::Cutout) {
+        int ix0 = static_cast<int>(std::floor(wb.min.x));
+        int ix1 = static_cast<int>(std::floor(wb.max.x - 0.001f));
+        int iy0 = static_cast<int>(std::floor(wb.min.y));
+        int iy1 = static_cast<int>(std::floor(wb.max.y - 0.001f));
+        int iz0 = static_cast<int>(std::floor(wb.min.z));
+        int iz1 = static_cast<int>(std::floor(wb.max.z - 0.001f));
+        for (int vx = ix0; vx <= ix1; ++vx) {
+            for (int vy = iy0; vy <= iy1; ++vy) {
+                for (int vz = iz0; vz <= iz1; ++vz) {
+                    world.setBlock(vx, vy, vz, BlockType::Air);
+                }
+            }
         }
+        if (boxDef.kind == TileBoxKind::Cutout) return;
+
+        // Add translucent glass pane + slim dark steel frame
+        world.addProp(wb, BlockType::Glass, boxDef.collidable, boxDef.emissive, true, 0, 0);
+        float fT = 0.08f;
+        world.addProp({{wb.min.x, wb.min.y, wb.min.z}, {wb.max.x, wb.min.y + fT, wb.max.z}},
+                      BlockType::DarkSteel, false, false, true, 0, 0);
+        world.addProp({{wb.min.x, wb.max.y - fT, wb.min.z}, {wb.max.x, wb.max.y, wb.max.z}},
+                      BlockType::DarkSteel, false, false, true, 0, 0);
+        return;
+    }
+
+    // Solid shapes: Box, Arch, LShape, Sloped
+    float wx = wb.max.x - wb.min.x;
+    float wy = wb.max.y - wb.min.y;
+    float wz = wb.max.z - wb.min.z;
+    if (boxDef.shape == TileBoxShape::Arch && std::max(wx, wz) >= 1.2f && wy >= 1.2f) {
+        float jamb = std::min(0.45f, std::max(wx, wz) * 0.25f);
+        float lintel = std::min(0.55f, wy * 0.25f);
+        if (wx >= wz) {
+            world.addProp({wb.min, {wb.min.x + jamb, wb.max.y - lintel, wb.max.z}},
+                          boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+            world.addProp({{wb.max.x - jamb, wb.min.y, wb.min.z}, {wb.max.x, wb.max.y - lintel, wb.max.z}},
+                          boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+        } else {
+            world.addProp({wb.min, {wb.max.x, wb.max.y - lintel, wb.min.z + jamb}},
+                          boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+            world.addProp({{wb.min.x, wb.min.y, wb.max.z - jamb}, {wb.max.x, wb.max.y - lintel, wb.max.z}},
+                          boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+        }
+        world.addProp({{wb.min.x, wb.max.y - lintel, wb.min.z}, wb.max},
+                      boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+    } else if (boxDef.shape == TileBoxShape::LShape && wx >= 0.6f && wz >= 0.6f) {
+        float thick = std::min(0.45f, std::min(wx, wz) * 0.4f);
+        world.addProp({wb.min, {wb.max.x, wb.max.y, wb.min.z + thick}},
+                      boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+        world.addProp({{wb.min.x, wb.min.y, wb.min.z + thick}, {wb.min.x + thick, wb.max.y, wb.max.z}},
+                      boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+    } else if (boxDef.shape == TileBoxShape::Sloped) {
+        constexpr int STEPS = 4;
+        for (int st = 0; st < STEPS; ++st) {
+            float t0 = static_cast<float>(st) / STEPS;
+            float t1 = static_cast<float>(st + 1) / STEPS;
+            float h = wy * t1;
+            AABB stepBox = (wx >= wz)
+                ? AABB{{wb.min.x + wx * t0, wb.min.y, wb.min.z},
+                       {wb.min.x + wx * t1, wb.min.y + h, wb.max.z}}
+                : AABB{{wb.min.x, wb.min.y, wb.min.z + wz * t0},
+                       {wb.max.x, wb.min.y + h, wb.min.z + wz * t1}};
+            world.addProp(stepBox, boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+        }
+    } else {
+        world.addProp(wb, boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
     }
 }
 
@@ -127,8 +234,50 @@ void carveAtriumHall(WorldGrid& world, const TileCarveContext& ctx, Rng& rng) {
 
 } // namespace
 
+void applyTileOverrides(WorldGrid& world, const TileCarveContext& ctx) {
+    int x0 = ctx.worldX;
+    int z0 = ctx.worldZ;
+    int fy = ctx.floorY;
+    int cy = std::max(fy + 2, ctx.ceilingY);
+
+    // Per-cell painted floor (isFloor=true -> fy-1) and wall/opening overrides
+    for (const auto& ov : ctx.tile.customCells) {
+        if (ov.x < 0 || ov.x >= ctx.tile.width || ov.z < 0 || ov.z >= ctx.tile.depth) continue;
+        int rx = ov.x;
+        int rz = ov.z;
+        int curW = ctx.tile.width;
+        int curD = ctx.tile.depth;
+        for (int r = 0; r < (ctx.rotation90 & 3); ++r) {
+            int nx = curD - 1 - rz;
+            int nz = rx;
+            rx = nx;
+            rz = nz;
+            std::swap(curW, curD);
+        }
+        int wx = x0 + rx;
+        int wz = z0 + rz;
+        if (ov.isFloor) {
+            world.setBlock(wx, fy - 1, wz, ov.block);
+        } else {
+            int topY = ov.fullHeight ? cy : std::min(cy, fy + 1);
+            for (int y = fy; y < topY; ++y) {
+                world.setBlock(wx, y, wz, ov.block);
+            }
+        }
+    }
+
+    // Tile-level + Variant-specific 3D boxes
+    for (const auto& boxDef : ctx.tile.customBoxes) {
+        applySingleBoxOverride(world, ctx, boxDef);
+    }
+    for (const auto& boxDef : ctx.variant.extraBoxes) {
+        applySingleBoxOverride(world, ctx, boxDef);
+    }
+}
+
 TileCarverRegistry::TileCarverRegistry() {
     registerCarver("box_room", carveBoxRoom);
+    registerCarver("open_ground", carveOpenGround);
     registerCarver("corridor_drain", carveCorridorDrain);
     registerCarver("hatch_shaft", carveHatchShaft);
     registerCarver("atrium_hall", carveAtriumHall);
@@ -207,6 +356,7 @@ const char* tilePropKindName(TilePropKind k) {
         case TilePropKind::RatBurrow:    return "RatBurrow";
         case TilePropKind::MossPatch:    return "MossPatch";
         case TilePropKind::Lamp:         return "Lamp";
+        case TilePropKind::CustomModel:  return "CustomModel";
     }
     return "Crate";
 }
@@ -224,6 +374,27 @@ const char* propAnchorName(PropAnchor a) {
         case PropAnchor::CornerSW:  return "CornerSW";
     }
     return "Center";
+}
+
+const char* tileBoxKindName(TileBoxKind k) {
+    switch (k) {
+        case TileBoxKind::Wall:      return "Wall";
+        case TileBoxKind::Window:    return "Window";
+        case TileBoxKind::Pillar:    return "Pillar";
+        case TileBoxKind::FloorSlab: return "FloorSlab";
+        case TileBoxKind::Cutout:    return "Cutout";
+    }
+    return "Wall";
+}
+
+const char* tileBoxShapeName(TileBoxShape s) {
+    switch (s) {
+        case TileBoxShape::Box:    return "Box";
+        case TileBoxShape::Arch:   return "Arch";
+        case TileBoxShape::LShape: return "L-Shape";
+        case TileBoxShape::Sloped: return "Sloped";
+    }
+    return "Box";
 }
 
 const char* blockTypeName(BlockType b) {
@@ -522,6 +693,7 @@ bool saveTileSetToJson(const std::string& path, const TileSetConfig& cfg, std::s
         j["defaultSeed"] = cfg.defaultSeed;
         j["targetTileCount"] = cfg.targetTileCount;
         j["rootTileId"] = cfg.rootTileId;
+        j["regionGeneratorId"] = cfg.regionGeneratorId;
 
         json jLoot = json::array();
         for (const auto& lt : cfg.lootTables) {
@@ -566,7 +738,7 @@ bool saveTileSetToJson(const std::string& path, const TileSetConfig& cfg, std::s
 
             json jVars = json::array();
             for (const auto& v : t.variants) {
-                jVars.push_back({
+                json jv = {
                     {"id", v.id},
                     {"name", v.name},
                     {"weight", v.weight},
@@ -578,7 +750,37 @@ bool saveTileSetToJson(const std::string& path, const TileSetConfig& cfg, std::s
                     {"hasDrainageChannel", v.hasDrainageChannel},
                     {"hasPillars", v.hasPillars},
                     {"hasWindows", v.hasWindows}
-                });
+                };
+                if (!v.extraBoxes.empty()) {
+                    json jEB = json::array();
+                    for (const auto& bx : v.extraBoxes) {
+                        jEB.push_back({
+                            {"name", bx.name}, {"groupName", bx.groupName},
+                            {"kind", static_cast<int>(bx.kind)}, {"shape", static_cast<int>(bx.shape)},
+                            {"pos", {bx.pos.x, bx.pos.y, bx.pos.z}},
+                            {"size", {bx.size.x, bx.size.y, bx.size.z}},
+                            {"yawDeg", bx.yawDeg}, {"block", static_cast<int>(bx.block)},
+                            {"collidable", bx.collidable}, {"emissive", bx.emissive}
+                        });
+                    }
+                    jv["extraBoxes"] = jEB;
+                }
+                if (!v.extraProps.empty()) {
+                    json jEP = json::array();
+                    for (const auto& pr : v.extraProps) {
+                        jEP.push_back({
+                            {"kind", static_cast<int>(pr.kind)}, {"anchor", static_cast<int>(pr.anchor)},
+                            {"localOffset", {pr.localOffset.x, pr.localOffset.y, pr.localOffset.z}},
+                            {"spawnChance", pr.spawnChance}, {"minCount", pr.minCount}, {"maxCount", pr.maxCount},
+                            {"lootTableId", pr.lootTableId}, {"useExactPos", pr.useExactPos},
+                            {"exactPos", {pr.exactPos.x, pr.exactPos.y, pr.exactPos.z}},
+                            {"yawDeg", pr.yawDeg}, {"scale", {pr.scale.x, pr.scale.y, pr.scale.z}},
+                            {"modelPath", pr.modelPath}
+                        });
+                    }
+                    jv["extraProps"] = jEP;
+                }
+                jVars.push_back(jv);
             }
             jt["variants"] = jVars;
 
@@ -594,7 +796,9 @@ bool saveTileSetToJson(const std::string& path, const TileSetConfig& cfg, std::s
                     {"lootTableId", pr.lootTableId},
                     {"useExactPos", pr.useExactPos},
                     {"exactPos", {pr.exactPos.x, pr.exactPos.y, pr.exactPos.z}},
-                    {"yawDeg", pr.yawDeg}
+                    {"yawDeg", pr.yawDeg},
+                    {"scale", {pr.scale.x, pr.scale.y, pr.scale.z}},
+                    {"modelPath", pr.modelPath}
                 });
             }
             jt["props"] = jProps;
@@ -605,10 +809,35 @@ bool saveTileSetToJson(const std::string& path, const TileSetConfig& cfg, std::s
                     {"x", ov.x},
                     {"z", ov.z},
                     {"block", static_cast<int>(ov.block)},
-                    {"fullHeight", ov.fullHeight}
+                    {"fullHeight", ov.fullHeight},
+                    {"isFloor", ov.isFloor}
                 });
             }
             jt["customCells"] = jCells;
+
+            json jBoxes = json::array();
+            for (const auto& bx : t.customBoxes) {
+                jBoxes.push_back({
+                    {"name", bx.name},
+                    {"groupName", bx.groupName},
+                    {"kind", static_cast<int>(bx.kind)},
+                    {"shape", static_cast<int>(bx.shape)},
+                    {"pos", {bx.pos.x, bx.pos.y, bx.pos.z}},
+                    {"size", {bx.size.x, bx.size.y, bx.size.z}},
+                    {"yawDeg", bx.yawDeg},
+                    {"block", static_cast<int>(bx.block)},
+                    {"collidable", bx.collidable},
+                    {"emissive", bx.emissive}
+                });
+            }
+            jt["customBoxes"] = jBoxes;
+            if (!t.suppressedCarverCenters.empty()) {
+                json jSupp = json::array();
+                for (const auto& sc : t.suppressedCarverCenters) {
+                    jSupp.push_back({sc.x, sc.y, sc.z});
+                }
+                jt["suppressedCarverCenters"] = jSupp;
+            }
             jTiles.push_back(jt);
         }
         j["tiles"] = jTiles;
@@ -658,6 +887,7 @@ bool loadTileSetFromJson(const std::string& path, TileSetConfig& out, std::strin
         cfg.defaultSeed = j.value("defaultSeed", cfg.defaultSeed);
         cfg.targetTileCount = j.value("targetTileCount", 32);
         cfg.rootTileId = j.value("rootTileId", "");
+        cfg.regionGeneratorId = j.value("regionGeneratorId", "");
 
         if (j.contains("lootTables") && j["lootTables"].is_array()) {
             for (const auto& entry : j["lootTables"]) {
@@ -718,6 +948,45 @@ bool loadTileSetFromJson(const std::string& path, TileSetConfig& out, std::strin
                         v.hasDrainageChannel = jv.value("hasDrainageChannel", false);
                         v.hasPillars = jv.value("hasPillars", false);
                         v.hasWindows = jv.value("hasWindows", false);
+                        if (jv.contains("extraBoxes") && jv["extraBoxes"].is_array()) {
+                            for (const auto& jb : jv["extraBoxes"]) {
+                                TileWallBoxDef bx;
+                                bx.name = jb.value("name", "Wall");
+                                bx.groupName = jb.value("groupName", "");
+                                bx.kind = static_cast<TileBoxKind>(jb.value("kind", 0));
+                                bx.shape = static_cast<TileBoxShape>(jb.value("shape", 0));
+                                if (jb.contains("pos") && jb["pos"].is_array() && jb["pos"].size() == 3)
+                                    bx.pos = {jb["pos"][0].get<float>(), jb["pos"][1].get<float>(), jb["pos"][2].get<float>()};
+                                if (jb.contains("size") && jb["size"].is_array() && jb["size"].size() == 3)
+                                    bx.size = {jb["size"][0].get<float>(), jb["size"][1].get<float>(), jb["size"][2].get<float>()};
+                                bx.yawDeg = jb.value("yawDeg", 0.0f);
+                                bx.block = static_cast<BlockType>(jb.value("block", 1));
+                                bx.collidable = jb.value("collidable", true);
+                                bx.emissive = jb.value("emissive", false);
+                                v.extraBoxes.push_back(bx);
+                            }
+                        }
+                        if (jv.contains("extraProps") && jv["extraProps"].is_array()) {
+                            for (const auto& jpr : jv["extraProps"]) {
+                                TilePropSpawnDef pr;
+                                pr.kind = static_cast<TilePropKind>(jpr.value("kind", 0));
+                                pr.anchor = static_cast<PropAnchor>(jpr.value("anchor", 0));
+                                if (jpr.contains("localOffset") && jpr["localOffset"].is_array() && jpr["localOffset"].size() == 3)
+                                    pr.localOffset = {jpr["localOffset"][0].get<float>(), jpr["localOffset"][1].get<float>(), jpr["localOffset"][2].get<float>()};
+                                pr.spawnChance = jpr.value("spawnChance", 0.5f);
+                                pr.minCount = jpr.value("minCount", 1);
+                                pr.maxCount = jpr.value("maxCount", 1);
+                                pr.lootTableId = jpr.value("lootTableId", "");
+                                pr.useExactPos = jpr.value("useExactPos", false);
+                                if (jpr.contains("exactPos") && jpr["exactPos"].is_array() && jpr["exactPos"].size() == 3)
+                                    pr.exactPos = {jpr["exactPos"][0].get<float>(), jpr["exactPos"][1].get<float>(), jpr["exactPos"][2].get<float>()};
+                                pr.yawDeg = jpr.value("yawDeg", 0.0f);
+                                if (jpr.contains("scale") && jpr["scale"].is_array() && jpr["scale"].size() == 3)
+                                    pr.scale = {jpr["scale"][0].get<float>(), jpr["scale"][1].get<float>(), jpr["scale"][2].get<float>()};
+                                pr.modelPath = jpr.value("modelPath", "");
+                                v.extraProps.push_back(pr);
+                            }
+                        }
                         t.variants.push_back(v);
                     }
                 }
@@ -746,6 +1015,14 @@ bool loadTileSetFromJson(const std::string& path, TileSetConfig& out, std::strin
                             };
                         }
                         pr.yawDeg = jpr.value("yawDeg", 0.0f);
+                        if (jpr.contains("scale") && jpr["scale"].is_array() && jpr["scale"].size() == 3) {
+                            pr.scale = {
+                                jpr["scale"][0].get<float>(),
+                                jpr["scale"][1].get<float>(),
+                                jpr["scale"][2].get<float>()
+                            };
+                        }
+                        pr.modelPath = jpr.value("modelPath", "");
                         t.props.push_back(pr);
                     }
                 }
@@ -756,7 +1033,35 @@ bool loadTileSetFromJson(const std::string& path, TileSetConfig& out, std::strin
                         ov.z = jc.value("z", 0);
                         ov.block = static_cast<BlockType>(jc.value("block", 1));
                         ov.fullHeight = jc.value("fullHeight", true);
+                        ov.isFloor = jc.value("isFloor", false);
                         t.customCells.push_back(ov);
+                    }
+                }
+                if (jt.contains("customBoxes") && jt["customBoxes"].is_array()) {
+                    for (const auto& jb : jt["customBoxes"]) {
+                        TileWallBoxDef bx;
+                        bx.name = jb.value("name", "Wall");
+                        bx.groupName = jb.value("groupName", "");
+                        bx.kind = static_cast<TileBoxKind>(jb.value("kind", 0));
+                        bx.shape = static_cast<TileBoxShape>(jb.value("shape", 0));
+                        if (jb.contains("pos") && jb["pos"].is_array() && jb["pos"].size() == 3) {
+                            bx.pos = {jb["pos"][0].get<float>(), jb["pos"][1].get<float>(), jb["pos"][2].get<float>()};
+                        }
+                        if (jb.contains("size") && jb["size"].is_array() && jb["size"].size() == 3) {
+                            bx.size = {jb["size"][0].get<float>(), jb["size"][1].get<float>(), jb["size"][2].get<float>()};
+                        }
+                        bx.yawDeg = jb.value("yawDeg", 0.0f);
+                        bx.block = static_cast<BlockType>(jb.value("block", 1));
+                        bx.collidable = jb.value("collidable", true);
+                        bx.emissive = jb.value("emissive", false);
+                        t.customBoxes.push_back(bx);
+                    }
+                }
+                if (jt.contains("suppressedCarverCenters") && jt["suppressedCarverCenters"].is_array()) {
+                    for (const auto& js : jt["suppressedCarverCenters"]) {
+                        if (js.is_array() && js.size() == 3) {
+                            t.suppressedCarverCenters.push_back({js[0].get<float>(), js[1].get<float>(), js[2].get<float>()});
+                        }
                     }
                 }
                 cfg.tiles.push_back(t);
@@ -852,12 +1157,21 @@ bool exportTileSetToCpp(const std::string& path, const TileSetConfig& cfg, std::
                 << pr.spawnChance << "f, " << pr.minCount << ", " << pr.maxCount << ", "
                 << std::quoted(pr.lootTableId) << ", " << (pr.useExactPos ? "true" : "false")
                 << ", {" << pr.exactPos.x << "f, " << pr.exactPos.y << "f, " << pr.exactPos.z << "f}, "
-                << pr.yawDeg << "f});\n";
+                << pr.yawDeg << "f, {" << pr.scale.x << "f, " << pr.scale.y << "f, " << pr.scale.z << "f}});\n";
         }
         for (const auto& ov : t.customCells) {
             out << "        t.customCells.push_back({" << ov.x << ", " << ov.z
                 << ", static_cast<BlockType>(" << static_cast<int>(ov.block) << "), "
                 << (ov.fullHeight ? "true" : "false") << "});\n";
+        }
+        for (const auto& bx : t.customBoxes) {
+            out << "        t.customBoxes.push_back({" << std::quoted(bx.name)
+                << ", static_cast<TileBoxKind>(" << static_cast<int>(bx.kind)
+                << "), static_cast<TileBoxShape>(" << static_cast<int>(bx.shape)
+                << "), {" << bx.pos.x << "f, " << bx.pos.y << "f, " << bx.pos.z << "f}, {"
+                << bx.size.x << "f, " << bx.size.y << "f, " << bx.size.z << "f}, static_cast<BlockType>("
+                << static_cast<int>(bx.block) << "), " << (bx.collidable ? "true" : "false") << ", "
+                << (bx.emissive ? "true" : "false") << "});\n";
         }
         out << "        cfg.tiles.push_back(std::move(t));\n";
         out << "    }\n";

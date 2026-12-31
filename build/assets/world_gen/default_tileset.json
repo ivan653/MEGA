@@ -1,77 +1,77 @@
 {
-  "defaultSeed": 84959943524353,
+  "defaultSeed": 5513580664176860361,
   "interactions": [
     {
       "allowed": true,
-      "doorSpawnChance": 0.15000000596046448,
-      "lockedDoorChance": 0.05000000074505806,
-      "minDistanceBetween": 0,
-      "portTagA": "corridor_3m",
-      "portTagB": "corridor_3m",
-      "tileTypeA": "*",
-      "tileTypeB": "*",
-      "weightMultiplier": 1.0
-    },
-    {
-      "allowed": true,
-      "doorSpawnChance": 0.949999988079071,
-      "lockedDoorChance": 0.6499999761581421,
-      "minDistanceBetween": 3,
-      "portTagA": "corridor_3m",
-      "portTagB": "corridor_3m",
-      "tileTypeA": "*",
-      "tileTypeB": "rare_supply_room",
-      "weightMultiplier": 0.800000011920929
-    },
-    {
-      "allowed": true,
       "doorSpawnChance": 0.0,
+      "lockedDoorChance": 0.0,
+      "minDistanceBetween": 0,
+      "portTagA": "dt_street",
+      "portTagB": "dt_street",
+      "tileTypeA": "downtown_street",
+      "tileTypeB": "downtown_street",
+      "weightMultiplier": 1.5
+    },
+    {
+      "allowed": true,
+      "doorSpawnChance": 0.25,
+      "lockedDoorChance": 0.0,
+      "minDistanceBetween": 0,
+      "portTagA": "dt_frontage",
+      "portTagB": "dt_frontage",
+      "tileTypeA": "downtown_street",
+      "tileTypeB": "downtown_block_tower",
+      "weightMultiplier": 1.399999976158142
+    },
+    {
+      "allowed": true,
+      "doorSpawnChance": 0.8500000238418579,
       "lockedDoorChance": 0.0,
       "minDistanceBetween": 2,
-      "portTagA": "hatch_shaft",
-      "portTagB": "hatch_shaft",
-      "tileTypeA": "hatch_shaft_room",
-      "tileTypeB": "sewer_tunnel",
-      "weightMultiplier": 2.0
+      "portTagA": "dt_frontage",
+      "portTagB": "dt_frontage",
+      "tileTypeA": "downtown_street",
+      "tileTypeB": "downtown_grocery",
+      "weightMultiplier": 1.100000023841858
     },
     {
       "allowed": true,
-      "doorSpawnChance": 0.10000000149011612,
+      "doorSpawnChance": 0.8500000238418579,
       "lockedDoorChance": 0.0,
-      "minDistanceBetween": 0,
-      "portTagA": "sewer_drain",
-      "portTagB": "sewer_drain",
-      "tileTypeA": "sewer_tunnel",
-      "tileTypeB": "sewer_tunnel",
-      "weightMultiplier": 1.2000000476837158
+      "minDistanceBetween": 2,
+      "portTagA": "dt_frontage",
+      "portTagB": "dt_frontage",
+      "tileTypeA": "downtown_street",
+      "tileTypeB": "downtown_cafe",
+      "weightMultiplier": 1.100000023841858
     },
     {
-      "allowed": false,
+      "allowed": true,
       "doorSpawnChance": 0.0,
       "lockedDoorChance": 0.0,
-      "minDistanceBetween": 4,
-      "portTagA": "*",
-      "portTagB": "*",
-      "tileTypeA": "rare_supply_room",
-      "tileTypeB": "rare_supply_room",
-      "weightMultiplier": 0.0
+      "minDistanceBetween": 1,
+      "portTagA": "dt_skybridge",
+      "portTagB": "dt_skybridge",
+      "tileTypeA": "downtown_block_tower",
+      "tileTypeB": "downtown_skybridge",
+      "weightMultiplier": 1.2000000476837158
     }
   ],
   "lootTables": [
     {
-      "id": "crate_default",
-      "maxItems": 2,
-      "name": "Wooden Crate",
-      "spawnChance": 0.5,
+      "id": "downtown_grocery_loot",
+      "maxItems": 3,
+      "name": "Soviet Grocery Shelf",
+      "spawnChance": 0.7200000286102295,
       "weights": [
         0.019999999552965164,
-        0.2199999988079071,
-        0.30000001192092896,
-        0.23999999463558197,
-        0.10999999940395355,
+        0.10000000149011612,
+        0.41999998688697815,
+        0.3400000035762787,
+        0.03999999910593033,
         0.009999999776482582,
         0.009999999776482582,
-        0.05999999865889549,
+        0.029999999329447746,
         0.029999999329447746,
         0.0,
         0.0,
@@ -81,64 +81,42 @@
       ]
     },
     {
-      "id": "cabinet_standard",
+      "id": "downtown_cafe_loot",
       "maxItems": 2,
-      "name": "Metal Cabinet",
-      "spawnChance": 0.6800000071525574,
+      "name": "Soviet Cafe Counter",
+      "spawnChance": 0.6499999761581421,
+      "weights": [
+        0.019999999552965164,
+        0.07999999821186066,
+        0.4000000059604645,
+        0.3799999952316284,
+        0.03999999910593033,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.019999999552965164,
+        0.03999999910593033,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "downtown_apartment_loot",
+      "maxItems": 2,
+      "name": "Tower Apartment Cabinet",
+      "spawnChance": 0.6000000238418579,
       "weights": [
         0.07999999821186066,
-        0.25999999046325684,
+        0.23999999463558197,
+        0.20000000298023224,
         0.18000000715255737,
-        0.18000000715255737,
-        0.15000000596046448,
-        0.019999999552965164,
-        0.019999999552965164,
-        0.05999999865889549,
-        0.05000000074505806,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0
-      ]
-    },
-    {
-      "id": "rare_cabinet",
-      "maxItems": 3,
-      "name": "Rare Supply Cabinet",
-      "spawnChance": 0.8799999952316284,
-      "weights": [
-        0.05999999865889549,
-        0.14000000059604645,
-        0.10000000149011612,
-        0.10000000149011612,
-        0.11999999731779099,
-        0.11999999731779099,
-        0.11999999731779099,
-        0.11999999731779099,
-        0.11999999731779099,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0
-      ]
-    },
-    {
-      "id": "locker_corridor",
-      "maxItems": 1,
-      "name": "Corridor Locker",
-      "spawnChance": 0.30000001192092896,
-      "weights": [
-        0.019999999552965164,
-        0.18000000715255737,
-        0.14000000059604645,
         0.1599999964237213,
-        0.36000001430511475,
-        0.029999999329447746,
-        0.029999999329447746,
-        0.05000000074505806,
-        0.029999999329447746,
+        0.019999999552965164,
+        0.019999999552965164,
+        0.05999999865889549,
+        0.03999999910593033,
         0.0,
         0.0,
         0.0,
@@ -147,366 +125,173 @@
       ]
     }
   ],
-  "name": "MEGA Utility & Sewer Modular Set",
-  "rootTileId": "starter_hub",
-  "targetTileCount": 32,
+  "name": "MEGA Downtown Biome (Code-First)",
+  "regionGeneratorId": "downtown_macro",
+  "rootTileId": "downtown_street",
+  "targetTileCount": 45,
   "tiles": [
     {
       "allowRotation": true,
-      "baseCeilingY": 5,
+      "baseCeilingY": 9,
       "baseFloorY": 1,
-      "carverId": "box_room",
-      "category": 2,
-      "customCells": [],
-      "depth": 6,
-      "id": "starter_hub",
-      "name": "Starter Hub",
-      "ports": [
-        {
-          "height": 3,
-          "localY": 0,
-          "offsetAlong": 2,
-          "offsetDepth": 0,
-          "portTag": "corridor_3m",
-          "required": false,
-          "side": 0,
-          "width": 2
-        },
-        {
-          "height": 3,
-          "localY": 0,
-          "offsetAlong": 2,
-          "offsetDepth": 0,
-          "portTag": "corridor_3m",
-          "required": false,
-          "side": 1,
-          "width": 2
-        },
-        {
-          "height": 3,
-          "localY": 0,
-          "offsetAlong": 2,
-          "offsetDepth": 0,
-          "portTag": "corridor_3m",
-          "required": false,
-          "side": 2,
-          "width": 2
-        },
-        {
-          "height": 3,
-          "localY": 0,
-          "offsetAlong": 2,
-          "offsetDepth": 0,
-          "portTag": "corridor_3m",
-          "required": false,
-          "side": 3,
-          "width": 2
-        }
-      ],
-      "props": [
-        {
-          "anchor": 0,
-          "exactPos": [
-            2.0,
-            0.0,
-            2.0
-          ],
-          "kind": 10,
-          "localOffset": [
-            0.0,
-            3.5999999046325684,
-            0.0
-          ],
-          "lootTableId": "",
-          "maxCount": 1,
-          "minCount": 1,
-          "spawnChance": 1.0,
-          "useExactPos": false,
-          "yawDeg": 0.0
-        },
-        {
-          "anchor": 6,
-          "exactPos": [
-            2.0,
-            0.0,
-            2.0
-          ],
-          "kind": 0,
-          "localOffset": [
-            0.800000011920929,
-            0.0,
-            0.800000011920929
-          ],
-          "lootTableId": "crate_default",
-          "maxCount": 1,
-          "minCount": 1,
-          "spawnChance": 0.8500000238418579,
-          "useExactPos": false,
-          "yawDeg": 0.0
-        }
-      ],
-      "spawnWeight": 0.4000000059604645,
-      "variants": [
-        {
-          "ceilingBlock": 7,
-          "floorBlock": 5,
-          "hasDrainageChannel": false,
-          "hasPillars": false,
-          "hasWindows": false,
-          "heightDelta": 0,
-          "id": "concrete_clean",
-          "name": "Clean Utility",
-          "trimBlock": 2,
-          "wallBlock": 1,
-          "weight": 1.0
-        }
-      ],
-      "width": 6
-    },
-    {
-      "allowRotation": true,
-      "baseCeilingY": 5,
-      "baseFloorY": 1,
-      "carverId": "box_room",
+      "carverId": "downtown_street",
       "category": 0,
+      "customBoxes": [],
       "customCells": [],
-      "depth": 8,
-      "id": "corridor_straight",
-      "name": "Straight Corridor",
+      "depth": 14,
+      "id": "downtown_street",
+      "name": "Downtown Street (Sidewalk + Road)",
       "ports": [
         {
-          "height": 3,
+          "height": 5,
           "localY": 0,
-          "offsetAlong": 1,
+          "offsetAlong": 5,
           "offsetDepth": 0,
-          "portTag": "corridor_3m",
+          "portTag": "dt_street",
           "required": false,
           "side": 0,
-          "width": 2
+          "width": 4
         },
         {
-          "height": 3,
+          "height": 5,
           "localY": 0,
-          "offsetAlong": 1,
+          "offsetAlong": 5,
           "offsetDepth": 0,
-          "portTag": "corridor_3m",
+          "portTag": "dt_street",
           "required": false,
           "side": 2,
-          "width": 2
-        }
-      ],
-      "props": [
-        {
-          "anchor": 0,
-          "exactPos": [
-            2.0,
-            0.0,
-            2.0
-          ],
-          "kind": 10,
-          "localOffset": [
-            0.0,
-            3.5999999046325684,
-            0.0
-          ],
-          "lootTableId": "",
-          "maxCount": 1,
-          "minCount": 1,
-          "spawnChance": 0.8999999761581421,
-          "useExactPos": false,
-          "yawDeg": 0.0
+          "width": 4
         },
         {
-          "anchor": 4,
-          "exactPos": [
-            2.0,
-            0.0,
-            2.0
-          ],
-          "kind": 4,
-          "localOffset": [
-            0.6000000238418579,
-            0.0,
-            0.0
-          ],
-          "lootTableId": "locker_corridor",
-          "maxCount": 1,
-          "minCount": 1,
-          "spawnChance": 0.44999998807907104,
-          "useExactPos": false,
-          "yawDeg": 0.0
-        },
-        {
-          "anchor": 2,
-          "exactPos": [
-            2.0,
-            0.0,
-            2.0
-          ],
-          "kind": 8,
-          "localOffset": [
-            -0.10000000149011612,
-            0.0,
-            0.0
-          ],
-          "lootTableId": "",
-          "maxCount": 1,
-          "minCount": 1,
-          "spawnChance": 0.25,
-          "useExactPos": false,
-          "yawDeg": 0.0
-        }
-      ],
-      "spawnWeight": 2.5,
-      "variants": [
-        {
-          "ceilingBlock": 7,
-          "floorBlock": 5,
-          "hasDrainageChannel": false,
-          "hasPillars": false,
-          "hasWindows": false,
-          "heightDelta": 0,
-          "id": "standard",
-          "name": "Concrete Corridor",
-          "trimBlock": 2,
-          "wallBlock": 1,
-          "weight": 0.699999988079071
-        },
-        {
-          "ceilingBlock": 7,
-          "floorBlock": 4,
-          "hasDrainageChannel": false,
-          "hasPillars": false,
-          "hasWindows": false,
-          "heightDelta": 0,
-          "id": "rusted",
-          "name": "Rusted Serviceway",
-          "trimBlock": 3,
-          "wallBlock": 2,
-          "weight": 0.30000001192092896
-        }
-      ],
-      "width": 4
-    },
-    {
-      "allowRotation": true,
-      "baseCeilingY": 5,
-      "baseFloorY": 1,
-      "carverId": "box_room",
-      "category": 2,
-      "customCells": [],
-      "depth": 6,
-      "id": "junction_t",
-      "name": "T-Junction",
-      "ports": [
-        {
-          "height": 3,
+          "height": 4,
           "localY": 0,
-          "offsetAlong": 2,
+          "offsetAlong": 5,
           "offsetDepth": 0,
-          "portTag": "corridor_3m",
-          "required": false,
-          "side": 0,
-          "width": 2
-        },
-        {
-          "height": 3,
-          "localY": 0,
-          "offsetAlong": 2,
-          "offsetDepth": 0,
-          "portTag": "corridor_3m",
+          "portTag": "dt_frontage",
           "required": false,
           "side": 1,
-          "width": 2
+          "width": 3
         },
         {
-          "height": 3,
+          "height": 4,
           "localY": 0,
-          "offsetAlong": 2,
+          "offsetAlong": 5,
           "offsetDepth": 0,
-          "portTag": "corridor_3m",
+          "portTag": "dt_frontage",
           "required": false,
           "side": 3,
-          "width": 2
+          "width": 3
         }
       ],
-      "props": [
-        {
-          "anchor": 0,
-          "exactPos": [
-            2.0,
-            0.0,
-            2.0
-          ],
-          "kind": 10,
-          "localOffset": [
-            0.0,
-            3.5999999046325684,
-            0.0
-          ],
-          "lootTableId": "",
-          "maxCount": 1,
-          "minCount": 1,
-          "spawnChance": 1.0,
-          "useExactPos": false,
-          "yawDeg": 0.0
-        },
-        {
-          "anchor": 3,
-          "exactPos": [
-            2.0,
-            0.0,
-            2.0
-          ],
-          "kind": 1,
-          "localOffset": [
-            0.0,
-            0.0,
-            -0.699999988079071
-          ],
-          "lootTableId": "cabinet_standard",
-          "maxCount": 1,
-          "minCount": 1,
-          "spawnChance": 0.550000011920929,
-          "useExactPos": false,
-          "yawDeg": 0.0
-        }
-      ],
-      "spawnWeight": 1.399999976158142,
+      "props": [],
+      "spawnWeight": 2.0,
       "variants": [
         {
-          "ceilingBlock": 7,
-          "floorBlock": 5,
+          "ceilingBlock": 1,
+          "floorBlock": 7,
           "hasDrainageChannel": false,
           "hasPillars": false,
           "hasWindows": false,
           "heightDelta": 0,
-          "id": "standard",
-          "name": "Concrete Junction",
-          "trimBlock": 2,
+          "id": "avenue_std",
+          "name": "Asphalt & Sidewalk",
+          "trimBlock": 5,
           "wallBlock": 1,
           "weight": 1.0
         }
       ],
-      "width": 6
+      "width": 14
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 13,
+      "baseFloorY": 1,
+      "carverId": "downtown_tower",
+      "category": 1,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 12,
+      "id": "downtown_block_tower",
+      "name": "Brutalist Residential Tower",
+      "ports": [
+        {
+          "height": 4,
+          "localY": 0,
+          "offsetAlong": 4,
+          "offsetDepth": 0,
+          "portTag": "dt_frontage",
+          "required": false,
+          "side": 2,
+          "width": 3
+        },
+        {
+          "height": 4,
+          "localY": 0,
+          "offsetAlong": 4,
+          "offsetDepth": 0,
+          "portTag": "dt_courtyard",
+          "required": false,
+          "side": 0,
+          "width": 4
+        },
+        {
+          "height": 4,
+          "localY": 4,
+          "offsetAlong": 4,
+          "offsetDepth": 0,
+          "portTag": "dt_skybridge",
+          "required": false,
+          "side": 1,
+          "width": 3
+        },
+        {
+          "height": 1,
+          "localY": 8,
+          "offsetAlong": 6,
+          "offsetDepth": 6,
+          "portTag": "dt_elevator",
+          "required": false,
+          "side": 4,
+          "width": 1
+        }
+      ],
+      "props": [],
+      "spawnWeight": 1.5,
+      "variants": [
+        {
+          "ceilingBlock": 1,
+          "floorBlock": 5,
+          "hasDrainageChannel": false,
+          "hasPillars": false,
+          "hasWindows": true,
+          "heightDelta": 0,
+          "id": "concrete_brutalist",
+          "name": "Brutalist Concrete",
+          "trimBlock": 7,
+          "wallBlock": 1,
+          "weight": 1.0
+        }
+      ],
+      "width": 12
     },
     {
       "allowRotation": true,
       "baseCeilingY": 5,
       "baseFloorY": 1,
-      "carverId": "box_room",
-      "category": 4,
+      "carverId": "downtown_grocery",
+      "category": 1,
+      "customBoxes": [],
       "customCells": [],
-      "depth": 6,
-      "id": "rare_supply_room",
-      "name": "Rare Supply Room",
+      "depth": 10,
+      "id": "downtown_grocery",
+      "name": "Soviet Grocery Store",
       "ports": [
         {
           "height": 3,
           "localY": 0,
-          "offsetAlong": 1,
+          "offsetAlong": 4,
           "offsetDepth": 0,
-          "portTag": "corridor_3m",
+          "portTag": "dt_frontage",
           "required": true,
           "side": 2,
           "width": 2
@@ -514,277 +299,243 @@
       ],
       "props": [
         {
-          "anchor": 1,
+          "anchor": 4,
           "exactPos": [
-            2.0,
+            4.900000095367432,
             0.0,
-            2.0
+            8.5
           ],
-          "kind": 2,
+          "kind": 3,
           "localOffset": [
             0.0,
             0.0,
-            0.800000011920929
+            0.0
           ],
-          "lootTableId": "rare_cabinet",
+          "lootTableId": "downtown_grocery_loot",
           "maxCount": 1,
           "minCount": 1,
+          "scale": [
+            1.2000000476837158,
+            1.0,
+            1.0
+          ],
           "spawnChance": 1.0,
-          "useExactPos": false,
-          "yawDeg": 0.0
+          "useExactPos": true,
+          "yawDeg": 90.0
         },
         {
-          "anchor": 7,
+          "anchor": 5,
           "exactPos": [
-            2.0,
+            8.0,
             0.0,
-            2.0
+            2.5
           ],
           "kind": 0,
           "localOffset": [
-            -0.800000011920929,
             0.0,
-            -0.800000011920929
+            0.0,
+            0.0
           ],
-          "lootTableId": "crate_default",
+          "lootTableId": "downtown_grocery_loot",
           "maxCount": 1,
           "minCount": 1,
-          "spawnChance": 0.699999988079071,
-          "useExactPos": false,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "spawnChance": 0.8999999761581421,
+          "useExactPos": true,
           "yawDeg": 0.0
         },
         {
-          "anchor": 0,
+          "anchor": 1,
           "exactPos": [
-            2.0,
+            5.0,
             0.0,
-            2.0
+            6.950000286102295
           ],
-          "kind": 10,
+          "kind": 9,
           "localOffset": [
             0.0,
-            3.5999999046325684,
+            0.0,
             0.0
           ],
           "lootTableId": "",
           "maxCount": 1,
           "minCount": 1,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
           "spawnChance": 1.0,
-          "useExactPos": false,
+          "useExactPos": true,
           "yawDeg": 0.0
         }
       ],
-      "spawnWeight": 0.699999988079071,
+      "spawnWeight": 1.0,
+      "variants": [
+        {
+          "ceilingBlock": 21,
+          "floorBlock": 18,
+          "hasDrainageChannel": false,
+          "hasPillars": false,
+          "hasWindows": true,
+          "heightDelta": 0,
+          "id": "soviet_gastronom",
+          "name": "Soviet Gastronom",
+          "trimBlock": 19,
+          "wallBlock": 20,
+          "weight": 1.0
+        }
+      ],
+      "width": 10
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 5,
+      "baseFloorY": 1,
+      "carverId": "downtown_cafe",
+      "category": 1,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 17,
+      "id": "downtown_cafe",
+      "name": "Soviet Cafe",
+      "ports": [
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 4,
+          "offsetDepth": 0,
+          "portTag": "dt_frontage",
+          "required": true,
+          "side": 2,
+          "width": 2
+        }
+      ],
+      "props": [
+        {
+          "anchor": 2,
+          "exactPos": [
+            7.5,
+            0.0,
+            3.0
+          ],
+          "kind": 0,
+          "localOffset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "lootTableId": "downtown_cafe_loot",
+          "maxCount": 1,
+          "minCount": 1,
+          "scale": [
+            0.8999999761581421,
+            0.8999999761581421,
+            0.8999999761581421
+          ],
+          "spawnChance": 0.8500000238418579,
+          "useExactPos": true,
+          "yawDeg": 0.0
+        },
+        {
+          "anchor": 1,
+          "exactPos": [
+            6.599999904632568,
+            2.0999999046325684,
+            5.75
+          ],
+          "kind": 10,
+          "localOffset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "lootTableId": "",
+          "maxCount": 1,
+          "minCount": 1,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "spawnChance": 1.0,
+          "useExactPos": true,
+          "yawDeg": 0.0
+        }
+      ],
+      "spawnWeight": 1.0,
+      "variants": [
+        {
+          "ceilingBlock": 21,
+          "floorBlock": 22,
+          "hasDrainageChannel": false,
+          "hasPillars": false,
+          "hasWindows": true,
+          "heightDelta": 0,
+          "id": "soviet_cafe",
+          "name": "Mosaic & Leather Cafe",
+          "trimBlock": 25,
+          "wallBlock": 21,
+          "weight": 1.0
+        }
+      ],
+      "width": 10
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 9,
+      "baseFloorY": 5,
+      "carverId": "downtown_skybridge",
+      "category": 0,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 12,
+      "id": "downtown_skybridge",
+      "name": "Glass Skybridge",
+      "ports": [
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 2,
+          "offsetDepth": 0,
+          "portTag": "dt_skybridge",
+          "required": false,
+          "side": 0,
+          "width": 4
+        },
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 2,
+          "offsetDepth": 0,
+          "portTag": "dt_skybridge",
+          "required": false,
+          "side": 2,
+          "width": 4
+        }
+      ],
+      "props": [],
+      "spawnWeight": 0.8999999761581421,
       "variants": [
         {
           "ceilingBlock": 7,
           "floorBlock": 5,
           "hasDrainageChannel": false,
           "hasPillars": false,
-          "hasWindows": false,
+          "hasWindows": true,
           "heightDelta": 0,
-          "id": "reinforced",
-          "name": "Reinforced Vault",
-          "trimBlock": 3,
-          "wallBlock": 7,
+          "id": "glass_bridge",
+          "name": "Translucent Skybridge",
+          "trimBlock": 1,
+          "wallBlock": 17,
           "weight": 1.0
         }
       ],
-      "width": 5
-    },
-    {
-      "allowRotation": true,
-      "baseCeilingY": 5,
-      "baseFloorY": 1,
-      "carverId": "hatch_shaft",
-      "category": 3,
-      "customCells": [],
-      "depth": 5,
-      "id": "hatch_shaft_room",
-      "name": "Sewer Hatch Room",
-      "ports": [
-        {
-          "height": 3,
-          "localY": 0,
-          "offsetAlong": 1,
-          "offsetDepth": 0,
-          "portTag": "corridor_3m",
-          "required": false,
-          "side": 2,
-          "width": 2
-        },
-        {
-          "height": 1,
-          "localY": 0,
-          "offsetAlong": 2,
-          "offsetDepth": 2,
-          "portTag": "hatch_shaft",
-          "required": false,
-          "side": 5,
-          "width": 1
-        }
-      ],
-      "props": [
-        {
-          "anchor": 0,
-          "exactPos": [
-            2.0,
-            0.0,
-            2.0
-          ],
-          "kind": 6,
-          "localOffset": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "lootTableId": "",
-          "maxCount": 1,
-          "minCount": 1,
-          "spawnChance": 1.0,
-          "useExactPos": false,
-          "yawDeg": 0.0
-        },
-        {
-          "anchor": 0,
-          "exactPos": [
-            2.0,
-            0.0,
-            2.0
-          ],
-          "kind": 7,
-          "localOffset": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "lootTableId": "",
-          "maxCount": 1,
-          "minCount": 1,
-          "spawnChance": 1.0,
-          "useExactPos": false,
-          "yawDeg": 0.0
-        }
-      ],
-      "spawnWeight": 0.550000011920929,
-      "variants": [
-        {
-          "ceilingBlock": 7,
-          "floorBlock": 4,
-          "hasDrainageChannel": false,
-          "hasPillars": false,
-          "hasWindows": false,
-          "heightDelta": 0,
-          "id": "shaft_std",
-          "name": "Steel Hatch Room",
-          "trimBlock": 3,
-          "wallBlock": 1,
-          "weight": 1.0
-        }
-      ],
-      "width": 5
-    },
-    {
-      "allowRotation": true,
-      "baseCeilingY": -1,
-      "baseFloorY": -5,
-      "carverId": "corridor_drain",
-      "category": 0,
-      "customCells": [],
-      "depth": 8,
-      "id": "sewer_tunnel",
-      "name": "Sewer Drain Tunnel",
-      "ports": [
-        {
-          "height": 1,
-          "localY": 4,
-          "offsetAlong": 2,
-          "offsetDepth": 4,
-          "portTag": "hatch_shaft",
-          "required": false,
-          "side": 4,
-          "width": 1
-        },
-        {
-          "height": 3,
-          "localY": 0,
-          "offsetAlong": 1,
-          "offsetDepth": 0,
-          "portTag": "sewer_drain",
-          "required": false,
-          "side": 0,
-          "width": 3
-        },
-        {
-          "height": 3,
-          "localY": 0,
-          "offsetAlong": 1,
-          "offsetDepth": 0,
-          "portTag": "sewer_drain",
-          "required": false,
-          "side": 2,
-          "width": 3
-        }
-      ],
-      "props": [
-        {
-          "anchor": 4,
-          "exactPos": [
-            2.0,
-            0.0,
-            2.0
-          ],
-          "kind": 9,
-          "localOffset": [
-            0.05000000074505806,
-            1.2000000476837158,
-            0.0
-          ],
-          "lootTableId": "",
-          "maxCount": 2,
-          "minCount": 1,
-          "spawnChance": 0.75,
-          "useExactPos": false,
-          "yawDeg": 0.0
-        },
-        {
-          "anchor": 2,
-          "exactPos": [
-            2.0,
-            0.0,
-            2.0
-          ],
-          "kind": 8,
-          "localOffset": [
-            -0.05000000074505806,
-            0.0,
-            0.0
-          ],
-          "lootTableId": "",
-          "maxCount": 1,
-          "minCount": 1,
-          "spawnChance": 0.5,
-          "useExactPos": false,
-          "yawDeg": 0.0
-        }
-      ],
-      "spawnWeight": 1.2000000476837158,
-      "variants": [
-        {
-          "ceilingBlock": 1,
-          "floorBlock": 14,
-          "hasDrainageChannel": true,
-          "hasPillars": false,
-          "hasWindows": false,
-          "heightDelta": 0,
-          "id": "wet_brick",
-          "name": "Damp Sewer Masonry",
-          "trimBlock": 2,
-          "wallBlock": 13,
-          "weight": 1.0
-        }
-      ],
-      "width": 5
+      "width": 8
     }
   ],
   "version": 1

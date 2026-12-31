@@ -11,6 +11,7 @@ mega_tests: \
   CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o \
   CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.o \
   CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.o \
+  CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o \
   CMakeFiles/mega_sim.dir/src/core/ObjLoader.cpp.o \
   CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o \
@@ -24,7 +25,9 @@ mega_tests: \
   CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/Player.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o \
@@ -42,8 +45,14 @@ mega_tests: \
   CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o \
   CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o \
   /usr/lib/libgtest_main.so.1.18.0 \
-  /usr/lib/libSDL3.so.0.4.20 \
+  /usr/lib/libSDL3.so.0.4.22 \
   /usr/lib/libgtest.so.1.18.0 \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/libstdc++.so \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/libm.so \
@@ -101,6 +110,8 @@ CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.o:
 
 CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.o:
 
+CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o:
+
 CMakeFiles/mega_sim.dir/src/core/ObjLoader.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.o:
@@ -127,7 +138,11 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o:
 
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o:
+
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 
@@ -163,9 +178,21 @@ CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o:
 
+CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o:
+
 /usr/lib/libgtest_main.so.1.18.0:
 
-/usr/lib/libSDL3.so.0.4.20:
+/usr/lib/libSDL3.so.0.4.22:
 
 /usr/lib/libgtest.so.1.18.0:
 

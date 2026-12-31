@@ -203,6 +203,7 @@ CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o: \
  /usr/include/c++/16/bits/refwrap.h \
  /usr/include/c++/16/bits/std_function.h \
  /usr/include/c++/16/bits/binders.h \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/MaterialPicker.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imgui.h \
  /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imconfig.h \
  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/float.h \

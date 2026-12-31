@@ -49,6 +49,9 @@ void MegaGenerator::generateRegion(MegaResult& state, int regX, int regZ,
 
 bool MegaGenerator::updateInfiniteStream(MegaResult& state, const Vec3& playerPos,
                                          const GameSettings& settings) {
+    if (state.isCustomTileSet) {
+        return false;
+    }
     int rx = WorldGrid::floorDiv(static_cast<int>(std::floor(playerPos.x)), cfg::REGION_SIZE);
     int rz = WorldGrid::floorDiv(static_cast<int>(std::floor(playerPos.z)), cfg::REGION_SIZE);
     state.currentRegX = rx;
@@ -124,13 +127,29 @@ MegaResult MegaGenerator::generateFromTileSet(const TileSetConfig& cfg,
                                               uint64_t seed,
                                               const GameSettings& settings,
                                               const HeightMapOverride* heightOverride) {
-    return ModularTileGenerator::generate(cfg, seed, settings, heightOverride).result;
+    if (cfg.regionGeneratorId == "downtown_macro" && heightOverride == nullptr) {
+        // Keep full infinite region streaming active for Downtown macro tilesets,
+        // while preserving cfg so DowntownGen/DowntownInteriors apply user room edits.
+        auto t0 = std::chrono::steady_clock::now();
+        MegaResult res(BiomeType::Downtown);
+        res.seed = seed;
+        res.spawnPos = {45.0f, 1.0f, 65.0f};
+        res.activeTileSet = std::make_shared<TileSetConfig>(cfg);
+        updateInfiniteStream(res, res.spawnPos, settings);
+        auto t1 = std::chrono::steady_clock::now();
+        res.generationMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
+        return res;
+    }
+    MegaResult res = ModularTileGenerator::generate(cfg, seed, settings, heightOverride).result;
+    res.isCustomTileSet = true;
+    return res;
 }
 
 MegaResult MegaGenerator::generate(uint64_t seed, const GameSettings& settings) {
     if (!settings.worldGenConfigPath.empty()) {
         TileSetConfig customCfg;
-        if (loadTileSetFromJson(settings.worldGenConfigPath, customCfg)) {
+        if (loadTileSetFromJson(settings.worldGenConfigPath, customCfg) ||
+            loadTileSetFromJson("../" + settings.worldGenConfigPath, customCfg)) {
             return generateFromTileSet(customCfg, seed, settings);
         }
     }

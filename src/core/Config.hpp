@@ -585,7 +585,7 @@ struct GameSettings {
             bool found = false;
         };
         std::string seedStr = std::to_string(fixedSeed);
-        KV prefs[12] = {
+        KV prefs[] = {
             {"master_volume",           fmtFloat(masterVolume, "%.2f"), false},
             {"mouse_sensitivity",       fmtFloat(mouseSensitivity, "%.4f"), false},
             {"fullscreen",              fullscreen ? "1" : "0", false},
@@ -597,7 +597,8 @@ struct GameSettings {
             {"rat_burrow_spawn_chance", fmtFloat(ratBurrowSpawnChance, "%.2f"), false},
             {"max_rats_per_burrow",     std::to_string(maxRatsPerBurrow), false},
             {"rat_respawn_time",        fmtFloat(ratRespawnTime, "%.1f"), false},
-            {"rat_hide_duration",       fmtFloat(ratHideDuration, "%.1f"), false}
+            {"rat_hide_duration",       fmtFloat(ratHideDuration, "%.1f"), false},
+            {"world_gen_config",        worldGenConfigPath, false}
         };
 
         for (auto& line : lines) {

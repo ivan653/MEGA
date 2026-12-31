@@ -32,6 +32,8 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/DowntownGen.cpp" "CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o" "gcc" "CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/DowntownInteriors.cpp" "CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o" "gcc" "CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/DowntownProps.cpp" "CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o" "gcc" "CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o.d"
+  "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/DowntownResidential.cpp" "CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o" "gcc" "CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o.d"
+  "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/DowntownTileSet.cpp" "CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o" "gcc" "CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/MegaGenerator.cpp" "CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o" "gcc" "CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/ModularTileGenerator.cpp" "CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o" "gcc" "CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/SewerBiomeGen.cpp" "CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o" "gcc" "CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o.d"

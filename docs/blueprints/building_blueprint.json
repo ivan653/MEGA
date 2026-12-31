@@ -1,0 +1,3093 @@
+{
+  "metadata": {
+    "name": "Residential Section 38x18m (1.5x Scaled Rooms, Clean Architecture)",
+    "target_mode": "hybrid",
+    "biome": "Downtown",
+    "units": "meters",
+    "voxel_grid": 1.0,
+    "prop_snap": 0.05,
+    "coordinate_system": "opengl-yup-rh",
+    "player_metrics": {
+      "radius": 0.3,
+      "height": 1.75,
+      "crouch_height": 1.05,
+      "step_height": 0.52
+    }
+  },
+  "levels": [
+    {
+      "id": "typical_floor_0",
+      "base_floor_y": 0,
+      "ceiling_y": 3,
+      "tile_def": {
+        "id": "residential_section_38x18",
+        "name": "Residential Section 38x18m",
+        "category": "Room",
+        "width": 38,
+        "depth": 18,
+        "carver_id": "carveResidentialSection",
+        "allow_rotation": true
+      },
+      "voxel_rooms": [
+        {
+          "id": "building_envelope",
+          "label": "Residential Section Floorplate (38.0 x 18.0 m)",
+          "bounds": {
+            "x": 0,
+            "z": 0,
+            "width": 38,
+            "depth": 18
+          },
+          "floor_block": "TechPanel",
+          "wall_block": "Concrete",
+          "ceiling_block": "DarkSteel"
+        }
+      ],
+      "voxel_overrides": [
+        {
+          "x": 15,
+          "y": 0,
+          "z": 12,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "z": 13,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "z": 14,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "z": 15,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "z": 16,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "z": 17,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 16,
+          "y": 0,
+          "z": 12,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 16,
+          "y": 0,
+          "z": 13,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 16,
+          "y": 0,
+          "z": 14,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 16,
+          "y": 0,
+          "z": 15,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 16,
+          "y": 0,
+          "z": 16,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 16,
+          "y": 0,
+          "z": 17,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 17,
+          "y": 0,
+          "z": 12,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 17,
+          "y": 0,
+          "z": 13,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 17,
+          "y": 0,
+          "z": 14,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 17,
+          "y": 0,
+          "z": 15,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 17,
+          "y": 0,
+          "z": 16,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 17,
+          "y": 0,
+          "z": 17,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 18,
+          "y": 0,
+          "z": 12,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 18,
+          "y": 0,
+          "z": 13,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 18,
+          "y": 0,
+          "z": 14,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 18,
+          "y": 0,
+          "z": 15,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 18,
+          "y": 0,
+          "z": 16,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 18,
+          "y": 0,
+          "z": 17,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 19,
+          "y": 0,
+          "z": 12,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 19,
+          "y": 0,
+          "z": 13,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 19,
+          "y": 0,
+          "z": 14,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 19,
+          "y": 0,
+          "z": 15,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 19,
+          "y": 0,
+          "z": 16,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 19,
+          "y": 0,
+          "z": 17,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "z": 12,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "z": 13,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "z": 14,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "z": 15,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "z": 16,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 20,
+          "y": 0,
+          "z": 17,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 21,
+          "y": 0,
+          "z": 12,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 21,
+          "y": 0,
+          "z": 13,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 21,
+          "y": 0,
+          "z": 14,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 21,
+          "y": 0,
+          "z": 15,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 21,
+          "y": 0,
+          "z": 16,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 21,
+          "y": 0,
+          "z": 17,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 22,
+          "y": 0,
+          "z": 12,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 22,
+          "y": 0,
+          "z": 13,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 22,
+          "y": 0,
+          "z": 14,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 22,
+          "y": 0,
+          "z": 15,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 22,
+          "y": 0,
+          "z": 16,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 22,
+          "y": 0,
+          "z": 17,
+          "block": "GreyTile",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 15,
+          "y": 3,
+          "z": 12,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 15,
+          "y": 3,
+          "z": 13,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 15,
+          "y": 3,
+          "z": 14,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 15,
+          "y": 3,
+          "z": 15,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 15,
+          "y": 3,
+          "z": 16,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 15,
+          "y": 3,
+          "z": 17,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 16,
+          "y": 3,
+          "z": 12,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 16,
+          "y": 3,
+          "z": 13,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 16,
+          "y": 3,
+          "z": 14,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 16,
+          "y": 3,
+          "z": 15,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 16,
+          "y": 3,
+          "z": 16,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 16,
+          "y": 3,
+          "z": 17,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 17,
+          "y": 3,
+          "z": 12,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 17,
+          "y": 3,
+          "z": 13,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 17,
+          "y": 3,
+          "z": 14,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 17,
+          "y": 3,
+          "z": 15,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 17,
+          "y": 3,
+          "z": 16,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 17,
+          "y": 3,
+          "z": 17,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 18,
+          "y": 3,
+          "z": 12,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 18,
+          "y": 3,
+          "z": 13,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 18,
+          "y": 3,
+          "z": 14,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 18,
+          "y": 3,
+          "z": 15,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 18,
+          "y": 3,
+          "z": 16,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 18,
+          "y": 3,
+          "z": 17,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 19,
+          "y": 3,
+          "z": 12,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 19,
+          "y": 3,
+          "z": 13,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 19,
+          "y": 3,
+          "z": 14,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 19,
+          "y": 3,
+          "z": 15,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 19,
+          "y": 3,
+          "z": 16,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 19,
+          "y": 3,
+          "z": 17,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 20,
+          "y": 3,
+          "z": 12,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 20,
+          "y": 3,
+          "z": 13,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 21,
+          "y": 3,
+          "z": 12,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 21,
+          "y": 3,
+          "z": 13,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 22,
+          "y": 3,
+          "z": 12,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        },
+        {
+          "x": 22,
+          "y": 3,
+          "z": 13,
+          "block": "Air",
+          "half_slab": false,
+          "full_height": false
+        }
+      ],
+      "prop_boxes": [
+        {
+          "id": "ext_north_s0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "size": [
+            3.0,
+            3.0,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_s1",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            6.5,
+            0.0,
+            0.0
+          ],
+          "size": [
+            5.0,
+            3.0,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_s2",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            14.5,
+            0.0,
+            0.0
+          ],
+          "size": [
+            5.0,
+            3.0,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_s3",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            22.0,
+            0.0,
+            0.0
+          ],
+          "size": [
+            2.0,
+            3.0,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_s4",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            26.5,
+            0.0,
+            0.0
+          ],
+          "size": [
+            5.0,
+            3.0,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_s5",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            35.0,
+            0.0,
+            0.0
+          ],
+          "size": [
+            3.0,
+            3.0,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_sill0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            3.0,
+            0.0,
+            0.0
+          ],
+          "size": [
+            3.5,
+            0.9,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_lint0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            3.0,
+            2.3,
+            0.0
+          ],
+          "size": [
+            3.5,
+            0.7,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_win0",
+          "kind": "Window",
+          "shape": "Box",
+          "pos": [
+            3.0,
+            0.9,
+            0.2
+          ],
+          "size": [
+            3.5,
+            1.4,
+            0.1
+          ],
+          "block": "Glass",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_sill1",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            11.5,
+            0.0,
+            0.0
+          ],
+          "size": [
+            3.0,
+            0.9,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_lint1",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            11.5,
+            2.3,
+            0.0
+          ],
+          "size": [
+            3.0,
+            0.7,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_win1",
+          "kind": "Window",
+          "shape": "Box",
+          "pos": [
+            11.5,
+            0.9,
+            0.2
+          ],
+          "size": [
+            3.0,
+            1.4,
+            0.1
+          ],
+          "block": "Glass",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_sill2",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            19.5,
+            0.0,
+            0.0
+          ],
+          "size": [
+            2.5,
+            0.9,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_lint2",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            19.5,
+            2.3,
+            0.0
+          ],
+          "size": [
+            2.5,
+            0.7,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_win2",
+          "kind": "Window",
+          "shape": "Box",
+          "pos": [
+            19.5,
+            0.9,
+            0.2
+          ],
+          "size": [
+            2.5,
+            1.4,
+            0.1
+          ],
+          "block": "Glass",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_sill3",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            24.0,
+            0.0,
+            0.0
+          ],
+          "size": [
+            2.5,
+            0.9,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_lint3",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            24.0,
+            2.3,
+            0.0
+          ],
+          "size": [
+            2.5,
+            0.7,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_win3",
+          "kind": "Window",
+          "shape": "Box",
+          "pos": [
+            24.0,
+            0.9,
+            0.2
+          ],
+          "size": [
+            2.5,
+            1.4,
+            0.1
+          ],
+          "block": "Glass",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_sill4",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            31.5,
+            0.0,
+            0.0
+          ],
+          "size": [
+            3.5,
+            0.9,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_lint4",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            31.5,
+            2.3,
+            0.0
+          ],
+          "size": [
+            3.5,
+            0.7,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_north_win4",
+          "kind": "Window",
+          "shape": "Box",
+          "pos": [
+            31.5,
+            0.9,
+            0.2
+          ],
+          "size": [
+            3.5,
+            1.4,
+            0.1
+          ],
+          "block": "Glass",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_s0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            0.0,
+            0.0,
+            17.5
+          ],
+          "size": [
+            2.0,
+            3.0,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_s1",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            5.0,
+            0.0,
+            17.5
+          ],
+          "size": [
+            2.0,
+            3.0,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_s2",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            9.5,
+            0.0,
+            17.5
+          ],
+          "size": [
+            10.0,
+            3.0,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_s3",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            21.5,
+            0.0,
+            17.5
+          ],
+          "size": [
+            7.0,
+            3.0,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_s4",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            31.0,
+            0.0,
+            17.5
+          ],
+          "size": [
+            2.0,
+            3.0,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_s5",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            36.0,
+            0.0,
+            17.5
+          ],
+          "size": [
+            2.0,
+            3.0,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_sill0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            2.0,
+            0.0,
+            17.5
+          ],
+          "size": [
+            3.0,
+            0.9,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_lint0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            2.0,
+            2.3,
+            17.5
+          ],
+          "size": [
+            3.0,
+            0.7,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_win0",
+          "kind": "Window",
+          "shape": "Box",
+          "pos": [
+            2.0,
+            0.9,
+            17.7
+          ],
+          "size": [
+            3.0,
+            1.4,
+            0.1
+          ],
+          "block": "Glass",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_sill1",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            7.0,
+            0.0,
+            17.5
+          ],
+          "size": [
+            2.5,
+            0.9,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_lint1",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            7.0,
+            2.3,
+            17.5
+          ],
+          "size": [
+            2.5,
+            0.7,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_win1",
+          "kind": "Window",
+          "shape": "Box",
+          "pos": [
+            7.0,
+            0.9,
+            17.7
+          ],
+          "size": [
+            2.5,
+            1.4,
+            0.1
+          ],
+          "block": "Glass",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_sill2",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            28.5,
+            0.0,
+            17.5
+          ],
+          "size": [
+            2.5,
+            0.9,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_lint2",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            28.5,
+            2.3,
+            17.5
+          ],
+          "size": [
+            2.5,
+            0.7,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_win2",
+          "kind": "Window",
+          "shape": "Box",
+          "pos": [
+            28.5,
+            0.9,
+            17.7
+          ],
+          "size": [
+            2.5,
+            1.4,
+            0.1
+          ],
+          "block": "Glass",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_sill3",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            33.0,
+            0.0,
+            17.5
+          ],
+          "size": [
+            3.0,
+            0.9,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_lint3",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            33.0,
+            2.3,
+            17.5
+          ],
+          "size": [
+            3.0,
+            0.7,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_south_win3",
+          "kind": "Window",
+          "shape": "Box",
+          "pos": [
+            33.0,
+            0.9,
+            17.7
+          ],
+          "size": [
+            3.0,
+            1.4,
+            0.1
+          ],
+          "block": "Glass",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_west",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            0.0,
+            0.0,
+            0.5
+          ],
+          "size": [
+            0.5,
+            3.0,
+            17.0
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ext_east",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            37.5,
+            0.0,
+            0.5
+          ],
+          "size": [
+            0.5,
+            3.0,
+            17.0
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_apt1_apt2",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            9.5,
+            0.0,
+            0.5
+          ],
+          "size": [
+            0.5,
+            3.0,
+            9.0
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_apt2_apt3",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            28.0,
+            0.0,
+            0.5
+          ],
+          "size": [
+            0.5,
+            3.0,
+            9.0
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_apt2_south_w",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            10.0,
+            0.0,
+            9.0
+          ],
+          "size": [
+            8.5,
+            3.0,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_apt2_south_lint",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            18.5,
+            2.15,
+            9.0
+          ],
+          "size": [
+            1.0,
+            0.85,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_apt2_south_e",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            19.5,
+            0.0,
+            9.0
+          ],
+          "size": [
+            8.5,
+            3.0,
+            0.5
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_stair_west_s0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            15.0,
+            0.0,
+            9.5
+          ],
+          "size": [
+            0.5,
+            3.0,
+            0.75
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_stair_west_lint",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            15.0,
+            2.15,
+            10.25
+          ],
+          "size": [
+            0.5,
+            0.85,
+            1.0
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_stair_west_end",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            15.0,
+            0.0,
+            11.25
+          ],
+          "size": [
+            0.5,
+            3.0,
+            6.25
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_stair_east_s0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            22.5,
+            0.0,
+            9.5
+          ],
+          "size": [
+            0.5,
+            3.0,
+            0.75
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_stair_east_lint",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            22.5,
+            2.15,
+            10.25
+          ],
+          "size": [
+            0.5,
+            0.85,
+            1.0
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_stair_east_end",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            22.5,
+            0.0,
+            11.25
+          ],
+          "size": [
+            0.5,
+            3.0,
+            6.25
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_elev_north",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            20.5,
+            0.0,
+            11.75
+          ],
+          "size": [
+            2.0,
+            3.0,
+            0.15
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_elev_west",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            20.5,
+            0.0,
+            11.9
+          ],
+          "size": [
+            0.15,
+            3.0,
+            2.1
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_elev_south_w",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            20.65,
+            0.0,
+            13.85
+          ],
+          "size": [
+            0.3,
+            3.0,
+            0.15
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_elev_south_lint",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            20.95,
+            2.15,
+            13.85
+          ],
+          "size": [
+            1.0,
+            0.85,
+            0.15
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "core_elev_south_e",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            21.95,
+            0.0,
+            13.85
+          ],
+          "size": [
+            0.55,
+            3.0,
+            0.15
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "stair_f1_1",
+          "kind": "FloorSlab",
+          "shape": "Box",
+          "pos": [
+            15.5,
+            0.0,
+            12.15
+          ],
+          "size": [
+            1.8,
+            0.25,
+            0.4
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "stair_f1_2",
+          "kind": "FloorSlab",
+          "shape": "Box",
+          "pos": [
+            15.5,
+            0.1,
+            12.55
+          ],
+          "size": [
+            1.8,
+            0.4,
+            0.4
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "stair_f1_3",
+          "kind": "FloorSlab",
+          "shape": "Box",
+          "pos": [
+            15.5,
+            0.35,
+            12.95
+          ],
+          "size": [
+            1.8,
+            0.4,
+            0.4
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "stair_f1_4",
+          "kind": "FloorSlab",
+          "shape": "Box",
+          "pos": [
+            15.5,
+            0.6,
+            13.35
+          ],
+          "size": [
+            1.8,
+            0.4,
+            0.4
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "stair_f1_5",
+          "kind": "FloorSlab",
+          "shape": "Box",
+          "pos": [
+            15.5,
+            0.85,
+            13.75
+          ],
+          "size": [
+            1.8,
+            0.4,
+            0.4
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "stair_mid_landing",
+          "kind": "FloorSlab",
+          "shape": "Box",
+          "pos": [
+            15.5,
+            1.15,
+            14.15
+          ],
+          "size": [
+            3.75,
+            0.35,
+            3.35
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "stair_stringer",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            17.3,
+            0.0,
+            11.75
+          ],
+          "size": [
+            0.15,
+            2.4,
+            2.75
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "stair_f2_1",
+          "kind": "FloorSlab",
+          "shape": "Box",
+          "pos": [
+            17.45,
+            1.35,
+            13.75
+          ],
+          "size": [
+            1.8,
+            0.4,
+            0.4
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "stair_f2_2",
+          "kind": "FloorSlab",
+          "shape": "Box",
+          "pos": [
+            17.45,
+            1.6,
+            13.35
+          ],
+          "size": [
+            1.8,
+            0.4,
+            0.4
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "stair_f2_3",
+          "kind": "FloorSlab",
+          "shape": "Box",
+          "pos": [
+            17.45,
+            1.85,
+            12.95
+          ],
+          "size": [
+            1.8,
+            0.4,
+            0.4
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "stair_f2_4",
+          "kind": "FloorSlab",
+          "shape": "Box",
+          "pos": [
+            17.45,
+            2.1,
+            12.55
+          ],
+          "size": [
+            1.8,
+            0.4,
+            0.4
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "stair_f2_5",
+          "kind": "FloorSlab",
+          "shape": "Box",
+          "pos": [
+            17.45,
+            2.35,
+            12.15
+          ],
+          "size": [
+            1.8,
+            0.4,
+            0.4
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "slab_infill_corridor",
+          "kind": "FloorSlab",
+          "shape": "Box",
+          "pos": [
+            19.25,
+            2.8,
+            12.0
+          ],
+          "size": [
+            1.25,
+            0.2,
+            1.85
+          ],
+          "block": "GreyTile",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "slab_infill_east_landing",
+          "kind": "FloorSlab",
+          "shape": "Box",
+          "pos": [
+            19.25,
+            2.8,
+            14.0
+          ],
+          "size": [
+            3.25,
+            0.2,
+            4.0
+          ],
+          "block": "GreyTile",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt1_liv_s_s0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            0.5,
+            0.0,
+            9.35
+          ],
+          "size": [
+            6.3,
+            3.0,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt1_liv_s_lint",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            6.8,
+            2.15,
+            9.35
+          ],
+          "size": [
+            1.0,
+            0.85,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt1_liv_s_end",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            7.8,
+            0.0,
+            9.35
+          ],
+          "size": [
+            1.7,
+            3.0,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_hall_w_s_s0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            10.0,
+            0.0,
+            11.75
+          ],
+          "size": [
+            0.5,
+            3.0,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_hall_w_s_lint",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            10.5,
+            2.15,
+            11.75
+          ],
+          "size": [
+            1.0,
+            0.85,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_hall_w_s_end",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            11.5,
+            0.0,
+            11.75
+          ],
+          "size": [
+            3.5,
+            3.0,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt1_bed_e_s0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            6.25,
+            0.0,
+            9.5
+          ],
+          "size": [
+            0.15,
+            3.0,
+            0.75
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt1_bed_e_lint",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            6.25,
+            2.15,
+            10.25
+          ],
+          "size": [
+            0.15,
+            0.85,
+            1.0
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt1_bed_e_end",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            6.25,
+            0.0,
+            11.25
+          ],
+          "size": [
+            0.15,
+            3.0,
+            6.25
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt1_kit_e_end",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            10.25,
+            0.0,
+            11.9
+          ],
+          "size": [
+            0.15,
+            3.0,
+            5.6
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt2_liv_e_s0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            15.75,
+            0.0,
+            0.5
+          ],
+          "size": [
+            0.15,
+            3.0,
+            6.0
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt2_liv_e_lint",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            15.75,
+            2.15,
+            6.5
+          ],
+          "size": [
+            0.15,
+            0.85,
+            1.0
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt2_liv_e_end",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            15.75,
+            0.0,
+            7.5
+          ],
+          "size": [
+            0.15,
+            3.0,
+            1.5
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt2_bath_e_end",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            18.9,
+            0.0,
+            0.5
+          ],
+          "size": [
+            0.15,
+            3.0,
+            4.85
+          ],
+          "block": "WhiteTile",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt2_bed_w_s0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            22.1,
+            0.0,
+            0.5
+          ],
+          "size": [
+            0.15,
+            3.0,
+            6.0
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt2_bed_w_lint",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            22.1,
+            2.15,
+            6.5
+          ],
+          "size": [
+            0.15,
+            0.85,
+            1.0
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt2_bed_w_end",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            22.1,
+            0.0,
+            7.5
+          ],
+          "size": [
+            0.15,
+            3.0,
+            1.5
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt2_bk_s_s0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            15.9,
+            0.0,
+            5.35
+          ],
+          "size": [
+            1.0,
+            3.0,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt2_bk_s_lint0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            16.9,
+            2.15,
+            5.35
+          ],
+          "size": [
+            1.0,
+            0.85,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt2_bk_s_s1",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            17.9,
+            0.0,
+            5.35
+          ],
+          "size": [
+            2.2,
+            3.0,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt2_bk_s_lint1",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            20.1,
+            2.15,
+            5.35
+          ],
+          "size": [
+            1.0,
+            0.85,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt2_bk_s_end",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            21.1,
+            0.0,
+            5.35
+          ],
+          "size": [
+            1.0,
+            3.0,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt3_liv_s_s0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            28.5,
+            0.0,
+            9.35
+          ],
+          "size": [
+            1.7,
+            3.0,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt3_liv_s_lint",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            30.2,
+            2.15,
+            9.35
+          ],
+          "size": [
+            1.0,
+            0.85,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt3_liv_s_end",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            31.2,
+            0.0,
+            9.35
+          ],
+          "size": [
+            6.3,
+            3.0,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_hall_e_s_s0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            23.0,
+            0.0,
+            11.75
+          ],
+          "size": [
+            3.5,
+            3.0,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_hall_e_s_lint",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            26.5,
+            2.15,
+            11.75
+          ],
+          "size": [
+            1.0,
+            0.85,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_hall_e_s_end",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            27.5,
+            0.0,
+            11.75
+          ],
+          "size": [
+            0.5,
+            3.0,
+            0.15
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt3_bed_w_s0",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            31.6,
+            0.0,
+            9.5
+          ],
+          "size": [
+            0.15,
+            3.0,
+            0.75
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt3_bed_w_lint",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            31.6,
+            2.15,
+            10.25
+          ],
+          "size": [
+            0.15,
+            0.85,
+            1.0
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt3_bed_w_end",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            31.6,
+            0.0,
+            11.25
+          ],
+          "size": [
+            0.15,
+            3.0,
+            6.25
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "p_apt3_kit_w_end",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            27.6,
+            0.0,
+            11.9
+          ],
+          "size": [
+            0.15,
+            3.0,
+            5.6
+          ],
+          "block": "WhitePaint",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        }
+      ],
+      "ports": [
+        {
+          "side": "South",
+          "offset_along": 19.5,
+          "offset_depth": 1,
+          "local_y": 0,
+          "width": 2,
+          "height": 3,
+          "port_tag": "street_entry",
+          "required": true
+        },
+        {
+          "side": "Up",
+          "offset_along": 20.5,
+          "offset_depth": 12,
+          "local_y": 3,
+          "width": 2,
+          "height": 2,
+          "port_tag": "elevator_shaft",
+          "required": false
+        },
+        {
+          "side": "Up",
+          "offset_along": 15.5,
+          "offset_depth": 12,
+          "local_y": 3,
+          "width": 4,
+          "height": 5,
+          "port_tag": "stairwell_up",
+          "required": false
+        }
+      ],
+      "vertical_connectors": [
+        {
+          "id": "vc_stairs_2flight",
+          "type": "stairs_halfslab",
+          "pos": [
+            15.5,
+            0.0,
+            11.75
+          ],
+          "size": [
+            3.75,
+            3.0,
+            5.75
+          ],
+          "facing": "South"
+        },
+        {
+          "id": "vc_elevator_shaft",
+          "type": "hatch",
+          "pos": [
+            20.5,
+            3.0,
+            11.75
+          ],
+          "size": [
+            2.0,
+            0.25,
+            2.25
+          ],
+          "facing": "South"
+        }
+      ],
+      "lights": [
+        {
+          "id": "l_apt1_liv",
+          "kind": "emissive_voxel",
+          "position": [
+            4.8,
+            2.9,
+            4.8
+          ],
+          "block": "WarmBulb"
+        },
+        {
+          "id": "l_apt1_bed",
+          "kind": "emissive_voxel",
+          "position": [
+            3.3,
+            2.9,
+            13.5
+          ],
+          "block": "WarmBulb"
+        },
+        {
+          "id": "l_apt1_kit",
+          "kind": "emissive_voxel",
+          "position": [
+            8.3,
+            2.9,
+            14.5
+          ],
+          "block": "WarmBulb"
+        },
+        {
+          "id": "l_apt1_bath",
+          "kind": "emissive_voxel",
+          "position": [
+            12.7,
+            2.9,
+            14.5
+          ],
+          "block": "ReactorGlow"
+        },
+        {
+          "id": "l_hall_w",
+          "kind": "emissive_voxel",
+          "position": [
+            11.5,
+            2.9,
+            10.6
+          ],
+          "block": "WarmBulb"
+        },
+        {
+          "id": "l_apt2_liv",
+          "kind": "emissive_voxel",
+          "position": [
+            12.8,
+            2.9,
+            4.8
+          ],
+          "block": "WarmBulb"
+        },
+        {
+          "id": "l_apt2_bath",
+          "kind": "emissive_voxel",
+          "position": [
+            17.4,
+            2.9,
+            3.0
+          ],
+          "block": "ReactorGlow"
+        },
+        {
+          "id": "l_apt2_kit",
+          "kind": "emissive_voxel",
+          "position": [
+            20.6,
+            2.9,
+            3.0
+          ],
+          "block": "WarmBulb"
+        },
+        {
+          "id": "l_apt2_bed",
+          "kind": "emissive_voxel",
+          "position": [
+            25.2,
+            2.9,
+            4.8
+          ],
+          "block": "WarmBulb"
+        },
+        {
+          "id": "l_apt2_hall",
+          "kind": "emissive_voxel",
+          "position": [
+            19.0,
+            2.9,
+            7.2
+          ],
+          "block": "WarmBulb"
+        },
+        {
+          "id": "l_stair",
+          "kind": "emissive_voxel",
+          "position": [
+            17.5,
+            2.9,
+            10.8
+          ],
+          "block": "WarmBulb"
+        },
+        {
+          "id": "l_hall_e",
+          "kind": "emissive_voxel",
+          "position": [
+            26.5,
+            2.9,
+            10.6
+          ],
+          "block": "WarmBulb"
+        },
+        {
+          "id": "l_apt3_liv",
+          "kind": "emissive_voxel",
+          "position": [
+            33.2,
+            2.9,
+            4.8
+          ],
+          "block": "WarmBulb"
+        },
+        {
+          "id": "l_apt3_bed",
+          "kind": "emissive_voxel",
+          "position": [
+            34.7,
+            2.9,
+            13.5
+          ],
+          "block": "WarmBulb"
+        },
+        {
+          "id": "l_apt3_kit",
+          "kind": "emissive_voxel",
+          "position": [
+            29.7,
+            2.9,
+            14.5
+          ],
+          "block": "WarmBulb"
+        },
+        {
+          "id": "l_apt3_bath",
+          "kind": "emissive_voxel",
+          "position": [
+            25.3,
+            2.9,
+            14.5
+          ],
+          "block": "ReactorGlow"
+        }
+      ],
+      "spawns": [
+        {
+          "id": "sp_crate",
+          "kind": "crate",
+          "position": [
+            1.2,
+            0.0,
+            1.2
+          ],
+          "yaw_deg": 0,
+          "loot_table_id": "residential_supply"
+        },
+        {
+          "id": "sp_rare",
+          "kind": "rare_cabinet",
+          "position": [
+            27.0,
+            0.0,
+            1.0
+          ],
+          "yaw_deg": 0,
+          "loot_table_id": "rare_tech"
+        },
+        {
+          "id": "sp_shelf",
+          "kind": "shelving_rack",
+          "position": [
+            36.5,
+            0.0,
+            1.0
+          ],
+          "yaw_deg": 0,
+          "loot_table_id": "residential_supply"
+        },
+        {
+          "id": "sp_locker",
+          "kind": "locker",
+          "position": [
+            21.8,
+            0.0,
+            9.8
+          ],
+          "yaw_deg": 270,
+          "loot_table_id": "utility_locker"
+        },
+        {
+          "id": "sp_elev_door",
+          "kind": "door",
+          "position": [
+            21.0,
+            0.0,
+            13.9
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "sp_door_1",
+          "kind": "door",
+          "position": [
+            6.8,
+            0.0,
+            9.4
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "sp_door_2",
+          "kind": "door",
+          "position": [
+            6.3,
+            0.0,
+            10.3
+          ],
+          "yaw_deg": 90
+        },
+        {
+          "id": "sp_door_3",
+          "kind": "door",
+          "position": [
+            10.5,
+            0.0,
+            11.8
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "sp_door_5",
+          "kind": "door",
+          "position": [
+            18.5,
+            0.0,
+            9.2
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "sp_door_6",
+          "kind": "door",
+          "position": [
+            15.8,
+            0.0,
+            6.5
+          ],
+          "yaw_deg": 90
+        },
+        {
+          "id": "sp_door_7",
+          "kind": "door",
+          "position": [
+            16.9,
+            0.0,
+            5.4
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "sp_door_8",
+          "kind": "door",
+          "position": [
+            20.1,
+            0.0,
+            5.4
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "sp_door_9",
+          "kind": "door",
+          "position": [
+            22.15,
+            0.0,
+            6.5
+          ],
+          "yaw_deg": 90
+        },
+        {
+          "id": "sp_door_10",
+          "kind": "door",
+          "position": [
+            30.2,
+            0.0,
+            9.4
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "sp_door_11",
+          "kind": "door",
+          "position": [
+            31.65,
+            0.0,
+            10.3
+          ],
+          "yaw_deg": 90
+        },
+        {
+          "id": "sp_door_12",
+          "kind": "door",
+          "position": [
+            26.5,
+            0.0,
+            11.8
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "sp_door_14",
+          "kind": "door",
+          "position": [
+            15.25,
+            0.0,
+            10.3
+          ],
+          "yaw_deg": 90
+        },
+        {
+          "id": "sp_door_15",
+          "kind": "door",
+          "position": [
+            22.75,
+            0.0,
+            10.3
+          ],
+          "yaw_deg": 90
+        }
+      ]
+    }
+  ]
+}

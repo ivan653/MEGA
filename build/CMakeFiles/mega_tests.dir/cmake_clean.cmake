@@ -2,6 +2,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/mega_tests.dir/link.d"
   "CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.o"
   "CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.o.d"
+  "CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o"
+  "CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o.d"
   "CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o"
   "CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o.d"
   "CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o"

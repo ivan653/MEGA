@@ -1,4 +1,5 @@
 #include "world/gen/ModularTileGenerator.hpp"
+#include "world/gen/DowntownInternal.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -243,9 +244,13 @@ void spawnTileProps(MegaResult& res, const PlacedTileRecord& rec,
                 p = resolveAnchorPos(rec, pr.anchor, pr.localOffset + jitter);
             }
 
+            float sx = std::clamp(pr.scale.x, 0.2f, 6.0f);
+            float sy = std::clamp(pr.scale.y, 0.2f, 6.0f);
+            float sz = std::clamp(pr.scale.z, 0.2f, 6.0f);
             switch (pr.kind) {
                 case TilePropKind::Crate: {
-                    AABB box{{p.x - 0.42f, p.y, p.z - 0.42f}, {p.x + 0.42f, p.y + 0.84f, p.z + 0.42f}};
+                    AABB box{{p.x - 0.42f * sx, p.y, p.z - 0.42f * sz},
+                             {p.x + 0.42f * sx, p.y + 0.84f * sy, p.z + 0.42f * sz}};
                     res.world.addProp(box, BlockType::HazardStripe, true, false, true, 0, 0);
                     LootSurface ls;
                     ls.source = LootSource::Crate;
@@ -258,39 +263,42 @@ void spawnTileProps(MegaResult& res, const PlacedTileRecord& rec,
                 case TilePropKind::RareCabinet: {
                     bool rare = (pr.kind == TilePropKind::RareCabinet);
                     DoubleCabinetPlacement cab;
-                    cab.leftHingePos = {p.x - 0.56f, p.y, p.z};
-                    cab.rightHingePos = {p.x + 0.56f, p.y, p.z};
+                    cab.leftHingePos = {p.x - 0.56f * sx, p.y, p.z};
+                    cab.rightHingePos = {p.x + 0.56f * sx, p.y, p.z};
                     cab.isRare = rare;
                     res.cabinets.push_back(cab);
-                    AABB body{{p.x - 0.58f, p.y, p.z - 0.28f}, {p.x + 0.58f, p.y + 1.96f, p.z + 0.28f}};
+                    AABB body{{p.x - 0.58f * sx, p.y, p.z - 0.28f * sz},
+                              {p.x + 0.58f * sx, p.y + 1.96f * sy, p.z + 0.28f * sz}};
                     res.world.addProp(body, rare ? BlockType::DarkSteel : BlockType::RustPlate, true, false, true, 0, 0);
                     LootSurface ls;
                     ls.source = lootSourceForProp(pr.kind);
-                    ls.surfaceBox = {{p.x - 0.48f, p.y + 0.95f, p.z - 0.22f},
-                                     {p.x + 0.48f, p.y + 1.65f, p.z + 0.22f}};
+                    ls.surfaceBox = {{p.x - 0.48f * sx, p.y + 0.95f * sy, p.z - 0.22f * sz},
+                                     {p.x + 0.48f * sx, p.y + 1.65f * sy, p.z + 0.22f * sz}};
                     res.lootSurfaces.push_back(ls);
                     break;
                 }
                 case TilePropKind::ShelvingRack: {
-                    AABB rack{{p.x - 0.65f, p.y, p.z - 0.28f}, {p.x + 0.65f, p.y + 1.85f, p.z + 0.28f}};
+                    AABB rack{{p.x - 0.65f * sx, p.y, p.z - 0.28f * sz},
+                              {p.x + 0.65f * sx, p.y + 1.85f * sy, p.z + 0.28f * sz}};
                     res.world.addProp(rack, BlockType::Grate, true, false, true, 0, 0);
                     LootSurface ls;
                     ls.source = LootSource::ShelvingRack;
-                    ls.surfaceBox = {{p.x - 0.55f, p.y + 0.9f, p.z - 0.22f},
-                                     {p.x + 0.55f, p.y + 1.55f, p.z + 0.22f}};
+                    ls.surfaceBox = {{p.x - 0.55f * sx, p.y + 0.9f * sy, p.z - 0.22f * sz},
+                                     {p.x + 0.55f * sx, p.y + 1.55f * sy, p.z + 0.22f * sz}};
                     res.lootSurfaces.push_back(ls);
                     break;
                 }
                 case TilePropKind::Locker: {
                     LockerPlacement lk;
                     lk.hingePos = p;
-                    lk.interiorBox = {{p.x - 0.45f, p.y, p.z - 0.45f}, {p.x + 0.45f, p.y + 2.05f, p.z + 0.45f}};
+                    lk.interiorBox = {{p.x - 0.45f * sx, p.y, p.z - 0.45f * sz},
+                                      {p.x + 0.45f * sx, p.y + 2.05f * sy, p.z + 0.45f * sz}};
                     res.lockers.push_back(lk);
                     res.world.addProp(lk.interiorBox, BlockType::RustPlate, true, false, true, 0, 0);
                     LootSurface ls;
                     ls.source = LootSource::Locker;
-                    ls.surfaceBox = {{p.x - 0.35f, p.y + 0.05f, p.z - 0.35f},
-                                     {p.x + 0.35f, p.y + 1.2f, p.z + 0.35f}};
+                    ls.surfaceBox = {{p.x - 0.35f * sx, p.y + 0.05f, p.z - 0.35f * sz},
+                                     {p.x + 0.35f * sx, p.y + 1.2f * sy, p.z + 0.35f * sz}};
                     res.lootSurfaces.push_back(ls);
                     break;
                 }
@@ -309,6 +317,13 @@ void spawnTileProps(MegaResult& res, const PlacedTileRecord& rec,
                     lp.climbBox = {{p.x - 0.4f, lp.bottomY, p.z - 0.4f},
                                    {p.x + 0.4f, lp.topY + 0.5f, p.z + 0.4f}};
                     res.ladders.push_back(lp);
+                    // Visual ladder rails so it appears in 3D preview as well
+                    res.world.addProp({{p.x - 0.35f, static_cast<float>(rec.floorY), p.z - 0.08f},
+                                       {p.x - 0.27f, static_cast<float>(rec.ceilingY), p.z + 0.08f}},
+                                      BlockType::RustPlate, false, false, true, 0, 0);
+                    res.world.addProp({{p.x + 0.27f, static_cast<float>(rec.floorY), p.z - 0.08f},
+                                       {p.x + 0.35f, static_cast<float>(rec.ceilingY), p.z + 0.08f}},
+                                      BlockType::RustPlate, false, false, true, 0, 0);
                     break;
                 }
                 case TilePropKind::RatBurrow: {
@@ -343,6 +358,12 @@ void spawnTileProps(MegaResult& res, const PlacedTileRecord& rec,
                     res.roomDoors.push_back(rd);
                     break;
                 }
+                case TilePropKind::CustomModel: {
+                    AABB modelBox{{p.x - 0.65f * sx, p.y, p.z - 0.65f * sz},
+                                  {p.x + 0.65f * sx, p.y + 1.30f * sy, p.z + 0.65f * sz}};
+                    res.world.addProp(modelBox, BlockType::HazardStripe, true, false, true, 0, 0);
+                    break;
+                }
             }
         }
     }
@@ -352,12 +373,57 @@ void spawnTileProps(MegaResult& res, const PlacedTileRecord& rec,
 
 ModularGenOutput ModularTileGenerator::generate(const TileSetConfig& cfg,
                                                 uint64_t seed,
-                                                const GameSettings& /*settings*/,
+                                                const GameSettings& settings,
                                                 const HeightMapOverride* heightOverride) {
     auto t0 = std::chrono::steady_clock::now();
     ModularGenOutput out;
     out.result.seed = seed;
+
+    // Code-first macro-region biome hook (Downtown preserves macro street/block patterns AND applies user-edited TileTypeDefs!)
+    if (cfg.regionGeneratorId == "downtown_macro") {
+        out.result.activeBiome = BiomeType::Downtown;
+        out.result.isCustomTileSet = true;
+        out.result.spawnPos = {45.0f, 1.0f, 65.0f};
+        out.result.loadedRegions.insert({0, 0});
+        out.result.activeTileSet = std::make_shared<TileSetConfig>(cfg);
+        downtown::generateDowntownRegion(out.result, 0, 0, settings);
+
+        auto recordPlacedTile = [&](const std::string& typeId, int wx, int fy, int wz) {
+            const TileTypeDef* def = cfg.findTile(typeId);
+            if (!def) return;
+            PlacedTileRecord r;
+            r.instanceId = static_cast<int>(out.placedTiles.size());
+            r.tileTypeId = def->id;
+            r.variantId = def->variants.empty() ? "default" : def->variants.front().id;
+            r.category = def->category;
+            r.worldX = wx;
+            r.worldZ = wz;
+            r.sizeX = def->width;
+            r.sizeZ = def->depth;
+            r.floorY = fy;
+            r.ceilingY = fy + std::max(2, def->baseCeilingY - def->baseFloorY);
+            r.bounds = {{static_cast<float>(wx), static_cast<float>(fy - 1), static_cast<float>(wz)},
+                        {static_cast<float>(wx + def->width), static_cast<float>(r.ceilingY + 1), static_cast<float>(wz + def->depth)}};
+            out.placedTiles.push_back(std::move(r));
+        };
+
+        auto xBands = downtown::queryAxisBands(seed, 0, 0, cfg::REGION_SIZE);
+        auto zBands = downtown::queryAxisBands(seed, 1, 0, cfg::REGION_SIZE);
+        for (const auto& bx : xBands) {
+            recordPlacedTile("downtown_street", bx.streetStart, 1, 56);
+            for (const auto& bz : zBands) {
+                auto blk = downtown::describeBlock(seed, bx, bz);
+                recordPlacedTile("downtown_block_tower", blk.x0, 1, blk.z0);
+            }
+        }
+        auto t1 = std::chrono::steady_clock::now();
+        out.generationMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
+        out.result.generationMs = out.generationMs;
+        return out;
+    }
+
     out.result.activeBiome = BiomeType::UtilityComplex;
+    out.result.isCustomTileSet = true;
     if (cfg.tiles.empty()) return out;
 
     Rng rng(seed);
@@ -400,13 +466,36 @@ ModularGenOutput ModularTileGenerator::generate(const TileSetConfig& cfg,
             rec.ports.push_back(computeWorldPort(def, p, wx, fy, cy, wz, rot90));
         }
 
-        // Carve via code-first C++ TileCarverRegistry
+        // Carve via code-first C++ TileCarverRegistry + remove suppressed carver props + universal post-carver overrides
         TileCarveContext ctx{def, var, wx, wz, sx, sz, fy, cy, rot90};
         const TileCarverFn* fn = TileCarverRegistry::instance().find(def.carverId);
         if (!fn) fn = TileCarverRegistry::instance().find("box_room");
         if (fn) (*fn)(out.result.world, ctx, rng);
 
+        for (const auto& sc : def.suppressedCarverCenters) {
+            float lx = sc.x;
+            float lz = sc.z;
+            float curW = static_cast<float>(def.width);
+            float curD = static_cast<float>(def.depth);
+            for (int r = 0; r < (rot90 & 3); ++r) {
+                float nx = curD - lz;
+                float nz = lx;
+                lx = nx;
+                lz = nz;
+                std::swap(curW, curD);
+            }
+            Vec3 wc{static_cast<float>(wx) + lx, static_cast<float>(fy) + sc.y, static_cast<float>(wz) + lz};
+            out.result.world.removePropsNear(wc, 0.12f);
+        }
+
+        applyTileOverrides(out.result.world, ctx);
+
         spawnTileProps(out.result, rec, def, rng);
+        if (!var.extraProps.empty()) {
+            TileTypeDef varPropHost = def;
+            varPropHost.props = var.extraProps;
+            spawnTileProps(out.result, rec, varPropHost, rng);
+        }
         out.placedTiles.push_back(std::move(rec));
         return static_cast<int>(out.placedTiles.size()) - 1;
     };

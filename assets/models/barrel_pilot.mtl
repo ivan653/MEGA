@@ -1,0 +1,32 @@
+# Barrel Pilot (Голова колгоспу)
+newmtl Hoodie
+Ns 24.0
+Kd 0.56 0.50 0.45
+Ks 0.08 0.08 0.08
+
+newmtl FlatCap
+Ns 24.0
+Kd 0.14 0.16 0.19
+Ks 0.14 0.14 0.14
+
+newmtl PilotSkin
+Ns 24.0
+Kd 0.72 0.60 0.52
+Ks 0.12 0.12 0.12
+
+newmtl PilotFace
+Ns 24.0
+Kd 0.85 0.82 0.78
+Ks 0.12 0.12 0.12
+map_Kd ../textures/barrel_pilot/face.png
+
+newmtl CigPaper
+Ns 24.0
+Kd 0.90 0.89 0.86
+Ks 0.10 0.10 0.10
+
+newmtl CigEmber
+Ns 24.0
+Kd 1.00 0.35 0.05
+Ks 0.20 0.20 0.20
+Ke 0.95 0.38 0.06

@@ -207,3 +207,134 @@ TEST(DowntownInteriorTest, GroceryStoreAndCafeInteriorsMatchSpecifications) {
     EXPECT_EQ(warmBulbCount, 8); // 4 bulbs in shop + 4 bulbs in cafe
     EXPECT_EQ(res.pointLights.size(), 4u); // 2 warm lights in shop + 2 warm lights in cafe
 }
+
+TEST(DowntownInteriorTest, ResidentialStairwellsAndApartmentsGenerateCleanly) {
+    MegaResult res(BiomeType::Downtown);
+    res.seed = 0xA9A70001ULL;
+
+    downtown::DowntownBlock blk;
+    blk.height = 16; // 4 floors
+    blk.depth = 18;  // 38.0m x 18.0m blueprint depth
+    blk.hasCourtyard = true;
+
+    // Place a 38m x 18m standard residential section entering at (64, 20) facing +Z (rX=-1, rZ=0)
+    downtown::buildStandardPanelSection(res, blk, 64, 20, 0, 1, 0, 0, 128, 0, 128, 0, 0);
+
+    EXPECT_EQ(res.downtownStairwellsCreated, 1);
+    EXPECT_EQ(res.downtownApartmentsCreated, 12); // 3 apartments per floor x 4 floors
+
+    // Stairwell core GreyTile floor & open stair shaft on floor 1 (xBp=17, zBp=15 -> rt=-2, fwd=2 -> x=66, z=22)
+    EXPECT_EQ(res.world.getBlock(66, 0, 22), BlockType::GreyTile);
+    EXPECT_EQ(res.world.getBlock(66, 4, 22), BlockType::Air);
+
+    // Living room wood floor & top ceiling (xBp=4, zBp=4 -> rt=-15, fwd=13 -> x=79, z=33)
+    EXPECT_EQ(res.world.getBlock(79, 0, 33), BlockType::WoodWarm);
+    EXPECT_EQ(res.world.getBlock(79, 16, 33), BlockType::WhitePaint);
+
+    // Verify 0.50m Concrete exterior/core walls, 0.10m Glass window panes, 0.15m WhitePaint partitions,
+    // 0.35m stair steps, NO placeholder furniture, WarmBulb & ReactorGlow lamps, and loot containers
+    bool hasExtWall50cm = false, hasGlassPane10cm = false, hasThinPartition15cm = false;
+    bool hasStairStep = false, hasPlaceholderFurniture = false, hasWarmBulb = false, hasReactorGlow = false;
+    for (const auto& p : res.world.props()) {
+        float dx = p.box.max.x - p.box.min.x;
+        float dy = p.box.max.y - p.box.min.y;
+        float dz = p.box.max.z - p.box.min.z;
+        if (p.material == BlockType::Concrete && (std::abs(dx - 0.50f) < 0.02f || std::abs(dz - 0.50f) < 0.02f)) {
+            hasExtWall50cm = true;
+        }
+        if (p.material == BlockType::Glass && (std::abs(dx - 0.10f) < 0.02f || std::abs(dz - 0.10f) < 0.02f)) {
+            hasGlassPane10cm = true;
+        }
+        if (p.material == BlockType::WhitePaint && (std::abs(dx - 0.15f) < 0.02f || std::abs(dz - 0.15f) < 0.02f)) {
+            hasThinPartition15cm = true;
+        }
+        if (p.material == BlockType::Concrete && std::abs(dy - 0.55f) < 0.02f) {
+            hasStairStep = true;
+        }
+        if (p.material == BlockType::TechPanel && std::abs(dy - 0.80f) < 0.02f) {
+            hasPlaceholderFurniture = true;
+        }
+        if (p.material == BlockType::WarmBulb && p.emissive) hasWarmBulb = true;
+        if (p.material == BlockType::ReactorGlow && p.emissive) hasReactorGlow = true;
+    }
+    EXPECT_TRUE(hasExtWall50cm);
+    EXPECT_TRUE(hasGlassPane10cm);
+    EXPECT_TRUE(hasThinPartition15cm);
+    EXPECT_TRUE(hasStairStep);
+    EXPECT_FALSE(hasPlaceholderFurniture);
+    EXPECT_TRUE(hasWarmBulb);
+    EXPECT_TRUE(hasReactorGlow);
+    EXPECT_GE(res.roomDoors.size(), 54u);
+    EXPECT_GE(res.cabinets.size(), 4u);
+    EXPECT_GE(res.lockers.size(), 4u);
+    EXPECT_FALSE(res.lootSurfaces.empty());
+    EXPECT_FALSE(res.pointLights.empty());
+
+    // Verify orientation-exact door heights & hollow locker hinge offset from interior center
+    for (const auto& rd : res.roomDoors) {
+        EXPECT_NEAR(rd.height, 2.15f, 0.02f);
+        EXPECT_GE(rd.width, 0.80f);
+        EXPECT_LE(rd.width, 1.05f);
+    }
+    for (const auto& lk : res.lockers) {
+        Vec3 c = (lk.interiorBox.min + lk.interiorBox.max) * 0.5f;
+        float distXZ = std::hypot(lk.hingePos.x - c.x, lk.hingePos.z - c.z);
+        EXPECT_GT(distXZ, 0.25f);
+    }
+
+    // Verify FloorSlab infills seal the 1m voxel shaft cutout margins on floor 1 (y = 4.0..5.0)
+    // For entry=(64,20), inDir=(0,1): worldX = 84.0 - xBp, worldZ = 38.0 - zBp
+    auto hasFloorInfillAt = [&](float wx, float wz) {
+        for (const auto& p : res.world.props()) {
+            if (p.collidable && p.box.min.y <= 4.01f && p.box.max.y >= 4.99f &&
+                wx >= p.box.min.x && wx <= p.box.max.x &&
+                wz >= p.box.min.z && wz <= p.box.max.z) {
+                return true;
+            }
+        }
+        return false;
+    };
+    EXPECT_TRUE(hasFloorInfillAt(84.0f - 19.8f, 38.0f - 13.0f)); // Corridor between stairs & elevator
+    EXPECT_TRUE(hasFloorInfillAt(84.0f - 21.0f, 38.0f - 15.5f)); // South lobby east of mid-landing
+}
+
+TEST(DowntownInteriorTest, DeepCorridorSectionGeneratesStraightCorridorAndCornerHallways) {
+    MegaResult res(BiomeType::Downtown);
+    res.seed = 0xBEEF5050ULL;
+
+    downtown::DowntownBlock blk;
+    blk.height = 8;  // 2 floors
+    blk.depth = 40;  // 24x40m DBN parametric reference (Tail 6 + 2x Bay 12 + Head 10)
+    blk.hasCourtyard = true;
+
+    downtown::buildDeepCorridorSection(res, blk, 64, 20, 0, 1, 0, 0, 128, 0, 128, 0, 0);
+
+    EXPECT_EQ(res.downtownStairwellsCreated, 1);
+    EXPECT_EQ(res.downtownApartmentsCreated, 8); // 2 bays x 2 apts/bay x 2 floors
+
+    // Central 3.5m GreyTile corridor & daylight WoodWarm apartment floor
+    EXPECT_EQ(res.world.getBlock(64, 0, 40), BlockType::GreyTile);
+    EXPECT_EQ(res.world.getBlock(64, 1, 40), BlockType::Air);
+    EXPECT_EQ(res.world.getBlock(74, 0, 40), BlockType::WoodWarm);
+
+    // Verify 0.50m Concrete walls, 0.10m Glass panes, 0.15m WhitePaint partitions,
+    // WarmBulb & ReactorGlow lights, doors, and roof ladder
+    bool hasWall50 = false, hasGlass10 = false, hasPart15 = false, hasWarm = false, hasGlow = false;
+    for (const auto& p : res.world.props()) {
+        float dx = p.box.max.x - p.box.min.x;
+        float dz = p.box.max.z - p.box.min.z;
+        if (p.material == BlockType::Concrete && (std::abs(dx - 0.50f) < 0.02f || std::abs(dz - 0.50f) < 0.02f)) hasWall50 = true;
+        if (p.material == BlockType::Glass && (std::abs(dx - 0.10f) < 0.02f || std::abs(dz - 0.10f) < 0.02f)) hasGlass10 = true;
+        if (p.material == BlockType::WhitePaint && (std::abs(dx - 0.15f) < 0.02f || std::abs(dz - 0.15f) < 0.02f)) hasPart15 = true;
+        if (p.material == BlockType::WarmBulb && p.emissive) hasWarm = true;
+        if (p.material == BlockType::ReactorGlow && p.emissive) hasGlow = true;
+    }
+    EXPECT_TRUE(hasWall50);
+    EXPECT_TRUE(hasGlass10);
+    EXPECT_TRUE(hasPart15);
+    EXPECT_TRUE(hasWarm);
+    EXPECT_TRUE(hasGlow);
+    EXPECT_GE(res.roomDoors.size(), 56u);
+    EXPECT_FALSE(res.pointLights.empty());
+    EXPECT_EQ(res.ladders.size(), 1u);
+}

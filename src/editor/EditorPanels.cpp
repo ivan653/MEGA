@@ -1,4 +1,5 @@
 #include "editor/EditorPanels.hpp"
+#include "editor/panels/MaterialPicker.hpp"
 #include "imgui.h"
 #include <algorithm>
 #include <cstdio>
@@ -21,28 +22,7 @@ bool inputStdString(const char* label, std::string& str, size_t maxLen = 64) {
 }
 
 bool blockTypeCombo(const char* label, BlockType& b) {
-    static constexpr BlockType kBlocks[] = {
-        BlockType::Concrete, BlockType::RustPlate, BlockType::HazardStripe,
-        BlockType::Grate, BlockType::TechPanel, BlockType::ReactorGlow,
-        BlockType::DarkSteel, BlockType::BioWall, BlockType::SewerBrick,
-        BlockType::SewerFloor, BlockType::SewerWater, BlockType::SewerLamp,
-        BlockType::Glass, BlockType::GreyTile, BlockType::WhiteTile,
-        BlockType::GreenPaint, BlockType::WhitePaint, BlockType::BlackWhiteMosaic,
-        BlockType::Granite, BlockType::WoodWarm, BlockType::WarmBulb
-    };
-    bool changed = false;
-    if (ImGui::BeginCombo(label, blockTypeName(b))) {
-        for (BlockType opt : kBlocks) {
-            bool sel = (opt == b);
-            if (ImGui::Selectable(blockTypeName(opt), sel)) {
-                b = opt;
-                changed = true;
-            }
-            if (sel) ImGui::SetItemDefaultFocus();
-        }
-        ImGui::EndCombo();
-    }
-    return changed;
+    return editor::drawMaterialSwatchCombo(label, b, 150.0f);
 }
 
 } // namespace

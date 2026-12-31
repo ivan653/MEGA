@@ -35,7 +35,9 @@ add_library(mega_sim OBJECT
     src/world/gen/SewerBiomeGen.cpp
     src/world/gen/DowntownProps.cpp
     src/world/gen/DowntownInteriors.cpp
+    src/world/gen/DowntownResidential.cpp
     src/world/gen/DowntownGen.cpp
+    src/world/gen/DowntownTileSet.cpp
     src/game/Player.cpp
     src/game/GameWorld.cpp
     src/game/WorldStreaming.cpp
@@ -95,18 +97,42 @@ target_include_directories(imgui_editor PUBLIC
 )
 target_link_libraries(imgui_editor PUBLIC SDL3::SDL3 OpenGL::GL)
 
+# Headless Editor Business Logic (NO ImGui, NO OpenGL — unit-tested in mega_tests!)
+add_library(mega_editor_core OBJECT
+    src/editor/core/EditorCommand.cpp
+    src/editor/core/SelectionModel.cpp
+    src/editor/core/ViewportCamera.cpp
+    src/editor/core/GizmoMath.cpp
+    src/editor/core/AssetDatabase.cpp
+    src/editor/core/TileValidator.cpp
+)
+target_include_directories(mega_editor_core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(mega_editor_core PRIVATE SDL3::SDL3)
+target_compile_options(mega_editor_core PRIVATE ${MEGA_WARN_AND_OPT_FLAGS})
+
 # Standalone Code-First World Generation Engine & Visual Editor
 add_executable(mega_editor
     src/editor/editor_main.cpp
     src/editor/EditorApp.cpp
+    src/editor/EditorTheme.cpp
     src/editor/EditorPanels.cpp
-    src/editor/TileEditorView.cpp
     src/editor/Preview2DView.cpp
     src/editor/Preview3DView.cpp
+    src/editor/render/ViewportFbo.cpp
+    src/editor/render/DebugDraw3D.cpp
+    src/editor/panels/OutlinerPanel.cpp
+    src/editor/panels/PlacePalettePanel.cpp
+    src/editor/panels/InspectorPanel.cpp
+    src/editor/panels/AssetBrowserPanel.cpp
+    src/editor/panels/DiagnosticsPanel.cpp
+    src/editor/panels/ConsolePanel.cpp
+    src/editor/panels/CommandPalette.cpp
+    src/editor/viewports/TileViewport.cpp
     src/render/Shader.cpp
     src/render/TextureAtlas.cpp
     src/render/WorldMesher.cpp
     $<TARGET_OBJECTS:mega_sim>
+    $<TARGET_OBJECTS:mega_editor_core>
 )
 target_include_directories(mega_editor PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(mega_editor PRIVATE
@@ -131,7 +157,9 @@ if(GTest_FOUND)
         tests/ModelAndAnimTests.cpp
         tests/DowntownTests.cpp
         tests/WorldGenEditorTests.cpp
+        tests/EditorCoreTests.cpp
         $<TARGET_OBJECTS:mega_sim>
+        $<TARGET_OBJECTS:mega_editor_core>
     )
     target_include_directories(mega_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_link_libraries(mega_tests PRIVATE GTest::gtest_main SDL3::SDL3)

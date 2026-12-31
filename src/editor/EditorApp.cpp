@@ -7,8 +7,11 @@
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <sstream>
 
 namespace mega {
+
+using namespace editor;
 
 EditorApp::~EditorApp() {
     if (imguiInit_) {
@@ -28,54 +31,61 @@ EditorApp::~EditorApp() {
     SDL_Quit();
 }
 
-void EditorApp::applyUnrealTheme() {
-    ImGuiStyle& s = ImGui::GetStyle();
-    s.WindowRounding = 5.0f;
-    s.FrameRounding = 4.0f;
-    s.GrabRounding = 4.0f;
-    s.TabRounding = 4.0f;
-    s.PopupRounding = 5.0f;
-    s.WindowBorderSize = 1.0f;
-    s.FrameBorderSize = 1.0f;
-    s.FramePadding = ImVec2(7.0f, 4.0f);
-    s.ItemSpacing = ImVec2(7.0f, 5.0f);
+void EditorApp::setupEventSubscriptions() {
+    bus_.subscribe<ToastEvent>([this](const ToastEvent& ev) {
+        toasts_.push(ev.kind, ev.message, ev.durationSec);
+    });
+    bus_.subscribe<LogMessageEvent>([this](const LogMessageEvent& ev) {
+        console_.addLog(ev.severity, ev.category, ev.message);
+    });
+    bus_.subscribe<FocusObjectEvent>([this](const FocusObjectEvent& ev) {
+        if (ev.hasBounds) {
+            tileViewport_.focusBounds(ev.bounds);
+        }
+    });
+    bus_.subscribe<TileMutatedEvent>([this](const TileMutatedEvent& ev) {
+        tileViewport_.markTileDirty();
+        refreshDiagnostics();
+        if (ev.requestRegenerate && autoRegenerate_) {
+            pendingRegen_ = true;
+        }
+    });
 
-    ImVec4* c = s.Colors;
-    c[ImGuiCol_WindowBg]        = ImVec4(0.10f, 0.11f, 0.13f, 1.00f);
-    c[ImGuiCol_ChildBg]         = ImVec4(0.12f, 0.13f, 0.16f, 1.00f);
-    c[ImGuiCol_PopupBg]         = ImVec4(0.11f, 0.12f, 0.15f, 0.98f);
-    c[ImGuiCol_Border]          = ImVec4(0.24f, 0.27f, 0.33f, 0.85f);
-    c[ImGuiCol_FrameBg]         = ImVec4(0.16f, 0.18f, 0.22f, 1.00f);
-    c[ImGuiCol_FrameBgHovered]  = ImVec4(0.22f, 0.26f, 0.33f, 1.00f);
-    c[ImGuiCol_FrameBgActive]   = ImVec4(0.26f, 0.34f, 0.46f, 1.00f);
-    c[ImGuiCol_TitleBg]         = ImVec4(0.08f, 0.09f, 0.11f, 1.00f);
-    c[ImGuiCol_TitleBgActive]   = ImVec4(0.12f, 0.15f, 0.20f, 1.00f);
-    c[ImGuiCol_MenuBarBg]       = ImVec4(0.09f, 0.10f, 0.12f, 1.00f);
-    c[ImGuiCol_Header]          = ImVec4(0.20f, 0.32f, 0.48f, 0.80f);
-    c[ImGuiCol_HeaderHovered]   = ImVec4(0.25f, 0.42f, 0.64f, 0.90f);
-    c[ImGuiCol_HeaderActive]    = ImVec4(0.28f, 0.48f, 0.74f, 1.00f);
-    c[ImGuiCol_Button]          = ImVec4(0.19f, 0.23f, 0.29f, 1.00f);
-    c[ImGuiCol_ButtonHovered]   = ImVec4(0.26f, 0.38f, 0.56f, 1.00f);
-    c[ImGuiCol_ButtonActive]    = ImVec4(0.22f, 0.46f, 0.76f, 1.00f);
-    c[ImGuiCol_Tab]             = ImVec4(0.13f, 0.15f, 0.19f, 1.00f);
-    c[ImGuiCol_TabHovered]      = ImVec4(0.24f, 0.38f, 0.58f, 1.00f);
-    c[ImGuiCol_TabSelected]     = ImVec4(0.20f, 0.40f, 0.68f, 1.00f);
-    c[ImGuiCol_SliderGrab]      = ImVec4(0.32f, 0.60f, 0.94f, 1.00f);
-    c[ImGuiCol_SliderGrabActive]= ImVec4(0.42f, 0.70f, 1.00f, 1.00f);
-    c[ImGuiCol_CheckMark]       = ImVec4(0.36f, 0.74f, 1.00f, 1.00f);
+    console_.setCommandHandler([this](const std::string& line) {
+        handleConsoleCommand(line);
+    });
 }
 
-void EditorApp::refreshTilesetList() {
-    discoveredJsonFiles_.clear();
-    std::error_code ec;
-    std::filesystem::create_directories(tilesetDir_, ec);
-    if (!std::filesystem::exists(tilesetDir_, ec)) return;
-    for (const auto& entry : std::filesystem::directory_iterator(tilesetDir_, ec)) {
-        if (entry.is_regular_file() && entry.path().extension() == ".json") {
-            discoveredJsonFiles_.push_back(entry.path().string());
+void EditorApp::handleConsoleCommand(const std::string& cmdLine) {
+    std::istringstream iss(cmdLine);
+    std::string cmd;
+    iss >> cmd;
+    if (cmd == "help") {
+        console_.addLog(LogSeverity::Info, "Cmd", "Commands: help, save, regen, seed <u64>, scan, undo, redo, clear");
+    } else if (cmd == "save") {
+        saveCurrentTileset(configPath_);
+    } else if (cmd == "regen") {
+        regenerate();
+        console_.addLog(LogSeverity::Info, "Gen", "Regenerated world preview.");
+    } else if (cmd == "seed") {
+        uint64_t s = 0;
+        if (iss >> s) {
+            seed_ = s;
+            regenerate();
+            console_.addLog(LogSeverity::Info, "Gen", "Seed set to " + std::to_string(seed_));
+        } else {
+            console_.addLog(LogSeverity::Warn, "Cmd", "Usage: seed <u64>");
         }
+    } else if (cmd == "scan") {
+        assetDb_.scan();
+        console_.addLog(LogSeverity::Info, "Assets", "Indexed " + std::to_string(assetDb_.entries().size()) + " asset entries.");
+    } else if (cmd == "undo") {
+        if (!commands_.undo()) console_.addLog(LogSeverity::Warn, "Edit", "Nothing to undo.");
+    } else if (cmd == "redo") {
+        if (!commands_.redo()) console_.addLog(LogSeverity::Warn, "Edit", "Nothing to redo.");
+    } else {
+        console_.addLog(LogSeverity::Warn, "Cmd", "Unknown command: " + cmd + " (type 'help')");
     }
-    std::sort(discoveredJsonFiles_.begin(), discoveredJsonFiles_.end());
 }
 
 bool EditorApp::saveCurrentTileset(const std::string& path) {
@@ -88,12 +98,14 @@ bool EditorApp::saveCurrentTileset(const std::string& path) {
     std::string err;
     if (saveTileSetToJson(path, cfg_, &err)) {
         configPath_ = path;
-        unsavedChanges_ = false;
-        statusMsg_ = "Saved tileset: " + path;
-        refreshTilesetList();
+        commands_.markSaved();
+        assetDb_.scan();
+        bus_.publish(ToastEvent{ToastKind::Success, "Saved: " + p.filename().string(), 2.2f});
+        bus_.publish(LogMessageEvent{LogSeverity::Info, "IO", "Saved tileset to " + path});
         return true;
     }
-    statusMsg_ = "Save failed: " + err;
+    bus_.publish(ToastEvent{ToastKind::Error, "Save failed: " + err, 3.0f});
+    bus_.publish(LogMessageEvent{LogSeverity::Error, "IO", "Save failed: " + err});
     return false;
 }
 
@@ -102,14 +114,41 @@ bool EditorApp::loadTileset(const std::string& path) {
     if (loadTileSetFromJson(path, cfg_, &err)) {
         configPath_ = path;
         seed_ = cfg_.defaultSeed;
-        unsavedChanges_ = false;
-        panels_.setSelectedTileIndex(0);
-        statusMsg_ = "Loaded tileset: " + path;
+        selectedTileIndex_ = 0;
+        selection_.clear();
+        commands_.clear();
+        commands_.markSaved();
+        tileViewport_.markTileDirty();
         regenerate();
+        refreshDiagnostics();
+        bus_.publish(ToastEvent{ToastKind::Success, "Loaded: " + std::filesystem::path(path).filename().string(), 2.2f});
+        bus_.publish(LogMessageEvent{LogSeverity::Info, "IO", "Loaded tileset from " + path});
         return true;
     }
-    statusMsg_ = "Load failed: " + err;
+    bus_.publish(ToastEvent{ToastKind::Error, "Load failed: " + err, 3.0f});
+    bus_.publish(LogMessageEvent{LogSeverity::Error, "IO", "Load failed: " + err});
     return false;
+}
+
+void EditorApp::importBlueprintIntoTile(const std::string& path) {
+    TileTypeDef imported;
+    std::string err;
+    if (!importBlueprintJsonToTile(path, imported, &err)) {
+        bus_.publish(ToastEvent{ToastKind::Error, "Blueprint import failed: " + err, 3.0f});
+        return;
+    }
+    TileSetConfig before = cfg_;
+    cfg_.tiles.push_back(imported);
+    int newIdx = static_cast<int>(cfg_.tiles.size()) - 1;
+    TileSetConfig after = cfg_;
+    commands_.pushApplied(std::make_unique<SnapshotCommand<TileSetConfig>>(
+        "Import Blueprint " + imported.id, &cfg_, std::move(before), std::move(after),
+        [this]() { bus_.publish(TileMutatedEvent{true}); }));
+    selectedTileIndex_ = newIdx;
+    selection_.clear();
+    tileViewport_.markTileDirty();
+    refreshDiagnostics();
+    bus_.publish(ToastEvent{ToastKind::Success, "Imported blueprint as tile '" + imported.id + "'", 2.5f});
 }
 
 bool EditorApp::init(const std::string& initialJsonPath) {
@@ -125,8 +164,8 @@ bool EditorApp::init(const std::string& initialJsonPath) {
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 
-    window_ = SDL_CreateWindow("MEGA // World Generation Engine & Tile Editor",
-                               1560, 940,
+    window_ = SDL_CreateWindow("MEGA Editor // Engine Tooling & World Authoring",
+                               1600, 960,
                                SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
     if (!window_) {
         std::fprintf(stderr, "SDL_CreateWindow failed: %s\n", SDL_GetError());
@@ -145,16 +184,24 @@ bool EditorApp::init(const std::string& initialJsonPath) {
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
-    applyUnrealTheme();
+    applyEditorTheme(window_);
 
     ImGui_ImplSDL3_InitForOpenGL(window_, glCtx_);
     ImGui_ImplOpenGL3_Init("#version 330 core");
     imguiInit_ = true;
 
-    if (!view3D_.init()) {
-        std::fprintf(stderr, "Preview3DView::init failed\n");
+    setupEventSubscriptions();
+
+    if (!view3D_.init() || !tileViewport_.init()) {
+        std::fprintf(stderr, "3D Viewport init failed\n");
         return false;
     }
+
+    assetDb_.setRoots({"assets", "docs/blueprints"});
+    assetDb_.scan();
+    placePalette_.syncModels(assetDb_);
+    console_.addLog(LogSeverity::Info, "Editor",
+                    "Initialized MEGA Editor (" + std::to_string(assetDb_.entries().size()) + " indexed assets).");
 
     if (!initialJsonPath.empty()) {
         configPath_ = initialJsonPath;
@@ -169,9 +216,9 @@ bool EditorApp::init(const std::string& initialJsonPath) {
         seed_ = cfg_.defaultSeed;
         saveCurrentTileset(configPath_);
         regenerate();
+        refreshDiagnostics();
     }
 
-    refreshTilesetList();
     view3D_.resetCamera(genOutput_.result.spawnPos);
     return true;
 }
@@ -180,28 +227,121 @@ void EditorApp::regenerate() {
     genOutput_ = ModularTileGenerator::generate(
         cfg_, seed_, settings_, heightMap_.empty() ? nullptr : &heightMap_);
     view3D_.syncMesh(genOutput_.result.world);
+    pendingRegen_ = false;
+}
+
+void EditorApp::refreshDiagnostics() {
+    diagnostics_ = validateTileSetDiagnostics(cfg_);
+    if (!cfg_.tiles.empty()) {
+        int idx = std::clamp(selectedTileIndex_, 0, static_cast<int>(cfg_.tiles.size()) - 1);
+        auto tileDiags = validateTileArchitecture(cfg_.tiles[idx]);
+        diagnostics_.insert(diagnostics_.end(), tileDiags.begin(), tileDiags.end());
+    }
+}
+
+std::vector<PaletteCommand> EditorApp::buildPaletteCommands() {
+    std::vector<PaletteCommand> cmds;
+    cmds.push_back({"Save Tileset", "File", "Ctrl+S", [this]() { saveCurrentTileset(configPath_); }});
+    cmds.push_back({"Save Tileset As...", "File", "", [this]() {
+        saveAsName_ = std::filesystem::path(configPath_).filename().string();
+        showSaveAsModal_ = true;
+    }});
+    cmds.push_back({"Undo", "Edit", "Ctrl+Z", [this]() { commands_.undo(); }});
+    cmds.push_back({"Redo", "Edit", "Ctrl+Shift+Z", [this]() { commands_.redo(); }});
+    cmds.push_back({"Regenerate World Preview", "Generate", "Ctrl+R", [this]() { regenerate(); }});
+    cmds.push_back({"Workspace: Tile Editor", "Workspace", "F1", [this]() { layout_.applyPreset(WorkspaceMode::TileEditor); }});
+    cmds.push_back({"Workspace: 2D Map + Height", "Workspace", "F2", [this]() { layout_.applyPreset(WorkspaceMode::Map2D); }});
+    cmds.push_back({"Workspace: 3D World Preview", "Workspace", "F3", [this]() { layout_.applyPreset(WorkspaceMode::World3D); }});
+    cmds.push_back({"Workspace: Split 2D+3D", "Workspace", "F4", [this]() { layout_.applyPreset(WorkspaceMode::Split2D3D); }});
+    cmds.push_back({"Refresh Asset Database", "Assets", "", [this]() { assetDb_.scan(); }});
+
+    for (const auto& e : assetDb_.entries()) {
+        if (e.isDirectory) continue;
+        if (e.type == AssetType::TilesetJson) {
+            std::string full = e.fullPath;
+            cmds.push_back({"Open " + e.relPath, "Tileset", "", [this, full]() { loadTileset(full); }});
+        } else if (e.type == AssetType::BlueprintJson) {
+            std::string full = e.fullPath;
+            cmds.push_back({"Import " + e.relPath, "Blueprint", "", [this, full]() { importBlueprintIntoTile(full); }});
+        }
+    }
+    return cmds;
+}
+
+void EditorApp::handleGlobalShortcuts(bool& needRegen) {
+    ImGuiIO& io = ImGui::GetIO();
+    if (io.WantTextInput) return;
+
+    if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_P)) {
+        commandPalette_.open();
+    }
+    if (io.KeyCtrl && !io.KeyShift && ImGui::IsKeyPressed(ImGuiKey_Z)) {
+        if (commands_.undo()) {
+            bus_.publish(ToastEvent{ToastKind::Info, "Undo", 1.2f});
+        }
+    }
+    if ((io.KeyCtrl && io.KeyShift && ImGui::IsKeyPressed(ImGuiKey_Z)) ||
+        (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Y))) {
+        if (commands_.redo()) {
+            bus_.publish(ToastEvent{ToastKind::Info, "Redo", 1.2f});
+        }
+    }
+    if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_D) && !cfg_.tiles.empty() && !selection_.empty()) {
+        int idx = std::clamp(selectedTileIndex_, 0, static_cast<int>(cfg_.tiles.size()) - 1);
+        if (tileViewport_.duplicateSelection(cfg_.tiles[idx], selection_, commands_, bus_)) {
+            refreshDiagnostics();
+            if (autoRegenerate_) needRegen = true;
+        }
+    }
+    if (ImGui::IsKeyPressed(ImGuiKey_Delete) && !cfg_.tiles.empty() && !selection_.empty()) {
+        int idx = std::clamp(selectedTileIndex_, 0, static_cast<int>(cfg_.tiles.size()) - 1);
+        if (tileViewport_.deleteSelection(cfg_.tiles[idx], selection_, commands_, bus_)) {
+            refreshDiagnostics();
+            if (autoRegenerate_) needRegen = true;
+        }
+    }
+    if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_S)) {
+        saveCurrentTileset(configPath_);
+    }
+    if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_R)) {
+        needRegen = true;
+    }
+    if (ImGui::IsKeyPressed(ImGuiKey_F1)) layout_.mode = WorkspaceMode::TileEditor;
+    if (ImGui::IsKeyPressed(ImGuiKey_F2)) layout_.mode = WorkspaceMode::Map2D;
+    if (ImGui::IsKeyPressed(ImGuiKey_F3)) layout_.mode = WorkspaceMode::World3D;
+    if (ImGui::IsKeyPressed(ImGuiKey_F4)) layout_.mode = WorkspaceMode::Split2D3D;
 }
 
 void EditorApp::renderMenuBar(bool& needRegen) {
     if (!ImGui::BeginMenuBar()) return;
 
     if (ImGui::BeginMenu("File")) {
-        if (ImGui::MenuItem("New Default Tileset")) {
+        if (ImGui::MenuItem("New Utility & Sewer Preset")) {
+            TileSetConfig before = cfg_;
             cfg_ = createDefaultTileSetConfig();
             seed_ = cfg_.defaultSeed;
-            unsavedChanges_ = true;
-            panels_.setSelectedTileIndex(0);
+            commands_.pushApplied(std::make_unique<SnapshotCommand<TileSetConfig>>(
+                "Load Utility Preset", &cfg_, std::move(before), cfg_,
+                [this]() { bus_.publish(TileMutatedEvent{true}); }));
+            selectedTileIndex_ = 0;
+            selection_.clear();
+            tileViewport_.markTileDirty();
             needRegen = true;
-            statusMsg_ = "Created new default tileset (unsaved).";
         }
-        if (ImGui::MenuItem("Open Tileset Browser...", "Ctrl+O")) {
-            refreshTilesetList();
-            showOpenModal_ = true;
+        if (ImGui::MenuItem("Load Downtown Biome Preset")) {
+            TileSetConfig before = cfg_;
+            cfg_ = createDowntownTileSetConfig();
+            seed_ = cfg_.defaultSeed;
+            commands_.pushApplied(std::make_unique<SnapshotCommand<TileSetConfig>>(
+                "Load Downtown Preset", &cfg_, std::move(before), cfg_,
+                [this]() { bus_.publish(TileMutatedEvent{true}); }));
+            selectedTileIndex_ = 0;
+            selection_.clear();
+            tileViewport_.markTileDirty();
+            needRegen = true;
         }
         ImGui::Separator();
-        if (ImGui::MenuItem("Save", "Ctrl+S")) {
-            saveCurrentTileset(configPath_);
-        }
+        if (ImGui::MenuItem("Save", "Ctrl+S")) saveCurrentTileset(configPath_);
         if (ImGui::MenuItem("Save As...")) {
             saveAsName_ = std::filesystem::path(configPath_).filename().string();
             showSaveAsModal_ = true;
@@ -213,38 +353,75 @@ void EditorApp::renderMenuBar(bool& needRegen) {
             if (p.has_parent_path()) std::filesystem::create_directories(p.parent_path());
             std::string err;
             if (exportTileSetToCpp(cppExportPath_, cfg_, &err)) {
-                statusMsg_ = "Exported C++: " + cppExportPath_;
+                bus_.publish(ToastEvent{ToastKind::Success, "Exported C++: " + cppExportPath_, 2.5f});
             } else {
-                statusMsg_ = "Export C++ failed: " + err;
+                bus_.publish(ToastEvent{ToastKind::Error, "Export failed: " + err, 3.0f});
             }
+        }
+        if (ImGui::MenuItem("Apply Tileset to Game (mega.cfg)")) {
+            if (saveCurrentTileset(configPath_)) {
+                std::string cfgFile = std::filesystem::exists("build/mega.cfg") ? "build/mega.cfg" : "mega.cfg";
+                GameSettings gs = GameSettings::loadOrCreate(cfgFile);
+                gs.worldGenConfigPath = std::filesystem::absolute(configPath_).string();
+                gs.saveUserPreferences(cfgFile);
+                bus_.publish(ToastEvent{ToastKind::Success, "Synced to " + cfgFile, 2.5f});
+            }
+        }
+        if (ImGui::MenuItem("Reset Game to Built-in Biomes")) {
+            std::string cfgFile = std::filesystem::exists("build/mega.cfg") ? "build/mega.cfg" : "mega.cfg";
+            GameSettings gs = GameSettings::loadOrCreate(cfgFile);
+            gs.worldGenConfigPath = "";
+            gs.saveUserPreferences(cfgFile);
+            bus_.publish(ToastEvent{ToastKind::Info, "Reset " + cfgFile + " to built-in biomes.", 2.2f});
         }
         ImGui::Separator();
         if (ImGui::MenuItem("Quit", "Alt+F4")) {
-            running_ = false;
+            if (commands_.isDirty()) showQuitConfirm_ = true;
+            else running_ = false;
         }
+        ImGui::EndMenu();
+    }
+
+    if (ImGui::BeginMenu("Edit")) {
+        std::string undoTxt = commands_.canUndo() ? (std::string("Undo ") + commands_.undoLabel()) : "Undo";
+        std::string redoTxt = commands_.canRedo() ? (std::string("Redo ") + commands_.redoLabel()) : "Redo";
+        if (ImGui::MenuItem(undoTxt.c_str(), "Ctrl+Z", false, commands_.canUndo())) commands_.undo();
+        if (ImGui::MenuItem(redoTxt.c_str(), "Ctrl+Shift+Z", false, commands_.canRedo())) commands_.redo();
+        ImGui::Separator();
+        bool hasTileAndSel = (!cfg_.tiles.empty() && !selection_.empty());
+        if (ImGui::MenuItem("Duplicate Selection", "Ctrl+D", false, hasTileAndSel)) {
+            int idx = std::clamp(selectedTileIndex_, 0, static_cast<int>(cfg_.tiles.size()) - 1);
+            if (tileViewport_.duplicateSelection(cfg_.tiles[idx], selection_, commands_, bus_)) {
+                refreshDiagnostics();
+                if (autoRegenerate_) needRegen = true;
+            }
+        }
+        if (ImGui::MenuItem("Delete Selection", "Del", false, hasTileAndSel)) {
+            int idx = std::clamp(selectedTileIndex_, 0, static_cast<int>(cfg_.tiles.size()) - 1);
+            if (tileViewport_.deleteSelection(cfg_.tiles[idx], selection_, commands_, bus_)) {
+                refreshDiagnostics();
+                if (autoRegenerate_) needRegen = true;
+            }
+        }
+        ImGui::Separator();
+        if (ImGui::MenuItem("Command Palette...", "Ctrl+P")) commandPalette_.open();
         ImGui::EndMenu();
     }
 
     if (ImGui::BeginMenu("Workspace")) {
-        if (ImGui::MenuItem("Tile Blueprint Editor", "F1", previewMode_ == PreviewMode::TileEditor)) {
-            previewMode_ = PreviewMode::TileEditor;
-        }
-        if (ImGui::MenuItem("2D World Map & Height Editor", "F2", previewMode_ == PreviewMode::Map2D)) {
-            previewMode_ = PreviewMode::Map2D;
-        }
-        if (ImGui::MenuItem("Fast 3D Preview", "F3", previewMode_ == PreviewMode::Fast3D)) {
-            previewMode_ = PreviewMode::Fast3D;
-        }
-        if (ImGui::MenuItem("Split 2D + 3D View", "F4", previewMode_ == PreviewMode::Split)) {
-            previewMode_ = PreviewMode::Split;
-        }
+        if (ImGui::MenuItem("Tile Editor", "F1", layout_.mode == WorkspaceMode::TileEditor)) layout_.applyPreset(WorkspaceMode::TileEditor);
+        if (ImGui::MenuItem("2D World Map", "F2", layout_.mode == WorkspaceMode::Map2D)) layout_.applyPreset(WorkspaceMode::Map2D);
+        if (ImGui::MenuItem("3D World Preview", "F3", layout_.mode == WorkspaceMode::World3D)) layout_.applyPreset(WorkspaceMode::World3D);
+        if (ImGui::MenuItem("Split 2D + 3D", "F4", layout_.mode == WorkspaceMode::Split2D3D)) layout_.applyPreset(WorkspaceMode::Split2D3D);
+        ImGui::Separator();
+        ImGui::MenuItem("Outliner Panel", nullptr, &layout_.showLeft);
+        ImGui::MenuItem("Inspector Panel", nullptr, &layout_.showRight);
+        ImGui::MenuItem("Bottom Drawer", nullptr, &layout_.showBottom);
         ImGui::EndMenu();
     }
 
     if (ImGui::BeginMenu("Generate")) {
-        if (ImGui::MenuItem("Regenerate Preview", "Ctrl+R")) {
-            needRegen = true;
-        }
+        if (ImGui::MenuItem("Regenerate Preview", "Ctrl+R")) needRegen = true;
         if (ImGui::MenuItem("Randomize Seed")) {
             seed_ = seed_ * 6364136223846793005ULL + 1442695040888963407ULL;
             needRegen = true;
@@ -253,94 +430,217 @@ void EditorApp::renderMenuBar(bool& needRegen) {
         ImGui::EndMenu();
     }
 
-    // Right-aligned current file badge
+    // Right-aligned dirty document badge
     std::string badge = std::filesystem::path(configPath_).filename().string();
-    if (unsavedChanges_) badge += " *";
+    if (commands_.isDirty()) badge += " *";
     float bw = ImGui::CalcTextSize(badge.c_str()).x + 18.0f;
     ImGui::SetCursorPosX(std::max(ImGui::GetCursorPosX(), ImGui::GetWindowWidth() - bw));
-    ImGui::TextColored(unsavedChanges_ ? ImVec4(1.0f, 0.78f, 0.35f, 1.0f) : ImVec4(0.65f, 0.78f, 0.92f, 1.0f),
+    ImGui::TextColored(commands_.isDirty() ? ImVec4(0.96f, 0.68f, 0.16f, 1.0f) : ImVec4(0.65f, 0.78f, 0.92f, 1.0f),
                        "%s", badge.c_str());
 
     ImGui::EndMenuBar();
 }
 
-void EditorApp::renderAssetModals(bool& needRegen) {
-    if (showOpenModal_) {
-        ImGui::OpenPopup("Tileset Asset Browser");
-        showOpenModal_ = false;
-    }
-    if (ImGui::BeginPopupModal("Tileset Asset Browser", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-        ImGui::Text("Directory: %s/", tilesetDir_.c_str());
-        ImGui::SameLine();
-        if (ImGui::SmallButton("Refresh")) refreshTilesetList();
-        ImGui::Separator();
+void EditorApp::renderToolbar(bool& needRegen) {
+    auto modeBtn = [&](const char* label, WorkspaceMode m) {
+        bool active = (layout_.mode == m);
+        if (active) ImGui::PushStyleColor(ImGuiCol_Button, ThemeColors::Accent);
+        if (ImGui::Button(label)) layout_.mode = m;
+        if (active) ImGui::PopStyleColor();
+    };
+    modeBtn("Tile (F1)", WorkspaceMode::TileEditor);
+    ImGui::SameLine(0.0f, 3.0f);
+    modeBtn("2D Map (F2)", WorkspaceMode::Map2D);
+    ImGui::SameLine(0.0f, 3.0f);
+    modeBtn("3D World (F3)", WorkspaceMode::World3D);
+    ImGui::SameLine(0.0f, 3.0f);
+    modeBtn("Split (F4)", WorkspaceMode::Split2D3D);
 
-        if (discoveredJsonFiles_.empty()) {
-            ImGui::TextDisabled("No .json tilesets found in %s/", tilesetDir_.c_str());
-        } else if (ImGui::BeginListBox("##BrowserFiles", ImVec2(440.0f, 220.0f))) {
-            for (const auto& f : discoveredJsonFiles_) {
-                std::string fname = std::filesystem::path(f).filename().string();
-                bool isCur = (f == configPath_);
-                if (ImGui::Selectable(fname.c_str(), isCur)) {
-                    loadTileset(f);
-                    needRegen = true;
-                    ImGui::CloseCurrentPopup();
-                }
-            }
-            ImGui::EndListBox();
-        }
-        if (ImGui::Button("Close", ImVec2(110.0f, 0.0f))) {
-            ImGui::CloseCurrentPopup();
-        }
-        ImGui::EndPopup();
-    }
+    ImGui::SameLine(0.0f, 14.0f);
+    ImGui::BeginDisabled(!commands_.canUndo());
+    if (ImGui::Button("Undo")) commands_.undo();
+    if (commands_.canUndo() && ImGui::IsItemHovered()) ImGui::SetTooltip("Undo %s (Ctrl+Z)", commands_.undoLabel());
+    ImGui::EndDisabled();
+    ImGui::SameLine(0.0f, 3.0f);
+    ImGui::BeginDisabled(!commands_.canRedo());
+    if (ImGui::Button("Redo")) commands_.redo();
+    if (commands_.canRedo() && ImGui::IsItemHovered()) ImGui::SetTooltip("Redo %s (Ctrl+Shift+Z)", commands_.redoLabel());
+    ImGui::EndDisabled();
 
-    if (showSaveAsModal_) {
-        ImGui::OpenPopup("Save Tileset As");
-        showSaveAsModal_ = false;
+    ImGui::SameLine(0.0f, 12.0f);
+    if (ImGui::Button(commands_.isDirty() ? "Save *" : "Save")) saveCurrentTileset(configPath_);
+    ImGui::SameLine(0.0f, 3.0f);
+    if (ImGui::Button("Palette (Ctrl+P)")) commandPalette_.open();
+
+    ImGui::SameLine(0.0f, 14.0f);
+    ImGui::SetNextItemWidth(110.0f);
+    ImGui::InputScalar("Seed", ImGuiDataType_U64, &seed_);
+    ImGui::SameLine(0.0f, 3.0f);
+    if (ImGui::Button("Rand")) {
+        seed_ = seed_ * 6364136223846793005ULL + 1442695040888963407ULL;
+        needRegen = true;
     }
+    ImGui::SameLine(0.0f, 6.0f);
+    ImGui::SetNextItemWidth(85.0f);
+    if (ImGui::SliderInt("Tiles", &cfg_.targetTileCount, 4, 128)) {
+        if (autoRegenerate_) needRegen = true;
+    }
+    ImGui::SameLine(0.0f, 4.0f);
+    if (ImGui::Button("Regen")) needRegen = true;
+    ImGui::SameLine();
+    ImGui::TextDisabled("| %zu tiles | %zu doors | %.2f ms",
+                        genOutput_.placedTiles.size(),
+                        genOutput_.result.roomDoors.size(),
+                        genOutput_.generationMs);
+
+    if (!cfg_.regionGeneratorId.empty()) {
+        ImGui::SameLine(0.0f, 10.0f);
+        ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(180, 110, 24, 230));
+        if (ImGui::SmallButton("Macro Mode: ON (Click for Modular)")) {
+            cfg_.regionGeneratorId.clear();
+            needRegen = true;
+            bus_.publish(ToastEvent{ToastKind::Info, "Switched to Modular Graph Generator (custom tiles active).", 2.5f});
+        }
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("regionGeneratorId='%s' uses macro C++ city layout.\nClick to switch to pure Modular Graph so custom tiles spawn directly.",
+                              cfg_.regionGeneratorId.c_str());
+        }
+        ImGui::PopStyleColor();
+    }
+}
+
+void EditorApp::renderModals() {
+    if (showSaveAsModal_) { ImGui::OpenPopup("Save Tileset As"); showSaveAsModal_ = false; }
     if (ImGui::BeginPopupModal("Save Tileset As", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
         ImGui::Text("Save inside %s/:", tilesetDir_.c_str());
         char buf[128];
         std::strncpy(buf, saveAsName_.c_str(), sizeof(buf) - 1);
         buf[sizeof(buf) - 1] = '\0';
         ImGui::SetNextItemWidth(320.0f);
-        if (ImGui::InputText("##SaveAsFile", buf, sizeof(buf))) {
-            saveAsName_ = buf;
-        }
-        if (ImGui::Button("Save", ImVec2(110.0f, 0.0f))) {
-            std::string fn = saveAsName_;
-            if (fn.empty()) fn = "custom_tileset.json";
+        if (ImGui::InputText("##SaveAsFile", buf, sizeof(buf))) saveAsName_ = buf;
+        if (ImGui::Button("Save", ImVec2(100.0f, 0.0f))) {
+            std::string fn = saveAsName_.empty() ? "custom_tileset.json" : saveAsName_;
             if (fn.size() < 5 || fn.substr(fn.size() - 5) != ".json") fn += ".json";
             saveCurrentTileset(tilesetDir_ + "/" + fn);
             ImGui::CloseCurrentPopup();
         }
         ImGui::SameLine();
-        if (ImGui::Button("Cancel", ImVec2(110.0f, 0.0f))) {
+        if (ImGui::Button("Cancel", ImVec2(100.0f, 0.0f))) ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+    }
+
+    if (showQuitConfirm_) { ImGui::OpenPopup("Unsaved Changes"); showQuitConfirm_ = false; }
+    if (ImGui::BeginPopupModal("Unsaved Changes", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        ImGui::Text("You have unsaved changes in %s.", std::filesystem::path(configPath_).filename().string().c_str());
+        ImGui::Separator();
+        if (ImGui::Button("Save & Quit", ImVec2(115.0f, 0.0f))) {
+            saveCurrentTileset(configPath_);
+            running_ = false;
             ImGui::CloseCurrentPopup();
         }
+        ImGui::SameLine();
+        if (ImGui::Button("Discard & Quit", ImVec2(120.0f, 0.0f))) {
+            running_ = false;
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel", ImVec2(90.0f, 0.0f))) ImGui::CloseCurrentPopup();
         ImGui::EndPopup();
     }
 }
 
+void EditorApp::renderBottomDrawer() {
+    if (ImGui::BeginTabBar("BottomDrawerTabs")) {
+        if (ImGui::BeginTabItem("Content Browser")) {
+            AssetBrowserCallbacks cb;
+            cb.onOpenTileset = [this](const std::string& p) { loadTileset(p); };
+            cb.onImportBlueprint = [this](const std::string& p) { importBlueprintIntoTile(p); };
+            assetBrowser_.render(assetDb_, bus_, cb);
+            ImGui::EndTabItem();
+        }
+
+        char diagTab[48];
+        std::snprintf(diagTab, sizeof(diagTab), "Diagnostics (%zu)###DiagTab", diagnostics_.size());
+        if (ImGui::BeginTabItem(diagTab)) {
+            diagnosticsPanel_.render(diagnostics_, selection_, bus_);
+            ImGui::EndTabItem();
+        }
+
+        if (ImGui::BeginTabItem("Console")) {
+            console_.render();
+            ImGui::EndTabItem();
+        }
+
+        if (ImGui::BeginTabItem("Profiler")) {
+            std::vector<float> ft;
+            metrics_.copyFrameTimes(ft);
+            ImGui::Text("Avg: %.1f FPS (%.2f ms) | 1%% Low: %.1f FPS | Gen: %.2f ms",
+                        metrics_.avgFps(), metrics_.avgFrameMs(), metrics_.onePercentLowFps(),
+                        genOutput_.generationMs);
+            if (!ft.empty()) {
+                ImGui::PlotLines("##FrameMsPlot", ft.data(), static_cast<int>(ft.size()), 0,
+                                 "Frame Time (ms)", 0.0f, 33.3f, ImVec2(-1.0f, 95.0f));
+            }
+            ImGui::EndTabItem();
+        }
+        ImGui::EndTabBar();
+    }
+}
+
+void EditorApp::renderStatusBar() {
+    int errCnt = 0, warnCnt = 0;
+    for (const auto& d : diagnostics_) {
+        if (d.severity == DiagnosticSeverity::Error) ++errCnt;
+        else if (d.severity == DiagnosticSeverity::Warning) ++warnCnt;
+    }
+
+    if (errCnt > 0) {
+        ImGui::TextColored(ImVec4(0.95f, 0.34f, 0.34f, 1.0f), "ERR %d  WARN %d", errCnt, warnCnt);
+    } else if (warnCnt > 0) {
+        ImGui::TextColored(ImVec4(0.96f, 0.68f, 0.16f, 1.0f), "OK  WARN %d", warnCnt);
+    } else {
+        ImGui::TextColored(ImVec4(0.24f, 0.82f, 0.45f, 1.0f), "VALID");
+    }
+
+    Vec3 cp = tileViewport_.cursorWorldPos();
+    ImGui::SameLine(0.0f, 14.0f);
+    ImGui::TextDisabled("| Cursor: (%.2f, %.2f, %.2f) m | Snap: %s | Undo: %zu | %.0f FPS (%.2f ms)",
+                        cp.x, cp.y, cp.z,
+                        gridSnapLabel(tileViewport_.snapMode()),
+                        commands_.undoCount(),
+                        metrics_.avgFps(),
+                        metrics_.avgFrameMs());
+}
+
 void EditorApp::renderFrame(float dt) {
+    // Push frame telemetry
+    FrameMetrics fm;
+    fm.frameMs = dt * 1000.0f;
+    fm.fps = (dt > 1e-5f) ? (1.0f / dt) : 0.0f;
+    metrics_.push(fm);
+
+    // Throttled asset hot-reload polling (0.5 s)
+    hotReloadAccumSec_ += dt;
+    if (hotReloadAccumSec_ >= 0.5f) {
+        hotReloadAccumSec_ = 0.0f;
+        auto changes = assetDb_.pollHotReload();
+        if (!changes.empty()) placePalette_.syncModels(assetDb_);
+        for (const auto& ch : changes) {
+            bus_.publish(LogMessageEvent{LogSeverity::Info, "HotReload",
+                                         (ch.deleted ? "Removed: " : "Modified: ") + ch.relPath});
+            if (!ch.deleted && !commands_.isDirty() &&
+                std::filesystem::path(ch.relPath) == std::filesystem::path(configPath_)) {
+                loadTileset(configPath_);
+            }
+        }
+    }
+
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
-    bool needRegen = false;
-    ImGuiIO& io = ImGui::GetIO();
-
-    // Global Unreal/Unity keyboard shortcuts
-    if (!io.WantTextInput) {
-        if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_S)) saveCurrentTileset(configPath_);
-        if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_O)) { refreshTilesetList(); showOpenModal_ = true; }
-        if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_R)) needRegen = true;
-        if (ImGui::IsKeyPressed(ImGuiKey_F1)) previewMode_ = PreviewMode::TileEditor;
-        if (ImGui::IsKeyPressed(ImGuiKey_F2)) previewMode_ = PreviewMode::Map2D;
-        if (ImGui::IsKeyPressed(ImGuiKey_F3)) previewMode_ = PreviewMode::Fast3D;
-        if (ImGui::IsKeyPressed(ImGuiKey_F4)) previewMode_ = PreviewMode::Split;
-    }
+    bool needRegen = pendingRegen_;
+    handleGlobalShortcuts(needRegen);
 
     ImGuiViewport* vp = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(vp->Pos);
@@ -348,98 +648,67 @@ void EditorApp::renderFrame(float dt) {
     ImGuiWindowFlags rootFlags = ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_NoTitleBar |
                                  ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
                                  ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoBringToFrontOnFocus;
-    ImGui::Begin("MEGA WorldGen Root", nullptr, rootFlags);
+    ImGui::Begin("MEGA Editor Root", nullptr, rootFlags);
 
     renderMenuBar(needRegen);
-    renderAssetModals(needRegen);
-
-    // Quick Unreal-style Viewport Mode & Generation Ribbon
-    auto modeBtn = [&](const char* label, PreviewMode m) {
-        bool active = (previewMode_ == m);
-        if (active) ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(42, 108, 192, 255));
-        if (ImGui::Button(label)) previewMode_ = m;
-        if (active) ImGui::PopStyleColor();
-    };
-    modeBtn("Tile Editor (F1)", PreviewMode::TileEditor);
-    ImGui::SameLine();
-    modeBtn("2D Map + Height (F2)", PreviewMode::Map2D);
-    ImGui::SameLine();
-    modeBtn("Fast 3D (F3)", PreviewMode::Fast3D);
-    ImGui::SameLine();
-    modeBtn("Split 2D+3D (F4)", PreviewMode::Split);
-
-    ImGui::SameLine(0.0f, 18.0f);
-    if (ImGui::Button("Open...")) { refreshTilesetList(); showOpenModal_ = true; }
-    ImGui::SameLine();
-    if (ImGui::Button(unsavedChanges_ ? "Save *" : "Save")) saveCurrentTileset(configPath_);
-    ImGui::SameLine();
-    if (ImGui::Button("Save As...")) {
-        saveAsName_ = std::filesystem::path(configPath_).filename().string();
-        showSaveAsModal_ = true;
-    }
-
-    ImGui::SameLine(0.0f, 18.0f);
-    ImGui::SetNextItemWidth(120.0f);
-    ImGui::InputScalar("Seed", ImGuiDataType_U64, &seed_);
-    ImGui::SameLine();
-    if (ImGui::Button("Rand")) {
-        seed_ = seed_ * 6364136223846793005ULL + 1442695040888963407ULL;
-        needRegen = true;
-    }
-    ImGui::SameLine();
-    ImGui::SetNextItemWidth(95.0f);
-    if (ImGui::SliderInt("Tiles", &cfg_.targetTileCount, 4, 128)) {
-        unsavedChanges_ = true;
-        needRegen = autoRegenerate_;
-    }
-    ImGui::SameLine();
-    if (ImGui::Button("Regenerate")) needRegen = true;
-    ImGui::SameLine();
-    ImGui::TextDisabled("| %zu tiles | %zu doors | %zu loot | %.2f ms",
-                        genOutput_.placedTiles.size(),
-                        genOutput_.result.roomDoors.size(),
-                        genOutput_.result.lootSurfaces.size(),
-                        genOutput_.generationMs);
-
+    renderModals();
+    renderToolbar(needRegen);
     ImGui::Separator();
 
-    // Main split: Left Inspector Sidebar + Right Interactive Viewport
-    float footerH = 26.0f;
-    float contentH = std::max(120.0f, ImGui::GetContentRegionAvail().y - footerH);
-    float sidebarW = std::clamp(vp->Size.x * 0.31f, 340.0f, 500.0f);
+    const float statusH = 24.0f;
+    float totalAvailH = std::max(180.0f, ImGui::GetContentRegionAvail().y - statusH);
+    float bottomH = layout_.showBottom ? std::clamp(layout_.bottomHeight, 120.0f, totalAvailH * 0.55f) : 0.0f;
+    float topH = std::max(120.0f, totalAvailH - (layout_.showBottom ? (bottomH + 6.0f) : 0.0f));
+    float totalW = ImGui::GetContentRegionAvail().x;
 
-    ImGui::BeginChild("AuthoringSidebar", ImVec2(sidebarW, contentH), ImGuiChildFlags_Borders);
-    if (panels_.renderSidebar(cfg_)) {
-        unsavedChanges_ = true;
-        if (autoRegenerate_) needRegen = true;
+    float leftW = layout_.showLeft ? std::clamp(layout_.leftWidth, 180.0f, totalW * 0.35f) : 0.0f;
+    float rightW = layout_.showRight ? std::clamp(layout_.rightWidth, 240.0f, totalW * 0.42f) : 0.0f;
+    float splitterTotal = (layout_.showLeft ? 5.0f : 0.0f) + (layout_.showRight ? 5.0f : 0.0f);
+    float centerW = std::max(220.0f, totalW - leftW - rightW - splitterTotal);
+
+    int prevTileIdx = selectedTileIndex_;
+
+    // Left Pane: Outliner + Modern Place Objects Palette
+    if (layout_.showLeft) {
+        ImGui::BeginChild("LeftOutliner", ImVec2(leftW, topH), ImGuiChildFlags_Borders);
+        if (ImGui::BeginTabBar("LeftPaneTabs")) {
+            if (ImGui::BeginTabItem("Outliner")) {
+                if (outliner_.render(cfg_, selectedTileIndex_, selection_, commands_, bus_)) {
+                    tileViewport_.markTileDirty();
+                    if (autoRegenerate_) needRegen = true;
+                }
+                ImGui::EndTabItem();
+            }
+            if (ImGui::BeginTabItem("Place Objects")) {
+                placePalette_.render();
+                ImGui::EndTabItem();
+            }
+            ImGui::EndTabBar();
+        }
+        ImGui::EndChild();
+        WorkspaceLayout::verticalSplitter("##SplitL", layout_.leftWidth, 210.0f, totalW * 0.35f, topH, false);
     }
-    ImGui::EndChild();
 
-    ImGui::SameLine();
-
-    ImGui::BeginChild("PreviewPane", ImVec2(0.0f, contentH), ImGuiChildFlags_Borders);
-    if (previewMode_ == PreviewMode::TileEditor) {
+    // Center Pane: Viewport(s)
+    ImGui::BeginChild("CenterViewport", ImVec2(centerW, topH), ImGuiChildFlags_Borders);
+    if (layout_.mode == WorkspaceMode::TileEditor) {
         if (!cfg_.tiles.empty()) {
-            int idx = std::clamp(panels_.selectedTileIndex(), 0, static_cast<int>(cfg_.tiles.size()) - 1);
-            if (tileEditor_.render(cfg_.tiles[idx], cfg_)) {
-                unsavedChanges_ = true;
+            selectedTileIndex_ = std::clamp(selectedTileIndex_, 0, static_cast<int>(cfg_.tiles.size()) - 1);
+            if (tileViewport_.render(cfg_.tiles[selectedTileIndex_], cfg_, selection_, commands_, bus_, placePalette_, diagnostics_, dt)) {
+                refreshDiagnostics();
                 if (autoRegenerate_) needRegen = true;
             }
         } else {
-            ImGui::TextDisabled("No tiles in tileset. Add a tile in the left Inspector.");
+            ImGui::TextDisabled("No tiles in tileset. Use '+ Tile' in the Outliner.");
         }
-    } else if (previewMode_ == PreviewMode::Map2D) {
-        if (view2D_.render(genOutput_, heightMap_, selectedTileInstance_)) {
-            needRegen = true;
-        }
-    } else if (previewMode_ == PreviewMode::Fast3D) {
+    } else if (layout_.mode == WorkspaceMode::Map2D) {
+        if (view2D_.render(genOutput_, heightMap_, selectedTileInstance_)) needRegen = true;
+    } else if (layout_.mode == WorkspaceMode::World3D) {
         view3D_.render(genOutput_, dt);
     } else {
         float halfH = std::max(80.0f, ImGui::GetContentRegionAvail().y * 0.5f - 4.0f);
         ImGui::BeginChild("Split2D", ImVec2(0.0f, halfH), ImGuiChildFlags_None);
-        if (view2D_.render(genOutput_, heightMap_, selectedTileInstance_)) {
-            needRegen = true;
-        }
+        if (view2D_.render(genOutput_, heightMap_, selectedTileInstance_)) needRegen = true;
         ImGui::EndChild();
         ImGui::Separator();
         ImGui::BeginChild("Split3D", ImVec2(0.0f, 0.0f), ImGuiChildFlags_None);
@@ -448,26 +717,49 @@ void EditorApp::renderFrame(float dt) {
     }
     ImGui::EndChild();
 
+    // Right Pane: Context-Sensitive Inspector
+    if (layout_.showRight) {
+        WorkspaceLayout::verticalSplitter("##SplitR", layout_.rightWidth, 240.0f, totalW * 0.42f, topH, true);
+        ImGui::BeginChild("RightInspector", ImVec2(0.0f, topH), ImGuiChildFlags_Borders);
+        if (inspector_.render(cfg_, selectedTileIndex_, selection_, commands_, bus_, tileViewport_.snapMode())) {
+            tileViewport_.markTileDirty();
+            refreshDiagnostics();
+            if (autoRegenerate_) needRegen = true;
+        }
+        ImGui::EndChild();
+    }
+
+    if (selectedTileIndex_ != prevTileIdx) {
+        tileViewport_.markTileDirty();
+        refreshDiagnostics();
+    }
+
+    // Bottom Tabbed Drawer
+    if (layout_.showBottom) {
+        WorkspaceLayout::horizontalSplitter("##SplitB", layout_.bottomHeight, 120.0f, totalAvailH * 0.55f, totalW);
+        ImGui::BeginChild("BottomDrawer", ImVec2(0.0f, bottomH), ImGuiChildFlags_Borders);
+        renderBottomDrawer();
+        ImGui::EndChild();
+    }
+
     if (needRegen) {
         regenerate();
     }
 
-    // Bottom status & validation bar
-    auto errs = validateTileSetConfig(cfg_);
-    if (!errs.empty()) {
-        ImGui::TextColored(ImVec4(1.0f, 0.45f, 0.35f, 1.0f), "Validation (%zu): %s",
-                           errs.size(), errs.front().c_str());
-    } else {
-        ImGui::TextColored(ImVec4(0.55f, 0.90f, 0.65f, 1.0f), "OK | %s", statusMsg_.c_str());
-    }
-
+    renderStatusBar();
     ImGui::End();
+
+    // Floating overlays: Command Palette + Toasts
+    if (commandPalette_.isOpen()) {
+        commandPalette_.render(buildPaletteCommands());
+    }
+    toasts_.updateAndRender(dt);
 
     ImGui::Render();
     int dw = 0, dh = 0;
     SDL_GetWindowSizeInPixels(window_, &dw, &dh);
     glViewport(0, 0, dw, dh);
-    glClearColor(0.06f, 0.07f, 0.09f, 1.0f);
+    glClearColor(0.078f, 0.086f, 0.098f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     SDL_GL_SwapWindow(window_);
@@ -482,7 +774,8 @@ int EditorApp::run() {
         while (SDL_PollEvent(&ev)) {
             ImGui_ImplSDL3_ProcessEvent(&ev);
             if (ev.type == SDL_EVENT_QUIT) {
-                running_ = false;
+                if (commands_.isDirty()) showQuitConfirm_ = true;
+                else running_ = false;
             }
         }
 

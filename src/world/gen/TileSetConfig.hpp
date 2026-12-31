@@ -61,7 +61,8 @@ enum class TilePropKind : uint8_t {
     Ladder       = 7,
     RatBurrow    = 8,
     MossPatch    = 9,
-    Lamp         = 10
+    Lamp         = 10,
+    CustomModel  = 11
 };
 
 enum class PropAnchor : uint8_t {
@@ -88,7 +89,52 @@ struct TilePort {
     bool required = false;
 };
 
-// Weighted material/structural variant of a TileTypeDef
+enum class TileBoxKind : uint8_t {
+    Wall      = 0,
+    Window    = 1,
+    Pillar    = 2,
+    FloorSlab = 3,
+    Cutout    = 4
+};
+
+enum class TileBoxShape : uint8_t {
+    Box    = 0,
+    Arch   = 1,
+    LShape = 2,
+    Sloped = 3
+};
+
+// Object / prop placement rule inside a tile
+struct TilePropSpawnDef {
+    TilePropKind kind = TilePropKind::Crate;
+    PropAnchor anchor = PropAnchor::WallNorth;
+    Vec3 localOffset{0.0f, 0.0f, 0.0f};
+    float spawnChance = 0.65f;
+    int minCount = 1;
+    int maxCount = 1;
+    std::string lootTableId = "crate_default";
+    bool useExactPos = false;             // True when placed/dragged directly in 3D Tile Editor
+    Vec3 exactPos{2.0f, 0.0f, 2.0f};      // Tile-local coordinates in meters (5cm / 1m grid snap)
+    float yawDeg = 0.0f;                  // Local rotation in degrees (0, 90, 180, 270)
+    Vec3 scale{1.0f, 1.0f, 1.0f};         // 3D scale multiplier (X, Y, Z)
+    std::string modelPath;                // Optional .obj asset path for TilePropKind::CustomModel
+};
+
+// Scalable 3D wall, window, pillar, slab, or cutout authored in the 3D Tile Editor
+struct TileWallBoxDef {
+    std::string name = "Wall";
+    TileBoxKind kind = TileBoxKind::Wall;
+    TileBoxShape shape = TileBoxShape::Box;
+    Vec3 pos{1.5f, 0.0f, 1.5f};           // Tile-local min corner (meters, 5cm / 1m snap)
+    Vec3 size{2.0f, 3.0f, 0.4f};          // 3D dimensions (width X, height Y, depth Z)
+    BlockType block = BlockType::Concrete;
+    bool collidable = true;
+    bool emissive = false;
+    float yawDeg = 0.0f;                  // Local Y rotation in degrees
+    std::string groupName;                // Optional prefab/group tag (e.g. "Car_01")
+};
+
+// Weighted material/structural variant of a TileTypeDef (can also add variant-specific boxes/props)
 struct TileVariantDef {
     std::string id = "default";
     std::string name = "Standard";
@@ -101,28 +147,17 @@ struct TileVariantDef {
     bool hasDrainageChannel = false;
     bool hasPillars         = false;
     bool hasWindows         = false;
+    std::vector<TileWallBoxDef> extraBoxes;
+    std::vector<TilePropSpawnDef> extraProps;
 };
 
-// Object / prop placement rule inside a tile
-struct TilePropSpawnDef {
-    TilePropKind kind = TilePropKind::Crate;
-    PropAnchor anchor = PropAnchor::WallNorth;
-    Vec3 localOffset{0.0f, 0.0f, 0.0f};
-    float spawnChance = 0.65f;
-    int minCount = 1;
-    int maxCount = 1;
-    std::string lootTableId = "crate_default";
-    bool useExactPos = false;             // True when placed/dragged directly in Tile Editor
-    Vec3 exactPos{2.0f, 0.0f, 2.0f};      // Tile-local coordinates in meters (5cm / 1m grid snap)
-    float yawDeg = 0.0f;                  // Local rotation in degrees (0, 90, 180, 270)
-};
-
-// Per-cell custom wall / opening override authored in the Tile Editor
+// Per-cell custom wall / opening / floor override authored in the Tile Editor
 struct TileCellOverride {
     int x = 0;                            // Local X in [0 .. width-1]
     int z = 0;                            // Local Z in [0 .. depth-1]
-    BlockType block = BlockType::Concrete;// Air = remove wall / open space; solid = paint wall/pillar
+    BlockType block = BlockType::Concrete;// Air = remove wall / open space; solid = paint wall/pillar/floor
     bool fullHeight = true;               // True: floorY..ceilingY-1, False: waist-high (1m)
+    bool isFloor = false;                 // True: paints the floor voxel at (floorY - 1) instead of wall
 };
 
 // Modular generation tile type (Code-First: binds optional C++ carverId)
@@ -141,6 +176,8 @@ struct TileTypeDef {
     std::vector<TileVariantDef> variants;
     std::vector<TilePropSpawnDef> props;
     std::vector<TileCellOverride> customCells;
+    std::vector<TileWallBoxDef> customBoxes;
+    std::vector<Vec3> suppressedCarverCenters; // Tile-local centers of carver props converted/deleted in editor
 };
 
 // Pairwise tile-to-tile adjacency & interaction rule
@@ -183,6 +220,7 @@ struct TileSetConfig {
     uint64_t defaultSeed = 0x4D4547410001ULL;
     int targetTileCount = 36;
     std::string rootTileId = "starter_hub";
+    std::string regionGeneratorId = ""; // Optional macro-region generator (e.g. "downtown_macro")
     std::vector<TileTypeDef> tiles;
     std::vector<TileInteractionRule> interactions;
     std::vector<CustomLootTableDef> lootTables;
@@ -206,6 +244,9 @@ struct TileCarveContext {
 
 using TileCarverFn = std::function<void(WorldGrid&, const TileCarveContext&, Rng&)>;
 
+// Universal post-carver override applier (customCells floor/wall + customBoxes + variant extraBoxes)
+void applyTileOverrides(WorldGrid& world, const TileCarveContext& ctx);
+
 // Code-first C++ carver registry (extensible by developers and agents in C++)
 class TileCarverRegistry {
 public:
@@ -225,11 +266,14 @@ const char* portSideName(PortSide s);
 const char* tileCategoryName(TileCategory c);
 const char* tilePropKindName(TilePropKind k);
 const char* propAnchorName(PropAnchor a);
+const char* tileBoxKindName(TileBoxKind k);
+const char* tileBoxShapeName(TileBoxShape s);
 const char* blockTypeName(BlockType b);
 const char* itemTypeName(ItemType t);
 
-// Built-in default code-first tileset & validation/serialization
+// Built-in default code-first tilesets & validation/serialization
 TileSetConfig createDefaultTileSetConfig();
+TileSetConfig createDowntownTileSetConfig();
 std::vector<std::string> validateTileSetConfig(const TileSetConfig& cfg);
 bool saveTileSetToJson(const std::string& path, const TileSetConfig& cfg, std::string* outError = nullptr);
 bool loadTileSetFromJson(const std::string& path, TileSetConfig& out, std::string* outError = nullptr);

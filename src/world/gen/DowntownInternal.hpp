@@ -7,6 +7,10 @@
 #include <cstdint>
 #include <vector>
 
+namespace mega {
+struct TileTypeDef;
+}
+
 namespace mega::downtown {
 
 inline constexpr int ROAD_WIDTH              = 30;
@@ -17,9 +21,11 @@ inline constexpr int BLOCK_MAX_SIZE          = 300;
 inline constexpr int FLOOR_HEIGHT            = 4;
 inline constexpr int BUILDING_MIN_HEIGHT     = 52;  // 13 floors (~50m+)
 inline constexpr int BUILDING_MAX_HEIGHT     = 100; // 25 floors (100m)
-inline constexpr int BUILDING_MIN_DEPTH      = 25;
-inline constexpr int BUILDING_MAX_DEPTH      = 60;
-inline constexpr int DEEP_BUILDING_THRESHOLD = 40;  // >= 40m replaces center apt door with corridor
+inline constexpr int BUILDING_MIN_DEPTH      = 18;  // Standard 38x18m residential section depth
+inline constexpr int BUILDING_MAX_DEPTH      = 50;  // Deep corridor building up to 50m
+inline constexpr int PANEL_SECTION_WIDTH     = 38;  // 38.0m x 18.0m 3-apt residential section
+inline constexpr int DEEP_SECTION_WIDTH      = 24;  // 24.0m DBN deep corridor section
+inline constexpr int DEEP_BUILDING_THRESHOLD = 40;
 inline constexpr int CEILING_Y               = 150;
 inline constexpr int STREET_LAMP_HEIGHT      = 10;
 inline constexpr int COURTYARD_LAMP_HEIGHT   = 5;
@@ -132,11 +138,15 @@ inline DowntownBlock describeBlock(uint64_t seed, const AxisBand& bx, const Axis
     blk.height = floors * FLOOR_HEIGHT;
 
     uint64_t hD = mixHash(seed, bx.index, bz.index, 202);
-    int rawDepth = BUILDING_MIN_DEPTH + static_cast<int>(hD % static_cast<uint64_t>(BUILDING_MAX_DEPTH - BUILDING_MIN_DEPTH + 1));
     int minSide = std::min(blk.x1 - blk.x0, blk.z1 - blk.z0);
-    // Keep at least a 24m interior courtyard even on 100m blocks
-    int maxAllowedDepth = std::max(BUILDING_MIN_DEPTH, (minSide - 24) / 2);
-    blk.depth = std::clamp(rawDepth, BUILDING_MIN_DEPTH, std::min(BUILDING_MAX_DEPTH, maxAllowedDepth));
+    // ~75% standard 38x18m residential sections (18m deep), ~25% deep corridor buildings (44..50m) on large blocks
+    if (minSide >= 160 && (hD % 4ULL) == 0) {
+        int deepD = 44 + static_cast<int>((hD >> 2) % 7ULL); // 44..50m
+        int maxAllowedDepth = std::max(44, (minSide - 24) / 2);
+        blk.depth = std::clamp(deepD, 44, std::min(BUILDING_MAX_DEPTH, maxAllowedDepth));
+    } else {
+        blk.depth = BUILDING_MIN_DEPTH; // 18m
+    }
 
     blk.courtyardX0 = blk.x0 + blk.depth;
     blk.courtyardX1 = blk.x1 - blk.depth;
@@ -162,11 +172,28 @@ void placeRoofDecorations(WorldGrid& w, const DowntownBlock& blk,
                           int rx0, int rx1, int rz0, int rz1,
                           uint64_t seed, int regX, int regZ);
 
-// Ground-floor interiors (DowntownInteriors.cpp)
+// Ground-floor interiors & tile edit application (DowntownInteriors.cpp)
+void applyTileEditsInRoomFrame(MegaResult& state, const TileTypeDef& def,
+                               int originX, int floorY, int originZ,
+                               int inDirX, int inDirZ,
+                               int rx0, int rx1, int rz0, int rz1,
+                               int regX, int regZ);
 void buildGroceryStore(MegaResult& state, int entryX, int entryZ, int inDirX, int inDirZ,
                        int rx0, int rx1, int rz0, int rz1, int regX, int regZ);
 void buildCafe(MegaResult& state, int entryX, int entryZ, int inDirX, int inDirZ,
                int rx0, int rx1, int rz0, int rz1, int regX, int regZ);
+
+// Residential interiors: Soviet panelka sections (DowntownResidential.cpp)
+// 1. Standard 38.0m x 18.0m section: 8x8m stairwell+elevator core + 3 spacious apartments per floor
+void buildStandardPanelSection(MegaResult& state, const DowntownBlock& blk,
+                               int entryX, int entryZ, int inDirX, int inDirZ,
+                               int startFloor, int rx0, int rx1, int rz0, int rz1,
+                               int regX, int regZ);
+// 2. Deep parametric 24.0m x [16+12N]m DBN corridor section (Tail + N*12m bays + 10m Head core)
+void buildDeepCorridorSection(MegaResult& state, const DowntownBlock& blk,
+                              int entryX, int entryZ, int inDirX, int inDirZ,
+                              int startFloor, int rx0, int rx1, int rz0, int rz1,
+                              int regX, int regZ);
 
 // Main region generator (DowntownGen.cpp)
 void generateDowntownRegion(MegaResult& state, int regX, int regZ, const GameSettings& settings);

@@ -6,6 +6,7 @@
 #include "world/Biome.hpp"
 #include "world/WorldGrid.hpp"
 #include <cstdint>
+#include <memory>
 #include <set>
 #include <utility>
 #include <vector>
@@ -143,6 +144,8 @@ struct LootSurface {
     int regZ = 0;
 };
 
+struct TileSetConfig;
+
 struct MegaResult {
     WorldGrid world;
     uint64_t seed = 0x4D4547410001ULL;
@@ -177,7 +180,11 @@ struct MegaResult {
     int downtownBuildingsCreated = 0;
     int downtownShopsCreated = 0;
     int downtownCafesCreated = 0;
+    int downtownStairwellsCreated = 0;
+    int downtownApartmentsCreated = 0;
     BiomeType activeBiome = BiomeType::UtilityComplex;
+    bool isCustomTileSet = false;
+    std::shared_ptr<const TileSetConfig> activeTileSet;
     double generationMs = 0.0;
 
     explicit MegaResult(BiomeType biome = BiomeType::UtilityComplex)

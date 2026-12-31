@@ -117,6 +117,24 @@ void WorldGrid::addProp(const AABB& box, BlockType material, bool collidable,
     propsDirty_ = true;
 }
 
+void WorldGrid::removePropsNear(const Vec3& worldCenter, float radius) {
+    float rSq = radius * radius;
+    size_t oldCount = props_.size();
+    props_.erase(
+        std::remove_if(props_.begin(), props_.end(), [&](const PropBox& p) {
+            Vec3 c = (p.box.min + p.box.max) * 0.5f;
+            return lengthSq(c - worldCenter) <= rSq;
+        }),
+        props_.end());
+    if (props_.size() != oldCount) {
+        propColliders_.clear();
+        for (const auto& p : props_) {
+            if (p.collidable) propColliders_.push_back(p.box);
+        }
+        propsDirty_ = true;
+    }
+}
+
 void WorldGrid::clearProps() {
     props_.clear();
     propColliders_.clear();

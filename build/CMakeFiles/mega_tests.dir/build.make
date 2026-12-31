@@ -198,6 +198,20 @@ CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/tests/WorldGenEditorTests.cpp" -o CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.s
 
+CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o: CMakeFiles/mega_tests.dir/flags.make
+CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/tests/EditorCoreTests.cpp
+CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o: CMakeFiles/mega_tests.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o -MF CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o.d -o CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp"
+
+CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp" > CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.i
+
+CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp" -o CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.s
+
 # Object files for target mega_tests
 mega_tests_OBJECTS = \
 "CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o" \
@@ -208,7 +222,8 @@ mega_tests_OBJECTS = \
 "CMakeFiles/mega_tests.dir/tests/SaberStagTests.cpp.o" \
 "CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o" \
 "CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.o" \
-"CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.o"
+"CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.o" \
+"CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o"
 
 # External object files for target mega_tests
 mega_tests_EXTERNAL_OBJECTS = \
@@ -225,7 +240,9 @@ mega_tests_EXTERNAL_OBJECTS = \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/Player.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o" \
@@ -242,7 +259,13 @@ mega_tests_EXTERNAL_OBJECTS = \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o" \
-"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o"
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o"
 
 mega_tests: CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o
 mega_tests: CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o
@@ -253,6 +276,7 @@ mega_tests: CMakeFiles/mega_tests.dir/tests/SaberStagTests.cpp.o
 mega_tests: CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o
 mega_tests: CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.o
 mega_tests: CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.o
+mega_tests: CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o
 mega_tests: CMakeFiles/mega_sim.dir/src/core/ObjLoader.cpp.o
 mega_tests: CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.o
 mega_tests: CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o
@@ -266,7 +290,9 @@ mega_tests: CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o
 mega_tests: CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o
 mega_tests: CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o
 mega_tests: CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o
 mega_tests: CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o
+mega_tests: CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o
 mega_tests: CMakeFiles/mega_sim.dir/src/game/Player.cpp.o
 mega_tests: CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o
 mega_tests: CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o
@@ -284,13 +310,19 @@ mega_tests: CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o
 mega_tests: CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o
 mega_tests: CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o
 mega_tests: CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o
+mega_tests: CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o
+mega_tests: CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o
+mega_tests: CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.o
+mega_tests: CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o
+mega_tests: CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o
+mega_tests: CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o
 mega_tests: CMakeFiles/mega_tests.dir/build.make
 mega_tests: CMakeFiles/mega_tests.dir/compiler_depend.ts
 mega_tests: /usr/lib/libgtest_main.so.1.18.0
-mega_tests: /usr/lib/libSDL3.so.0.4.20
+mega_tests: /usr/lib/libSDL3.so.0.4.22
 mega_tests: /usr/lib/libgtest.so.1.18.0
 mega_tests: CMakeFiles/mega_tests.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_10) "Linking CXX executable mega_tests"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_11) "Linking CXX executable mega_tests"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/mega_tests.dir/link.txt --verbose=$(VERBOSE)
 	/usr/bin/cmake -P /home/ivan/ImportantFiles/My\ Games/MEGA/build/mega_tests_e3b0c442_discovery.cmake -- 
 

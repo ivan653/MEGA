@@ -156,6 +156,7 @@ public:
     // 3D Furniture & Wall Fixture Props
     void addProp(const AABB& box, BlockType material, bool collidable = true,
                  bool emissive = false, bool stretchUV = true, int regX = 0, int regZ = 0);
+    void removePropsNear(const Vec3& worldCenter, float radius = 0.08f);
     void clearProps();
     const std::vector<PropBox>& props() const { return props_; }
     const std::vector<AABB>& propColliders() const { return propColliders_; }

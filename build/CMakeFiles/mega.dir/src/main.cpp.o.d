@@ -242,8 +242,21 @@ CMakeFiles/mega.dir/src/main.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/SaberStag.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp \
- /usr/include/c++/16/set /usr/include/c++/16/bits/stl_tree.h \
- /usr/include/c++/16/bits/stl_set.h \
+ /usr/include/c++/16/memory \
+ /usr/include/c++/16/bits/stl_raw_storage_iter.h \
+ /usr/include/c++/16/bits/align.h /usr/include/c++/16/bits/unique_ptr.h \
+ /usr/include/c++/16/bits/shared_ptr.h \
+ /usr/include/c++/16/bits/shared_ptr_base.h \
+ /usr/include/c++/16/bits/allocated_ptr.h \
+ /usr/include/c++/16/bits/refwrap.h /usr/include/c++/16/ext/concurrence.h \
+ /usr/include/c++/16/bits/shared_ptr_atomic.h \
+ /usr/include/c++/16/bits/atomic_base.h \
+ /usr/include/c++/16/bits/atomic_lockfree_defines.h \
+ /usr/include/c++/16/bits/atomic_wait.h \
+ /usr/include/c++/16/backward/auto_ptr.h \
+ /usr/include/c++/16/bits/ranges_uninitialized.h \
+ /usr/include/c++/16/pstl/glue_memory_defs.h /usr/include/c++/16/set \
+ /usr/include/c++/16/bits/stl_tree.h /usr/include/c++/16/bits/stl_set.h \
  /usr/include/c++/16/bits/stl_multiset.h /usr/include/c++/16/utility \
  /usr/include/c++/16/bits/stl_relops.h /usr/include/c++/16/bits/intcmp.h \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/BillboardRenderer.hpp \
@@ -252,8 +265,7 @@ CMakeFiles/mega.dir/src/main.cpp.o: \
  /usr/include/epoxy/gl_generated.h /usr/include/inttypes.h \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Framebuffer.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.hpp \
- /usr/include/c++/16/functional /usr/include/c++/16/bits/refwrap.h \
- /usr/include/c++/16/bits/std_function.h \
+ /usr/include/c++/16/functional /usr/include/c++/16/bits/std_function.h \
  /usr/include/c++/16/bits/binders.h \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/HudRenderer.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/ModelRenderer.hpp \

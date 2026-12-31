@@ -181,3 +181,162 @@ TEST(WorldGenEditorTests, CustomPaintedWallsAndExact5cmPropsWorkAndSerialize) {
 
     std::filesystem::remove(jsonPath);
 }
+
+TEST(WorldGenEditorTests, ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve) {
+    TileSetConfig cfg = createDefaultTileSetConfig();
+    cfg.targetTileCount = 1;
+    cfg.tiles[0].props.clear();
+
+    // Add a scalable Window (carves Air + places Glass), an Arch wall, and a scaled 2x Crate
+    cfg.tiles[0].customBoxes.push_back({"WideWindow", TileBoxKind::Window, TileBoxShape::Box,
+                                        {2.0f, 1.0f, 0.0f}, {2.0f, 2.0f, 1.0f}, BlockType::Glass, true, false});
+    cfg.tiles[0].customBoxes.push_back({"StoneArch", TileBoxKind::Wall, TileBoxShape::Arch,
+                                        {1.5f, 0.0f, 3.0f}, {2.5f, 3.0f, 0.5f}, BlockType::Concrete, true, false});
+    TilePropSpawnDef bigCrate;
+    bigCrate.kind = TilePropKind::Crate;
+    bigCrate.spawnChance = 1.0f;
+    bigCrate.useExactPos = true;
+    bigCrate.exactPos = {3.0f, 0.0f, 2.0f};
+    bigCrate.scale = {2.0f, 1.5f, 2.0f};
+    bigCrate.lootTableId = "crate_default";
+    cfg.tiles[0].props.push_back(bigCrate);
+
+    const std::string jsonPath = "/tmp/mega_scalable_boxes_test.json";
+    ASSERT_TRUE(saveTileSetToJson(jsonPath, cfg));
+    TileSetConfig loaded;
+    ASSERT_TRUE(loadTileSetFromJson(jsonPath, loaded));
+    ASSERT_EQ(loaded.tiles[0].customBoxes.size(), 2u);
+    EXPECT_EQ(loaded.tiles[0].customBoxes[0].kind, TileBoxKind::Window);
+    EXPECT_EQ(loaded.tiles[0].customBoxes[1].shape, TileBoxShape::Arch);
+    EXPECT_NEAR(loaded.tiles[0].props[0].scale.x, 2.0f, 1e-4f);
+
+    ModularGenOutput out = ModularTileGenerator::generate(loaded, 555ULL);
+    ASSERT_EQ(out.placedTiles.size(), 1u);
+    int fy = out.placedTiles[0].floorY;
+    // Window carved voxel wall at (2, fy+1, 0) to Air and placed translucent Glass prop
+    EXPECT_EQ(out.result.world.getBlock(2, fy + 1, 0), BlockType::Air);
+    bool foundGlassProp = false;
+    bool foundScaledCrate = false;
+    for (const auto& pb : out.result.world.props()) {
+        if (pb.material == BlockType::Glass) foundGlassProp = true;
+        if (pb.material == BlockType::HazardStripe && (pb.box.max.x - pb.box.min.x) > 1.5f) {
+            foundScaledCrate = true;
+        }
+    }
+    EXPECT_TRUE(foundGlassProp);
+    EXPECT_TRUE(foundScaledCrate);
+
+    std::filesystem::remove(jsonPath);
+}
+
+TEST(WorldGenEditorTests, DowntownCodeFirstTileSetPreservesAllBiomePatterns) {
+    TileSetConfig dtCfg = createDowntownTileSetConfig();
+    auto errs = validateTileSetConfig(dtCfg);
+    EXPECT_TRUE(errs.empty()) << (errs.empty() ? "" : errs.front());
+    EXPECT_EQ(dtCfg.regionGeneratorId, "downtown_macro");
+    EXPECT_GE(dtCfg.tiles.size(), 7u);
+    EXPECT_NE(dtCfg.findTile("downtown_stairwell"), nullptr);
+    EXPECT_NE(dtCfg.findTile("downtown_apartment"), nullptr);
+    for (const auto& t : dtCfg.tiles) {
+        EXPECT_TRUE(t.customBoxes.empty()) << "Unexpected test box in tile " << t.id;
+        EXPECT_TRUE(t.customCells.empty()) << "Unexpected test cell in tile " << t.id;
+    }
+
+    // Generate full Downtown through the code-first ModularTileGenerator pipeline
+    GameSettings settings;
+    settings.streamRadius = 1;
+    ModularGenOutput out = ModularTileGenerator::generate(dtCfg, 0x123456789ABCDEF0ULL, settings);
+    EXPECT_EQ(out.result.activeBiome, BiomeType::Downtown);
+    EXPECT_EQ(out.result.world.getBlock(25, 150, 65), BlockType::Concrete);   // Ceiling Y=150
+    EXPECT_EQ(out.result.world.getBlock(5, 0, 80), BlockType::TechPanel);    // 10m Sidewalk
+    EXPECT_EQ(out.result.world.getBlock(25, 0, 80), BlockType::DarkSteel);   // 30m Roadway
+    EXPECT_GT(out.result.downtownBuildingsCreated, 0);
+    EXPECT_GT(out.result.downtownTotalWindowsCreated, 50);
+    EXPECT_GT(out.result.downtownStreetLampsCreated, 5);
+    EXPECT_FALSE(out.placedTiles.empty());
+}
+
+TEST(WorldGenEditorTests, CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists) {
+    TileSetConfig dtCfg = createDowntownTileSetConfig();
+    // Add a custom box onto downtown_street in the editor and verify it appears in generated world
+    dtCfg.tiles[0].customBoxes.push_back({"TestBarrier", TileBoxKind::Wall, TileBoxShape::Box,
+                                          {2.0f, 0.0f, 2.0f}, {2.0f, 2.0f, 0.5f}, BlockType::HazardStripe, true, false});
+    ModularGenOutput out = ModularTileGenerator::generate(dtCfg, 0x123456789ABCDEF0ULL);
+    EXPECT_TRUE(out.result.isCustomTileSet);
+    bool foundBarrier = false;
+    for (const auto& pb : out.result.world.props()) {
+        if (pb.material == BlockType::HazardStripe &&
+            std::abs((pb.box.max.x - pb.box.min.x) - 2.0f) < 0.05f &&
+            std::abs((pb.box.max.y - pb.box.min.y) - 2.0f) < 0.05f) {
+            foundBarrier = true;
+            break;
+        }
+    }
+    EXPECT_TRUE(foundBarrier);
+
+    // Verify updateInfiniteStream does not overwrite non-macro custom modular tilesets
+    TileSetConfig modCfg = createDefaultTileSetConfig();
+    modCfg.targetTileCount = 6;
+    MegaResult modRes = MegaGenerator::generateFromTileSet(modCfg, 111ULL);
+    EXPECT_TRUE(modRes.isCustomTileSet);
+    GameSettings s;
+    EXPECT_FALSE(MegaGenerator::updateInfiniteStream(modRes, {500.0f, 1.0f, 500.0f}, s));
+
+    // Verify Downtown macro tileset keeps infinite streaming enabled in-game
+    MegaResult dtGameRes = MegaGenerator::generateFromTileSet(dtCfg, 111ULL, s);
+    EXPECT_FALSE(dtGameRes.isCustomTileSet);
+    EXPECT_TRUE(MegaGenerator::updateInfiniteStream(dtGameRes, {500.0f, 1.0f, 500.0f}, s));
+
+    // Verify saveUserPreferences persists world_gen_config to /tmp
+    const std::string cfgPath = "/tmp/mega_worldgen_pref_test.cfg";
+    s.worldGenConfigPath = "/tmp/some_tileset.json";
+    ASSERT_TRUE(s.saveUserPreferences(cfgPath));
+    GameSettings loaded = GameSettings::loadOrCreate(cfgPath);
+    EXPECT_EQ(loaded.worldGenConfigPath, "/tmp/some_tileset.json");
+    std::filesystem::remove(cfgPath);
+}
+
+TEST(WorldGenEditorTests, DowntownRoomPresetEditsApplyInGameGeneration) {
+    TileSetConfig dtCfg = createDowntownTileSetConfig();
+    TileTypeDef* cafeDef = nullptr;
+    for (auto& t : dtCfg.tiles) {
+        if (t.id == "downtown_cafe") {
+            cafeDef = &t;
+            break;
+        }
+    }
+    ASSERT_NE(cafeDef, nullptr);
+
+    // Author a custom HazardStripe wall inside downtown_cafe and change its upper wall material
+    cafeDef->customBoxes.push_back({"CafeDivider", TileBoxKind::Wall, TileBoxShape::Box,
+                                    {4.0f, 0.0f, 8.5f}, {2.0f, 3.0f, 0.35f},
+                                    BlockType::HazardStripe, true, false});
+    ASSERT_FALSE(cafeDef->variants.empty());
+    cafeDef->variants[0].wallBlock = BlockType::RedLeather;
+
+    const std::string jsonPath = "/tmp/mega_dt_cafe_preset_test.json";
+    std::string ioErr;
+    ASSERT_TRUE(saveTileSetToJson(jsonPath, dtCfg, &ioErr)) << ioErr;
+
+    GameSettings s;
+    s.streamRadius = 1;
+    s.worldGenConfigPath = jsonPath;
+    MegaResult gameRes = MegaGenerator::generate(0x123456789ABCDEF0ULL, s);
+
+    EXPECT_EQ(gameRes.activeBiome, BiomeType::Downtown);
+    EXPECT_FALSE(gameRes.isCustomTileSet);
+    EXPECT_GT(gameRes.downtownCafesCreated, 0);
+
+    bool foundCafeDivider = false;
+    for (const auto& pb : gameRes.world.props()) {
+        if (pb.material == BlockType::HazardStripe &&
+            std::abs((pb.box.max.x - pb.box.min.x) - 2.0f) < 0.05f &&
+            std::abs((pb.box.max.y - pb.box.min.y) - 3.0f) < 0.05f) {
+            foundCafeDivider = true;
+            break;
+        }
+    }
+    EXPECT_TRUE(foundCafeDivider);
+
+    std::filesystem::remove(jsonPath);
+}

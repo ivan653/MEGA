@@ -225,7 +225,9 @@ mega_EXTERNAL_OBJECTS = \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/Player.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o" \
@@ -266,7 +268,9 @@ mega: CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o
+mega: CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o
+mega: CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/game/Player.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o
@@ -286,7 +290,7 @@ mega: CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o
 mega: CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o
 mega: CMakeFiles/mega.dir/build.make
 mega: CMakeFiles/mega.dir/compiler_depend.ts
-mega: /usr/lib/libSDL3.so.0.4.20
+mega: /usr/lib/libSDL3.so.0.4.22
 mega: /usr/lib/libGLX.so
 mega: /usr/lib/libOpenGL.so
 mega: /usr/lib/libepoxy.so

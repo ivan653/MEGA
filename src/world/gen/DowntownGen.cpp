@@ -1,4 +1,5 @@
 #include "world/gen/DowntownInternal.hpp"
+#include "world/gen/TileSetConfig.hpp"
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -34,230 +35,6 @@ inline void fillBoxClipped(WorldGrid& w, int x0, int y0, int z0, int x1, int y1,
                 w.setBlock(x, y, z, type, halfSlab);
             }
         }
-    }
-}
-
-// Builds a walkable stairwell + adjacent 2x2 elevator shaft with ladder + 3 apartment doors per floor
-// (or a straight central corridor with side apartments when building depth >= DEEP_BUILDING_THRESHOLD)
-// + top stairwell exit bulkhead room opening onto the playable roof.
-void buildStairwellModule(MegaResult& state, const DowntownBlock& blk,
-                          int entryX, int entryZ, int inDirX, int inDirZ,
-                          int rx0, int rx1, int rz0, int rz1,
-                          int regX, int regZ) {
-    // Only instantiate the stairwell if its center falls inside this region (avoids duplicate doors/ladders)
-    int centerX = entryX + inDirX * 4;
-    int centerZ = entryZ + inDirZ * 4;
-    if (!inReg(centerX, centerZ, rx0, rx1, rz0, rz1)) return;
-
-    WorldGrid& w = state.world;
-    const bool deepBuilding = (blk.depth >= DEEP_BUILDING_THRESHOLD);
-    const int numFloors = blk.height / FLOOR_HEIGHT;
-
-    // Local basis: forward = (inDirX, inDirZ) into building, right = (-inDirZ, inDirX)
-    const int fX = inDirX, fZ = inDirZ;
-    const int rX = -inDirZ, rZ = inDirX;
-
-    auto toWorld = [&](int fwd, int right, int& wx, int& wz) {
-        wx = entryX + fX * fwd + rX * right;
-        wz = entryZ + fZ * fwd + rZ * right;
-    };
-
-    auto setLocal = [&](int fwd, int y, int right, BlockType bt, bool halfSlab = false) {
-        int wx, wz;
-        toWorld(fwd, right, wx, wz);
-        w.setBlock(wx, y, wz, bt, halfSlab);
-    };
-
-    // Shaft interior footprint: fwd in [1..7], right in [-3..3] (7m x 7m)
-    // Outer shell walls at fwd=0, fwd=8, right=-4, right=+4
-    for (int f = 0; f < numFloors; ++f) {
-        int floorY = 1 + f * FLOOR_HEIGHT;
-
-        // Clear interior & build shaft shell walls
-        for (int dy = 0; dy < FLOOR_HEIGHT; ++dy) {
-            int y = floorY + dy;
-            for (int fwd = 0; fwd <= 8; ++fwd) {
-                for (int rt = -4; rt <= 4; ++rt) {
-                    bool isShell = (fwd == 0 || fwd == 8 || rt == -4 || rt == 4);
-                    if (isShell) {
-                        setLocal(fwd, y, rt, BlockType::Concrete);
-                    } else {
-                        setLocal(fwd, y, rt, BlockType::Air);
-                    }
-                }
-            }
-        }
-
-        // Floor landing slab (y = floorY - 1), leaving stair cutout (rt in [1..2], fwd in [2..6])
-        // and elevator shaft cutout (rt in [-3..-2], fwd in [5..6])
-        if (f > 0) {
-            for (int fwd = 1; fwd <= 7; ++fwd) {
-                for (int rt = -3; rt <= 3; ++rt) {
-                    bool stairHole = (rt >= 1 && rt <= 2 && fwd >= 2 && fwd <= 6);
-                    bool elevHole = (rt >= -3 && rt <= -2 && fwd >= 5 && fwd <= 6);
-                    if (!stairHole && !elevHole) {
-                        setLocal(fwd, floorY - 1, rt, BlockType::Concrete);
-                    }
-                }
-            }
-        }
-
-        // Walkable switchback stairs climbing 4m (0.5m increments via halfSlab -> STEP_HEIGHT = 0.52m)
-        // Lower flight along rt = 1 (fwd = 2..5 -> +0.5, +1.0, +1.5, +2.0)
-        setLocal(2, floorY + 0, 1, BlockType::Concrete, true);
-        setLocal(3, floorY + 0, 1, BlockType::Concrete, false);
-        setLocal(4, floorY + 1, 1, BlockType::Concrete, true);
-        setLocal(5, floorY + 1, 1, BlockType::Concrete, false);
-        // Mid landing at fwd = 6, rt = 1..2 at height +2.0
-        setLocal(6, floorY + 1, 1, BlockType::Concrete, false);
-        setLocal(6, floorY + 1, 2, BlockType::Concrete, false);
-        // Upper flight along rt = 2 (fwd = 5..2 -> +2.5, +3.0, +3.5, +4.0)
-        setLocal(5, floorY + 2, 2, BlockType::Concrete, true);
-        setLocal(4, floorY + 2, 2, BlockType::Concrete, false);
-        setLocal(3, floorY + 3, 2, BlockType::Concrete, true);
-        setLocal(2, floorY + 3, 2, BlockType::Concrete, false);
-
-        // Elevator shaft partition wall around rt in [-3..-2], fwd in [5..6] with access doorway at fwd=4, rt=-2
-        for (int dy = 0; dy < FLOOR_HEIGHT; ++dy) {
-            int y = floorY + dy;
-            setLocal(4, y, -3, BlockType::DarkSteel);
-            setLocal(5, y, -1, BlockType::DarkSteel);
-            setLocal(6, y, -1, BlockType::DarkSteel);
-            if (dy >= 3) {
-                setLocal(4, y, -2, BlockType::DarkSteel);
-            }
-        }
-
-        // Ground-floor entrance doorway from street/courtyard (fwd = 0, rt in [-1..0], dy in [0..2])
-        if (f == 0) {
-            for (int dy = 0; dy < 3; ++dy) {
-                setLocal(0, floorY + dy, -1, BlockType::Air);
-                setLocal(0, floorY + dy, 0, BlockType::Air);
-            }
-        }
-
-        // Apartment doors on every floor (3 doors: left rt=-4, center fwd=8, right rt=+4)
-        // Left apartment doorway + empty placeholder box
-        for (int dy = 0; dy < 2; ++dy) {
-            setLocal(2, floorY + dy, -4, BlockType::Air);
-            setLocal(2, floorY + dy, 4, BlockType::Air);
-        }
-        if (deepBuilding) {
-            // Deep building (>= 40m): replace middle apartment door with straight central corridor
-            // with apartment doorways along both sides (empty interior placeholders)
-            const int corrLen = std::min(blk.depth - 12, 20);
-            for (int cf = 8; cf <= 8 + corrLen; ++cf) {
-                for (int rt = -2; rt <= 2; ++rt) {
-                    bool isWall = (rt == -2 || rt == 2 || cf == 8 + corrLen);
-                    setLocal(cf, floorY - 1, rt, BlockType::Concrete);
-                    setLocal(cf, floorY + 3, rt, BlockType::Concrete);
-                    for (int dy = 0; dy < 3; ++dy) {
-                        if (isWall) {
-                            setLocal(cf, floorY + dy, rt, BlockType::Concrete);
-                        } else {
-                            setLocal(cf, floorY + dy, rt, BlockType::Air);
-                        }
-                    }
-                }
-                // Side apartment doorways every 6m along the straight corridor
-                if (cf > 9 && cf < 8 + corrLen - 2 && ((cf - 8) % 6 == 3)) {
-                    for (int dy = 0; dy < 2; ++dy) {
-                        setLocal(cf, floorY + dy, -2, BlockType::Air);
-                        setLocal(cf, floorY + dy, 2, BlockType::Air);
-                    }
-                }
-            }
-        } else {
-            // Standard depth: 3rd (middle) apartment door at fwd = 8, rt = 0
-            for (int dy = 0; dy < 2; ++dy) {
-                setLocal(8, floorY + dy, 0, BlockType::Air);
-            }
-        }
-
-        // Place hinged RoomDoorPlacement on ground & lower floors (keep entity count lean on 25-floor towers)
-        if (f < 4) {
-            auto addAptDoor = [&](int fwd, int rt, float yaw) {
-                int wx, wz;
-                toWorld(fwd, rt, wx, wz);
-                RoomDoorPlacement rd;
-                rd.hingePos = {static_cast<float>(wx), static_cast<float>(floorY), static_cast<float>(wz)};
-                rd.closedYaw = yaw;
-                rd.openSign = 1.0f;
-                rd.width = 1.0f;
-                rd.height = 2.0f;
-                rd.locked = false;
-                rd.regX = regX;
-                rd.regZ = regZ;
-                state.roomDoors.push_back(rd);
-            };
-            float yawSide = (fX != 0) ? 0.0f : 1.570796f;
-            float yawFwd = (fX != 0) ? 1.570796f : 0.0f;
-            addAptDoor(2, -4, yawSide);
-            addAptDoor(2, 4, yawSide);
-            if (!deepBuilding) {
-                addAptDoor(8, 0, yawFwd);
-            }
-        }
-    }
-
-    // Elevator shaft continuous ladder from ground floor (y = 1) to roof (y = blk.height + 1)
-    {
-        int lx, lz;
-        toWorld(6, -3, lx, lz);
-        float topY = static_cast<float>(blk.height + 1);
-        LadderPlacement lad;
-        lad.climbBox = {
-            {static_cast<float>(lx) + 0.1f, 1.0f, static_cast<float>(lz) + 0.1f},
-            {static_cast<float>(lx) + 0.9f, topY, static_cast<float>(lz) + 0.9f}
-        };
-        lad.wallNormal = {static_cast<float>(-fX), 0.0f, static_cast<float>(-fZ)};
-        lad.bottomY = 1.0f;
-        lad.topY = topY;
-        lad.regX = regX;
-        lad.regZ = regZ;
-        state.ladders.push_back(lad);
-
-        // Visual ladder rails inside elevator shaft
-        float px = static_cast<float>(lx) + 0.5f;
-        float pz = static_cast<float>(lz) + 0.5f;
-        w.addProp({{px - 0.28f, 1.0f, pz - 0.06f}, {px - 0.22f, topY, pz + 0.06f}},
-                  BlockType::DarkSteel, false, false, false, regX, regZ);
-        w.addProp({{px + 0.22f, 1.0f, pz - 0.06f}, {px + 0.28f, topY, pz + 0.06f}},
-                  BlockType::DarkSteel, false, false, false, regX, regZ);
-    }
-
-    // Top stairwell room (кімната кінця сходової клітки) on roof: y = blk.height + 1 .. blk.height + 4
-    const int roofFloorY = blk.height + 1;
-    for (int dy = 0; dy < FLOOR_HEIGHT; ++dy) {
-        int y = roofFloorY + dy;
-        for (int fwd = 0; fwd <= 8; ++fwd) {
-            for (int rt = -4; rt <= 4; ++rt) {
-                bool isWall = (fwd == 0 || fwd == 8 || rt == -4 || rt == 4);
-                bool isRoofDoor = (fwd == 0 && rt >= -1 && rt <= 0 && dy < 3);
-                if (isRoofDoor) {
-                    setLocal(fwd, y, rt, BlockType::Air);
-                } else if (isWall) {
-                    setLocal(fwd, y, rt, BlockType::Concrete);
-                } else {
-                    setLocal(fwd, y, rt, BlockType::Air);
-                }
-            }
-        }
-    }
-    // Bulkhead roof cap at y = roofFloorY + FLOOR_HEIGHT
-    for (int fwd = 0; fwd <= 8; ++fwd) {
-        for (int rt = -4; rt <= 4; ++rt) {
-            setLocal(fwd, roofFloorY + FLOOR_HEIGHT, rt, BlockType::Concrete);
-        }
-    }
-    // Clear stair exit opening in roof slab (y = blk.height)
-    for (int fwd = 2; fwd <= 6; ++fwd) {
-        setLocal(fwd, blk.height, 1, BlockType::Air);
-        setLocal(fwd, blk.height, 2, BlockType::Air);
-    }
-    for (int fwd = 5; fwd <= 6; ++fwd) {
-        setLocal(fwd, blk.height, -3, BlockType::Air);
-        setLocal(fwd, blk.height, -2, BlockType::Air);
     }
 }
 
@@ -392,6 +169,9 @@ void buildFacadeWall(MegaResult& state, const DowntownBlock& blk,
                      bool alongX, int fixedCoord, int startC, int endC, int inwardDir,
                      int rx0, int rx1, int rz0, int rz1,
                      int regX, int regZ, const GameSettings& settings) {
+    (void)inwardDir;
+    (void)regX;
+    (void)regZ;
     WorldGrid& w = state.world;
     if (alongX && !inRegZ(fixedCoord, rz0, rz1)) return;
     if (!alongX && !inRegX(fixedCoord, rx0, rx1)) return;
@@ -410,22 +190,12 @@ void buildFacadeWall(MegaResult& state, const DowntownBlock& blk,
 
         for (int f = 0; f < numFloors; ++f) {
             int yBase = 1 + f * FLOOR_HEIGHT;
-            bool isLit = false;
             if (f >= 1 && isWindowCol && (localC % 4) == 1) {
                 uint64_t wh = mixHash(state.seed, blk.bx * 31 + blk.bz, fixedCoord * 13 + windowGroup, f * 97 + (alongX ? 1 : 2));
                 double roll = static_cast<double>(wh % 10000ULL) / 10000.0;
-                isLit = (roll < static_cast<double>(settings.windowLightChance));
                 state.downtownTotalWindowsCreated++;
-                if (isLit) {
+                if (roll < static_cast<double>(settings.windowLightChance)) {
                     state.downtownLitWindowsCreated++;
-                    // Place glowing blue-white backing panel just behind the 2x2 glass window
-                    float px0 = alongX ? static_cast<float>(wx) + 0.05f : static_cast<float>(wx + inwardDir) + 0.25f;
-                    float px1 = alongX ? static_cast<float>(wx) + 1.95f : static_cast<float>(wx + inwardDir) + 0.75f;
-                    float pz0 = alongX ? static_cast<float>(wz + inwardDir) + 0.25f : static_cast<float>(wz) + 0.05f;
-                    float pz1 = alongX ? static_cast<float>(wz + inwardDir) + 0.75f : static_cast<float>(wz) + 1.95f;
-                    w.addProp({{px0, static_cast<float>(yBase + 1) + 0.05f, pz0},
-                               {px1, static_cast<float>(yBase + 3) - 0.05f, pz1}},
-                              BlockType::ReactorGlow, false, true, false, regX, regZ);
                 }
             }
 
@@ -504,6 +274,13 @@ void generateDowntownRegion(MegaResult& state, int regX, int regZ, const GameSet
                 placeDowntownLamp(state, lxR, fz, static_cast<float>(STREET_LAMP_HEIGHT),
                                   -1.0f, 0.0f, false, mixHash(state.seed, bx.index, z, 302),
                                   regX, regZ, settings);
+            }
+        }
+
+        if (state.activeTileSet) {
+            if (const TileTypeDef* streetDef = state.activeTileSet->findTile("downtown_street")) {
+                applyTileEditsInRoomFrame(state, *streetDef, bx.streetStart, 1, 56, 0, 0,
+                                          rx0, rx1, rz0, rz1, regX, regZ);
             }
         }
 
@@ -661,52 +438,56 @@ void generateDowntownRegion(MegaResult& state, int regX, int regZ, const GameSet
             // Roof antennas, HVAC & decorations
             placeRoofDecorations(w, blk, rx0, rx1, rz0, rz1, state.seed, regX, regZ);
 
-            // Ground-floor bays along all 4 street facades: road arches (6x5m), stairwells, shops/cafes
-            auto populateSideBays = [&](bool alongX, int wallCoord, int cStart, int cEnd, int inDir) {
+            // Continuous wall-to-wall Soviet panel sections (17m x 10..12m) or deep corridor sections (19m x 44..50m)
+            auto populatePanelSide = [&](bool alongX, int wallCoord, int cStart, int cEnd, int inDir, bool withArch) {
                 int span = cEnd - cStart;
                 int midC = (cStart + cEnd) / 2;
-                // Always place a 6x5m road arch at the middle of each side so the courtyard is accessible
-                if (blk.hasCourtyard) {
-                    int ax = alongX ? midC : wallCoord;
-                    int az = alongX ? wallCoord : midC;
-                    buildRoadArch(w, ax, az, alongX ? 0 : inDir, alongX ? inDir : 0, blk.depth,
-                                  rx0, rx1, rz0, rz1);
-                }
+                const bool isDeep = (blk.depth >= DEEP_BUILDING_THRESHOLD);
+                const int secW = isDeep ? DEEP_SECTION_WIDTH : PANEL_SECTION_WIDTH;
+                const int stepW = isDeep ? (DEEP_SECTION_WIDTH + 3) : PANEL_SECTION_WIDTH; // 3m lightwell for deep buildings
 
-                // Other bays every 28m (stairwells, shops, cafes)
-                for (int offset = 16; offset < span - 16; offset += 28) {
+                for (int offset = secW / 2; offset <= span - secW / 2; offset += stepW) {
                     int c = cStart + offset;
-                    if (std::abs(c - midC) < 14) continue; // Keep clear of road arch
-                    uint64_t bh = mixHash(state.seed, blk.bx * 19 + blk.bz, wallCoord, c);
-                    int bayKind = static_cast<int>(bh % 3ULL); // 0 = stairwell, 1 = shop, 2 = cafe
                     int bxW = alongX ? c : wallCoord;
                     int bzW = alongX ? wallCoord : c;
                     int dirX = alongX ? 0 : inDir;
                     int dirZ = alongX ? inDir : 0;
 
-                    if (bayKind == 0) {
-                        buildStairwellModule(state, blk, bxW, bzW, dirX, dirZ, rx0, rx1, rz0, rz1, regX, regZ);
-                    } else if (bayKind == 1) {
-                        buildGroceryStore(state, bxW, bzW, dirX, dirZ, rx0, rx1, rz0, rz1, regX, regZ);
+                    bool hitsArch = (withArch && blk.hasCourtyard && std::abs(c - midC) < (secW / 2 + 2));
+                    uint64_t bh = mixHash(state.seed, blk.bx * 19 + blk.bz, wallCoord, c);
+                    int groundKind = static_cast<int>(bh % 4ULL); // 0,1 = residential ground, 2 = grocery, 3 = cafe
+                    int startFloor = (hitsArch || groundKind == 2 || groundKind == 3) ? 1 : 0;
+
+                    if (isDeep) {
+                        buildDeepCorridorSection(state, blk, bxW, bzW, dirX, dirZ, startFloor, rx0, rx1, rz0, rz1, regX, regZ);
                     } else {
+                        buildStandardPanelSection(state, blk, bxW, bzW, dirX, dirZ, startFloor, rx0, rx1, rz0, rz1, regX, regZ);
+                    }
+
+                    if (!hitsArch && groundKind == 2) {
+                        buildGroceryStore(state, bxW, bzW, dirX, dirZ, rx0, rx1, rz0, rz1, regX, regZ);
+                    } else if (!hitsArch && groundKind == 3) {
                         buildCafe(state, bxW, bzW, dirX, dirZ, rx0, rx1, rz0, rz1, regX, regZ);
                     }
                 }
+
+                // Carve 6x5m ground-floor road arch at middle of each side into inner courtyard
+                if (withArch && blk.hasCourtyard) {
+                    int ax = alongX ? midC : wallCoord;
+                    int az = alongX ? wallCoord : midC;
+                    buildRoadArch(w, ax, az, alongX ? 0 : inDir, alongX ? inDir : 0, blk.depth,
+                                  rx0, rx1, rz0, rz1);
+                }
             };
 
-            populateSideBays(true, blk.z0, blk.x0, blk.x1, 1);
-            populateSideBays(true, blk.z1 - 1, blk.x0, blk.x1, -1);
-            populateSideBays(false, blk.x0, blk.z0, blk.z1, 1);
-            populateSideBays(false, blk.x1 - 1, blk.z0, blk.z1, -1);
+            // North & South sides cover full length; West & East cover interior segment between corners (no corner overlap)
+            populatePanelSide(true,  blk.z0,     blk.x0,             blk.x1,             1, true);
+            populatePanelSide(true,  blk.z1 - 1, blk.x0,             blk.x1,            -1, true);
+            populatePanelSide(false, blk.x0,     blk.z0 + blk.depth, blk.z1 - blk.depth, 1, true);
+            populatePanelSide(false, blk.x1 - 1, blk.z0 + blk.depth, blk.z1 - blk.depth,-1, true);
 
-            // Courtyard-facing stairwell entrances + park (leafless trees + 5m lamps)
+            // Courtyard park (leafless trees + 5m lamps)
             if (blk.hasCourtyard) {
-                // One courtyard stairwell entrance on the North courtyard facade
-                int cyEntryX = (blk.courtyardX0 + blk.courtyardX1) / 2 - 12;
-                if (cyEntryX > blk.courtyardX0 + 6 && cyEntryX < blk.courtyardX1 - 6) {
-                    buildStairwellModule(state, blk, cyEntryX, blk.courtyardZ0 - 1, 0, -1,
-                                         rx0, rx1, rz0, rz1, regX, regZ);
-                }
 
                 int cyMidX = (blk.courtyardX0 + blk.courtyardX1) / 2;
                 int cyMidZ = (blk.courtyardZ0 + blk.courtyardZ1) / 2;
@@ -763,6 +544,13 @@ void generateDowntownRegion(MegaResult& state, int regX, int regZ, const GameSet
                     }
                 }
             }
+
+            if (state.activeTileSet) {
+                if (const TileTypeDef* towerDef = state.activeTileSet->findTile("downtown_block_tower")) {
+                    applyTileEditsInRoomFrame(state, *towerDef, blk.x0, 1, blk.z0, 0, 0,
+                                              rx0, rx1, rz0, rz1, regX, regZ);
+                }
+            }
         }
     }
 
@@ -787,6 +575,12 @@ void generateDowntownRegion(MegaResult& state, int regX, int regZ, const GameSet
             int topFloorY = minH - FLOOR_HEIGHT + 1;
             buildStreetSkybridge(state, true, currX.streetStart, currX.streetEnd, bridgeZ, topFloorY,
                                  rx0, rx1, rz0, rz1, regX, regZ);
+            if (state.activeTileSet) {
+                if (const TileTypeDef* sbDef = state.activeTileSet->findTile("downtown_skybridge")) {
+                    applyTileEditsInRoomFrame(state, *sbDef, currX.streetStart, topFloorY, bridgeZ - SKYBRIDGE_WIDTH / 2,
+                                              0, 0, rx0, rx1, rz0, rz1, regX, regZ);
+                }
+            }
 
             // Optional intermediate-floor skybridge
             if ((sh & 1ULL) == 0 && minH >= 64) {

@@ -24,7 +24,9 @@ mega: \
   CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/Player.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o \
@@ -42,7 +44,7 @@ mega: \
   CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o \
   CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o \
-  /usr/lib/libSDL3.so.0.4.20 \
+  /usr/lib/libSDL3.so.0.4.22 \
   /usr/lib/libGLX.so \
   /usr/lib/libOpenGL.so \
   /usr/lib/libepoxy.so \
@@ -138,7 +140,11 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o:
 
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o:
+
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 
@@ -174,7 +180,7 @@ CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o:
 
-/usr/lib/libSDL3.so.0.4.20:
+/usr/lib/libSDL3.so.0.4.22:
 
 /usr/lib/libGLX.so:
 

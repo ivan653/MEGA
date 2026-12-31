@@ -4,10 +4,20 @@ mega_editor: \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o \
   CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o \
+  CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o \
-  CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/Preview2DView.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.o \
+  CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o \
+  CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o \
+  CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o \
+  CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o \
+  CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o \
+  CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.o \
+  CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o \
+  CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o \
+  CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.o \
+  CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o \
   CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o \
   CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o \
   CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.o \
@@ -24,7 +34,9 @@ mega_editor: \
   CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/Player.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o \
@@ -42,8 +54,14 @@ mega_editor: \
   CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o \
   CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o \
   libimgui_editor.a \
-  /usr/lib/libSDL3.so.0.4.20 \
+  /usr/lib/libSDL3.so.0.4.22 \
   /usr/lib/libGLX.so \
   /usr/lib/libOpenGL.so \
   /usr/lib/libepoxy.so \
@@ -99,13 +117,33 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o:
 
 CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o:
 
-CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o:
+CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o:
 
-CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o:
+CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o:
 
 CMakeFiles/mega_editor.dir/src/editor/Preview2DView.cpp.o:
 
 CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.o:
+
+CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o:
+
+CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o:
+
+CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o:
+
+CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o:
+
+CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o:
+
+CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.o:
+
+CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o:
+
+CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o:
+
+CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.o:
+
+CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o:
 
 CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o:
 
@@ -139,7 +177,11 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o:
 
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o:
+
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 
@@ -175,9 +217,21 @@ CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o:
 
+CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o:
+
 libimgui_editor.a:
 
-/usr/lib/libSDL3.so.0.4.20:
+/usr/lib/libSDL3.so.0.4.22:
 
 /usr/lib/libGLX.so:
 

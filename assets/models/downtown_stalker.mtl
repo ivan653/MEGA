@@ -1,0 +1,23 @@
+# Downtown Stalker (T6 Clinical Body-Horror)
+newmtl SkinHead
+Ns 24.0
+Kd 0.86 0.88 0.87
+Ks 0.14 0.14 0.14
+map_Kd ../textures/downtown_stalker/face_t6.png
+
+newmtl SkinTorso
+Ns 24.0
+Kd 0.84 0.86 0.85
+Ks 0.12 0.12 0.12
+map_Kd ../textures/downtown_stalker/torso_t6.png
+
+newmtl SkinLimbs
+Ns 24.0
+Kd 0.82 0.84 0.83
+Ks 0.12 0.12 0.12
+map_Kd ../textures/downtown_stalker/limbs_t6.png
+
+newmtl EyeHollow
+Ns 24.0
+Kd 0.02 0.02 0.03
+Ks 0.85 0.85 0.85

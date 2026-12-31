@@ -9,6 +9,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/ivan/ImportantFiles/My Games/MEGA/tests/DowntownTests.cpp" "CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.o" "gcc" "CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.o.d"
+  "/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp" "CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o" "gcc" "CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/tests/InteractionAndMinigameTests.cpp" "CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o" "gcc" "CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/tests/InventoryAndCraftingTests.cpp" "CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o" "gcc" "CMakeFiles/mega_tests.dir/tests/InventoryAndCraftingTests.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/tests/ModelAndAnimTests.cpp" "CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o" "gcc" "CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o.d"

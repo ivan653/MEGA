@@ -1,5 +1,5 @@
 {
-  "tests": 46,
+  "tests": 64,
   "name": "AllTests",
   "testsuites": [
     {
@@ -369,18 +369,28 @@
     },
     {
       "name": "DowntownInteriorTest",
-      "tests": 1,
+      "tests": 3,
       "testsuite": [
         {
           "name": "GroceryStoreAndCafeInteriorsMatchSpecifications",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/DowntownTests.cpp",
           "line": 157
+        },
+        {
+          "name": "ResidentialStairwellsAndApartmentsGenerateCleanly",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/DowntownTests.cpp",
+          "line": 211
+        },
+        {
+          "name": "DeepCorridorSectionGeneratesStraightCorridorAndCornerHallways",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/DowntownTests.cpp",
+          "line": 301
         }
       ]
     },
     {
       "name": "WorldGenEditorTests",
-      "tests": 8,
+      "tests": 12,
       "testsuite": [
         {
           "name": "DefaultTileSetIsValidAndExportsJsonAndCpp",
@@ -421,6 +431,92 @@
           "name": "CustomPaintedWallsAndExact5cmPropsWorkAndSerialize",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/WorldGenEditorTests.cpp",
           "line": 140
+        },
+        {
+          "name": "ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/WorldGenEditorTests.cpp",
+          "line": 185
+        },
+        {
+          "name": "DowntownCodeFirstTileSetPreservesAllBiomePatterns",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/WorldGenEditorTests.cpp",
+          "line": 232
+        },
+        {
+          "name": "CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/WorldGenEditorTests.cpp",
+          "line": 259
+        },
+        {
+          "name": "DowntownRoomPresetEditsApplyInGameGeneration",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/WorldGenEditorTests.cpp",
+          "line": 299
+        }
+      ]
+    },
+    {
+      "name": "EditorCoreTests",
+      "tests": 12,
+      "testsuite": [
+        {
+          "name": "CommandStackUndoRedoDirtyAndMerge",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
+          "line": 18
+        },
+        {
+          "name": "CompoundCommandAtomicUndoRedo",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
+          "line": 50
+        },
+        {
+          "name": "SelectionModelMultiSelectAndActive",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
+          "line": 71
+        },
+        {
+          "name": "EventBusPubSubAndUnsubscribe",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
+          "line": 94
+        },
+        {
+          "name": "ViewportCameraRayAndFrameAABB",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
+          "line": 109
+        },
+        {
+          "name": "GizmoMathSnapPickAndDelta",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
+          "line": 124
+        },
+        {
+          "name": "AssetDatabaseScanCrudAndHotReload",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
+          "line": 149
+        },
+        {
+          "name": "TileValidatorAndBlueprintImport",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
+          "line": 183
+        },
+        {
+          "name": "DebugMetricsBufferStats",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
+          "line": 231
+        },
+        {
+          "name": "ApartmentFloorPaintAndThreeCratesWork",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
+          "line": 244
+        },
+        {
+          "name": "IntersectionCarVariantAndCustomModelRoundTripJson",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
+          "line": 276
+        },
+        {
+          "name": "SuppressedCarverPropDoesNotLeaveGhostDuplicate",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
+          "line": 340
         }
       ]
     }

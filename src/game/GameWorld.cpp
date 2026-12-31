@@ -89,15 +89,17 @@ void GameWorld::generateLevel(uint64_t seed) {
     burrowRespawns.clear();
     pickups.clear();
 
-    // Starter Room specimen of the 3D Horned Rat (1 grid square = 5cm scale!) in SW corner for immediate inspection!
-    {
-        WorldCreature starterRat;
-        starterRat.pos = {56.45f, 1.0f, 59.55f};
-        starterRat.yaw = 2.35f;
-        starterRat.floorY = 1.0f;
-        starterRat.state = RatState::Roaming;
-        creatures.push_back(starterRat);
-    }
+    // Starter Room hardcoded specimen/doors apply only to built-in UtilityComplex biome
+    if (!map.isCustomTileSet && map.activeBiome != BiomeType::Downtown) {
+        // Starter Room specimen of the 3D Horned Rat (1 grid square = 5cm scale!) in SW corner for immediate inspection!
+        {
+            WorldCreature starterRat;
+            starterRat.pos = {56.45f, 1.0f, 59.55f};
+            starterRat.yaw = 2.35f;
+            starterRat.floorY = 1.0f;
+            starterRat.state = RatState::Roaming;
+            creatures.push_back(starterRat);
+        }
     projectiles.clear();
     particles.clear();
 
@@ -157,6 +159,7 @@ void GameWorld::generateLevel(uint64_t seed) {
     worldItems.push_back({{58.22f, 2.16f, 55.55f}, ItemType::Food, false, 0, 0, {}, 100});
     worldItems.push_back({{57.78f, 1.64f, 55.55f}, ItemType::Water, false, 0, 0, {}, 100});
     worldItems.push_back({{58.22f, 1.64f, 55.55f}, ItemType::Water, false, 0, 0, {}, 100});
+    } // end if (!map.isCustomTileSet && map.activeBiome != BiomeType::Downtown)
 
     syncLockersFromMap();
     spawnRobotsInLoadedRegions();
@@ -428,6 +431,8 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
         hunger = settings.maxHunger;
         thirst = settings.maxThirst;
         energy = settings.maxEnergy;
+        inventory.hasFlashlight = true;
+        inventory.flashlightBattery = settings.maxBattery;
     } else {
         hunger = std::max(0.0f, hunger - settings.hungerDrainRate * dt);
         thirst = std::max(0.0f, thirst - (tryingSprint ? settings.thirstSprintDrainRate : settings.thirstDrainRate) * dt);

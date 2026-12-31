@@ -174,11 +174,17 @@ CMakeFiles/mega.dir/src/main.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src
   /usr/include/bits/wordsize.h \
   /usr/include/c++/16/algorithm \
   /usr/include/c++/16/array \
+  /usr/include/c++/16/backward/auto_ptr.h \
   /usr/include/c++/16/backward/binders.h \
   /usr/include/c++/16/bit \
   /usr/include/c++/16/bits/algorithmfwd.h \
+  /usr/include/c++/16/bits/align.h \
   /usr/include/c++/16/bits/alloc_traits.h \
+  /usr/include/c++/16/bits/allocated_ptr.h \
   /usr/include/c++/16/bits/allocator.h \
+  /usr/include/c++/16/bits/atomic_base.h \
+  /usr/include/c++/16/bits/atomic_lockfree_defines.h \
+  /usr/include/c++/16/bits/atomic_wait.h \
   /usr/include/c++/16/bits/basic_ios.h \
   /usr/include/c++/16/bits/basic_ios.tcc \
   /usr/include/c++/16/bits/basic_string.h \
@@ -235,9 +241,13 @@ CMakeFiles/mega.dir/src/main.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src
   /usr/include/c++/16/bits/ranges_algobase.h \
   /usr/include/c++/16/bits/ranges_base.h \
   /usr/include/c++/16/bits/ranges_cmp.h \
+  /usr/include/c++/16/bits/ranges_uninitialized.h \
   /usr/include/c++/16/bits/ranges_util.h \
   /usr/include/c++/16/bits/refwrap.h \
   /usr/include/c++/16/bits/requires_hosted.h \
+  /usr/include/c++/16/bits/shared_ptr.h \
+  /usr/include/c++/16/bits/shared_ptr_atomic.h \
+  /usr/include/c++/16/bits/shared_ptr_base.h \
   /usr/include/c++/16/bits/specfun.h \
   /usr/include/c++/16/bits/sstream.tcc \
   /usr/include/c++/16/bits/std_abs.h \
@@ -257,6 +267,7 @@ CMakeFiles/mega.dir/src/main.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src
   /usr/include/c++/16/bits/stl_iterator_base_types.h \
   /usr/include/c++/16/bits/stl_multiset.h \
   /usr/include/c++/16/bits/stl_pair.h \
+  /usr/include/c++/16/bits/stl_raw_storage_iter.h \
   /usr/include/c++/16/bits/stl_relops.h \
   /usr/include/c++/16/bits/stl_set.h \
   /usr/include/c++/16/bits/stl_tempbuf.h \
@@ -269,6 +280,7 @@ CMakeFiles/mega.dir/src/main.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src
   /usr/include/c++/16/bits/stringfwd.h \
   /usr/include/c++/16/bits/uniform_int_dist.h \
   /usr/include/c++/16/bits/unique_lock.h \
+  /usr/include/c++/16/bits/unique_ptr.h \
   /usr/include/c++/16/bits/unordered_map.h \
   /usr/include/c++/16/bits/uses_allocator.h \
   /usr/include/c++/16/bits/uses_allocator_args.h \
@@ -295,6 +307,7 @@ CMakeFiles/mega.dir/src/main.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src
   /usr/include/c++/16/ext/aligned_buffer.h \
   /usr/include/c++/16/ext/alloc_traits.h \
   /usr/include/c++/16/ext/atomicity.h \
+  /usr/include/c++/16/ext/concurrence.h \
   /usr/include/c++/16/ext/numeric_traits.h \
   /usr/include/c++/16/ext/string_conversions.h \
   /usr/include/c++/16/ext/type_traits.h \
@@ -306,12 +319,14 @@ CMakeFiles/mega.dir/src/main.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src
   /usr/include/c++/16/iostream \
   /usr/include/c++/16/istream \
   /usr/include/c++/16/limits \
+  /usr/include/c++/16/memory \
   /usr/include/c++/16/mutex \
   /usr/include/c++/16/new \
   /usr/include/c++/16/numbers \
   /usr/include/c++/16/ostream \
   /usr/include/c++/16/pstl/execution_defs.h \
   /usr/include/c++/16/pstl/glue_algorithm_defs.h \
+  /usr/include/c++/16/pstl/glue_memory_defs.h \
   /usr/include/c++/16/pstl/pstl_config.h \
   /usr/include/c++/16/ratio \
   /usr/include/c++/16/set \
@@ -1128,11 +1143,17 @@ CMakeFiles/mega.dir/src/render/HudRenderer.cpp.o: /home/ivan/ImportantFiles/My\ 
   /usr/include/bits/wordsize.h \
   /usr/include/c++/16/algorithm \
   /usr/include/c++/16/array \
+  /usr/include/c++/16/backward/auto_ptr.h \
   /usr/include/c++/16/backward/binders.h \
   /usr/include/c++/16/bit \
   /usr/include/c++/16/bits/algorithmfwd.h \
+  /usr/include/c++/16/bits/align.h \
   /usr/include/c++/16/bits/alloc_traits.h \
+  /usr/include/c++/16/bits/allocated_ptr.h \
   /usr/include/c++/16/bits/allocator.h \
+  /usr/include/c++/16/bits/atomic_base.h \
+  /usr/include/c++/16/bits/atomic_lockfree_defines.h \
+  /usr/include/c++/16/bits/atomic_wait.h \
   /usr/include/c++/16/bits/basic_ios.h \
   /usr/include/c++/16/bits/basic_ios.tcc \
   /usr/include/c++/16/bits/basic_string.h \
@@ -1188,8 +1209,13 @@ CMakeFiles/mega.dir/src/render/HudRenderer.cpp.o: /home/ivan/ImportantFiles/My\ 
   /usr/include/c++/16/bits/ranges_algobase.h \
   /usr/include/c++/16/bits/ranges_base.h \
   /usr/include/c++/16/bits/ranges_cmp.h \
+  /usr/include/c++/16/bits/ranges_uninitialized.h \
   /usr/include/c++/16/bits/ranges_util.h \
+  /usr/include/c++/16/bits/refwrap.h \
   /usr/include/c++/16/bits/requires_hosted.h \
+  /usr/include/c++/16/bits/shared_ptr.h \
+  /usr/include/c++/16/bits/shared_ptr_atomic.h \
+  /usr/include/c++/16/bits/shared_ptr_base.h \
   /usr/include/c++/16/bits/specfun.h \
   /usr/include/c++/16/bits/sstream.tcc \
   /usr/include/c++/16/bits/std_abs.h \
@@ -1208,6 +1234,7 @@ CMakeFiles/mega.dir/src/render/HudRenderer.cpp.o: /home/ivan/ImportantFiles/My\ 
   /usr/include/c++/16/bits/stl_iterator_base_types.h \
   /usr/include/c++/16/bits/stl_multiset.h \
   /usr/include/c++/16/bits/stl_pair.h \
+  /usr/include/c++/16/bits/stl_raw_storage_iter.h \
   /usr/include/c++/16/bits/stl_relops.h \
   /usr/include/c++/16/bits/stl_set.h \
   /usr/include/c++/16/bits/stl_tempbuf.h \
@@ -1220,6 +1247,7 @@ CMakeFiles/mega.dir/src/render/HudRenderer.cpp.o: /home/ivan/ImportantFiles/My\ 
   /usr/include/c++/16/bits/stringfwd.h \
   /usr/include/c++/16/bits/uniform_int_dist.h \
   /usr/include/c++/16/bits/unique_lock.h \
+  /usr/include/c++/16/bits/unique_ptr.h \
   /usr/include/c++/16/bits/unordered_map.h \
   /usr/include/c++/16/bits/uses_allocator.h \
   /usr/include/c++/16/bits/uses_allocator_args.h \
@@ -1246,6 +1274,7 @@ CMakeFiles/mega.dir/src/render/HudRenderer.cpp.o: /home/ivan/ImportantFiles/My\ 
   /usr/include/c++/16/ext/aligned_buffer.h \
   /usr/include/c++/16/ext/alloc_traits.h \
   /usr/include/c++/16/ext/atomicity.h \
+  /usr/include/c++/16/ext/concurrence.h \
   /usr/include/c++/16/ext/numeric_traits.h \
   /usr/include/c++/16/ext/string_conversions.h \
   /usr/include/c++/16/ext/type_traits.h \
@@ -1255,12 +1284,14 @@ CMakeFiles/mega.dir/src/render/HudRenderer.cpp.o: /home/ivan/ImportantFiles/My\ 
   /usr/include/c++/16/iosfwd \
   /usr/include/c++/16/istream \
   /usr/include/c++/16/limits \
+  /usr/include/c++/16/memory \
   /usr/include/c++/16/mutex \
   /usr/include/c++/16/new \
   /usr/include/c++/16/numbers \
   /usr/include/c++/16/ostream \
   /usr/include/c++/16/pstl/execution_defs.h \
   /usr/include/c++/16/pstl/glue_algorithm_defs.h \
+  /usr/include/c++/16/pstl/glue_memory_defs.h \
   /usr/include/c++/16/pstl/pstl_config.h \
   /usr/include/c++/16/ratio \
   /usr/include/c++/16/set \
@@ -1438,11 +1469,17 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o: /home/ivan/ImportantFiles/My
   /usr/include/bits/wordsize.h \
   /usr/include/c++/16/algorithm \
   /usr/include/c++/16/array \
+  /usr/include/c++/16/backward/auto_ptr.h \
   /usr/include/c++/16/backward/binders.h \
   /usr/include/c++/16/bit \
   /usr/include/c++/16/bits/algorithmfwd.h \
+  /usr/include/c++/16/bits/align.h \
   /usr/include/c++/16/bits/alloc_traits.h \
+  /usr/include/c++/16/bits/allocated_ptr.h \
   /usr/include/c++/16/bits/allocator.h \
+  /usr/include/c++/16/bits/atomic_base.h \
+  /usr/include/c++/16/bits/atomic_lockfree_defines.h \
+  /usr/include/c++/16/bits/atomic_wait.h \
   /usr/include/c++/16/bits/basic_ios.h \
   /usr/include/c++/16/bits/basic_ios.tcc \
   /usr/include/c++/16/bits/basic_string.h \
@@ -1498,9 +1535,13 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o: /home/ivan/ImportantFiles/My
   /usr/include/c++/16/bits/ranges_algobase.h \
   /usr/include/c++/16/bits/ranges_base.h \
   /usr/include/c++/16/bits/ranges_cmp.h \
+  /usr/include/c++/16/bits/ranges_uninitialized.h \
   /usr/include/c++/16/bits/ranges_util.h \
   /usr/include/c++/16/bits/refwrap.h \
   /usr/include/c++/16/bits/requires_hosted.h \
+  /usr/include/c++/16/bits/shared_ptr.h \
+  /usr/include/c++/16/bits/shared_ptr_atomic.h \
+  /usr/include/c++/16/bits/shared_ptr_base.h \
   /usr/include/c++/16/bits/specfun.h \
   /usr/include/c++/16/bits/sstream.tcc \
   /usr/include/c++/16/bits/std_abs.h \
@@ -1521,6 +1562,7 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o: /home/ivan/ImportantFiles/My
   /usr/include/c++/16/bits/stl_multiset.h \
   /usr/include/c++/16/bits/stl_pair.h \
   /usr/include/c++/16/bits/stl_queue.h \
+  /usr/include/c++/16/bits/stl_raw_storage_iter.h \
   /usr/include/c++/16/bits/stl_relops.h \
   /usr/include/c++/16/bits/stl_set.h \
   /usr/include/c++/16/bits/stl_tempbuf.h \
@@ -1532,6 +1574,7 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o: /home/ivan/ImportantFiles/My
   /usr/include/c++/16/bits/string_view.tcc \
   /usr/include/c++/16/bits/stringfwd.h \
   /usr/include/c++/16/bits/uniform_int_dist.h \
+  /usr/include/c++/16/bits/unique_ptr.h \
   /usr/include/c++/16/bits/unordered_map.h \
   /usr/include/c++/16/bits/uses_allocator.h \
   /usr/include/c++/16/bits/uses_allocator_args.h \
@@ -1557,6 +1600,7 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o: /home/ivan/ImportantFiles/My
   /usr/include/c++/16/ext/aligned_buffer.h \
   /usr/include/c++/16/ext/alloc_traits.h \
   /usr/include/c++/16/ext/atomicity.h \
+  /usr/include/c++/16/ext/concurrence.h \
   /usr/include/c++/16/ext/numeric_traits.h \
   /usr/include/c++/16/ext/string_conversions.h \
   /usr/include/c++/16/ext/type_traits.h \
@@ -1567,11 +1611,13 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o: /home/ivan/ImportantFiles/My
   /usr/include/c++/16/iosfwd \
   /usr/include/c++/16/istream \
   /usr/include/c++/16/limits \
+  /usr/include/c++/16/memory \
   /usr/include/c++/16/new \
   /usr/include/c++/16/numbers \
   /usr/include/c++/16/ostream \
   /usr/include/c++/16/pstl/execution_defs.h \
   /usr/include/c++/16/pstl/glue_algorithm_defs.h \
+  /usr/include/c++/16/pstl/glue_memory_defs.h \
   /usr/include/c++/16/pstl/pstl_config.h \
   /usr/include/c++/16/queue \
   /usr/include/c++/16/set \
@@ -2743,6 +2789,8 @@ mega: /usr/lib/Scrt1.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o \
@@ -2763,6 +2811,8 @@ CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o:
 CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o:
 
@@ -2870,6 +2920,8 @@ CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o:
 
 /usr/include/c++/16/x86_64-pc-linux-gnu/bits/cpu_defines.h:
 
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o:
+
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdarg.h:
 
 /usr/include/c++/16/x86_64-pc-linux-gnu/bits/c++locale.h:
@@ -2926,6 +2978,8 @@ CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o:
 
 /usr/include/c++/16/ratio:
 
+/usr/include/c++/16/pstl/glue_memory_defs.h:
+
 /usr/include/c++/16/numbers:
 
 /usr/include/c++/16/mutex:
@@ -2946,6 +3000,8 @@ CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o:
 
 /usr/include/c++/16/functional:
 
+/usr/include/c++/16/ext/concurrence.h:
+
 /usr/include/sys/select.h:
 
 /usr/include/c++/16/ext/aligned_buffer.h:
@@ -2964,8 +3020,6 @@ CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o:
 
 /usr/include/c++/16/compare:
 
-/usr/include/c++/16/cmath:
-
 /usr/include/c++/16/cerrno:
 
 /usr/include/c++/16/cctype:
@@ -2980,11 +3034,11 @@ CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o:
 
 /usr/include/c++/16/bits/unordered_map.h:
 
+/usr/include/c++/16/bits/unique_ptr.h:
+
 /usr/include/c++/16/bits/unique_lock.h:
 
 /usr/include/c++/16/bits/uniform_int_dist.h:
-
-/usr/include/c++/16/bits/stringfwd.h:
 
 /usr/include/c++/16/bits/streambuf_iterator.h:
 
@@ -3000,19 +3054,31 @@ CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o:
 
 /usr/include/c++/16/bits/stl_set.h:
 
+/usr/include/c++/16/bits/stl_relops.h:
+
+/usr/include/c++/16/bits/stl_multiset.h:
+
+/usr/include/c++/16/x86_64-pc-linux-gnu/bits/basic_file.h:
+
+/usr/include/c++/16/bits/stl_iterator_base_types.h:
+
+CMakeFiles/mega.dir/src/render/RobotRenderer.cpp.o:
+
+/usr/include/c++/16/ext/numeric_traits.h:
+
+/usr/include/c++/16/bits/stl_iterator.h:
+
+/usr/include/c++/16/bits/stl_function.h:
+
+/usr/include/c++/16/bits/stl_construct.h:
+
 /usr/lib32/libXdmcp.so.6:
 
 /usr/include/SDL3/SDL_loadso.h:
 
 /usr/include/bits/select.h:
 
-/usr/lib/libSDL3.so.0.4.20:
-
-/usr/include/bits/pthreadtypes-arch.h:
-
 /usr/include/bits/pthread_stack_min-dynamic.h:
-
-/usr/include/c++/16/bits/stl_relops.h:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/LockpickMinigame.hpp:
 
@@ -3080,7 +3146,13 @@ CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RenderStates.hpp:
 
-/usr/include/c++/16/bits/stl_multiset.h:
+/usr/include/c++/16/debug/debug.h:
+
+/usr/include/c++/16/bits/stl_bvector.h:
+
+/usr/include/asm-generic/types.h:
+
+/usr/include/asm-generic/bitsperlong.h:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp:
 
@@ -3140,6 +3212,8 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o:
 
 /usr/include/bits/types/struct_tm.h:
 
+/usr/include/c++/16/memory:
+
 /usr/include/SDL3/SDL_platform.h:
 
 /usr/include/bits/iscanonical.h:
@@ -3192,8 +3266,6 @@ CMakeFiles/mega.dir/src/render/Shader.cpp.o:
 
 /usr/include/c++/16/array:
 
-/usr/include/SDL3/SDL_touch.h:
-
 /usr/include/c++/16/bits/fstream.tcc:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.hpp:
@@ -3221,6 +3293,8 @@ CMakeFiles/mega.dir/src/render/Shader.cpp.o:
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o:
 
 /usr/include/c++/16/bits/ostream.tcc:
+
+/usr/include/c++/16/bits/shared_ptr_atomic.h:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp:
 
@@ -3252,8 +3326,6 @@ CMakeFiles/mega.dir/src/render/TextureAtlas.cpp.o:
 
 /usr/include/SDL3/SDL_dlopennote.h:
 
-/usr/include/c++/16/bits/stl_function.h:
-
 /usr/lib/libc_nonshared.a:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/LootTable.hpp:
@@ -3280,15 +3352,17 @@ CMakeFiles/mega.dir/src/render/Framebuffer.cpp.o:
 
 /usr/include/bits/stdint-uintn.h:
 
+/usr/lib/libSDL3.so.0.4.20:
+
+/usr/include/bits/pthreadtypes-arch.h:
+
+/usr/include/c++/16/bits/atomic_wait.h:
+
 /usr/lib32/libXau.so.6:
 
 /usr/include/c++/16/bits/range_access.h:
 
 /usr/include/SDL3/SDL_mouse.h:
-
-CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o:
-
-/usr/include/bits/stdint-least.h:
 
 /usr/include/stdlib.h:
 
@@ -3346,6 +3420,8 @@ CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o:
 
 /usr/include/bits/timex.h:
 
+/usr/include/c++/16/bits/atomic_lockfree_defines.h:
+
 /usr/include/SDL3/SDL_audio.h:
 
 /usr/include/SDL3/SDL_endian.h:
@@ -3370,6 +3446,12 @@ CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o:
 
 /usr/include/SDL3/SDL_keyboard.h:
 
+/usr/include/c++/16/bits/stl_pair.h:
+
+/usr/include/bits/locale.h:
+
+/usr/include/SDL3/SDL.h:
+
 /usr/include/SDL3/SDL_error.h:
 
 /usr/lib/libepoxy.so:
@@ -3377,8 +3459,6 @@ CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o:
 /usr/include/SDL3/SDL_dialog.h:
 
 /usr/include/c++/16/bits/memoryfwd.h:
-
-/usr/include/c++/16/bits/stl_construct.h:
 
 /usr/include/SDL3/SDL_guid.h:
 
@@ -3409,6 +3489,12 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o:
 /usr/include/bits/endian.h:
 
 /usr/include/SDL3/SDL_haptic.h:
+
+/usr/include/c++/16/bits/stl_iterator_base_funcs.h:
+
+/usr/include/SDL3/SDL_blendmode.h:
+
+/usr/include/c++/16/bits/stl_algobase.h:
 
 /usr/include/SDL3/SDL_pixels.h:
 
@@ -3534,11 +3620,17 @@ CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 
 /usr/include/bits/wctype-wchar.h:
 
+/usr/include/c++/16/bits/stringfwd.h:
+
+/usr/include/c++/16/bits/shared_ptr.h:
+
 /usr/include/stdio.h:
 
 /usr/include/c++/16/stdexcept:
 
 /usr/include/bits/wordsize.h:
+
+/usr/include/c++/16/backward/auto_ptr.h:
 
 /usr/include/c++/16/bit:
 
@@ -3548,13 +3640,15 @@ CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 
 /usr/include/c++/16/bits/algorithmfwd.h:
 
-/usr/include/SDL3/SDL_blendmode.h:
+/usr/include/c++/16/cmath:
 
-/usr/include/c++/16/bits/stl_algobase.h:
-
-/usr/include/c++/16/bits/stl_iterator_base_funcs.h:
+/usr/include/c++/16/bits/align.h:
 
 /usr/include/c++/16/bits/alloc_traits.h:
+
+/usr/include/SDL3/SDL_touch.h:
+
+/usr/include/c++/16/bits/allocated_ptr.h:
 
 /usr/include/c++/16/bits/basic_ios.h:
 
@@ -3650,6 +3744,10 @@ CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o:
 
 /usr/include/c++/16/bits/ranges_algobase.h:
 
+/usr/include/c++/16/bits/stl_raw_storage_iter.h:
+
+/usr/include/c++/16/bits/ranges_uninitialized.h:
+
 /usr/include/c++/16/utility:
 
 /usr/include/c++/16/concepts:
@@ -3657,6 +3755,12 @@ CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o:
 /usr/include/c++/16/bits/locale_classes.h:
 
 /usr/include/c++/16/bits/ranges_util.h:
+
+CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o:
+
+/usr/include/bits/stdint-least.h:
+
+/usr/include/c++/16/bits/shared_ptr_base.h:
 
 /usr/include/bits/mathcalls-helper-functions.h:
 
@@ -3666,6 +3770,8 @@ CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o:
 
 /usr/include/c++/16/bits/sstream.tcc:
 
+/usr/include/c++/16/bits/atomic_base.h:
+
 /usr/include/c++/16/bits/std_mutex.h:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.cpp:
@@ -3673,27 +3779,3 @@ CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o:
 /usr/include/c++/16/bits/stdexcept_throw.h:
 
 /usr/include/c++/16/bits/stl_algo.h:
-
-/usr/include/c++/16/debug/debug.h:
-
-/usr/include/asm-generic/types.h:
-
-/usr/include/asm-generic/bitsperlong.h:
-
-/usr/include/c++/16/bits/stl_bvector.h:
-
-CMakeFiles/mega.dir/src/render/RobotRenderer.cpp.o:
-
-/usr/include/c++/16/ext/numeric_traits.h:
-
-/usr/include/c++/16/bits/stl_iterator.h:
-
-/usr/include/c++/16/x86_64-pc-linux-gnu/bits/basic_file.h:
-
-/usr/include/c++/16/bits/stl_iterator_base_types.h:
-
-/usr/include/bits/locale.h:
-
-/usr/include/SDL3/SDL.h:
-
-/usr/include/c++/16/bits/stl_pair.h:

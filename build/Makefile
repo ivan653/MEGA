@@ -166,6 +166,19 @@ imgui_editor/fast:
 .PHONY : imgui_editor/fast
 
 #=============================================================================
+# Target rules for targets named mega_editor_core
+
+# Build rule for target.
+mega_editor_core: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 mega_editor_core
+.PHONY : mega_editor_core
+
+# fast build rule for target.
+mega_editor_core/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/build
+.PHONY : mega_editor_core/fast
+
+#=============================================================================
 # Target rules for targets named mega_editor
 
 # Build rule for target.
@@ -324,6 +337,30 @@ src/editor/EditorPanels.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.s
 .PHONY : src/editor/EditorPanels.cpp.s
 
+src/editor/EditorTheme.o: src/editor/EditorTheme.cpp.o
+.PHONY : src/editor/EditorTheme.o
+
+# target to build an object file
+src/editor/EditorTheme.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o
+.PHONY : src/editor/EditorTheme.cpp.o
+
+src/editor/EditorTheme.i: src/editor/EditorTheme.cpp.i
+.PHONY : src/editor/EditorTheme.i
+
+# target to preprocess a source file
+src/editor/EditorTheme.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.i
+.PHONY : src/editor/EditorTheme.cpp.i
+
+src/editor/EditorTheme.s: src/editor/EditorTheme.cpp.s
+.PHONY : src/editor/EditorTheme.s
+
+# target to generate assembly for a file
+src/editor/EditorTheme.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.s
+.PHONY : src/editor/EditorTheme.cpp.s
+
 src/editor/Preview2DView.o: src/editor/Preview2DView.cpp.o
 .PHONY : src/editor/Preview2DView.o
 
@@ -372,29 +409,149 @@ src/editor/Preview3DView.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.s
 .PHONY : src/editor/Preview3DView.cpp.s
 
-src/editor/TileEditorView.o: src/editor/TileEditorView.cpp.o
-.PHONY : src/editor/TileEditorView.o
+src/editor/core/AssetDatabase.o: src/editor/core/AssetDatabase.cpp.o
+.PHONY : src/editor/core/AssetDatabase.o
 
 # target to build an object file
-src/editor/TileEditorView.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.o
-.PHONY : src/editor/TileEditorView.cpp.o
+src/editor/core/AssetDatabase.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o
+.PHONY : src/editor/core/AssetDatabase.cpp.o
 
-src/editor/TileEditorView.i: src/editor/TileEditorView.cpp.i
-.PHONY : src/editor/TileEditorView.i
+src/editor/core/AssetDatabase.i: src/editor/core/AssetDatabase.cpp.i
+.PHONY : src/editor/core/AssetDatabase.i
 
 # target to preprocess a source file
-src/editor/TileEditorView.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.i
-.PHONY : src/editor/TileEditorView.cpp.i
+src/editor/core/AssetDatabase.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.i
+.PHONY : src/editor/core/AssetDatabase.cpp.i
 
-src/editor/TileEditorView.s: src/editor/TileEditorView.cpp.s
-.PHONY : src/editor/TileEditorView.s
+src/editor/core/AssetDatabase.s: src/editor/core/AssetDatabase.cpp.s
+.PHONY : src/editor/core/AssetDatabase.s
 
 # target to generate assembly for a file
-src/editor/TileEditorView.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/TileEditorView.cpp.s
-.PHONY : src/editor/TileEditorView.cpp.s
+src/editor/core/AssetDatabase.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.s
+.PHONY : src/editor/core/AssetDatabase.cpp.s
+
+src/editor/core/EditorCommand.o: src/editor/core/EditorCommand.cpp.o
+.PHONY : src/editor/core/EditorCommand.o
+
+# target to build an object file
+src/editor/core/EditorCommand.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o
+.PHONY : src/editor/core/EditorCommand.cpp.o
+
+src/editor/core/EditorCommand.i: src/editor/core/EditorCommand.cpp.i
+.PHONY : src/editor/core/EditorCommand.i
+
+# target to preprocess a source file
+src/editor/core/EditorCommand.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.i
+.PHONY : src/editor/core/EditorCommand.cpp.i
+
+src/editor/core/EditorCommand.s: src/editor/core/EditorCommand.cpp.s
+.PHONY : src/editor/core/EditorCommand.s
+
+# target to generate assembly for a file
+src/editor/core/EditorCommand.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.s
+.PHONY : src/editor/core/EditorCommand.cpp.s
+
+src/editor/core/GizmoMath.o: src/editor/core/GizmoMath.cpp.o
+.PHONY : src/editor/core/GizmoMath.o
+
+# target to build an object file
+src/editor/core/GizmoMath.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o
+.PHONY : src/editor/core/GizmoMath.cpp.o
+
+src/editor/core/GizmoMath.i: src/editor/core/GizmoMath.cpp.i
+.PHONY : src/editor/core/GizmoMath.i
+
+# target to preprocess a source file
+src/editor/core/GizmoMath.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.i
+.PHONY : src/editor/core/GizmoMath.cpp.i
+
+src/editor/core/GizmoMath.s: src/editor/core/GizmoMath.cpp.s
+.PHONY : src/editor/core/GizmoMath.s
+
+# target to generate assembly for a file
+src/editor/core/GizmoMath.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.s
+.PHONY : src/editor/core/GizmoMath.cpp.s
+
+src/editor/core/SelectionModel.o: src/editor/core/SelectionModel.cpp.o
+.PHONY : src/editor/core/SelectionModel.o
+
+# target to build an object file
+src/editor/core/SelectionModel.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o
+.PHONY : src/editor/core/SelectionModel.cpp.o
+
+src/editor/core/SelectionModel.i: src/editor/core/SelectionModel.cpp.i
+.PHONY : src/editor/core/SelectionModel.i
+
+# target to preprocess a source file
+src/editor/core/SelectionModel.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.i
+.PHONY : src/editor/core/SelectionModel.cpp.i
+
+src/editor/core/SelectionModel.s: src/editor/core/SelectionModel.cpp.s
+.PHONY : src/editor/core/SelectionModel.s
+
+# target to generate assembly for a file
+src/editor/core/SelectionModel.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.s
+.PHONY : src/editor/core/SelectionModel.cpp.s
+
+src/editor/core/TileValidator.o: src/editor/core/TileValidator.cpp.o
+.PHONY : src/editor/core/TileValidator.o
+
+# target to build an object file
+src/editor/core/TileValidator.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o
+.PHONY : src/editor/core/TileValidator.cpp.o
+
+src/editor/core/TileValidator.i: src/editor/core/TileValidator.cpp.i
+.PHONY : src/editor/core/TileValidator.i
+
+# target to preprocess a source file
+src/editor/core/TileValidator.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.i
+.PHONY : src/editor/core/TileValidator.cpp.i
+
+src/editor/core/TileValidator.s: src/editor/core/TileValidator.cpp.s
+.PHONY : src/editor/core/TileValidator.s
+
+# target to generate assembly for a file
+src/editor/core/TileValidator.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.s
+.PHONY : src/editor/core/TileValidator.cpp.s
+
+src/editor/core/ViewportCamera.o: src/editor/core/ViewportCamera.cpp.o
+.PHONY : src/editor/core/ViewportCamera.o
+
+# target to build an object file
+src/editor/core/ViewportCamera.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.o
+.PHONY : src/editor/core/ViewportCamera.cpp.o
+
+src/editor/core/ViewportCamera.i: src/editor/core/ViewportCamera.cpp.i
+.PHONY : src/editor/core/ViewportCamera.i
+
+# target to preprocess a source file
+src/editor/core/ViewportCamera.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.i
+.PHONY : src/editor/core/ViewportCamera.cpp.i
+
+src/editor/core/ViewportCamera.s: src/editor/core/ViewportCamera.cpp.s
+.PHONY : src/editor/core/ViewportCamera.s
+
+# target to generate assembly for a file
+src/editor/core/ViewportCamera.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.s
+.PHONY : src/editor/core/ViewportCamera.cpp.s
 
 src/editor/editor_main.o: src/editor/editor_main.cpp.o
 .PHONY : src/editor/editor_main.o
@@ -419,6 +576,246 @@ src/editor/editor_main.s: src/editor/editor_main.cpp.s
 src/editor/editor_main.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.s
 .PHONY : src/editor/editor_main.cpp.s
+
+src/editor/panels/AssetBrowserPanel.o: src/editor/panels/AssetBrowserPanel.cpp.o
+.PHONY : src/editor/panels/AssetBrowserPanel.o
+
+# target to build an object file
+src/editor/panels/AssetBrowserPanel.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.o
+.PHONY : src/editor/panels/AssetBrowserPanel.cpp.o
+
+src/editor/panels/AssetBrowserPanel.i: src/editor/panels/AssetBrowserPanel.cpp.i
+.PHONY : src/editor/panels/AssetBrowserPanel.i
+
+# target to preprocess a source file
+src/editor/panels/AssetBrowserPanel.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.i
+.PHONY : src/editor/panels/AssetBrowserPanel.cpp.i
+
+src/editor/panels/AssetBrowserPanel.s: src/editor/panels/AssetBrowserPanel.cpp.s
+.PHONY : src/editor/panels/AssetBrowserPanel.s
+
+# target to generate assembly for a file
+src/editor/panels/AssetBrowserPanel.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.s
+.PHONY : src/editor/panels/AssetBrowserPanel.cpp.s
+
+src/editor/panels/CommandPalette.o: src/editor/panels/CommandPalette.cpp.o
+.PHONY : src/editor/panels/CommandPalette.o
+
+# target to build an object file
+src/editor/panels/CommandPalette.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.o
+.PHONY : src/editor/panels/CommandPalette.cpp.o
+
+src/editor/panels/CommandPalette.i: src/editor/panels/CommandPalette.cpp.i
+.PHONY : src/editor/panels/CommandPalette.i
+
+# target to preprocess a source file
+src/editor/panels/CommandPalette.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.i
+.PHONY : src/editor/panels/CommandPalette.cpp.i
+
+src/editor/panels/CommandPalette.s: src/editor/panels/CommandPalette.cpp.s
+.PHONY : src/editor/panels/CommandPalette.s
+
+# target to generate assembly for a file
+src/editor/panels/CommandPalette.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.s
+.PHONY : src/editor/panels/CommandPalette.cpp.s
+
+src/editor/panels/ConsolePanel.o: src/editor/panels/ConsolePanel.cpp.o
+.PHONY : src/editor/panels/ConsolePanel.o
+
+# target to build an object file
+src/editor/panels/ConsolePanel.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o
+.PHONY : src/editor/panels/ConsolePanel.cpp.o
+
+src/editor/panels/ConsolePanel.i: src/editor/panels/ConsolePanel.cpp.i
+.PHONY : src/editor/panels/ConsolePanel.i
+
+# target to preprocess a source file
+src/editor/panels/ConsolePanel.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.i
+.PHONY : src/editor/panels/ConsolePanel.cpp.i
+
+src/editor/panels/ConsolePanel.s: src/editor/panels/ConsolePanel.cpp.s
+.PHONY : src/editor/panels/ConsolePanel.s
+
+# target to generate assembly for a file
+src/editor/panels/ConsolePanel.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.s
+.PHONY : src/editor/panels/ConsolePanel.cpp.s
+
+src/editor/panels/DiagnosticsPanel.o: src/editor/panels/DiagnosticsPanel.cpp.o
+.PHONY : src/editor/panels/DiagnosticsPanel.o
+
+# target to build an object file
+src/editor/panels/DiagnosticsPanel.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o
+.PHONY : src/editor/panels/DiagnosticsPanel.cpp.o
+
+src/editor/panels/DiagnosticsPanel.i: src/editor/panels/DiagnosticsPanel.cpp.i
+.PHONY : src/editor/panels/DiagnosticsPanel.i
+
+# target to preprocess a source file
+src/editor/panels/DiagnosticsPanel.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.i
+.PHONY : src/editor/panels/DiagnosticsPanel.cpp.i
+
+src/editor/panels/DiagnosticsPanel.s: src/editor/panels/DiagnosticsPanel.cpp.s
+.PHONY : src/editor/panels/DiagnosticsPanel.s
+
+# target to generate assembly for a file
+src/editor/panels/DiagnosticsPanel.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.s
+.PHONY : src/editor/panels/DiagnosticsPanel.cpp.s
+
+src/editor/panels/InspectorPanel.o: src/editor/panels/InspectorPanel.cpp.o
+.PHONY : src/editor/panels/InspectorPanel.o
+
+# target to build an object file
+src/editor/panels/InspectorPanel.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o
+.PHONY : src/editor/panels/InspectorPanel.cpp.o
+
+src/editor/panels/InspectorPanel.i: src/editor/panels/InspectorPanel.cpp.i
+.PHONY : src/editor/panels/InspectorPanel.i
+
+# target to preprocess a source file
+src/editor/panels/InspectorPanel.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.i
+.PHONY : src/editor/panels/InspectorPanel.cpp.i
+
+src/editor/panels/InspectorPanel.s: src/editor/panels/InspectorPanel.cpp.s
+.PHONY : src/editor/panels/InspectorPanel.s
+
+# target to generate assembly for a file
+src/editor/panels/InspectorPanel.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.s
+.PHONY : src/editor/panels/InspectorPanel.cpp.s
+
+src/editor/panels/OutlinerPanel.o: src/editor/panels/OutlinerPanel.cpp.o
+.PHONY : src/editor/panels/OutlinerPanel.o
+
+# target to build an object file
+src/editor/panels/OutlinerPanel.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o
+.PHONY : src/editor/panels/OutlinerPanel.cpp.o
+
+src/editor/panels/OutlinerPanel.i: src/editor/panels/OutlinerPanel.cpp.i
+.PHONY : src/editor/panels/OutlinerPanel.i
+
+# target to preprocess a source file
+src/editor/panels/OutlinerPanel.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.i
+.PHONY : src/editor/panels/OutlinerPanel.cpp.i
+
+src/editor/panels/OutlinerPanel.s: src/editor/panels/OutlinerPanel.cpp.s
+.PHONY : src/editor/panels/OutlinerPanel.s
+
+# target to generate assembly for a file
+src/editor/panels/OutlinerPanel.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.s
+.PHONY : src/editor/panels/OutlinerPanel.cpp.s
+
+src/editor/panels/PlacePalettePanel.o: src/editor/panels/PlacePalettePanel.cpp.o
+.PHONY : src/editor/panels/PlacePalettePanel.o
+
+# target to build an object file
+src/editor/panels/PlacePalettePanel.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o
+.PHONY : src/editor/panels/PlacePalettePanel.cpp.o
+
+src/editor/panels/PlacePalettePanel.i: src/editor/panels/PlacePalettePanel.cpp.i
+.PHONY : src/editor/panels/PlacePalettePanel.i
+
+# target to preprocess a source file
+src/editor/panels/PlacePalettePanel.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.i
+.PHONY : src/editor/panels/PlacePalettePanel.cpp.i
+
+src/editor/panels/PlacePalettePanel.s: src/editor/panels/PlacePalettePanel.cpp.s
+.PHONY : src/editor/panels/PlacePalettePanel.s
+
+# target to generate assembly for a file
+src/editor/panels/PlacePalettePanel.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.s
+.PHONY : src/editor/panels/PlacePalettePanel.cpp.s
+
+src/editor/render/DebugDraw3D.o: src/editor/render/DebugDraw3D.cpp.o
+.PHONY : src/editor/render/DebugDraw3D.o
+
+# target to build an object file
+src/editor/render/DebugDraw3D.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o
+.PHONY : src/editor/render/DebugDraw3D.cpp.o
+
+src/editor/render/DebugDraw3D.i: src/editor/render/DebugDraw3D.cpp.i
+.PHONY : src/editor/render/DebugDraw3D.i
+
+# target to preprocess a source file
+src/editor/render/DebugDraw3D.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.i
+.PHONY : src/editor/render/DebugDraw3D.cpp.i
+
+src/editor/render/DebugDraw3D.s: src/editor/render/DebugDraw3D.cpp.s
+.PHONY : src/editor/render/DebugDraw3D.s
+
+# target to generate assembly for a file
+src/editor/render/DebugDraw3D.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.s
+.PHONY : src/editor/render/DebugDraw3D.cpp.s
+
+src/editor/render/ViewportFbo.o: src/editor/render/ViewportFbo.cpp.o
+.PHONY : src/editor/render/ViewportFbo.o
+
+# target to build an object file
+src/editor/render/ViewportFbo.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o
+.PHONY : src/editor/render/ViewportFbo.cpp.o
+
+src/editor/render/ViewportFbo.i: src/editor/render/ViewportFbo.cpp.i
+.PHONY : src/editor/render/ViewportFbo.i
+
+# target to preprocess a source file
+src/editor/render/ViewportFbo.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.i
+.PHONY : src/editor/render/ViewportFbo.cpp.i
+
+src/editor/render/ViewportFbo.s: src/editor/render/ViewportFbo.cpp.s
+.PHONY : src/editor/render/ViewportFbo.s
+
+# target to generate assembly for a file
+src/editor/render/ViewportFbo.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.s
+.PHONY : src/editor/render/ViewportFbo.cpp.s
+
+src/editor/viewports/TileViewport.o: src/editor/viewports/TileViewport.cpp.o
+.PHONY : src/editor/viewports/TileViewport.o
+
+# target to build an object file
+src/editor/viewports/TileViewport.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o
+.PHONY : src/editor/viewports/TileViewport.cpp.o
+
+src/editor/viewports/TileViewport.i: src/editor/viewports/TileViewport.cpp.i
+.PHONY : src/editor/viewports/TileViewport.i
+
+# target to preprocess a source file
+src/editor/viewports/TileViewport.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.i
+.PHONY : src/editor/viewports/TileViewport.cpp.i
+
+src/editor/viewports/TileViewport.s: src/editor/viewports/TileViewport.cpp.s
+.PHONY : src/editor/viewports/TileViewport.s
+
+# target to generate assembly for a file
+src/editor/viewports/TileViewport.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.s
+.PHONY : src/editor/viewports/TileViewport.cpp.s
 
 src/game/BackpackAndCrafting.o: src/game/BackpackAndCrafting.cpp.o
 .PHONY : src/game/BackpackAndCrafting.o
@@ -1149,6 +1546,54 @@ src/world/gen/DowntownProps.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.s
 .PHONY : src/world/gen/DowntownProps.cpp.s
 
+src/world/gen/DowntownResidential.o: src/world/gen/DowntownResidential.cpp.o
+.PHONY : src/world/gen/DowntownResidential.o
+
+# target to build an object file
+src/world/gen/DowntownResidential.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o
+.PHONY : src/world/gen/DowntownResidential.cpp.o
+
+src/world/gen/DowntownResidential.i: src/world/gen/DowntownResidential.cpp.i
+.PHONY : src/world/gen/DowntownResidential.i
+
+# target to preprocess a source file
+src/world/gen/DowntownResidential.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.i
+.PHONY : src/world/gen/DowntownResidential.cpp.i
+
+src/world/gen/DowntownResidential.s: src/world/gen/DowntownResidential.cpp.s
+.PHONY : src/world/gen/DowntownResidential.s
+
+# target to generate assembly for a file
+src/world/gen/DowntownResidential.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.s
+.PHONY : src/world/gen/DowntownResidential.cpp.s
+
+src/world/gen/DowntownTileSet.o: src/world/gen/DowntownTileSet.cpp.o
+.PHONY : src/world/gen/DowntownTileSet.o
+
+# target to build an object file
+src/world/gen/DowntownTileSet.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o
+.PHONY : src/world/gen/DowntownTileSet.cpp.o
+
+src/world/gen/DowntownTileSet.i: src/world/gen/DowntownTileSet.cpp.i
+.PHONY : src/world/gen/DowntownTileSet.i
+
+# target to preprocess a source file
+src/world/gen/DowntownTileSet.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.i
+.PHONY : src/world/gen/DowntownTileSet.cpp.i
+
+src/world/gen/DowntownTileSet.s: src/world/gen/DowntownTileSet.cpp.s
+.PHONY : src/world/gen/DowntownTileSet.s
+
+# target to generate assembly for a file
+src/world/gen/DowntownTileSet.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.s
+.PHONY : src/world/gen/DowntownTileSet.cpp.s
+
 src/world/gen/MegaGenerator.o: src/world/gen/MegaGenerator.cpp.o
 .PHONY : src/world/gen/MegaGenerator.o
 
@@ -1340,6 +1785,30 @@ tests/DowntownTests.s: tests/DowntownTests.cpp.s
 tests/DowntownTests.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.s
 .PHONY : tests/DowntownTests.cpp.s
+
+tests/EditorCoreTests.o: tests/EditorCoreTests.cpp.o
+.PHONY : tests/EditorCoreTests.o
+
+# target to build an object file
+tests/EditorCoreTests.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o
+.PHONY : tests/EditorCoreTests.cpp.o
+
+tests/EditorCoreTests.i: tests/EditorCoreTests.cpp.i
+.PHONY : tests/EditorCoreTests.i
+
+# target to preprocess a source file
+tests/EditorCoreTests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.i
+.PHONY : tests/EditorCoreTests.cpp.i
+
+tests/EditorCoreTests.s: tests/EditorCoreTests.cpp.s
+.PHONY : tests/EditorCoreTests.s
+
+# target to generate assembly for a file
+tests/EditorCoreTests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.s
+.PHONY : tests/EditorCoreTests.cpp.s
 
 tests/InteractionAndMinigameTests.o: tests/InteractionAndMinigameTests.cpp.o
 .PHONY : tests/InteractionAndMinigameTests.o
@@ -1689,6 +2158,7 @@ help:
 	@echo "... imgui_editor"
 	@echo "... mega"
 	@echo "... mega_editor"
+	@echo "... mega_editor_core"
 	@echo "... mega_sim"
 	@echo "... mega_tests"
 	@echo "... src/audio/AudioEngine.o"
@@ -1706,18 +2176,66 @@ help:
 	@echo "... src/editor/EditorPanels.o"
 	@echo "... src/editor/EditorPanels.i"
 	@echo "... src/editor/EditorPanels.s"
+	@echo "... src/editor/EditorTheme.o"
+	@echo "... src/editor/EditorTheme.i"
+	@echo "... src/editor/EditorTheme.s"
 	@echo "... src/editor/Preview2DView.o"
 	@echo "... src/editor/Preview2DView.i"
 	@echo "... src/editor/Preview2DView.s"
 	@echo "... src/editor/Preview3DView.o"
 	@echo "... src/editor/Preview3DView.i"
 	@echo "... src/editor/Preview3DView.s"
-	@echo "... src/editor/TileEditorView.o"
-	@echo "... src/editor/TileEditorView.i"
-	@echo "... src/editor/TileEditorView.s"
+	@echo "... src/editor/core/AssetDatabase.o"
+	@echo "... src/editor/core/AssetDatabase.i"
+	@echo "... src/editor/core/AssetDatabase.s"
+	@echo "... src/editor/core/EditorCommand.o"
+	@echo "... src/editor/core/EditorCommand.i"
+	@echo "... src/editor/core/EditorCommand.s"
+	@echo "... src/editor/core/GizmoMath.o"
+	@echo "... src/editor/core/GizmoMath.i"
+	@echo "... src/editor/core/GizmoMath.s"
+	@echo "... src/editor/core/SelectionModel.o"
+	@echo "... src/editor/core/SelectionModel.i"
+	@echo "... src/editor/core/SelectionModel.s"
+	@echo "... src/editor/core/TileValidator.o"
+	@echo "... src/editor/core/TileValidator.i"
+	@echo "... src/editor/core/TileValidator.s"
+	@echo "... src/editor/core/ViewportCamera.o"
+	@echo "... src/editor/core/ViewportCamera.i"
+	@echo "... src/editor/core/ViewportCamera.s"
 	@echo "... src/editor/editor_main.o"
 	@echo "... src/editor/editor_main.i"
 	@echo "... src/editor/editor_main.s"
+	@echo "... src/editor/panels/AssetBrowserPanel.o"
+	@echo "... src/editor/panels/AssetBrowserPanel.i"
+	@echo "... src/editor/panels/AssetBrowserPanel.s"
+	@echo "... src/editor/panels/CommandPalette.o"
+	@echo "... src/editor/panels/CommandPalette.i"
+	@echo "... src/editor/panels/CommandPalette.s"
+	@echo "... src/editor/panels/ConsolePanel.o"
+	@echo "... src/editor/panels/ConsolePanel.i"
+	@echo "... src/editor/panels/ConsolePanel.s"
+	@echo "... src/editor/panels/DiagnosticsPanel.o"
+	@echo "... src/editor/panels/DiagnosticsPanel.i"
+	@echo "... src/editor/panels/DiagnosticsPanel.s"
+	@echo "... src/editor/panels/InspectorPanel.o"
+	@echo "... src/editor/panels/InspectorPanel.i"
+	@echo "... src/editor/panels/InspectorPanel.s"
+	@echo "... src/editor/panels/OutlinerPanel.o"
+	@echo "... src/editor/panels/OutlinerPanel.i"
+	@echo "... src/editor/panels/OutlinerPanel.s"
+	@echo "... src/editor/panels/PlacePalettePanel.o"
+	@echo "... src/editor/panels/PlacePalettePanel.i"
+	@echo "... src/editor/panels/PlacePalettePanel.s"
+	@echo "... src/editor/render/DebugDraw3D.o"
+	@echo "... src/editor/render/DebugDraw3D.i"
+	@echo "... src/editor/render/DebugDraw3D.s"
+	@echo "... src/editor/render/ViewportFbo.o"
+	@echo "... src/editor/render/ViewportFbo.i"
+	@echo "... src/editor/render/ViewportFbo.s"
+	@echo "... src/editor/viewports/TileViewport.o"
+	@echo "... src/editor/viewports/TileViewport.i"
+	@echo "... src/editor/viewports/TileViewport.s"
 	@echo "... src/game/BackpackAndCrafting.o"
 	@echo "... src/game/BackpackAndCrafting.i"
 	@echo "... src/game/BackpackAndCrafting.s"
@@ -1808,6 +2326,12 @@ help:
 	@echo "... src/world/gen/DowntownProps.o"
 	@echo "... src/world/gen/DowntownProps.i"
 	@echo "... src/world/gen/DowntownProps.s"
+	@echo "... src/world/gen/DowntownResidential.o"
+	@echo "... src/world/gen/DowntownResidential.i"
+	@echo "... src/world/gen/DowntownResidential.s"
+	@echo "... src/world/gen/DowntownTileSet.o"
+	@echo "... src/world/gen/DowntownTileSet.i"
+	@echo "... src/world/gen/DowntownTileSet.s"
 	@echo "... src/world/gen/MegaGenerator.o"
 	@echo "... src/world/gen/MegaGenerator.i"
 	@echo "... src/world/gen/MegaGenerator.s"
@@ -1832,6 +2356,9 @@ help:
 	@echo "... tests/DowntownTests.o"
 	@echo "... tests/DowntownTests.i"
 	@echo "... tests/DowntownTests.s"
+	@echo "... tests/EditorCoreTests.o"
+	@echo "... tests/EditorCoreTests.i"
+	@echo "... tests/EditorCoreTests.s"
 	@echo "... tests/InteractionAndMinigameTests.o"
 	@echo "... tests/InteractionAndMinigameTests.i"
 	@echo "... tests/InteractionAndMinigameTests.s"

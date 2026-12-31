@@ -378,6 +378,26 @@ set_tests_properties([=[DowntownInteriorTest.GroceryStoreAndCafeInteriorsMatchSp
     SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
     
 )
+add_test([=[DowntownInteriorTest.ResidentialStairwellsAndApartmentsGenerateCleanly]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=DowntownInteriorTest.ResidentialStairwellsAndApartmentsGenerateCleanly]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[DowntownInteriorTest.ResidentialStairwellsAndApartmentsGenerateCleanly]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/DowntownTests.cpp:211]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[DowntownInteriorTest.DeepCorridorSectionGeneratesStraightCorridorAndCornerHallways]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=DowntownInteriorTest.DeepCorridorSectionGeneratesStraightCorridorAndCornerHallways]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[DowntownInteriorTest.DeepCorridorSectionGeneratesStraightCorridorAndCornerHallways]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/DowntownTests.cpp:301]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
 add_test([=[WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp]==] --gtest_also_run_disabled_tests)
 set_tests_properties([=[WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp]=]
   PROPERTIES
@@ -458,4 +478,164 @@ set_tests_properties([=[WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWo
     SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
     
 )
-set(mega_tests_TESTS [==[WorldGridTest.BoundsAndBlockPlacement]==] [==[PlayerPhysicsTest.GravityLandsOnFloorAndStepUpWorks]==] [==[MegaGeneratorTest.GeneratesConnectedMultiBiomeMegastructureQuickly]==] [==[GameWorldTest.RaycastAndStarterRoomSurvivalWork]==] [==[Audio3DAcousticsTest.PanningObstacleThicknessAndConditionalEcho]==] [==[ConfigHotReloadTest.ParsesPlayerLightingAndAudioSettings]==] [==[GodModeTest.NoclipInvisibilityAndSpeedWork]==] [==[RingLoopsAndRareRoomsTest.DeadEndsConvertToRingLoopsAndRareCabinetRooms]==] [==[SewerBiomeTest.HatchRoomsLaddersAndSewerTopologyWork]==] [==[LockpickTest.SlowPushOverforceBreakAndGentleTapPhysics]==] [==[LockpickItemAndExitDoorTest.FivePercentBreakChanceAndSafeExitDoor]==] [==[DoubleDoorAndLootTableTest.Lockers90PercentOpenMetalCabinetsAlwaysLockedAndLootTablesWork]==] [==[SewerMossAndSettingsSaveTest.SettingsPersistConfigurableMossSpawnAndKnifeScrapingWork]==] [==[Inventory3DTest.VolumeRotationTopBlockingAndWorldGridPlacement]==] [==[BackSlotMeleeAndCraftingTest.RearStrapSlotBreakingWeaponsAndSurfaceSpearCraft]==] [==[RealisticConsumptionAndFixedHandPoseTest.FixedHandGripWaterDrinkingAndFoodBitingWork]==] [==[GameplayUpgradesTest.ColumnPackingWorldDragBatteryLmbWeaponHotkeysAndSafePeekWork]==] [==[RobotSimTest.ObservePatrolAndChaseFootKinematics]==] [==[RobotSimTest.ObserveMapNavigationPatrolAndChase]==] [==[RobotNavigationTest.CenterlineBypassAndCooperativePassing]==] [==[ObjModelAndCreatureScaleTest.LoadsHornedCreatureObjAtExactFiveCmPerGridCellScale]==] [==[RatBurrowEcologyTest.DualBiomeBurrowsSoundStealthFleeHideRespawnBackSlotAndButcherWork]==] [==[OptimizationAndFrustumCullingTest.RatAi100mCutoffAndCameraFrustumCulling]==] [==[RatRagdollAndProceduralAnimTest.RagdollPhysicsProceduralGaitsObjectCollisionsAndGuineaPigAudio]==] [==[SaberStagTest.SpawnsOneToTwoPerRegionAndRespectsTerritoryAndClosedDoors]==] [==[SaberStagTest.DominanceStandOffWeakerRetreatsAndEqualDuels]==] [==[SaberStagTest.HuntsKillsAndEatsSewerRatToRestoreHp]==] [==[SaberStagTest.SleepStealthCrouchPassesQuietlyButNoiseAndFlashlightWake]==] [==[SaberStagTest.AttacksPlayerAndFleesAtLowHpAndButchersForSixMeat]==] [==[SaberStagTest.SkinningProceduralIKAnimationAnd3DAudioValidation]==] [==[PlayerExplorerModelAndAnimTest.FacetedAssetBoundsNormalsSymmetryAndProceduralIKAnimations]==] [==[SaberStagModelAssetTest.ValidatesFacetedPredatorObjBoundsMaterialsSymmetryAndOutwardNormals]==] [==[MeshAndAnimationValidatorTest.ValidatesProductionAssetsAnimationsAndDetectsInjectedTopologyAndSkinningBugs]==] [==[DowntownConfigTest.PerBiomeFogAndStreetLampConfigLoadsFromTempFile]==] [==[DowntownEngineTest.TranslucentGlassAndHighVerticalBounds]==] [==[DowntownGenTest.MacroGridStreetsBlocksAndDimensionsMatchSpec]==] [==[DowntownGenTest.GeneratesCeilingStreetsLampsBuildingsSkybridgesAndLadders]==] [==[DowntownInteriorTest.GroceryStoreAndCafeInteriorsMatchSpecifications]==] [==[WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp]==] [==[WorldGenEditorTests.ValidatorCatchesBadReferencesAndNegativeWeights]==] [==[WorldGenEditorTests.ModularGeneratorIsDeterministicAndPopulatesPropsAndLoot]==] [==[WorldGenEditorTests.InteractionDenyRuleBlocksDisallowedConnections]==] [==[WorldGenEditorTests.HeightMapOverrideShiftsFloorAndCeilingInWorldGrid]==] [==[WorldGenEditorTests.CustomCodeFirstCarverHookIsInvoked]==] [==[WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSetJson]==] [==[WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWorkAndSerialize]==])
+add_test([=[WorldGenEditorTests.ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=WorldGenEditorTests.ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[WorldGenEditorTests.ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/WorldGenEditorTests.cpp:185]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/WorldGenEditorTests.cpp:232]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/WorldGenEditorTests.cpp:259]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/WorldGenEditorTests.cpp:299]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[EditorCoreTests.CommandStackUndoRedoDirtyAndMerge]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=EditorCoreTests.CommandStackUndoRedoDirtyAndMerge]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[EditorCoreTests.CommandStackUndoRedoDirtyAndMerge]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp:18]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[EditorCoreTests.CompoundCommandAtomicUndoRedo]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=EditorCoreTests.CompoundCommandAtomicUndoRedo]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[EditorCoreTests.CompoundCommandAtomicUndoRedo]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp:50]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[EditorCoreTests.SelectionModelMultiSelectAndActive]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=EditorCoreTests.SelectionModelMultiSelectAndActive]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[EditorCoreTests.SelectionModelMultiSelectAndActive]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp:71]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[EditorCoreTests.EventBusPubSubAndUnsubscribe]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=EditorCoreTests.EventBusPubSubAndUnsubscribe]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[EditorCoreTests.EventBusPubSubAndUnsubscribe]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp:94]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[EditorCoreTests.ViewportCameraRayAndFrameAABB]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=EditorCoreTests.ViewportCameraRayAndFrameAABB]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[EditorCoreTests.ViewportCameraRayAndFrameAABB]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp:109]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[EditorCoreTests.GizmoMathSnapPickAndDelta]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=EditorCoreTests.GizmoMathSnapPickAndDelta]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[EditorCoreTests.GizmoMathSnapPickAndDelta]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp:124]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[EditorCoreTests.AssetDatabaseScanCrudAndHotReload]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=EditorCoreTests.AssetDatabaseScanCrudAndHotReload]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[EditorCoreTests.AssetDatabaseScanCrudAndHotReload]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp:149]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[EditorCoreTests.TileValidatorAndBlueprintImport]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=EditorCoreTests.TileValidatorAndBlueprintImport]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[EditorCoreTests.TileValidatorAndBlueprintImport]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp:183]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[EditorCoreTests.DebugMetricsBufferStats]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=EditorCoreTests.DebugMetricsBufferStats]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[EditorCoreTests.DebugMetricsBufferStats]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp:231]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[EditorCoreTests.ApartmentFloorPaintAndThreeCratesWork]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=EditorCoreTests.ApartmentFloorPaintAndThreeCratesWork]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[EditorCoreTests.ApartmentFloorPaintAndThreeCratesWork]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp:244]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp:276]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+add_test([=[EditorCoreTests.SuppressedCarverPropDoesNotLeaveGhostDuplicate]=]  [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==] [==[--gtest_filter=EditorCoreTests.SuppressedCarverPropDoesNotLeaveGhostDuplicate]==] --gtest_also_run_disabled_tests)
+set_tests_properties([=[EditorCoreTests.SuppressedCarverPropDoesNotLeaveGhostDuplicate]=]
+  PROPERTIES
+    
+    _CMAKE_TEST_BUILD_DEPENDS [==[/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests]==]
+    DEF_SOURCE_LINE [==[/home/ivan/ImportantFiles/My Games/MEGA/tests/EditorCoreTests.cpp:340]==]
+    WORKING_DIRECTORY [==[/home/ivan/ImportantFiles/My Games/MEGA/build]==]
+    SKIP_REGULAR_EXPRESSION [==[\[  SKIPPED \]]==]
+    
+)
+set(mega_tests_TESTS [==[WorldGridTest.BoundsAndBlockPlacement]==] [==[PlayerPhysicsTest.GravityLandsOnFloorAndStepUpWorks]==] [==[MegaGeneratorTest.GeneratesConnectedMultiBiomeMegastructureQuickly]==] [==[GameWorldTest.RaycastAndStarterRoomSurvivalWork]==] [==[Audio3DAcousticsTest.PanningObstacleThicknessAndConditionalEcho]==] [==[ConfigHotReloadTest.ParsesPlayerLightingAndAudioSettings]==] [==[GodModeTest.NoclipInvisibilityAndSpeedWork]==] [==[RingLoopsAndRareRoomsTest.DeadEndsConvertToRingLoopsAndRareCabinetRooms]==] [==[SewerBiomeTest.HatchRoomsLaddersAndSewerTopologyWork]==] [==[LockpickTest.SlowPushOverforceBreakAndGentleTapPhysics]==] [==[LockpickItemAndExitDoorTest.FivePercentBreakChanceAndSafeExitDoor]==] [==[DoubleDoorAndLootTableTest.Lockers90PercentOpenMetalCabinetsAlwaysLockedAndLootTablesWork]==] [==[SewerMossAndSettingsSaveTest.SettingsPersistConfigurableMossSpawnAndKnifeScrapingWork]==] [==[Inventory3DTest.VolumeRotationTopBlockingAndWorldGridPlacement]==] [==[BackSlotMeleeAndCraftingTest.RearStrapSlotBreakingWeaponsAndSurfaceSpearCraft]==] [==[RealisticConsumptionAndFixedHandPoseTest.FixedHandGripWaterDrinkingAndFoodBitingWork]==] [==[GameplayUpgradesTest.ColumnPackingWorldDragBatteryLmbWeaponHotkeysAndSafePeekWork]==] [==[RobotSimTest.ObservePatrolAndChaseFootKinematics]==] [==[RobotSimTest.ObserveMapNavigationPatrolAndChase]==] [==[RobotNavigationTest.CenterlineBypassAndCooperativePassing]==] [==[ObjModelAndCreatureScaleTest.LoadsHornedCreatureObjAtExactFiveCmPerGridCellScale]==] [==[RatBurrowEcologyTest.DualBiomeBurrowsSoundStealthFleeHideRespawnBackSlotAndButcherWork]==] [==[OptimizationAndFrustumCullingTest.RatAi100mCutoffAndCameraFrustumCulling]==] [==[RatRagdollAndProceduralAnimTest.RagdollPhysicsProceduralGaitsObjectCollisionsAndGuineaPigAudio]==] [==[SaberStagTest.SpawnsOneToTwoPerRegionAndRespectsTerritoryAndClosedDoors]==] [==[SaberStagTest.DominanceStandOffWeakerRetreatsAndEqualDuels]==] [==[SaberStagTest.HuntsKillsAndEatsSewerRatToRestoreHp]==] [==[SaberStagTest.SleepStealthCrouchPassesQuietlyButNoiseAndFlashlightWake]==] [==[SaberStagTest.AttacksPlayerAndFleesAtLowHpAndButchersForSixMeat]==] [==[SaberStagTest.SkinningProceduralIKAnimationAnd3DAudioValidation]==] [==[PlayerExplorerModelAndAnimTest.FacetedAssetBoundsNormalsSymmetryAndProceduralIKAnimations]==] [==[SaberStagModelAssetTest.ValidatesFacetedPredatorObjBoundsMaterialsSymmetryAndOutwardNormals]==] [==[MeshAndAnimationValidatorTest.ValidatesProductionAssetsAnimationsAndDetectsInjectedTopologyAndSkinningBugs]==] [==[DowntownConfigTest.PerBiomeFogAndStreetLampConfigLoadsFromTempFile]==] [==[DowntownEngineTest.TranslucentGlassAndHighVerticalBounds]==] [==[DowntownGenTest.MacroGridStreetsBlocksAndDimensionsMatchSpec]==] [==[DowntownGenTest.GeneratesCeilingStreetsLampsBuildingsSkybridgesAndLadders]==] [==[DowntownInteriorTest.GroceryStoreAndCafeInteriorsMatchSpecifications]==] [==[DowntownInteriorTest.ResidentialStairwellsAndApartmentsGenerateCleanly]==] [==[DowntownInteriorTest.DeepCorridorSectionGeneratesStraightCorridorAndCornerHallways]==] [==[WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp]==] [==[WorldGenEditorTests.ValidatorCatchesBadReferencesAndNegativeWeights]==] [==[WorldGenEditorTests.ModularGeneratorIsDeterministicAndPopulatesPropsAndLoot]==] [==[WorldGenEditorTests.InteractionDenyRuleBlocksDisallowedConnections]==] [==[WorldGenEditorTests.HeightMapOverrideShiftsFloorAndCeilingInWorldGrid]==] [==[WorldGenEditorTests.CustomCodeFirstCarverHookIsInvoked]==] [==[WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSetJson]==] [==[WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWorkAndSerialize]==] [==[WorldGenEditorTests.ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve]==] [==[WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns]==] [==[WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists]==] [==[WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration]==] [==[EditorCoreTests.CommandStackUndoRedoDirtyAndMerge]==] [==[EditorCoreTests.CompoundCommandAtomicUndoRedo]==] [==[EditorCoreTests.SelectionModelMultiSelectAndActive]==] [==[EditorCoreTests.EventBusPubSubAndUnsubscribe]==] [==[EditorCoreTests.ViewportCameraRayAndFrameAABB]==] [==[EditorCoreTests.GizmoMathSnapPickAndDelta]==] [==[EditorCoreTests.AssetDatabaseScanCrudAndHotReload]==] [==[EditorCoreTests.TileValidatorAndBlueprintImport]==] [==[EditorCoreTests.DebugMetricsBufferStats]==] [==[EditorCoreTests.ApartmentFloorPaintAndThreeCratesWork]==] [==[EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson]==] [==[EditorCoreTests.SuppressedCarverPropDoesNotLeaveGhostDuplicate]==])
