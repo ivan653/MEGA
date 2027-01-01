@@ -17,8 +17,11 @@ mega: \
   CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o \
@@ -27,6 +30,7 @@ mega: \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/Player.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o \
@@ -35,7 +39,9 @@ mega: \
   CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o \
@@ -48,6 +54,7 @@ mega: \
   /usr/lib/libGLX.so \
   /usr/lib/libOpenGL.so \
   /usr/lib/libepoxy.so \
+  /usr/lib/libpng16.so \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/libstdc++.so \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/libm.so \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/libm.so \
@@ -82,6 +89,8 @@ mega: \
   /usr/lib/libGLdispatch.so.0 \
   /usr/lib32/libX11.so.6 \
   /usr/lib/libX11.so.6 \
+  /usr/lib32/libz.so.1 \
+  /usr/lib/libz.so.1 \
   /usr/lib/ld-linux-x86-64.so.2 \
   /usr/lib32/libxcb.so.1 \
   /usr/lib/libxcb.so.1 \
@@ -126,9 +135,15 @@ CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o:
 
+CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o:
+
 CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o:
 
@@ -146,6 +161,8 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o:
 
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o:
+
 CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o:
@@ -162,7 +179,11 @@ CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o:
 
+CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o:
+
 CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o:
 
@@ -187,6 +208,8 @@ CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o:
 /usr/lib/libOpenGL.so:
 
 /usr/lib/libepoxy.so:
+
+/usr/lib/libpng16.so:
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/libstdc++.so:
 
@@ -255,6 +278,10 @@ CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o:
 /usr/lib32/libX11.so.6:
 
 /usr/lib/libX11.so.6:
+
+/usr/lib32/libz.so.1:
+
+/usr/lib/libz.so.1:
 
 /usr/lib/ld-linux-x86-64.so.2:
 

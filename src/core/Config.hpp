@@ -190,6 +190,20 @@ struct GameSettings {
     float saberStagSleepDurationSec = 32.0f;// Seconds spent asleep per cycle
     int   saberStagButcherMeatCount = 6;    // Meat chunks yielded when butchered with Knife
 
+    // --- UtilityComplex Checkpoint Gating & Rat Stalker Balance ---
+    float utilityGasGateChance      = 0.30f; // Chance an outgoing checkpoint tunnel is gas-blocked
+    float utilityStalkerGateChance  = 0.25f; // Chance an outgoing checkpoint tunnel has a solitary rat_stalker patrol
+    float ratStalkerMaxHp           = 95.0f; // Solitary blind predator health pool
+    float ratStalkerAttackDamage    = 26.0f; // Heavy bite/claw damage
+    float ratStalkerBleedChance     = 0.75f; // Probability an attack inflicts bleeding
+    float ratStalkerHearRadius      = 24.0f; // Max acoustic listening radius (m)
+    float ratStalkerSmellRadius     = 5.5f;  // Close-range scent/proximity detection radius (m)
+    float ratStalkerPatrolSpeed     = 1.45f; // Stalking patrol walk speed (m/s)
+    float ratStalkerChaseSpeed      = 4.55f; // Pursuit speed (m/s)
+    float ratStalkerRetreatHpRatio  = 0.35f; // HP ratio below which wounded stalker retreats into darkness
+    float playerBleedDamageRate     = 1.80f; // HP/sec lost while bleeding
+    float bandageHealAmount         = 22.0f; // Instant HP restored when applying a Bandage
+
     // --- Corridor Generation & Streaming ---
     int corridorMinLen        = 30;
     int corridorMaxLen        = 80;
@@ -345,7 +359,19 @@ struct GameSettings {
             << "saber_stag_sleep_start_chance = 0.30\n"
             << "saber_stag_sleep_cycle_sec = 95.0\n"
             << "saber_stag_sleep_duration_sec = 32.0\n"
-            << "saber_stag_butcher_meat_count = 6\n\n"
+            << "saber_stag_butcher_meat_count = 6\n"
+            << "utility_gas_gate_chance = 0.30\n"
+            << "utility_stalker_gate_chance = 0.25\n"
+            << "rat_stalker_max_hp = 95.0\n"
+            << "rat_stalker_attack_damage = 26.0\n"
+            << "rat_stalker_bleed_chance = 0.75\n"
+            << "rat_stalker_hear_radius = 24.0\n"
+            << "rat_stalker_smell_radius = 5.5\n"
+            << "rat_stalker_patrol_speed = 1.45\n"
+            << "rat_stalker_chase_speed = 4.55\n"
+            << "rat_stalker_retreat_hp_ratio = 0.35\n"
+            << "player_bleed_damage_rate = 1.80\n"
+            << "bandage_heal_amount = 22.0\n\n"
             << "# --- Utility Complex Corridor Generator ---\n"
             << "corridor_min_len = 30\n"
             << "corridor_max_len = 80\n"
@@ -530,6 +556,18 @@ struct GameSettings {
                 else if (key == "saber_stag_sleep_cycle_sec") s.saberStagSleepCycleSec = std::clamp(std::stof(val), 10.0f, 600.0f);
                 else if (key == "saber_stag_sleep_duration_sec") s.saberStagSleepDurationSec = std::clamp(std::stof(val), 5.0f, 300.0f);
                 else if (key == "saber_stag_butcher_meat_count") s.saberStagButcherMeatCount = std::clamp(std::stoi(val), 1, 12);
+                else if (key == "utility_gas_gate_chance") s.utilityGasGateChance = std::clamp(std::stof(val), 0.0f, 1.0f);
+                else if (key == "utility_stalker_gate_chance") s.utilityStalkerGateChance = std::clamp(std::stof(val), 0.0f, 1.0f);
+                else if (key == "rat_stalker_max_hp") s.ratStalkerMaxHp = std::clamp(std::stof(val), 20.0f, 500.0f);
+                else if (key == "rat_stalker_attack_damage") s.ratStalkerAttackDamage = std::clamp(std::stof(val), 5.0f, 100.0f);
+                else if (key == "rat_stalker_bleed_chance") s.ratStalkerBleedChance = std::clamp(std::stof(val), 0.0f, 1.0f);
+                else if (key == "rat_stalker_hear_radius") s.ratStalkerHearRadius = std::clamp(std::stof(val), 4.0f, 60.0f);
+                else if (key == "rat_stalker_smell_radius") s.ratStalkerSmellRadius = std::clamp(std::stof(val), 1.0f, 20.0f);
+                else if (key == "rat_stalker_patrol_speed") s.ratStalkerPatrolSpeed = std::clamp(std::stof(val), 0.4f, 6.0f);
+                else if (key == "rat_stalker_chase_speed") s.ratStalkerChaseSpeed = std::clamp(std::stof(val), 1.5f, 10.0f);
+                else if (key == "rat_stalker_retreat_hp_ratio") s.ratStalkerRetreatHpRatio = std::clamp(std::stof(val), 0.05f, 0.80f);
+                else if (key == "player_bleed_damage_rate") s.playerBleedDamageRate = std::clamp(std::stof(val), 0.1f, 20.0f);
+                else if (key == "bandage_heal_amount") s.bandageHealAmount = std::clamp(std::stof(val), 0.0f, 100.0f);
 
                 // World generation
                 else if (key == "corridor_min_len") s.corridorMinLen = std::clamp(std::stoi(val), 16, 120);

@@ -1,0 +1,333 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1580" height="1420" viewBox="0 0 1580 1420">
+  <defs>
+    <style>
+      .title { font: 700 22px "DejaVu Sans", sans-serif; fill: #e6edf3; }
+      .sub { font: 400 13px "DejaVu Sans", sans-serif; fill: #8b949e; }
+      .clusterTitle { font: 700 15px "DejaVu Sans", sans-serif; fill: #ffffff; letter-spacing: 0.8px; }
+      .rm { font: 600 9px "DejaVu Sans", sans-serif; fill: #e6edf3; text-anchor: middle; }
+      .chunk { font: 600 11px "DejaVu Sans Mono", monospace; fill: #484f58; }
+      .leg { font: 400 12px "DejaVu Sans", sans-serif; fill: #c9d1d9; }
+      .legH { font: 700 13px "DejaVu Sans", sans-serif; fill: #e6edf3; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1580" height="1420" fill="#0b0f14"/>
+  <text x="50" y="34" class="title">MEGA // UtilityComplex — Macro-Cluster Biome Generation Concept (640 x 640 m)</text>
+  <text x="50" y="56" class="sub">Underrail-inspired 200-260m districts decoupled from 128m streaming chunks | Varied heights (3m-7m), deep multi-room compounds, long transit arteries</text>
+  <rect x="50.0" y="85.0" width="1280.0" height="1280.0" fill="#11161d" stroke="#30363d" stroke-width="2"/>
+  <rect x="726.0" y="169.0" width="560.0" height="444.0" rx="12" fill="#2c1f24" fill-opacity="0.45" stroke="#d97757" stroke-width="2" stroke-dasharray="8,5"/>
+  <text x="738.0" y="161.0" class="clusterTitle" fill="#d97757">CLUSTER 1: THERMAL & BOILER COMPLEX (~260 x 220 m)</text>
+  <rect x="106.0" y="169.0" width="530.0" height="444.0" rx="12" fill="#1d2630" fill-opacity="0.45" stroke="#58a6ff" stroke-width="2" stroke-dasharray="8,5"/>
+  <text x="118.0" y="161.0" class="clusterTitle" fill="#58a6ff">CLUSTER 2: LOGISTICS & RACK WAREHOUSE (~255 x 220 m)</text>
+  <rect x="794.0" y="769.0" width="456.0" height="444.0" rx="12" fill="#1d2b28" fill-opacity="0.45" stroke="#3fb950" stroke-width="2" stroke-dasharray="8,5"/>
+  <text x="806.0" y="761.0" class="clusterTitle" fill="#3fb950">CLUSTER 3: STAFF & RECREATION BLOCK (~220 x 205 m)</text>
+  <rect x="120.0" y="809.0" width="510.0" height="440.0" rx="12" fill="#272333" fill-opacity="0.45" stroke="#a371f7" stroke-width="2" stroke-dasharray="8,5"/>
+  <text x="132.0" y="801.0" class="clusterTitle" fill="#a371f7">CLUSTER 4: WORKSHOP & SUBSTATION (~250 x 215 m)</text>
+  <line x1="50.0" y1="85.0" x2="50.0" y2="1365.0" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1" stroke-dasharray="3,4"/>
+  <line x1="50.0" y1="85.0" x2="1330.0" y2="85.0" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1" stroke-dasharray="3,4"/>
+  <text x="56.0" y="101.0" class="chunk">RegX=-2 (128m)</text>
+  <text x="56.0" y="101.0" class="chunk">RegZ=-2</text>
+  <line x1="306.0" y1="85.0" x2="306.0" y2="1365.0" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1" stroke-dasharray="3,4"/>
+  <line x1="50.0" y1="341.0" x2="1330.0" y2="341.0" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1" stroke-dasharray="3,4"/>
+  <text x="312.0" y="101.0" class="chunk">RegX=-1 (128m)</text>
+  <text x="56.0" y="357.0" class="chunk">RegZ=-1</text>
+  <line x1="562.0" y1="85.0" x2="562.0" y2="1365.0" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1" stroke-dasharray="3,4"/>
+  <line x1="50.0" y1="597.0" x2="1330.0" y2="597.0" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1" stroke-dasharray="3,4"/>
+  <text x="568.0" y="101.0" class="chunk">RegX=0 (128m)</text>
+  <text x="56.0" y="613.0" class="chunk">RegZ=0</text>
+  <line x1="818.0" y1="85.0" x2="818.0" y2="1365.0" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1" stroke-dasharray="3,4"/>
+  <line x1="50.0" y1="853.0" x2="1330.0" y2="853.0" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1" stroke-dasharray="3,4"/>
+  <text x="824.0" y="101.0" class="chunk">RegX=1 (128m)</text>
+  <text x="56.0" y="869.0" class="chunk">RegZ=1</text>
+  <line x1="1074.0" y1="85.0" x2="1074.0" y2="1365.0" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1" stroke-dasharray="3,4"/>
+  <line x1="50.0" y1="1109.0" x2="1330.0" y2="1109.0" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1" stroke-dasharray="3,4"/>
+  <text x="1080.0" y="101.0" class="chunk">RegX=2 (128m)</text>
+  <text x="56.0" y="1125.0" class="chunk">RegZ=2</text>
+  <line x1="1330.0" y1="85.0" x2="1330.0" y2="1365.0" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1" stroke-dasharray="3,4"/>
+  <line x1="50.0" y1="1365.0" x2="1330.0" y2="1365.0" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1" stroke-dasharray="3,4"/>
+  <rect x="681.0" y="85.0" width="10.0" height="500.0" fill="#222a35" stroke="#7d8590" stroke-width="1.2"/>
+  <rect x="681.0" y="585.0" width="10.0" height="320.0" fill="#222a35" stroke="#7d8590" stroke-width="1.2"/>
+  <rect x="686.0" y="900.0" width="36.0" height="10.0" fill="#222a35" stroke="#7d8590" stroke-width="1.2"/>
+  <rect x="717.0" y="905.0" width="10.0" height="460.0" fill="#222a35" stroke="#7d8590" stroke-width="1.2"/>
+  <rect x="50.0" y="712.0" width="560.0" height="10.0" fill="#222a35" stroke="#7d8590" stroke-width="1.2"/>
+  <rect x="610.0" y="712.0" width="160.0" height="10.0" fill="#222a35" stroke="#7d8590" stroke-width="1.2"/>
+  <rect x="770.0" y="712.0" width="560.0" height="10.0" fill="#222a35" stroke="#7d8590" stroke-width="1.2"/>
+  <rect x="696.0" y="449.0" width="524.0" height="12.0" fill="#1a222c" stroke="#d97757" stroke-width="1.2"/>
+  <rect x="790.0" y="272.0" width="410.0" height="6.0" fill="#1a222c" stroke="#d97757" stroke-width="1.2"/>
+  <rect x="787.0" y="275.0" width="6.0" height="300.0" fill="#1a222c" stroke="#d97757" stroke-width="1.2"/>
+  <rect x="976.0" y="275.0" width="8.0" height="300.0" fill="#1a222c" stroke="#d97757" stroke-width="1.2"/>
+  <rect x="1197.0" y="275.0" width="6.0" height="300.0" fill="#1a222c" stroke="#d97757" stroke-width="1.2"/>
+  <rect x="790.0" y="573.0" width="410.0" height="4.0" fill="#151a22" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <rect x="880.0" y="363.0" width="250.0" height="4.0" fill="#151a22" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <rect x="878.0" y="365.0" width="4.0" height="90.0" fill="#151a22" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <rect x="1128.0" y="365.0" width="4.0" height="90.0" fill="#151a22" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <rect x="160.0" y="459.0" width="526.0" height="12.0" fill="#1a222c" stroke="#58a6ff" stroke-width="1.2"/>
+  <rect x="200.0" y="256.0" width="380.0" height="10.0" fill="#1a222c" stroke="#58a6ff" stroke-width="1.2"/>
+  <rect x="196.0" y="261.0" width="8.0" height="324.0" fill="#1a222c" stroke="#58a6ff" stroke-width="1.2"/>
+  <rect x="395.0" y="261.0" width="10.0" height="324.0" fill="#1a222c" stroke="#58a6ff" stroke-width="1.2"/>
+  <rect x="576.0" y="261.0" width="8.0" height="324.0" fill="#1a222c" stroke="#58a6ff" stroke-width="1.2"/>
+  <rect x="298.0" y="315.0" width="4.0" height="250.0" fill="#151a22" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <rect x="488.0" y="315.0" width="4.0" height="250.0" fill="#151a22" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <rect x="200.0" y="583.0" width="380.0" height="4.0" fill="#151a22" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <rect x="926.0" y="727.0" width="8.0" height="438.0" fill="#1a222c" stroke="#3fb950" stroke-width="1.2"/>
+  <rect x="820.0" y="912.0" width="390.0" height="6.0" fill="#1a222c" stroke="#3fb950" stroke-width="1.2"/>
+  <rect x="820.0" y="1052.0" width="390.0" height="6.0" fill="#1a222c" stroke="#3fb950" stroke-width="1.2"/>
+  <rect x="817.0" y="915.0" width="6.0" height="260.0" fill="#1a222c" stroke="#3fb950" stroke-width="1.2"/>
+  <rect x="1207.0" y="915.0" width="6.0" height="260.0" fill="#1a222c" stroke="#3fb950" stroke-width="1.2"/>
+  <rect x="820.0" y="1173.0" width="390.0" height="4.0" fill="#151a22" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <rect x="722.0" y="1052.0" width="98.0" height="6.0" fill="#1a222c" stroke="#3fb950" stroke-width="1.2"/>
+  <rect x="375.0" y="727.0" width="10.0" height="488.0" fill="#1a222c" stroke="#a371f7" stroke-width="1.2"/>
+  <rect x="160.0" y="940.0" width="562.0" height="10.0" fill="#1a222c" stroke="#a371f7" stroke-width="1.2"/>
+  <rect x="160.0" y="1111.0" width="440.0" height="8.0" fill="#1a222c" stroke="#a371f7" stroke-width="1.2"/>
+  <rect x="157.0" y="845.0" width="6.0" height="370.0" fill="#1a222c" stroke="#a371f7" stroke-width="1.2"/>
+  <rect x="597.0" y="845.0" width="6.0" height="370.0" fill="#1a222c" stroke="#a371f7" stroke-width="1.2"/>
+  <rect x="240.0" y="843.0" width="300.0" height="4.0" fill="#151a22" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <rect x="160.0" y="1213.0" width="440.0" height="4.0" fill="#151a22" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <rect x="662.0" y="693.0" width="16.0" height="16.0" fill="#1f3a52" stroke="#58a6ff" stroke-width="1.6"/>
+  <text x="670.0" y="695.5" class="rm">STARTER</text>
+  <text x="670.0" y="706.5" class="rm">ROOM</text>
+  <rect x="730.0" y="433.0" width="28.0" height="20.0" fill="#2c1f24" stroke="#79c0ff" stroke-width="1.6"/>
+  <text x="744.0" y="437.5" class="rm">THERMAL</text>
+  <text x="744.0" y="448.5" class="rm">CHECKPOINT</text>
+  <rect x="810.0" y="389.0" width="52.0" height="56.0" fill="#2c1f24" stroke="#f2b8a2" stroke-width="1.6"/>
+  <text x="836.0" y="406.0" class="rm">MAIN BOILER</text>
+  <text x="836.0" y="417.0" class="rm">HALL #1</text>
+  <text x="836.0" y="428.0" class="rm">(26x28 H7)</text>
+  <rect x="890.0" y="475.0" width="40.0" height="32.0" fill="#2c1f24" stroke="#f2b8a2" stroke-width="1.6"/>
+  <text x="910.0" y="485.5" class="rm">PUMP HALL</text>
+  <text x="910.0" y="496.5" class="rm">(20x16 H6)</text>
+  <rect x="938.0" y="475.0" width="28.0" height="24.0" fill="#2c1f24" stroke="#79c0ff" stroke-width="1.6"/>
+  <text x="952.0" y="481.5" class="rm">PRESSURE</text>
+  <text x="952.0" y="492.5" class="rm">CTRL (Glass)</text>
+  <rect x="1010.0" y="393.0" width="64.0" height="52.0" fill="#2c1f24" stroke="#f2b8a2" stroke-width="1.6"/>
+  <text x="1042.0" y="408.0" class="rm">TURBINE &amp;</text>
+  <text x="1042.0" y="419.0" class="rm">BOILER HALL #2</text>
+  <text x="1042.0" y="430.0" class="rm">(32x26 H7)</text>
+  <rect x="1094.0" y="475.0" width="36.0" height="32.0" fill="#2c1f24" stroke="#f2b8a2" stroke-width="1.6"/>
+  <text x="1112.0" y="485.5" class="rm">CONDENSER</text>
+  <text x="1112.0" y="496.5" class="rm">BAY</text>
+  <rect x="1146.0" y="475.0" width="28.0" height="28.0" fill="#2c1f24" stroke="#d97757" stroke-width="1.6"/>
+  <text x="1160.0" y="483.5" class="rm">FUEL</text>
+  <text x="1160.0" y="494.5" class="rm">BUNKER</text>
+  <rect x="818.0" y="209.0" width="36.0" height="48.0" fill="#2c1f24" stroke="#f2b8a2" stroke-width="1.6"/>
+  <text x="836.0" y="227.5" class="rm">AUXILIARY</text>
+  <text x="836.0" y="238.5" class="rm">BOILERS</text>
+  <rect x="874.0" y="221.0" width="28.0" height="36.0" fill="#2c1f24" stroke="#d97757" stroke-width="1.6"/>
+  <text x="888.0" y="233.5" class="rm">VALVE</text>
+  <text x="888.0" y="244.5" class="rm">MANIFOLD</text>
+  <rect x="926.0" y="217.0" width="32.0" height="40.0" fill="#2c1f24" stroke="#d97757" stroke-width="1.6"/>
+  <text x="942.0" y="231.5" class="rm">COOLING</text>
+  <text x="942.0" y="242.5" class="rm">TANKS</text>
+  <rect x="1014.0" y="205.0" width="48.0" height="52.0" fill="#2c1f24" stroke="#f2b8a2" stroke-width="1.6"/>
+  <text x="1038.0" y="225.5" class="rm">HEAT EXCH.</text>
+  <text x="1038.0" y="236.5" class="rm">CHAMBER</text>
+  <rect x="1086.0" y="217.0" width="32.0" height="40.0" fill="#2c1f24" stroke="#d97757" stroke-width="1.6"/>
+  <text x="1102.0" y="231.5" class="rm">MAINT.</text>
+  <text x="1102.0" y="242.5" class="rm">SHOP</text>
+  <rect x="1138.0" y="217.0" width="36.0" height="40.0" fill="#2c1f24" stroke="#f2cc60" stroke-width="1.6"/>
+  <text x="1156.0" y="231.5" class="rm">PRESSURE</text>
+  <text x="1156.0" y="242.5" class="rm">VAULT</text>
+  <rect x="818.0" y="513.0" width="28.0" height="28.0" fill="#2c1f24" stroke="#7ee787" stroke-width="1.6"/>
+  <text x="832.0" y="521.5" class="rm">SEWER</text>
+  <text x="832.0" y="532.5" class="rm">HATCH</text>
+  <rect x="1014.0" y="513.0" width="36.0" height="32.0" fill="#2c1f24" stroke="#d97757" stroke-width="1.6"/>
+  <text x="1032.0" y="523.5" class="rm">PIPE</text>
+  <text x="1032.0" y="534.5" class="rm">STORAGE</text>
+  <rect x="1222.0" y="401.0" width="44.0" height="56.0" fill="#2c1f24" stroke="#f2b8a2" stroke-width="1.6"/>
+  <text x="1244.0" y="423.5" class="rm">MASTER</text>
+  <text x="1244.0" y="434.5" class="rm">HEADER HALL</text>
+  <rect x="1222.0" y="309.0" width="32.0" height="40.0" fill="#2c1f24" stroke="#f2cc60" stroke-width="1.6"/>
+  <text x="1238.0" y="323.5" class="rm">RARE</text>
+  <text x="1238.0" y="334.5" class="rm">VAULT</text>
+  <rect x="600.0" y="441.0" width="28.0" height="20.0" fill="#1d2630" stroke="#79c0ff" stroke-width="1.6"/>
+  <text x="614.0" y="445.5" class="rm">DISPATCH</text>
+  <text x="614.0" y="456.5" class="rm">POST (Glass)</text>
+  <rect x="226.0" y="309.0" width="60.0" height="68.0" fill="#1d2630" stroke="#a5d6ff" stroke-width="1.6"/>
+  <text x="256.0" y="332.0" class="rm">RACK BAY A</text>
+  <text x="256.0" y="343.0" class="rm">(30x34 H5)</text>
+  <text x="256.0" y="354.0" class="rm">Stealth Aisles</text>
+  <rect x="318.0" y="309.0" width="64.0" height="68.0" fill="#1d2630" stroke="#a5d6ff" stroke-width="1.6"/>
+  <text x="350.0" y="332.0" class="rm">RACK BAY B</text>
+  <text x="350.0" y="343.0" class="rm">(32x34 H5)</text>
+  <text x="350.0" y="354.0" class="rm">Bulk Crates</text>
+  <rect x="426.0" y="309.0" width="52.0" height="64.0" fill="#1d2630" stroke="#a5d6ff" stroke-width="1.6"/>
+  <text x="452.0" y="335.5" class="rm">RACK BAY C</text>
+  <text x="452.0" y="346.5" class="rm">(26x32 H5)</text>
+  <rect x="510.0" y="309.0" width="52.0" height="64.0" fill="#1d2630" stroke="#a5d6ff" stroke-width="1.6"/>
+  <text x="536.0" y="335.5" class="rm">PACKING &amp;</text>
+  <text x="536.0" y="346.5" class="rm">SORTING</text>
+  <rect x="226.0" y="393.0" width="56.0" height="56.0" fill="#1d2630" stroke="#58a6ff" stroke-width="1.6"/>
+  <text x="254.0" y="415.5" class="rm">COLD</text>
+  <text x="254.0" y="426.5" class="rm">STORAGE</text>
+  <rect x="318.0" y="393.0" width="60.0" height="56.0" fill="#1d2630" stroke="#58a6ff" stroke-width="1.6"/>
+  <text x="348.0" y="415.5" class="rm">ORGANIC</text>
+  <text x="348.0" y="426.5" class="rm">STORES (Rats)</text>
+  <rect x="426.0" y="393.0" width="48.0" height="56.0" fill="#1d2630" stroke="#a5d6ff" stroke-width="1.6"/>
+  <text x="450.0" y="415.5" class="rm">LOADING</text>
+  <text x="450.0" y="426.5" class="rm">DOCK</text>
+  <rect x="510.0" y="393.0" width="52.0" height="52.0" fill="#1d2630" stroke="#79c0ff" stroke-width="1.6"/>
+  <text x="536.0" y="413.5" class="rm">INVENTORY</text>
+  <text x="536.0" y="424.5" class="rm">OFFICE</text>
+  <rect x="226.0" y="493.0" width="56.0" height="64.0" fill="#1d2630" stroke="#a5d6ff" stroke-width="1.6"/>
+  <text x="254.0" y="519.5" class="rm">HIGH-BAY</text>
+  <text x="254.0" y="530.5" class="rm">RACKS D</text>
+  <rect x="318.0" y="493.0" width="60.0" height="64.0" fill="#1d2630" stroke="#a5d6ff" stroke-width="1.6"/>
+  <text x="348.0" y="519.5" class="rm">CRATE</text>
+  <text x="348.0" y="530.5" class="rm">DEPOT</text>
+  <rect x="426.0" y="493.0" width="48.0" height="60.0" fill="#1d2630" stroke="#58a6ff" stroke-width="1.6"/>
+  <text x="450.0" y="517.5" class="rm">FORKLIFT</text>
+  <text x="450.0" y="528.5" class="rm">GARAGE</text>
+  <rect x="510.0" y="493.0" width="48.0" height="56.0" fill="#1d2630" stroke="#f2cc60" stroke-width="1.6"/>
+  <text x="534.0" y="515.5" class="rm">LOCKED</text>
+  <text x="534.0" y="526.5" class="rm">CAGE VAULT</text>
+  <rect x="226.0" y="189.0" width="52.0" height="52.0" fill="#1d2630" stroke="#58a6ff" stroke-width="1.6"/>
+  <text x="252.0" y="209.5" class="rm">OVERFLOW</text>
+  <text x="252.0" y="220.5" class="rm">STORAGE</text>
+  <rect x="318.0" y="189.0" width="56.0" height="52.0" fill="#1d2630" stroke="#58a6ff" stroke-width="1.6"/>
+  <text x="346.0" y="209.5" class="rm">RAT NEST</text>
+  <text x="346.0" y="220.5" class="rm">ANNEX</text>
+  <rect x="426.0" y="189.0" width="44.0" height="52.0" fill="#1d2630" stroke="#7ee787" stroke-width="1.6"/>
+  <text x="448.0" y="209.5" class="rm">SEWER</text>
+  <text x="448.0" y="220.5" class="rm">HATCH</text>
+  <rect x="502.0" y="189.0" width="52.0" height="52.0" fill="#1d2630" stroke="#58a6ff" stroke-width="1.6"/>
+  <text x="528.0" y="209.5" class="rm">SHIPPING</text>
+  <text x="528.0" y="220.5" class="rm">BAY</text>
+  <rect x="902.0" y="795.0" width="24.0" height="28.0" fill="#1d2b28" stroke="#79c0ff" stroke-width="1.6"/>
+  <text x="914.0" y="798.0" class="rm">SECURITY</text>
+  <text x="914.0" y="809.0" class="rm">CHECKPOINT</text>
+  <text x="914.0" y="820.0" class="rm">(Glass)</text>
+  <rect x="954.0" y="795.0" width="32.0" height="36.0" fill="#1d2b28" stroke="#3fb950" stroke-width="1.6"/>
+  <text x="970.0" y="807.5" class="rm">RECEPTION</text>
+  <text x="970.0" y="818.5" class="rm">&amp; BRIEFING</text>
+  <rect x="842.0" y="829.0" width="48.0" height="64.0" fill="#1d2b28" stroke="#8ddb99" stroke-width="1.6"/>
+  <text x="866.0" y="850.0" class="rm">CANTEEN /</text>
+  <text x="866.0" y="861.0" class="rm">MESS HALL</text>
+  <text x="866.0" y="872.0" class="rm">(24x32)</text>
+  <rect x="958.0" y="849.0" width="44.0" height="48.0" fill="#1d2b28" stroke="#3fb950" stroke-width="1.6"/>
+  <text x="980.0" y="867.5" class="rm">KITCHEN &amp;</text>
+  <text x="980.0" y="878.5" class="rm">PANTRY</text>
+  <rect x="1026.0" y="833.0" width="48.0" height="60.0" fill="#1d2b28" stroke="#8ddb99" stroke-width="1.6"/>
+  <text x="1050.0" y="857.5" class="rm">MAIN LOCKER</text>
+  <text x="1050.0" y="868.5" class="rm">HALL (Hide)</text>
+  <rect x="1098.0" y="833.0" width="44.0" height="60.0" fill="#1d2b28" stroke="#3fb950" stroke-width="1.6"/>
+  <text x="1120.0" y="857.5" class="rm">SHOWERS &amp;</text>
+  <text x="1120.0" y="868.5" class="rm">DECON</text>
+  <rect x="1158.0" y="841.0" width="36.0" height="52.0" fill="#1d2b28" stroke="#3fb950" stroke-width="1.6"/>
+  <text x="1176.0" y="867.0" class="rm">LAUNDRY</text>
+  <rect x="842.0" y="937.0" width="32.0" height="36.0" fill="#1d2b28" stroke="#3fb950" stroke-width="1.6"/>
+  <text x="858.0" y="955.0" class="rm">DORM A</text>
+  <rect x="882.0" y="937.0" width="32.0" height="36.0" fill="#1d2b28" stroke="#3fb950" stroke-width="1.6"/>
+  <text x="898.0" y="955.0" class="rm">DORM B</text>
+  <rect x="842.0" y="989.0" width="32.0" height="44.0" fill="#1d2b28" stroke="#3fb950" stroke-width="1.6"/>
+  <text x="858.0" y="1011.0" class="rm">DORM C</text>
+  <rect x="882.0" y="989.0" width="32.0" height="44.0" fill="#1d2b28" stroke="#3fb950" stroke-width="1.6"/>
+  <text x="898.0" y="1011.0" class="rm">DORM D</text>
+  <rect x="958.0" y="941.0" width="52.0" height="48.0" fill="#1d2b28" stroke="#79c0ff" stroke-width="1.6"/>
+  <text x="984.0" y="959.5" class="rm">INFIRMARY /</text>
+  <text x="984.0" y="970.5" class="rm">MEDBAY</text>
+  <rect x="1030.0" y="941.0" width="44.0" height="48.0" fill="#1d2b28" stroke="#3fb950" stroke-width="1.6"/>
+  <text x="1052.0" y="965.0" class="rm">REC LOUNGE</text>
+  <rect x="1094.0" y="941.0" width="48.0" height="48.0" fill="#1d2b28" stroke="#3fb950" stroke-width="1.6"/>
+  <text x="1118.0" y="959.5" class="rm">ARCHIVE &amp;</text>
+  <text x="1118.0" y="970.5" class="rm">RECORDS</text>
+  <rect x="1158.0" y="941.0" width="36.0" height="48.0" fill="#1d2b28" stroke="#3fb950" stroke-width="1.6"/>
+  <text x="1176.0" y="959.5" class="rm">ADMIN</text>
+  <text x="1176.0" y="970.5" class="rm">OFFICE</text>
+  <rect x="958.0" y="1081.0" width="48.0" height="68.0" fill="#1d2b28" stroke="#3fb950" stroke-width="1.6"/>
+  <text x="982.0" y="1109.5" class="rm">SHIFT REST</text>
+  <text x="982.0" y="1120.5" class="rm">CUBICLES</text>
+  <rect x="1030.0" y="1081.0" width="48.0" height="68.0" fill="#1d2b28" stroke="#3fb950" stroke-width="1.6"/>
+  <text x="1054.0" y="1109.5" class="rm">STAFF</text>
+  <text x="1054.0" y="1120.5" class="rm">STORAGE</text>
+  <rect x="1102.0" y="1081.0" width="44.0" height="68.0" fill="#1d2b28" stroke="#f2cc60" stroke-width="1.6"/>
+  <text x="1124.0" y="1109.5" class="rm">SECURITY</text>
+  <text x="1124.0" y="1120.5" class="rm">ARMORY</text>
+  <rect x="1162.0" y="1081.0" width="32.0" height="56.0" fill="#1d2b28" stroke="#3fb950" stroke-width="1.6"/>
+  <text x="1178.0" y="1109.0" class="rm">JANITOR</text>
+  <rect x="186.0" y="865.0" width="56.0" height="60.0" fill="#272333" stroke="#d2a8ff" stroke-width="1.6"/>
+  <text x="214.0" y="884.0" class="rm">HEAVY</text>
+  <text x="214.0" y="895.0" class="rm">MACHINE SHOP</text>
+  <text x="214.0" y="906.0" class="rm">(28x30 H6)</text>
+  <rect x="262.0" y="865.0" width="48.0" height="60.0" fill="#272333" stroke="#d2a8ff" stroke-width="1.6"/>
+  <text x="286.0" y="889.5" class="rm">WELDING &amp;</text>
+  <text x="286.0" y="900.5" class="rm">FAB BAY</text>
+  <rect x="322.0" y="869.0" width="40.0" height="56.0" fill="#272333" stroke="#a371f7" stroke-width="1.6"/>
+  <text x="342.0" y="897.0" class="rm">TOOL CRIB</text>
+  <rect x="410.0" y="865.0" width="64.0" height="60.0" fill="#272333" stroke="#d2a8ff" stroke-width="1.6"/>
+  <text x="442.0" y="884.0" class="rm">HIGH-VOLT</text>
+  <text x="442.0" y="895.0" class="rm">TRANSFORMERS</text>
+  <text x="442.0" y="906.0" class="rm">(32x30 H6)</text>
+  <rect x="494.0" y="865.0" width="48.0" height="60.0" fill="#272333" stroke="#d2a8ff" stroke-width="1.6"/>
+  <text x="518.0" y="889.5" class="rm">SWITCHGEAR</text>
+  <text x="518.0" y="900.5" class="rm">HALL</text>
+  <rect x="554.0" y="873.0" width="32.0" height="48.0" fill="#272333" stroke="#79c0ff" stroke-width="1.6"/>
+  <text x="570.0" y="891.5" class="rm">GRID CTRL</text>
+  <text x="570.0" y="902.5" class="rm">(Glass)</text>
+  <rect x="186.0" y="973.0" width="60.0" height="64.0" fill="#272333" stroke="#d2a8ff" stroke-width="1.6"/>
+  <text x="216.0" y="999.5" class="rm">ASSEMBLY</text>
+  <text x="216.0" y="1010.5" class="rm">FLOOR</text>
+  <rect x="266.0" y="973.0" width="48.0" height="60.0" fill="#272333" stroke="#a371f7" stroke-width="1.6"/>
+  <text x="290.0" y="997.5" class="rm">PARTS</text>
+  <text x="290.0" y="1008.5" class="rm">CAGE</text>
+  <rect x="326.0" y="973.0" width="36.0" height="56.0" fill="#272333" stroke="#79c0ff" stroke-width="1.6"/>
+  <text x="344.0" y="995.5" class="rm">QA LAB</text>
+  <text x="344.0" y="1006.5" class="rm">(Glass)</text>
+  <rect x="410.0" y="973.0" width="56.0" height="64.0" fill="#272333" stroke="#d2a8ff" stroke-width="1.6"/>
+  <text x="438.0" y="999.5" class="rm">GENERATOR</text>
+  <text x="438.0" y="1010.5" class="rm">BAY</text>
+  <rect x="486.0" y="973.0" width="48.0" height="60.0" fill="#272333" stroke="#a371f7" stroke-width="1.6"/>
+  <text x="510.0" y="997.5" class="rm">BATTERY</text>
+  <text x="510.0" y="1008.5" class="rm">BANK</text>
+  <rect x="546.0" y="973.0" width="36.0" height="56.0" fill="#272333" stroke="#f2cc60" stroke-width="1.6"/>
+  <text x="564.0" y="995.5" class="rm">CABLE</text>
+  <text x="564.0" y="1006.5" class="rm">VAULT</text>
+  <rect x="186.0" y="1137.0" width="52.0" height="56.0" fill="#272333" stroke="#a371f7" stroke-width="1.6"/>
+  <text x="212.0" y="1159.5" class="rm">SCRAP &amp;</text>
+  <text x="212.0" y="1170.5" class="rm">SALVAGE</text>
+  <rect x="266.0" y="1137.0" width="52.0" height="56.0" fill="#272333" stroke="#a371f7" stroke-width="1.6"/>
+  <text x="292.0" y="1159.5" class="rm">REPAIR</text>
+  <text x="292.0" y="1170.5" class="rm">PITS</text>
+  <rect x="410.0" y="1137.0" width="52.0" height="56.0" fill="#272333" stroke="#a371f7" stroke-width="1.6"/>
+  <text x="436.0" y="1159.5" class="rm">SPARE PIPE</text>
+  <text x="436.0" y="1170.5" class="rm">DEPOT</text>
+  <rect x="490.0" y="1137.0" width="44.0" height="52.0" fill="#272333" stroke="#7ee787" stroke-width="1.6"/>
+  <text x="512.0" y="1157.5" class="rm">SEWER</text>
+  <text x="512.0" y="1168.5" class="rm">HATCH</text>
+  <polyline points="1222.0,429.0 1074.0,429.0 980.0,455.0 790.0,455.0 690.0,455.0 690.0,635.0" fill="none" stroke="#7ee787" stroke-width="2.5" stroke-opacity="0.85" stroke-dasharray="6,3"/>
+  <polyline points="980.0,455.0 980.0,275.0 874.0,275.0" fill="none" stroke="#7ee787" stroke-width="2.5" stroke-opacity="0.85" stroke-dasharray="6,3"/>
+  <polyline points="1222.0,449.0 1010.0,449.0 810.0,449.0 790.0,449.0" fill="none" stroke="#79c0ff" stroke-width="2.5" stroke-opacity="0.85" stroke-dasharray="6,3"/>
+  <polyline points="1010.0,393.0 1010.0,275.0 1130.0,275.0" fill="none" stroke="#79c0ff" stroke-width="2.5" stroke-opacity="0.85" stroke-dasharray="6,3"/>
+  <circle cx="1234.0" cy="429.0" r="5" fill="#f2cc60" stroke="#0b0f14" stroke-width="1.5"/>
+  <text x="1352.0" y="103.0" class="legH">BIOME MACRO-SCALE</text>
+  <text x="1352.0" y="125.0" class="leg" fill="#79c0ff">640 x 640 m:</text>
+  <text x="1352.0" y="140.0" class="sub">5 x 5 streaming chunks (128m)</text>
+  <text x="1352.0" y="163.0" class="leg" fill="#79c0ff">Cluster Size:</text>
+  <text x="1352.0" y="178.0" class="sub">200-260 m (~2-4 min walk)</text>
+  <text x="1352.0" y="201.0" class="leg" fill="#79c0ff">Rooms / Cluster:</text>
+  <text x="1352.0" y="216.0" class="sub">15-20 varied rooms (H=3-7m)</text>
+  <text x="1352.0" y="239.0" class="leg" fill="#79c0ff">Lighting:</text>
+  <text x="1352.0" y="254.0" class="sub">Cold industrial only</text>
+  <text x="1352.0" y="289.0" class="legH">CLUSTER TYPES</text>
+  <rect x="1352.0" y="298.0" width="14" height="14" fill="#2c1f24" stroke="#d97757" stroke-width="2"/>
+  <text x="1374.0" y="309.0" class="leg">Thermal & Boiler Complex</text>
+  <rect x="1352.0" y="322.0" width="14" height="14" fill="#1d2630" stroke="#58a6ff" stroke-width="2"/>
+  <text x="1374.0" y="333.0" class="leg">Logistics & Rack Bays</text>
+  <rect x="1352.0" y="346.0" width="14" height="14" fill="#1d2b28" stroke="#3fb950" stroke-width="2"/>
+  <text x="1374.0" y="357.0" class="leg">Staff & Recreation Block</text>
+  <rect x="1352.0" y="370.0" width="14" height="14" fill="#272333" stroke="#a371f7" stroke-width="2"/>
+  <text x="1374.0" y="381.0" class="leg">Workshop & Substation</text>
+  <text x="1352.0" y="419.0" class="legH">SYSTEMIC LINES</text>
+  <line x1="1352.0" y1="437.0" x2="1374.0" y2="437.0" stroke="#7ee787" stroke-width="3" stroke-dasharray="5,3"/>
+  <text x="1382.0" y="441.0" class="leg">Gas Main Circuit</text>
+  <line x1="1352.0" y1="459.0" x2="1374.0" y2="459.0" stroke="#79c0ff" stroke-width="3" stroke-dasharray="5,3"/>
+  <text x="1382.0" y="463.0" class="leg">Steam Main Circuit</text>
+  <rect x="1352.0" y="474.0" width="14" height="14" fill="#151a22" stroke="#6e7681" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <text x="1374.0" y="485.0" class="leg">2m Stealth Bypass</text>
+  <rect x="1352.0" y="496.0" width="14" height="14" fill="#1d2630" stroke="#f2cc60" stroke-width="2"/>
+  <text x="1374.0" y="507.0" class="leg">Locked Vault / Armory</text>
+  <rect x="1352.0" y="518.0" width="14" height="14" fill="#1d2630" stroke="#7ee787" stroke-width="2"/>
+  <text x="1374.0" y="529.0" class="leg">Sewer Hatch Descent</text>
+  <line x1="50" y1="1398" x2="250.0" y2="1398" stroke="#e6edf3" stroke-width="2"/>
+  <line x1="50" y1="1393" x2="50" y2="1403" stroke="#e6edf3" stroke-width="2"/>
+  <line x1="250.0" y1="1393" x2="250.0" y2="1403" stroke="#e6edf3" stroke-width="2"/>
+  <text x="150.0" y="1391" class="rm">100 METERS (~30s walk)</text>
+</svg>

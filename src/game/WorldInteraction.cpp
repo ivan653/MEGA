@@ -6,7 +6,7 @@
 namespace mega {
 
 float GameWorld::raycastWorld(const Vec3& origin, const Vec3& dir, float maxDist,
-                              Vec3* outNormal) const {
+                              Vec3* outNormal, bool sightOnly) const {
     // 3D Amanatides-Woo DDA voxel traversal
     int x = static_cast<int>(std::floor(origin.x));
     int y = static_cast<int>(std::floor(origin.y));
@@ -35,7 +35,8 @@ float GameWorld::raycastWorld(const Vec3& origin, const Vec3& dir, float maxDist
     float t = 0.0f;
     int lastAxis = 1;
     for (int i = 0; i < 256 && t < maxDist; ++i) {
-        if (map.world.getCell(x, y, z).isOpaque()) {
+        Cell cell = map.world.getCell(x, y, z);
+        if (sightOnly ? cell.isOpaque() : cell.isSolid()) {
             bestT = t;
             if (lastAxis == 0) bestN = {static_cast<float>(-stepX), 0.0f, 0.0f};
             else if (lastAxis == 1) bestN = {0.0f, static_cast<float>(-stepY), 0.0f};
@@ -66,14 +67,29 @@ float GameWorld::raycastWorld(const Vec3& origin, const Vec3& dir, float maxDist
         {std::min(origin.x, endPt.x) - 0.05f, std::min(origin.y, endPt.y) - 0.05f, std::min(origin.z, endPt.z) - 0.05f},
         {std::max(origin.x, endPt.x) + 0.05f, std::max(origin.y, endPt.y) + 0.05f, std::max(origin.z, endPt.z) + 0.05f}
     };
-    for (const auto& pc : map.world.propColliders()) {
-        if (!rayBounds.intersects(pc)) continue;
-        float pt = 0.0f;
-        Vec3 pn{};
-        if (rayIntersectAABB(origin, dir, pc, bestT, pt, &pn)) {
-            if (pt < bestT) {
-                bestT = pt;
-                bestN = pn;
+    if (sightOnly) {
+        for (const auto& p : map.world.props()) {
+            if (!p.collidable || p.material == BlockType::Glass) continue;
+            if (!rayBounds.intersects(p.box)) continue;
+            float pt = 0.0f;
+            Vec3 pn{};
+            if (rayIntersectAABB(origin, dir, p.box, bestT, pt, &pn)) {
+                if (pt < bestT) {
+                    bestT = pt;
+                    bestN = pn;
+                }
+            }
+        }
+    } else {
+        for (const auto& pc : map.world.propColliders()) {
+            if (!rayBounds.intersects(pc)) continue;
+            float pt = 0.0f;
+            Vec3 pn{};
+            if (rayIntersectAABB(origin, dir, pc, bestT, pt, &pn)) {
+                if (pt < bestT) {
+                    bestT = pt;
+                    bestN = pn;
+                }
             }
         }
     }
@@ -124,6 +140,7 @@ void GameWorld::updateDoorsAndMinigames(float dt, AudioEngine& audio) {
                 float speedParam = clampf(speedAbs / 4.2f, 0.1f, 1.0f);
                 float doorMassParam = d.isCabinet ? 0.0f : 1.0f;
                 audio.play3D(SoundId::DoorCreak, hingeMid, cVol, speedParam, doorMassParam);
+                emitAcousticStimulus(hingeMid, d.isCabinet ? 8.0f : 13.0f, cVol, AcousticStimulusKind::DoorCreak);
             }
         }
 
@@ -316,6 +333,7 @@ void GameWorld::updateHover() {
     hoveredDoorIdx = -1;
     hoveredItemIdx = -1;
     hoveredMossIdx = -1;
+    hoveredValveIdx = -1;
     hoveredCreatureIdx = -1;
     hoveredStagIdx = -1;
     Vec3 orig = player.eyePosition();
@@ -389,11 +407,28 @@ void GameWorld::updateHover() {
         }
     }
 
+    for (size_t i = 0; i < pipeHazards.size(); ++i) {
+        if (!pipeHazards[i].hasValve) continue;
+        float t = 0.0f;
+        if (rayIntersectAABB(orig, dir, pipeHazards[i].valveBounds(), bestT, t)) {
+            bestT = t;
+            hoveredValveIdx = static_cast<int>(i);
+            hoveredDoorIdx = -1;
+            hoveredItemIdx = -1;
+            hoveredMossIdx = -1;
+            hoveredCreatureIdx = -1;
+            hoveredStagIdx = -1;
+        }
+    }
+
     updateSurfaceCrafting();
 }
 
 bool GameWorld::beginInteract(AudioEngine& audio, bool quickToggle) {
     updateHover();
+    if (hoveredValveIdx >= 0 && hoveredValveIdx < static_cast<int>(pipeHazards.size())) {
+        return togglePipeValve(hoveredValveIdx, audio);
+    }
     if (hoveredItemIdx >= 0 && hoveredItemIdx < static_cast<int>(worldItems.size())) {
         auto& it = worldItems[hoveredItemIdx];
         // If holding Knife and LMB-clicking a RatCarcass on the ground -> open Butcher Rat minigame!

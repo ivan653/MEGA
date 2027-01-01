@@ -12,7 +12,8 @@ enum class ModelSkinProfile : uint8_t {
     HornedRat = 0,
     HumanoidExplorer = 1,
     RigidSingleBone = 2,
-    SaberStag = 3
+    SaberStag = 3,
+    RatStalker = 4
 };
 
 struct SkinVertexWeight {

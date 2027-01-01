@@ -13,6 +13,7 @@ find_package(SDL3 REQUIRED)
 find_package(OpenGL REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(EPOXY REQUIRED IMPORTED_TARGET epoxy)
+pkg_check_modules(PNG REQUIRED IMPORTED_TARGET libpng)
 
 set(MEGA_WARN_AND_OPT_FLAGS
     -Wall -Wextra -Wpedantic
@@ -28,8 +29,11 @@ add_library(mega_sim OBJECT
     src/world/LightBaker.cpp
     src/world/gen/MegaGenerator.cpp
     src/world/gen/TileSetConfig.cpp
+    src/world/gen/BiomeFlowGraph.cpp
     src/world/gen/ModularTileGenerator.cpp
     src/world/gen/UtilityProps.cpp
+    src/world/gen/UtilityRooms.cpp
+    src/world/gen/UtilityMacroPlan.cpp
     src/world/gen/UtilityComplexGen.cpp
     src/world/gen/SewerProps.cpp
     src/world/gen/SewerBiomeGen.cpp
@@ -38,6 +42,7 @@ add_library(mega_sim OBJECT
     src/world/gen/DowntownResidential.cpp
     src/world/gen/DowntownGen.cpp
     src/world/gen/DowntownTileSet.cpp
+    src/world/gen/UtilityTileSet.cpp
     src/game/Player.cpp
     src/game/GameWorld.cpp
     src/game/WorldStreaming.cpp
@@ -46,7 +51,9 @@ add_library(mega_sim OBJECT
     src/game/RatKinematics.cpp
     src/game/SaberStag.cpp
     src/game/SaberStagKinematics.cpp
+    src/game/RatStalker.cpp
     src/game/WorldInteraction.cpp
+    src/game/PipeHazards.cpp
     src/game/BackpackAndCrafting.cpp
     src/game/HeldItemsAndCombat.cpp
     src/game/PlayerAnimation.cpp
@@ -79,6 +86,7 @@ target_link_libraries(mega PRIVATE
     SDL3::SDL3
     OpenGL::GL
     PkgConfig::EPOXY
+    PkgConfig::PNG
 )
 target_compile_options(mega PRIVATE ${MEGA_WARN_AND_OPT_FLAGS})
 
@@ -105,6 +113,7 @@ add_library(mega_editor_core OBJECT
     src/editor/core/GizmoMath.cpp
     src/editor/core/AssetDatabase.cpp
     src/editor/core/TileValidator.cpp
+    src/editor/core/RoomBrushTool.cpp
 )
 target_include_directories(mega_editor_core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(mega_editor_core PRIVATE SDL3::SDL3)
@@ -120,6 +129,7 @@ add_executable(mega_editor
     src/editor/Preview3DView.cpp
     src/editor/render/ViewportFbo.cpp
     src/editor/render/DebugDraw3D.cpp
+    src/editor/render/ThumbnailRenderer.cpp
     src/editor/panels/OutlinerPanel.cpp
     src/editor/panels/PlacePalettePanel.cpp
     src/editor/panels/InspectorPanel.cpp
@@ -127,6 +137,7 @@ add_executable(mega_editor
     src/editor/panels/DiagnosticsPanel.cpp
     src/editor/panels/ConsolePanel.cpp
     src/editor/panels/CommandPalette.cpp
+    src/editor/panels/FlowGraphPanel.cpp
     src/editor/viewports/TileViewport.cpp
     src/render/Shader.cpp
     src/render/TextureAtlas.cpp
@@ -154,6 +165,7 @@ if(GTest_FOUND)
         tests/RobotTests.cpp
         tests/RatEcologyTests.cpp
         tests/SaberStagTests.cpp
+        tests/UtilityGameplayTests.cpp
         tests/ModelAndAnimTests.cpp
         tests/DowntownTests.cpp
         tests/WorldGenEditorTests.cpp

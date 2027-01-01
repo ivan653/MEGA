@@ -10,6 +10,7 @@
 #include "game/Player.hpp"
 #include "game/RenderStates.hpp"
 #include "game/SaberStag.hpp"
+#include "game/RatStalker.hpp"
 #include "world/gen/MegaGenerator.hpp"
 #include <array>
 #include <cstdint>
@@ -122,6 +123,47 @@ struct WorldItem {
     int durability = 0; // 1..3 hits for Broom/Mop before head breaks into Stick
 
     AABB worldBounds() const;
+};
+
+enum class AcousticStimulusKind : uint8_t {
+    Footstep = 0,
+    Cough = 1,
+    ValveCreak = 2,
+    DoorCreak = 3,
+    Impact = 4,
+    Gunshot = 5
+};
+
+// Systemic acoustic event bus (consumed by rats and future Blind Predator AI)
+struct AcousticStimulus {
+    Vec3 pos{};
+    float baseRadius = 8.0f;
+    float loudness = 1.0f;
+    float age = 0.0f;
+    float maxAge = 2.0f;
+    AcousticStimulusKind kind = AcousticStimulusKind::Footstep;
+};
+
+struct WorldPipeHazard {
+    PipeHazardKind kind = PipeHazardKind::SteamLeak;
+    uint64_t circuitId = 0;
+    bool isMasterValve = false;
+    Vec3 leakPos{};
+    Vec3 leakDir{0.0f, -1.0f, 0.0f};
+    float hazardRadius = 2.4f;
+    float soundMaskRadius = 9.0f;
+    bool active = true;
+    bool hasValve = false;
+    Vec3 valvePos{};
+    int valveNormalX = 0;
+    int valveNormalZ = 1;
+    float valveAngle = 0.0f;
+    float particleTimer = 0.0f;
+    float audioTimer = 0.0f;
+    int regX = 0;
+    int regZ = 0;
+
+    AABB valveBounds() const;
 };
 
 struct WorldMossPatch {
@@ -338,8 +380,11 @@ public:
     std::vector<HingeDoor> doors;
     std::vector<WorldItem> worldItems;
     std::vector<WorldMossPatch> mossPatches;
+    std::vector<WorldPipeHazard> pipeHazards;
+    std::vector<AcousticStimulus> acousticStimuli;
     std::vector<WorldCreature> creatures;
     std::vector<SaberStag> saberStags;
+    std::vector<RatStalker> ratStalkers;
     std::set<std::pair<int, int>> spawnedStagRegions;
     int nextStagEntityId = 1;
     std::vector<BurrowRespawn> burrowRespawns;
@@ -422,9 +467,18 @@ public:
     int hoveredDoorIdx = -1;
     int hoveredItemIdx = -1;
     int hoveredMossIdx = -1;
+    int hoveredValveIdx = -1;
     int hoveredCreatureIdx = -1;
     int hoveredStagIdx = -1;
     int grabbedDoorIdx = -1;
+
+    // Pipe hazard survival & acoustic masking state
+    float playerCoughTimer = 0.0f;
+    float playerSteamBurnTimer = 0.0f;
+    bool playerInGasCloud = false;
+    bool playerInSteamMaskZone = false;
+    bool playerBleeding = false;
+    float playerBleedFlashTimer = 0.0f;
 
     // Player footstep, noise, procedural 13-bone IK animation & HUD feedback state
     PlayerAnimState playerAnim{};
@@ -504,7 +558,14 @@ public:
     void gatherSaberStagSkinnedTransforms(std::vector<StagRenderInstance>& outInstances,
                                           const Frustum* frustum = nullptr,
                                           bool occludeWalls = false) const;
+    void gatherRatStalkerSkinnedTransforms(std::vector<RatStalkerRenderInstance>& outInstances,
+                                           const Frustum* frustum = nullptr,
+                                           bool occludeWalls = false) const;
     void spawnSaberStagsInLoadedRegions();
+    void spawnRatStalkersInLoadedRegions();
+    void updateRatStalkers(float dt, AudioEngine& audio);
+    void damageRatStalker(RatStalker& st, float damage, const Vec3& hitDir,
+                          const Vec3& attackerPos, AudioEngine& audio);
     void damageSaberStag(SaberStag& stag, float damage, const Vec3& hitDir,
                          const Vec3& attackerPos, AudioEngine& audio);
     void killSaberStagWithRagdoll(SaberStag& stag, const Vec3& impulseDir,
@@ -523,11 +584,18 @@ public:
     void syncLockersFromMap();
     int playerHiddenLockerIdx() const;
 
+    // Pipe hazards & Blind Predator acoustic stimulus interface
+    void emitAcousticStimulus(const Vec3& pos, float baseRadius, float loudness, AcousticStimulusKind kind);
+    float querySteamAcousticMasking(const Vec3& pos) const;
+    float effectiveAcousticRadius(const AcousticStimulus& ev, const Vec3& listenerPos) const;
+    bool togglePipeValve(int hazardIdx, AudioEngine& audio);
+    void updatePipeHazards(float dt, AudioEngine& audio);
+
     const char* currentBiomeName() const;
     BiomeType currentBiome() const;
 
     float raycastWorld(const Vec3& origin, const Vec3& dir, float maxDist,
-                       Vec3* outNormal = nullptr) const;
+                       Vec3* outNormal = nullptr, bool sightOnly = false) const;
 
 private:
     void updateDoorsAndMinigames(float dt, AudioEngine& audio);

@@ -74,6 +74,9 @@ float durationForSound(SoundId id) {
         case SoundId::StagAttack:      return 0.34f;
         case SoundId::StagDeath:       return 0.85f;
         case SoundId::StagSnore:       return 0.95f;
+        case SoundId::SteamHiss:       return 0.55f;
+        case SoundId::PlayerCough:     return 0.38f;
+        case SoundId::ValveCreak:      return 0.34f;
     }
     return 0.15f;
 }
@@ -165,6 +168,9 @@ float AudioEngine::soundVolumeScale(SoundId id) const {
         case SoundId::StagAttack:
         case SoundId::StagDeath:
         case SoundId::StagSnore:       return base * settings_.volCreature;
+        case SoundId::SteamHiss:       return base * 0.78f;
+        case SoundId::PlayerCough:     return base * settings_.volPlayerHurt;
+        case SoundId::ValveCreak:      return base * settings_.volDoorCreak;
         case SoundId::LevelDescend:    return base * 0.85f;
     }
     return base;
@@ -876,6 +882,34 @@ void AudioEngine::renderSamples(float* outStereo, int frames) {
                     float rumble = std::sin(v.phase) * 0.16f * (0.6f + 0.4f * std::sin(u * 11.0f * PI));
                     float air = (v.bpState1 - v.bpState2) * 0.36f;
                     s = (rumble + air) * env * 0.55f;
+                    break;
+                }
+                case SoundId::SteamHiss: {
+                    // Pressurized high-band industrial steam jet hiss
+                    float env = std::sin(u * PI);
+                    v.bpState1 += (n - v.bpState1) * 0.45f;
+                    v.bpState2 += (v.bpState1 - v.bpState2) * 0.12f;
+                    float hiss = (v.bpState1 - v.bpState2) * 0.85f + n * 0.20f;
+                    s = hiss * env * 0.65f;
+                    break;
+                }
+                case SoundId::PlayerCough: {
+                    // Dry dual-burst cough in toxic gas
+                    float env1 = std::exp(-std::pow((u - 0.24f) / 0.12f, 2.0f));
+                    float env2 = std::exp(-std::pow((u - 0.66f) / 0.15f, 2.0f));
+                    float env = env1 + 0.80f * env2;
+                    v.phase += dt * (155.0f + 45.0f * (1.0f - u)) * 2.0f * PI;
+                    v.bpState1 += (n - v.bpState1) * 0.28f;
+                    s = (std::sin(v.phase) * 0.32f + v.bpState1 * 0.72f) * env * 0.75f;
+                    break;
+                }
+                case SoundId::ValveCreak: {
+                    // Metallic pipe valve turn squeal
+                    float env = std::sin(u * PI) * (0.7f + 0.3f * std::sin(u * 18.0f));
+                    float f0 = 310.0f + 140.0f * std::sin(u * PI);
+                    v.phase += dt * f0 * 2.0f * PI;
+                    v.phase2 += dt * (f0 * 2.42f) * 2.0f * PI;
+                    s = (std::sin(v.phase) * 0.55f + std::sin(v.phase2) * 0.30f) * env * 0.62f;
                     break;
                 }
             }

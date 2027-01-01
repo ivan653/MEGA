@@ -1,0 +1,218 @@
+{
+  "metadata": {
+    "name": "UtilityComplex_ControlRoom",
+    "target_mode": "world_generator",
+    "biome": "UtilityComplex",
+    "units": "meters",
+    "voxel_grid": 1.0,
+    "prop_snap": 0.05,
+    "coordinate_system": "opengl-yup-rh",
+    "player_metrics": {
+      "radius": 0.3,
+      "height": 1.75,
+      "crouch_height": 1.05,
+      "step_height": 0.52
+    }
+  },
+  "levels": [
+    {
+      "id": "L0_ControlRoom",
+      "base_floor_y": 1,
+      "ceiling_y": 4,
+      "tile_def": {
+        "id": "utility_control_room",
+        "name": "Control / Security Post",
+        "category": "Room",
+        "width": 7,
+        "depth": 8,
+        "allow_rotation": true
+      },
+      "voxel_rooms": [
+        {
+          "id": "control_main",
+          "label": "Control Room (5x6m, H=3m, Shelter Candidate)",
+          "bounds": {
+            "x": 1,
+            "z": 1,
+            "width": 5,
+            "depth": 6
+          },
+          "floor_block": "TechPanel",
+          "wall_block": "Concrete",
+          "ceiling_block": "DarkSteel"
+        }
+      ],
+      "voxel_overrides": [],
+      "prop_boxes": [
+        {
+          "id": "console_desk",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            1.4,
+            1.0,
+            6.1
+          ],
+          "size": [
+            2.8,
+            0.9,
+            0.85
+          ],
+          "block": "DarkSteel",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "console_panel",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            1.5,
+            1.9,
+            6.55
+          ],
+          "size": [
+            2.6,
+            0.35,
+            0.35
+          ],
+          "block": "TechPanel",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ctrl_cabinet",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            1.05,
+            1.0,
+            1.5
+          ],
+          "size": [
+            0.6,
+            2.1,
+            1.5
+          ],
+          "block": "RustPlate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "ctrl_breaker",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            2.8,
+            1.0,
+            1.05
+          ],
+          "size": [
+            2.0,
+            2.2,
+            0.6
+          ],
+          "block": "Grate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "view_sill",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            2.0,
+            1.0,
+            7.0
+          ],
+          "size": [
+            2.0,
+            1.0,
+            0.3
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "view_glass",
+          "kind": "Window",
+          "shape": "Box",
+          "pos": [
+            2.0,
+            2.0,
+            7.1
+          ],
+          "size": [
+            2.0,
+            1.1,
+            0.1
+          ],
+          "block": "Glass",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "view_lintel",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            2.0,
+            3.1,
+            7.0
+          ],
+          "size": [
+            2.0,
+            0.9,
+            0.3
+          ],
+          "block": "Concrete",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        }
+      ],
+      "ports": [
+        {
+          "side": "South",
+          "offset_along": 5,
+          "width": 1,
+          "height": 2,
+          "port_tag": "corridor_main",
+          "required": true
+        }
+      ],
+      "vertical_connectors": [],
+      "lights": [
+        {
+          "id": "l_ctrl_1",
+          "kind": "emissive_prop",
+          "position": [
+            3.5,
+            3.4,
+            3.5
+          ],
+          "block": "WarmBulb"
+        }
+      ],
+      "spawns": [
+        {
+          "id": "sp_ctrl_door",
+          "kind": "door",
+          "position": [
+            5.5,
+            1.0,
+            7.0
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    }
+  ]
+}

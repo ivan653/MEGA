@@ -1,0 +1,241 @@
+{
+  "metadata": {
+    "name": "UtilityComplex_PipeJunction",
+    "target_mode": "world_generator",
+    "biome": "UtilityComplex",
+    "units": "meters",
+    "voxel_grid": 1.0,
+    "prop_snap": 0.05,
+    "coordinate_system": "opengl-yup-rh",
+    "player_metrics": {
+      "radius": 0.3,
+      "height": 1.75,
+      "crouch_height": 1.05,
+      "step_height": 0.52
+    }
+  },
+  "levels": [
+    {
+      "id": "L0_PipeJunction",
+      "base_floor_y": 1,
+      "ceiling_y": 6,
+      "tile_def": {
+        "id": "utility_pipe_junction",
+        "name": "Pipe Junction Hub",
+        "category": "Junction",
+        "width": 7,
+        "depth": 7,
+        "allow_rotation": true
+      },
+      "voxel_rooms": [
+        {
+          "id": "junction_main",
+          "label": "Pipe Junction (5x5m, H=5m)",
+          "bounds": {
+            "x": 1,
+            "z": 1,
+            "width": 5,
+            "depth": 5
+          },
+          "floor_block": "TechPanel",
+          "wall_block": "Concrete",
+          "ceiling_block": "DarkSteel"
+        }
+      ],
+      "voxel_overrides": [],
+      "prop_boxes": [
+        {
+          "id": "hub_pillar",
+          "kind": "Pillar",
+          "shape": "Box",
+          "pos": [
+            3.0,
+            1.0,
+            3.0
+          ],
+          "size": [
+            1.0,
+            5.0,
+            1.0
+          ],
+          "block": "DarkSteel",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "riser_n",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            3.3,
+            1.0,
+            2.75
+          ],
+          "size": [
+            0.4,
+            3.4,
+            0.25
+          ],
+          "block": "RustPlate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "riser_s",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            3.3,
+            1.0,
+            4.0
+          ],
+          "size": [
+            0.4,
+            3.4,
+            0.25
+          ],
+          "block": "RustPlate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "pipe_west",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            1.0,
+            4.4,
+            3.3
+          ],
+          "size": [
+            2.0,
+            0.4,
+            0.4
+          ],
+          "block": "RustPlate",
+          "collidable": false,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "pipe_east",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            4.0,
+            4.4,
+            3.3
+          ],
+          "size": [
+            2.0,
+            0.4,
+            0.4
+          ],
+          "block": "RustPlate",
+          "collidable": false,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "pipe_north",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            3.3,
+            4.4,
+            1.0
+          ],
+          "size": [
+            0.4,
+            0.4,
+            2.0
+          ],
+          "block": "RustPlate",
+          "collidable": false,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "pipe_south",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            3.3,
+            4.4,
+            4.0
+          ],
+          "size": [
+            0.4,
+            0.4,
+            2.0
+          ],
+          "block": "RustPlate",
+          "collidable": false,
+          "emissive": false,
+          "stretch_uv": false
+        }
+      ],
+      "ports": [
+        {
+          "side": "North",
+          "offset_along": 2,
+          "width": 3,
+          "height": 3,
+          "port_tag": "corridor_main",
+          "required": true
+        },
+        {
+          "side": "South",
+          "offset_along": 2,
+          "width": 3,
+          "height": 3,
+          "port_tag": "corridor_main",
+          "required": true
+        },
+        {
+          "side": "West",
+          "offset_along": 2,
+          "width": 3,
+          "height": 3,
+          "port_tag": "corridor_main",
+          "required": true
+        },
+        {
+          "side": "East",
+          "offset_along": 2,
+          "width": 3,
+          "height": 3,
+          "port_tag": "corridor_main",
+          "required": true
+        }
+      ],
+      "vertical_connectors": [],
+      "lights": [
+        {
+          "id": "l_hub_1",
+          "kind": "emissive_prop",
+          "position": [
+            2.0,
+            4.8,
+            2.0
+          ],
+          "block": "SewerLamp"
+        },
+        {
+          "id": "l_hub_2",
+          "kind": "emissive_prop",
+          "position": [
+            5.0,
+            4.8,
+            5.0
+          ],
+          "block": "SewerLamp"
+        }
+      ],
+      "spawns": []
+    }
+  ]
+}

@@ -40,7 +40,10 @@ enum class SoundId {
     StagGrowl,
     StagAttack,
     StagDeath,
-    StagSnore
+    StagSnore,
+    SteamHiss,
+    PlayerCough,
+    ValveCreak
 };
 
 struct AcousticParams {

@@ -429,9 +429,13 @@ Vec3 TileViewport::raycastPlacementSurface(const TileTypeDef& tile, const Vec3& 
 
 bool TileViewport::placeCatalogItemAt(TileTypeDef& tile, const PlaceCatalogItem& item, const Vec3& worldPos,
                                       SelectionModel& selection, CommandStack& commands, EditorEventBus& bus) {
-    float px = snapValue(std::clamp(worldPos.x, 0.2f, std::max(0.2f, static_cast<float>(tile.width) - 0.2f)), snapMode_);
+    auto snapCellCenter = [&](float v) {
+        if (snapMode_ == GridSnapMode::Snap1m) return std::floor(v) + 0.5f;
+        return snapValue(v, snapMode_);
+    };
+    float px = snapCellCenter(std::clamp(worldPos.x, 0.2f, std::max(0.2f, static_cast<float>(tile.width) - 0.2f)));
     float py = snapValue(std::max(0.0f, worldPos.y - static_cast<float>(tile.baseFloorY)), GridSnapMode::Snap5cm);
-    float pz = snapValue(std::clamp(worldPos.z, 0.2f, std::max(0.2f, static_cast<float>(tile.depth) - 0.2f)), snapMode_);
+    float pz = snapCellCenter(std::clamp(worldPos.z, 0.2f, std::max(0.2f, static_cast<float>(tile.depth) - 0.2f)));
 
     bool toVariant = (editVariantMode_ && !tile.variants.empty());
     int vi = toVariant ? std::clamp(previewVariantIdx_, 0, static_cast<int>(tile.variants.size()) - 1) : 0;
@@ -490,6 +494,22 @@ bool TileViewport::placeCatalogItemAt(TileTypeDef& tile, const PlaceCatalogItem&
         selection.clear();
         for (int k = 0; k < 6; ++k) {
             selection.add({boxKind, toVariant ? refId : static_cast<uint64_t>(baseIdx + k), baseIdx + k});
+        }
+    } else if (item.kind == PlaceItemKind::PrefabAssembly) {
+        std::string grp = item.id + "_" + std::to_string(targetBoxes.size() + 1);
+        float ox = snapValue(std::clamp(px - item.boxSize.x * 0.5f, 0.05f, std::max(0.05f, static_cast<float>(tile.width) - item.boxSize.x)), snapMode_);
+        float oz = snapValue(std::clamp(pz - item.boxSize.z * 0.5f, 0.05f, std::max(0.05f, static_cast<float>(tile.depth) - item.boxSize.z)), snapMode_);
+        auto parts = buildPrimitivePrefabBoxes(item.id, {ox, py, oz}, grp);
+        if (parts.empty()) return false;
+        int baseIdx = static_cast<int>(targetBoxes.size());
+        for (auto& pt : parts) targetBoxes.push_back(std::move(pt));
+        commands.pushApplied(std::make_unique<SnapshotCommand<TileTypeDef>>(
+            std::string("Place ") + item.name, &tile, std::move(before), tile,
+            [this, &bus]() { tileMeshDirty_ = true; bus.publish(TileMutatedEvent{true}); }));
+        selection.clear();
+        for (size_t k = 0; k < parts.size(); ++k) {
+            int idx = baseIdx + static_cast<int>(k);
+            selection.add({boxKind, toVariant ? refId : static_cast<uint64_t>(idx), idx});
         }
     } else {
         return false;
@@ -787,6 +807,38 @@ bool TileViewport::renderViewportToolbar(TileTypeDef& tile, SelectionModel& /*se
     ImGui::SameLine(0.0f, 3.0f);
     if (ImGui::SmallButton("Eye")) resetCameraForTile(tile, 2);
 
+    // Room Brush & Zone Copy/Paste quick bar
+    ImGui::SameLine(0.0f, 10.0f);
+    bool roomOn = (paintMode_ == PaintToolMode::RoomBrush);
+    if (roomOn) ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(22, 163, 74, 235));
+    if (ImGui::SmallButton("Room Brush (N)")) {
+        placePalette.clearArmedItem();
+        pasteGhostMode_ = false;
+        paintMode_ = roomOn ? PaintToolMode::Off : PaintToolMode::RoomBrush;
+    }
+    if (roomOn) ImGui::PopStyleColor();
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("Escapists 2 / RimWorld Room Brush: Click-drag on floor to draw a room with walls, floor & doorway.");
+    }
+
+    if (roomOn) {
+        ImGui::SetNextItemWidth(68.0f);
+        ImGui::DragFloat("H##RoomH", &roomBrush_.roomHeight, 0.25f, 2.0f, 8.0f, "%.1fm");
+        ImGui::SameLine(0.0f, 6.0f);
+        drawMaterialSwatchCombo("##RoomWallMat", roomBrush_.wallBlock, 115.0f);
+        ImGui::SameLine(0.0f, 4.0f);
+        drawMaterialSwatchCombo("##RoomFloorMat", roomBrush_.floorBlock, 115.0f);
+        ImGui::SameLine(0.0f, 6.0f);
+        ImGui::Checkbox("Door##RmDoor", &roomBrush_.autoDoorway);
+        if (roomBrush_.autoDoorway) {
+            ImGui::SameLine(0.0f, 3.0f);
+            ImGui::SetNextItemWidth(68.0f);
+            ImGui::Combo("##RmDoorSide", &roomBrush_.doorSide, "South\0North\0West\0East\0");
+        }
+        ImGui::SameLine(0.0f, 6.0f);
+        ImGui::Checkbox("Ceil##RmCeil", &roomBrush_.includeCeiling);
+    }
+
     return dirty;
 }
 
@@ -809,6 +861,7 @@ bool TileViewport::render(TileTypeDef& tile, const TileSetConfig& cfg,
     if (tileMeshDirty_) {
         rebuildTileMesh(tile, cfg);
     }
+    pulseTime_ += dt;
     camera_.update(dt);
 
     ImVec2 avail = ImGui::GetContentRegionAvail();
@@ -885,12 +938,37 @@ bool TileViewport::render(TileTypeDef& tile, const TileSetConfig& cfg,
         if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
             placePalette.clearArmedItem();
             paintMode_ = PaintToolMode::Off;
+            pasteGhostMode_ = false;
+            roomDragging_ = false;
+            marqueeActive_ = false;
+        }
+        if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_C)) {
+            if (clipboard_.copyFromSelection(tile, selection, editVariantMode_, previewVariantIdx_)) {
+                bus.publish(ToastEvent{ToastKind::Info,
+                    "Copied " + std::to_string(clipboard_.itemCount()) + " object(s). Press Ctrl+V to paste ghost.", 2.0f});
+            }
+        }
+        if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_V) && !clipboard_.empty()) {
+            placePalette.clearArmedItem();
+            paintMode_ = PaintToolMode::Off;
+            pasteGhostMode_ = true;
+            bus.publish(ToastEvent{ToastKind::Info, "Paste Ghost ON: Click to stamp, R to rotate 90 deg, Esc to cancel.", 2.0f});
         }
         if (!io.KeyCtrl) {
-            if (ImGui::IsKeyPressed(ImGuiKey_Q)) { paintMode_ = PaintToolMode::Off; placePalette.clearArmedItem(); gizmoMode_ = GizmoMode::Select; }
-            if (ImGui::IsKeyPressed(ImGuiKey_W) && !ImGui::IsMouseDown(ImGuiMouseButton_Right)) { paintMode_ = PaintToolMode::Off; placePalette.clearArmedItem(); gizmoMode_ = GizmoMode::Translate; }
-            if (ImGui::IsKeyPressed(ImGuiKey_E) && !ImGui::IsMouseDown(ImGuiMouseButton_Right)) { paintMode_ = PaintToolMode::Off; placePalette.clearArmedItem(); gizmoMode_ = GizmoMode::Rotate; }
-            if (ImGui::IsKeyPressed(ImGuiKey_R)) { paintMode_ = PaintToolMode::Off; placePalette.clearArmedItem(); gizmoMode_ = GizmoMode::Scale; }
+            if (ImGui::IsKeyPressed(ImGuiKey_R) && pasteGhostMode_) {
+                clipboard_.rotateCW();
+            } else if (ImGui::IsKeyPressed(ImGuiKey_R)) {
+                paintMode_ = PaintToolMode::Off; placePalette.clearArmedItem(); gizmoMode_ = GizmoMode::Scale;
+            }
+            if (ImGui::IsKeyPressed(ImGuiKey_Q)) { paintMode_ = PaintToolMode::Off; placePalette.clearArmedItem(); pasteGhostMode_ = false; gizmoMode_ = GizmoMode::Select; }
+            if (ImGui::IsKeyPressed(ImGuiKey_W) && !ImGui::IsMouseDown(ImGuiMouseButton_Right)) { paintMode_ = PaintToolMode::Off; placePalette.clearArmedItem(); pasteGhostMode_ = false; gizmoMode_ = GizmoMode::Translate; }
+            if (ImGui::IsKeyPressed(ImGuiKey_E) && !ImGui::IsMouseDown(ImGuiMouseButton_Right)) { paintMode_ = PaintToolMode::Off; placePalette.clearArmedItem(); pasteGhostMode_ = false; gizmoMode_ = GizmoMode::Rotate; }
+            if (ImGui::IsKeyPressed(ImGuiKey_N)) {
+                placePalette.clearArmedItem();
+                pasteGhostMode_ = false;
+                paintMode_ = (paintMode_ == PaintToolMode::RoomBrush) ? PaintToolMode::Off : PaintToolMode::RoomBrush;
+                bus.publish(ToastEvent{ToastKind::Info, paintMode_ == PaintToolMode::RoomBrush ? "Room Brush ON: Drag to build room" : "Room Brush OFF", 1.8f});
+            }
             if (ImGui::IsKeyPressed(ImGuiKey_B)) {
                 placePalette.clearArmedItem();
                 paintMode_ = (paintMode_ == PaintToolMode::Floor) ? PaintToolMode::Off : PaintToolMode::Floor;
@@ -907,8 +985,9 @@ bool TileViewport::render(TileTypeDef& tile, const TileSetConfig& cfg,
             }
         }
         if (ImGui::IsMouseDown(ImGuiMouseButton_Right)) {
-            if (placePalette.hasArmedItem() && ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
-                placePalette.clearArmedItem();
+            if (ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+                if (placePalette.hasArmedItem()) placePalette.clearArmedItem();
+                if (pasteGhostMode_) pasteGhostMode_ = false;
             }
             camera_.flyLook(io.MouseDelta.x, io.MouseDelta.y);
             float f = (ImGui::IsKeyDown(ImGuiKey_W) ? 1.0f : 0.0f) - (ImGui::IsKeyDown(ImGuiKey_S) ? 1.0f : 0.0f);
@@ -937,8 +1016,63 @@ bool TileViewport::render(TileTypeDef& tile, const TileSetConfig& cfg,
         }
     }
 
+    // 0. Paste Zone Ghost mode (Ctrl+V)
+    if (pasteGhostMode_ && hovered && !io.KeyAlt && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+        Vec3 anchor{snapValue(cursorWorldPos_.x, snapMode_), 0.0f, snapValue(cursorWorldPos_.z, snapMode_)};
+        TileTypeDef before = tile;
+        std::vector<ObjectRef> created;
+        if (clipboard_.pasteIntoTile(tile, anchor, editVariantMode_, previewVariantIdx_, created)) {
+            commands.pushApplied(std::make_unique<SnapshotCommand<TileTypeDef>>(
+                "Paste Zone", &tile, std::move(before), tile,
+                [this, &bus]() { tileMeshDirty_ = true; bus.publish(TileMutatedEvent{true}); }));
+            selection.clear();
+            for (const auto& r : created) selection.add(r);
+            tileMeshDirty_ = true;
+            dirty = true;
+            bus.publish(SelectionChangedEvent{selection.active(), selection.size()});
+            bus.publish(ToastEvent{ToastKind::Success, "Pasted " + std::to_string(created.size()) + " object(s)", 1.6f});
+        }
+        if (!io.KeyShift) pasteGhostMode_ = false;
+    }
+    // 0.5. Escapists 2 / RimWorld Room Brush (drag rectangle on floor -> build walls + floor + door)
+    else if (paintMode_ == PaintToolMode::RoomBrush && hovered && !io.KeyAlt) {
+        if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+            roomDragging_ = true;
+            roomDragStart_ = {snapValue(cursorWorldPos_.x, snapMode_), 0.0f, snapValue(cursorWorldPos_.z, snapMode_)};
+            roomDragEnd_ = roomDragStart_;
+        }
+        if (roomDragging_ && ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
+            roomDragEnd_ = {snapValue(cursorWorldPos_.x, snapMode_), 0.0f, snapValue(cursorWorldPos_.z, snapMode_)};
+        }
+        if (roomDragging_ && !ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
+            roomDragging_ = false;
+            auto parts = buildRoomBrushBoxes(roomDragStart_.x, roomDragStart_.z, roomDragEnd_.x, roomDragEnd_.z,
+                                             roomBrush_, "Room_" + std::to_string(tile.customBoxes.size() + 1));
+            if (!parts.empty()) {
+                TileTypeDef before = tile;
+                bool toVariant = editVariantMode_ && !tile.variants.empty();
+                int vi = toVariant ? std::clamp(previewVariantIdx_, 0, static_cast<int>(tile.variants.size()) - 1) : 0;
+                auto& dst = toVariant ? tile.variants[vi].extraBoxes : tile.customBoxes;
+                ObjectKind boxKind = toVariant ? ObjectKind::VariantBox : ObjectKind::TileBox;
+                int baseIdx = static_cast<int>(dst.size());
+                for (auto& pt : parts) dst.push_back(std::move(pt));
+                commands.pushApplied(std::make_unique<SnapshotCommand<TileTypeDef>>(
+                    "Room Brush", &tile, std::move(before), tile,
+                    [this, &bus]() { tileMeshDirty_ = true; bus.publish(TileMutatedEvent{true}); }));
+                selection.clear();
+                for (size_t k = 0; k < parts.size(); ++k) {
+                    int idx = baseIdx + static_cast<int>(k);
+                    selection.add({boxKind, toVariant ? static_cast<uint64_t>(vi) : static_cast<uint64_t>(idx), idx});
+                }
+                tileMeshDirty_ = true;
+                dirty = true;
+                bus.publish(SelectionChangedEvent{selection.active(), selection.size()});
+                bus.publish(ToastEvent{ToastKind::Success, "Built room (" + std::to_string(parts.size()) + " parts)", 1.8f});
+            }
+        }
+    }
     // 1. Click-to-place armed item from PlacePalettePanel
-    if (placePalette.hasArmedItem() && hovered && !io.KeyAlt && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+    else if (placePalette.hasArmedItem() && hovered && !io.KeyAlt && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
         dirty |= placeCatalogItemAt(tile, placePalette.armedItem(), cursorWorldPos_, selection, commands, bus);
     }
     // 2. Floor / Wall Voxel Paint Brush
@@ -1221,24 +1355,68 @@ bool TileViewport::render(TileTypeDef& tile, const TileSetConfig& cfg,
         debugDraw_.aabb(carverProps_[hoveredCarverPropIdx_].bounds, {0.96f, 0.72f, 0.24f}, true);
     }
 
+    float pulse = 0.78f + 0.22f * std::sin(pulseTime_ * 6.0f);
     for (const auto& ref : selection.items()) {
         Vec3 col = (ref.kind == ObjectKind::TileProp || ref.kind == ObjectKind::VariantProp)
-            ? Vec3{0.35f, 0.95f, 0.55f} : Vec3{1.0f, 0.85f, 0.25f};
+            ? Vec3{0.25f * pulse, 1.0f * pulse, 0.55f * pulse}
+            : Vec3{1.0f * pulse, 0.88f * pulse, 0.18f * pulse};
         drawRefAABB(ref, col);
+        // Double outer halo for unmistakable visual selection feedback
+        AABB bb{};
+        bool gotBb = false;
+        if (ref.kind == ObjectKind::TileBox && ref.subIndex >= 0 && ref.subIndex < static_cast<int>(tile.customBoxes.size())) {
+            bb = boxWorldAABB(tile, tile.customBoxes[ref.subIndex]); gotBb = true;
+        } else if (ref.kind == ObjectKind::TileProp && ref.subIndex >= 0 && ref.subIndex < static_cast<int>(tile.props.size())) {
+            bb = propWorldAABB(tile, tile.props[ref.subIndex]); gotBb = true;
+        }
+        if (gotBb) {
+            AABB halo{{bb.min.x - 0.04f, bb.min.y - 0.04f, bb.min.z - 0.04f},
+                      {bb.max.x + 0.04f, bb.max.y + 0.04f, bb.max.z + 0.04f}};
+            debugDraw_.aabb(halo, {0.25f, 0.92f, 1.0f}, true);
+        }
     }
-    if (hasSel && paintMode_ == PaintToolMode::Off && !placePalette.hasArmedItem()) {
+    if (hasSel && paintMode_ == PaintToolMode::Off && !placePalette.hasArmedItem() && !pasteGhostMode_) {
         debugDraw_.gizmo(gizmoOrigin, gizmoMode_, gizmoScale, hoveredAxis_, activeAxis_);
+    }
+
+    // Live 3D Ghost Silhouette for Zone Paste (Ctrl+V)
+    if (pasteGhostMode_ && hovered && !clipboard_.empty()) {
+        Vec3 anchor{snapValue(cursorWorldPos_.x, snapMode_), 0.0f, snapValue(cursorWorldPos_.z, snapMode_)};
+        for (const auto& gb : clipboard_.previewAABBs(anchor, fy)) {
+            debugDraw_.aabb(gb, {0.22f, 0.95f, 1.0f}, true);
+        }
+    }
+
+    // Live 3D Ghost Silhouette for Room Brush drag
+    if (roomDragging_) {
+        auto previewParts = buildRoomBrushBoxes(roomDragStart_.x, roomDragStart_.z, roomDragEnd_.x, roomDragEnd_.z,
+                                                roomBrush_, "Preview");
+        for (const auto& pp : previewParts) {
+            debugDraw_.aabb(boxWorldAABB(tile, pp), {0.22f, 0.96f, 0.58f}, true);
+        }
     }
 
     const PlaceCatalogItem* ghostItem = dragPreviewItem ? dragPreviewItem
                                       : (placePalette.hasArmedItem() && hovered ? &placePalette.armedItem() : nullptr);
     if (ghostItem) {
-        float gx = snapValue(std::clamp(cursorWorldPos_.x, 0.2f, std::max(0.2f, static_cast<float>(tile.width) - 0.2f)), snapMode_);
+        auto snapCellCenter = [&](float v) {
+            if (snapMode_ == GridSnapMode::Snap1m) return std::floor(v) + 0.5f;
+            return snapValue(v, snapMode_);
+        };
+        float gx = snapCellCenter(std::clamp(cursorWorldPos_.x, 0.2f, std::max(0.2f, static_cast<float>(tile.width) - 0.2f)));
         float gy = fy + snapValue(std::max(0.0f, cursorWorldPos_.y - fy), GridSnapMode::Snap5cm);
-        float gz = snapValue(std::clamp(cursorWorldPos_.z, 0.2f, std::max(0.2f, static_cast<float>(tile.depth) - 0.2f)), snapMode_);
-        Vec3 hs = ghostItem->boxSize * 0.5f;
-        AABB ghostBox{{gx - hs.x, gy, gz - hs.z}, {gx + hs.x, gy + ghostItem->boxSize.y, gz + hs.z}};
-        debugDraw_.aabb(ghostBox, {0.28f, 0.92f, 0.98f}, true);
+        float gz = snapCellCenter(std::clamp(cursorWorldPos_.z, 0.2f, std::max(0.2f, static_cast<float>(tile.depth) - 0.2f)));
+        if (ghostItem->kind == PlaceItemKind::PrefabAssembly) {
+            float ox = snapValue(gx - ghostItem->boxSize.x * 0.5f, snapMode_);
+            float oz = snapValue(gz - ghostItem->boxSize.z * 0.5f, snapMode_);
+            for (const auto& part : buildPrimitivePrefabBoxes(ghostItem->id, {ox, gy - fy, oz}, "Ghost")) {
+                debugDraw_.aabb(boxWorldAABB(tile, part), {0.28f, 0.92f, 0.98f}, true);
+            }
+        } else {
+            Vec3 hs = ghostItem->boxSize * 0.5f;
+            AABB ghostBox{{gx - hs.x, gy, gz - hs.z}, {gx + hs.x, gy + ghostItem->boxSize.y, gz + hs.z}};
+            debugDraw_.aabb(ghostBox, {0.28f, 0.92f, 0.98f}, true);
+        }
     }
 
     if (paintMode_ != PaintToolMode::Off && hovered) {
@@ -1257,21 +1435,51 @@ bool TileViewport::render(TileTypeDef& tile, const TileSetConfig& cfg,
     fbo_.unbind();
 
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    char hud[160];
-    if (placePalette.hasArmedItem()) {
+    char hud[192];
+    if (pasteGhostMode_) {
+        std::snprintf(hud, sizeof(hud), "PASTE GHOST (%zu items) | LMB Stamp | Shift+LMB Multi-Stamp | R Rotate 90 | Esc Cancel",
+                      clipboard_.itemCount());
+    } else if (paintMode_ == PaintToolMode::RoomBrush) {
+        if (roomDragging_) {
+            float rw = std::abs(roomDragEnd_.x - roomDragStart_.x);
+            float rd = std::abs(roomDragEnd_.z - roomDragStart_.z);
+            std::snprintf(hud, sizeof(hud), "ROOM BRUSH: %.1f x %.1f x %.1f m | Release LMB to Build",
+                          rw, rd, roomBrush_.roomHeight);
+        } else {
+            std::snprintf(hud, sizeof(hud), "ROOM BRUSH (H=%.1fm) | Click-Drag on Floor to Build Room | Esc Exit",
+                          roomBrush_.roomHeight);
+        }
+    } else if (placePalette.hasArmedItem()) {
         std::snprintf(hud, sizeof(hud), "PLACING (%s): %s | LMB Stamp (Stacks on Surfaces) | RMB/Esc Cancel",
                       editVariantMode_ ? "Variant" : "Base", placePalette.armedItem().name.c_str());
     } else if (paintMode_ != PaintToolMode::Off) {
         std::snprintf(hud, sizeof(hud), "PAINT %s: %s | LMB Paint | Shift+LMB Erase | Esc Exit",
                       paintMode_ == PaintToolMode::Floor ? "FLOOR" : "WALL", blockTypeName(paintBlock_));
     } else {
-        std::snprintf(hud, sizeof(hud), "Snap: %s | Target: %s | Click Select / Drag | RMB+WASD Fly | F Frame",
-                      gridSnapLabel(snapMode_), editVariantMode_ ? "Variant" : "Base");
+        std::snprintf(hud, sizeof(hud), "Snap: %s | Ctrl+C/V Copy-Paste Ghost | N Room Brush | RMB+WASD Fly | F Frame",
+                      gridSnapLabel(snapMode_));
     }
     dl->AddRectFilled(ImVec2(imgPos.x + 8.0f, imgPos.y + 8.0f),
                       ImVec2(imgPos.x + 8.0f + ImGui::CalcTextSize(hud).x + 14.0f, imgPos.y + 30.0f),
-                      IM_COL32(18, 20, 26, 205), 4.0f);
-    dl->AddText(ImVec2(imgPos.x + 15.0f, imgPos.y + 12.0f), IM_COL32(210, 218, 232, 240), hud);
+                      IM_COL32(18, 20, 26, 215), 4.0f);
+    dl->AddText(ImVec2(imgPos.x + 15.0f, imgPos.y + 12.0f), IM_COL32(215, 224, 238, 245), hud);
+
+    // Prominent Selection Summary Badge (top-right of viewport) so user ALWAYS sees what is selected
+    if (hasSel) {
+        Vec3 ssz = selBounds.max - selBounds.min;
+        char selHud[128];
+        std::snprintf(selHud, sizeof(selHud), "SELECTED: %zu obj (%.1f x %.1f x %.1f m)",
+                      selection.size(), ssz.x, ssz.y, ssz.z);
+        ImVec2 tw = ImGui::CalcTextSize(selHud);
+        float rx = imgPos.x + static_cast<float>(vpW) - tw.x - 24.0f;
+        dl->AddRectFilled(ImVec2(rx, imgPos.y + 8.0f),
+                          ImVec2(rx + tw.x + 16.0f, imgPos.y + 30.0f),
+                          IM_COL32(28, 78, 128, 225), 4.0f);
+        dl->AddRect(ImVec2(rx, imgPos.y + 8.0f),
+                    ImVec2(rx + tw.x + 16.0f, imgPos.y + 30.0f),
+                    IM_COL32(95, 210, 255, 240), 4.0f, 0, 1.4f);
+        dl->AddText(ImVec2(rx + 8.0f, imgPos.y + 12.0f), IM_COL32(245, 250, 255, 255), selHud);
+    }
 
     if (hovered && hoveredCarverPropIdx_ >= 0 && !draggingGizmo_) {
         ImGui::SetTooltip("Carver Furniture (%s)\nClick to extract to Editable 3D Box",

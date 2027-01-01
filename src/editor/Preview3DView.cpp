@@ -44,10 +44,15 @@ in float vWorldY;
 
 uniform sampler2DArray uAtlas;
 uniform int uUseTextures;
+uniform int uCutawayEnabled;
+uniform float uCutawayY;
 
 out vec4 FragColor;
 
 void main() {
+    if (uCutawayEnabled != 0 && vWorldY > uCutawayY) {
+        discard;
+    }
     vec3 n = normalize(vNormal);
     vec3 lightDir = normalize(vec3(0.45, 0.85, 0.35));
     float ndl = max(dot(n, lightDir), 0.0);
@@ -122,24 +127,36 @@ void Preview3DView::resetCamera(const Vec3& focusPos) {
     camPos_ = focusPos + Vec3{14.0f, 18.0f, 18.0f};
     camYaw_ = -2.25f;
     camPitch_ = -0.60f;
+    cutawayY_ = (focusPos.y < -1.0f) ? -2.2f : 3.8f;
 }
 
 void Preview3DView::render(const ModularGenOutput& gen, float dt) {
-    // Fast 3D toolbar
-    ImGui::Checkbox("Textures", &useTextures_);
-    ImGui::SameLine();
-    ImGui::Checkbox("Wireframe", &wireframe_);
-    ImGui::SameLine();
-    ImGui::Checkbox("Frustum Cull", &frustumCull_);
-    ImGui::SameLine();
-    ImGui::SetNextItemWidth(95.0f);
-    ImGui::DragFloat("Speed", &moveSpeed_, 0.5f, 2.0f, 80.0f, "%.0f m/s");
-    ImGui::SameLine();
-    if (ImGui::Button("Reset 3D Cam")) {
+    // Fast 3D toolbar with real-time Cutaway Roofs / Y-Slice diorama mode!
+    ImGui::Checkbox("Cutaway Roofs", &cutawayEnabled_);
+    if (cutawayEnabled_) {
+        ImGui::SameLine(0.0f, 4.0f);
+        ImGui::SetNextItemWidth(78.0f);
+        ImGui::DragFloat("Cut Y", &cutawayY_, 0.15f, -8.0f, 32.0f, "%.1fm");
+        ImGui::SameLine(0.0f, 3.0f);
+        if (ImGui::SmallButton("Util")) cutawayY_ = 3.8f;
+        ImGui::SameLine(0.0f, 2.0f);
+        if (ImGui::SmallButton("Sewers")) cutawayY_ = -2.2f;
+    }
+    ImGui::SameLine(0.0f, 8.0f);
+    ImGui::Checkbox("Tex", &useTextures_);
+    ImGui::SameLine(0.0f, 4.0f);
+    ImGui::Checkbox("Wire", &wireframe_);
+    ImGui::SameLine(0.0f, 4.0f);
+    ImGui::Checkbox("Cull", &frustumCull_);
+    ImGui::SameLine(0.0f, 6.0f);
+    ImGui::SetNextItemWidth(72.0f);
+    ImGui::DragFloat("Spd", &moveSpeed_, 0.5f, 2.0f, 80.0f, "%.0f m/s");
+    ImGui::SameLine(0.0f, 6.0f);
+    if (ImGui::SmallButton("Reset Cam")) {
         resetCamera(gen.result.spawnPos);
     }
     ImGui::SameLine();
-    ImGui::TextDisabled("Hold RMB + WASD/Space/Ctrl to fly");
+    ImGui::TextDisabled("RMB+WASD Fly");
 
     ImVec2 avail = ImGui::GetContentRegionAvail();
     int vw = std::max(64, static_cast<int>(avail.x));
@@ -160,8 +177,8 @@ void Preview3DView::render(const ModularGenOutput& gen, float dt) {
     glBindFramebuffer(GL_FRAMEBUFFER, fbo_);
     glViewport(0, 0, fboW_, fboH_);
     glEnable(GL_DEPTH_TEST);
-    glEnable(GL_CULL_FACE);
-    glCullFace(GL_BACK);
+    if (cutawayEnabled_) glDisable(GL_CULL_FACE);
+    else { glEnable(GL_CULL_FACE); glCullFace(GL_BACK); }
     glClearColor(0.08f, 0.10f, 0.13f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -179,6 +196,8 @@ void Preview3DView::render(const ModularGenOutput& gen, float dt) {
     shader_.setMat4("uViewProj", viewProj);
     shader_.setInt("uAtlas", 0);
     shader_.setInt("uUseTextures", useTextures_ ? 1 : 0);
+    shader_.setInt("uCutawayEnabled", cutawayEnabled_ ? 1 : 0);
+    shader_.setFloat("uCutawayY", cutawayY_);
     atlas_.bind(0);
 
     mesher_.render(frustumCull_ ? &frustum : nullptr, &camPos_, true, true);

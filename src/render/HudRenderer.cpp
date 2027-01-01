@@ -384,6 +384,20 @@ void HudRenderer::render(const GameWorld& gw) {
             fillRect(cx - 3, cy - 3, 6, 6, rgba(240, 120, 100, 215));
             drawText(cx - 64, cy + 16, "SABER STAG", rgba(255, 165, 140, 235), 2);
         }
+    } else if (gw.hoveredValveIdx >= 0 && gw.hoveredValveIdx < static_cast<int>(gw.pipeHazards.size())) {
+        const auto& hz = gw.pipeHazards[gw.hoveredValveIdx];
+        fillRect(cx - 4, cy - 4, 8, 8, hz.active ? rgba(255, 195, 85, 225) : rgba(120, 220, 145, 225));
+        const char* vPrompt = nullptr;
+        if (hz.isMasterValve) {
+            if (hz.kind == PipeHazardKind::GasLeak)
+                vPrompt = hz.active ? "[LMB / F] SHUT OFF BOILER GAS MAIN" : "[LMB / F] OPEN BOILER GAS MAIN";
+            else
+                vPrompt = hz.active ? "[LMB / F] SHUT OFF BOILER STEAM MAIN" : "[LMB / F] OPEN BOILER STEAM MAIN";
+        } else {
+            vPrompt = hz.active ? "[LMB / F] CLOSE BRANCH VALVE" : "[LMB / F] OPEN BRANCH VALVE";
+        }
+        int vw = static_cast<int>(std::strlen(vPrompt)) * 4;
+        drawText(cx - vw, cy + 16, vPrompt, hz.active ? rgba(255, 215, 125, 245) : rgba(155, 240, 175, 245), 2);
     } else if (gw.hoveredMossIdx >= 0) {
         if (gw.playerHasKnifeForMoss()) {
             fillRect(cx - 4, cy - 4, 8, 8, rgba(130, 235, 110, 215));
@@ -480,10 +494,11 @@ void HudRenderer::render(const GameWorld& gw) {
         drawText(nx, ny, gw.hudNoticeText.c_str(), rgba(255, 145, 110, 245), 2);
     }
 
-    // Bottom-left survival bars (HP, Hunger, Thirst, Energy, Battery)
+    // Bottom-left survival bars (HP, Hunger, Thirst, Energy, Battery + dynamic O2 when in gas)
+    bool showO2 = (gw.playerInGasCloud || gw.oxygen < 99.5f);
     int bx = 18;
-    int by = height_ - 116;
-    fillRect(bx - 8, by - 8, 218, 108, rgba(10, 14, 18, 175));
+    int by = height_ - (showO2 ? 136 : 116);
+    fillRect(bx - 8, by - 8, 218, showO2 ? 128 : 108, rgba(10, 14, 18, 175));
 
     drawText(bx, by + 2,  "HP",  rgba(220, 225, 235, 230), 2);
     drawBar(bx + 68, by, 130, 12, gw.health / std::max(1.0f, gw.settings.maxHealth), rgba(205, 55, 55, 230));
@@ -503,6 +518,16 @@ void HudRenderer::render(const GameWorld& gw) {
                 gw.flashlightOn ? rgba(180, 235, 255, 240) : rgba(110, 135, 155, 210));
     } else {
         drawText(bx, by + 76, "NO FLASHLIGHT", rgba(140, 150, 165, 200), 2);
+    }
+
+    if (showO2) {
+        drawText(bx, by + 96, "O2", rgba(175, 235, 140, 240), 2);
+        drawBar(bx + 68, by + 94, 130, 12, gw.oxygen / 100.0f,
+                gw.playerInGasCloud ? rgba(175, 215, 75, 240) : rgba(135, 220, 245, 230));
+    }
+    if (gw.playerInSteamMaskZone) {
+        fillRect(bx - 8, by - 32, 160, 20, rgba(16, 28, 34, 185));
+        drawText(bx, by - 28, "STEAM: SOUND MASKED", rgba(165, 225, 235, 235), 2);
     }
 
     // (Flat 2D inventory replaced by Diegetic 3D Backpack rendered directly in 3D space!)
@@ -730,7 +755,7 @@ void HudRenderer::drawSettingsMenu(const GameWorld& gw) {
     // Semi-transparent dark backdrop over the 3D scene
     fillRect(0, 0, width_, height_, rgba(6, 10, 14, 175));
 
-    const int px = 390, py = 145, pw = 500, ph = 420;
+    const int px = 390, py = 145, pw = 500, ph = 472;
     fillRect(px, py, pw, ph, rgba(14, 20, 28, 240));
     fillRect(px, py, pw, 3, rgba(110, 215, 245, 245));
     fillRect(px, py + ph - 3, pw, 3, rgba(110, 215, 245, 245));
@@ -789,15 +814,25 @@ void HudRenderer::drawSettingsMenu(const GameWorld& gw) {
         drawText(710, ry + 14, val, col, 2);
     }
 
-    // Row 4: Regenerate World
+    // Row 4: Editable Fixed Seed (type 0-9 / Backspace / Left-Right)
     {
         int ry = drawRowBg(4);
+        char buf[64];
+        std::snprintf(buf, sizeof(buf), "SEED: %llu", static_cast<unsigned long long>(gw.settings.fixedSeed));
+        drawText(px + 30, ry + 14, buf, rgba(165, 225, 255, 250), 2);
+        const char* hint = gw.settings.useRandomSeed ? "(RANDOM)" : "(EDIT 0-9)";
+        drawText(700, ry + 14, hint, rgba(145, 175, 195, 210), 2);
+    }
+
+    // Row 5: Regenerate World
+    {
+        int ry = drawRowBg(5);
         drawText(px + 125, ry + 14, "NEW WORLD (APPLY SEED)", rgba(250, 225, 135, 245), 2);
     }
 
-    // Row 5: Resume
+    // Row 6: Resume
     {
-        int ry = drawRowBg(5);
+        int ry = drawRowBg(6);
         drawText(px + 185, ry + 14, "RESUME GAME", rgba(155, 240, 200, 250), 2);
     }
 

@@ -3,6 +3,7 @@
 #include "editor/core/EditorCommand.hpp"
 #include "editor/core/EditorEventBus.hpp"
 #include "editor/core/GizmoMath.hpp"
+#include "editor/core/RoomBrushTool.hpp"
 #include "editor/core/SelectionModel.hpp"
 #include "editor/core/TileValidator.hpp"
 #include "editor/core/ViewportCamera.hpp"
@@ -360,4 +361,203 @@ TEST(EditorCoreTests, SuppressedCarverPropDoesNotLeaveGhostDuplicate) {
 
     ModularGenOutput afterOut = ModularTileGenerator::generate(single, 1ULL);
     EXPECT_LT(afterOut.result.world.props().size(), initialCount);
+}
+
+TEST(EditorCoreTests, RoomBrushZoneClipboardAndPlaceholderPrimitivesWork) {
+    // 1. Escapists 2 / RimWorld Room Brush builds perimeter walls + doorway + floor + ceiling
+    RoomBrushSettings rbs;
+    rbs.roomHeight = 4.0f;
+    rbs.autoDoorway = true;
+    rbs.doorSide = 0; // South
+    rbs.includeFloor = true;
+    rbs.includeCeiling = true;
+    auto parts = buildRoomBrushBoxes(1.0f, 1.0f, 7.0f, 6.0f, rbs, "Room_Test");
+    ASSERT_GE(parts.size(), 7u); // floor + ceiling + N + W + E + S_L + S_R + S_Lintel
+
+    // 2. Verify all 22 industrial & interior multi-part placeholder primitives build valid boxes
+    const char* prefabIds[] = {
+        "ind_boiler", "ind_generator", "ind_console", "ind_server_rack", "ind_fusebox",
+        "ind_pipe_manifold", "ind_pipe_straight", "ind_pipe_corner", "ind_vent_duct",
+        "ind_barrels", "ind_pallet", "ind_barrier", "arch_stairs", "arch_catwalk",
+        "arch_glass_part", "arch_grate_fence", "furn_workbench", "furn_table",
+        "furn_desk", "furn_bunk", "furn_bench", "furn_medkit"
+    };
+    for (const char* pid : prefabIds) {
+        auto p = buildPrimitivePrefabBoxes(pid, {2.0f, 0.0f, 2.0f}, pid);
+        EXPECT_FALSE(p.empty()) << "Missing primitive builder for " << pid;
+    }
+
+    // 3. ZoneClipboard copy, rotate 90 CW, ghost preview AABBs, and paste into tile
+    TileTypeDef tile;
+    tile.id = "clip_room";
+    tile.width = 16; tile.depth = 16;
+    tile.baseFloorY = 1; tile.baseCeilingY = 5;
+    for (auto& pt : parts) tile.customBoxes.push_back(pt);
+
+    SelectionModel sel;
+    for (int i = 0; i < static_cast<int>(tile.customBoxes.size()); ++i) {
+        sel.add({ObjectKind::TileBox, static_cast<uint64_t>(i), i});
+    }
+
+    ZoneClipboard clip;
+    ASSERT_TRUE(clip.copyFromSelection(tile, sel, false, 0));
+    EXPECT_EQ(clip.itemCount(), parts.size());
+    Vec3 szBefore = clip.footprintSize();
+    clip.rotateCW();
+    Vec3 szAfter = clip.footprintSize();
+    EXPECT_NEAR(szAfter.x, szBefore.z, 0.05f);
+    EXPECT_NEAR(szAfter.z, szBefore.x, 0.05f);
+
+    auto ghosts = clip.previewAABBs({8.0f, 0.0f, 8.0f}, 1.0f);
+    EXPECT_EQ(ghosts.size(), parts.size());
+
+    std::vector<ObjectRef> created;
+    ASSERT_TRUE(clip.pasteIntoTile(tile, {8.0f, 0.0f, 8.0f}, false, 0, created));
+    EXPECT_EQ(created.size(), parts.size());
+    EXPECT_EQ(tile.customBoxes.size(), parts.size() * 2);
+}
+
+TEST(EditorCoreTests, UtilityComplexStarterAndPinnedRoomsRoundTripAndGenerate) {
+    TileSetConfig cfg = createUtilityComplexTileSetConfig();
+    EXPECT_TRUE(cfg.regionGeneratorId.empty()); // Legacy macro override disabled!
+    EXPECT_TRUE(cfg.flowGraph.enabled);
+    EXPECT_GE(cfg.flowGraph.clusters.size(), 3u);
+    EXPECT_GE(cfg.flowGraph.branchRules.size(), 3u);
+    EXPECT_GE(cfg.tiles.size(), 9u);
+    EXPECT_TRUE(validateTileSetConfig(cfg).empty());
+
+    // 1. Verify BiomeFlowGraph JSON round-trip in /tmp/
+    std::filesystem::path tmpJson = std::filesystem::temp_directory_path() / "mega_test_flow_graph.json";
+    ASSERT_TRUE(saveTileSetToJson(tmpJson.string(), cfg));
+    TileSetConfig loaded;
+    ASSERT_TRUE(loadTileSetFromJson(tmpJson.string(), loaded));
+    std::filesystem::remove(tmpJson);
+
+    EXPECT_TRUE(loaded.flowGraph.enabled);
+    EXPECT_EQ(loaded.flowGraph.clusters.size(), cfg.flowGraph.clusters.size());
+    EXPECT_EQ(loaded.flowGraph.branchRules.size(), cfg.flowGraph.branchRules.size());
+
+    // 2. Verify BiomeFlowGraph generates main spine + clusters with ZERO overlapping rooms/tunnels!
+    ModularGenOutput flowOut = ModularTileGenerator::generate(loaded, 404ULL);
+    EXPECT_GE(flowOut.placedTiles.size(), 10u);
+    int overlaps = 0;
+    for (size_t i = 0; i < flowOut.placedTiles.size(); ++i) {
+        const auto& a = flowOut.placedTiles[i];
+        for (size_t j = i + 1; j < flowOut.placedTiles.size(); ++j) {
+            const auto& b = flowOut.placedTiles[j];
+            if (a.worldX < b.worldX + b.sizeX && a.worldX + a.sizeX > b.worldX &&
+                a.worldZ < b.worldZ + b.sizeZ && a.worldZ + a.sizeZ > b.worldZ) {
+                overlaps++;
+            }
+        }
+    }
+    EXPECT_EQ(overlaps, 0);
+
+    // 3. Verify REAL carved port openings: every horizontal TilePort opens BlockType::Air in perimeter wall!
+    const TileTypeDef* starter = loaded.findTile("utility_starter");
+    ASSERT_NE(starter, nullptr);
+    WorldGrid portWorld;
+    TileCarveContext pctx{*starter, starter->variants.front(), 0, 0, starter->width, starter->depth, 1, 5, 0};
+    Rng prng(1ULL);
+    (*TileCarverRegistry::instance().find("box_room"))(portWorld, pctx, prng);
+    applyTileOverrides(portWorld, pctx);
+    // East port at offsetAlong=3, width=2 -> x = width - 1 = 7, z = 3..4, y = 1..3 must be Air!
+    EXPECT_EQ(portWorld.getBlock(starter->width - 1, 1, 3), BlockType::Air);
+    EXPECT_EQ(portWorld.getBlock(starter->width - 1, 2, 3), BlockType::Air);
+
+    // 4. Verify PrefabCluster mode + PinnedTiles still work cleanly
+    loaded.flowGraph.enabled = false;
+    loaded.pinnedTiles.push_back({"utility_boiler_hall", 0, 0, 1, 7, 0});
+    loaded.pinnedTiles.push_back({"utility_control_room", 12, 2, 1, 4, 0});
+    loaded.targetTileCount = 14;
+    ModularGenOutput gen = ModularTileGenerator::generate(loaded, 777ULL);
+    ASSERT_GE(gen.placedTiles.size(), 4u);
+    EXPECT_EQ(gen.placedTiles[0].tileTypeId, "utility_boiler_hall");
+    EXPECT_EQ(gen.placedTiles[1].tileTypeId, "utility_control_room");
+}
+
+TEST(EditorCoreTests, FlowGraphStrictThreeCrateRoomChainsInRowWithoutVoidHoles) {
+    TileSetConfig cfg;
+    cfg.name = "3-Crate Chain Test";
+    cfg.rootTileId = "__none__"; // Start straight on the Main Tunnel Spine (no extra starter room!)
+    cfg.flowGraph.enabled = true;
+    cfg.flowGraph.spineLength = 6;
+    cfg.flowGraph.spineSegmentMeters = 10;
+    cfg.flowGraph.spineWidth = 5;
+    cfg.flowGraph.spineHeight = 4;
+    cfg.flowGraph.spineTurnChance = 0.0f; // Straight East (+X) spine
+
+    // Single custom room with 2 base crates + 1 variant extraProp crate (= 3 crates total)
+    // and an unconnected South port that MUST NOT punch a hole to void!
+    TileTypeDef crateRoom;
+    crateRoom.id = "three_crate_room";
+    crateRoom.name = "Three Crate Room";
+    crateRoom.category = TileCategory::Room;
+    crateRoom.width = 6;
+    crateRoom.depth = 6;
+    crateRoom.baseFloorY = 1;
+    crateRoom.baseCeilingY = 5;
+    crateRoom.ports.push_back({PortSide::South, 2, 0, 0, 2, 3, "corridor_3m", false});
+    TileVariantDef v;
+    v.id = "default"; v.name = "Standard";
+    TilePropSpawnDef p3;
+    p3.kind = TilePropKind::Crate; p3.useExactPos = true; p3.exactPos = {4.5f, 0.0f, 3.0f}; p3.spawnChance = 1.0f;
+    v.extraProps.push_back(p3);
+    crateRoom.variants.push_back(v);
+    for (int i = 0; i < 2; ++i) {
+        TilePropSpawnDef pr;
+        pr.kind = TilePropKind::Crate; pr.useExactPos = true;
+        pr.exactPos = {1.5f + i * 1.5f, 0.0f, 3.0f}; pr.spawnChance = 1.0f;
+        crateRoom.props.push_back(pr);
+    }
+    cfg.tiles.push_back(crateRoom);
+
+    ClusterDef cl;
+    cl.id = "chain3"; cl.name = "Three In A Row";
+    cl.mode = ClusterStructureMode::StrictSequence;
+    cl.stages.push_back({"3-Crate Chain", {"three_crate_room"}, /*min=*/3, /*max=*/3, {}, 0.0f});
+    cfg.flowGraph.clusters.push_back(cl);
+
+    SpineBranchRule br;
+    br.name = "South 3-Crate Chain";
+    br.enabled = true;
+    br.chance = 1.0f;
+    br.side = BranchSideMode::Right; // South (+Z) from East-going spine
+    br.minSpacing = 2;
+    br.maxInstances = 2;
+    br.viaSubTunnel = false;
+    br.targetClusterId = "chain3";
+    cfg.flowGraph.branchRules.push_back(br);
+
+    ModularGenOutput out = ModularTileGenerator::generate(cfg, 42ULL);
+
+    // Count placed custom rooms (ONLY three_crate_room + main_tunnel, zero starter rooms!)
+    int roomCount = 0;
+    int tunnelCount = 0;
+    for (const auto& t : out.placedTiles) {
+        if (t.tileTypeId == "three_crate_room") roomCount++;
+        else if (t.tileTypeId == "main_tunnel") tunnelCount++;
+        else FAIL() << "Unexpected tile spawned: " << t.tileTypeId;
+    }
+    EXPECT_EQ(tunnelCount, 6);
+    EXPECT_EQ(roomCount, 6); // Exactly 2 chains * 3 rooms strictly in a row!
+
+    // Every single 3-crate room must have all 3 crate loot surfaces (2 base + 1 variant extraProp!)
+    EXPECT_EQ(out.result.lootSurfaces.size(), 6u * 3u);
+
+    // Verify all 3 rooms in the first chain are strictly collinear along Z (same worldX, stepped +6 in Z)
+    std::vector<PlacedTileRecord> rooms;
+    for (const auto& t : out.placedTiles) {
+        if (t.tileTypeId == "three_crate_room") rooms.push_back(t);
+    }
+    ASSERT_GE(rooms.size(), 3u);
+    EXPECT_EQ(rooms[0].worldX, rooms[1].worldX);
+    EXPECT_EQ(rooms[1].worldX, rooms[2].worldX);
+    EXPECT_EQ(rooms[1].worldZ, rooms[0].worldZ + 6);
+    EXPECT_EQ(rooms[2].worldZ, rooms[1].worldZ + 6);
+
+    // Verify the far unconnected South wall of the 3rd room is SOLID Concrete (NO hole into void!)
+    const auto& endRoom = rooms[2];
+    int southWallZ = endRoom.worldZ + endRoom.sizeZ - 1;
+    EXPECT_NE(out.result.world.getBlock(endRoom.worldX + 2, 1, southWallZ), BlockType::Air);
 }

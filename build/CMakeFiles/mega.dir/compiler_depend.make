@@ -14,6 +14,7 @@ CMakeFiles/mega.dir/src/main.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/LockpickMinigame.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/MossMinigame.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/Player.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RatStalker.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RenderStates.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/SaberStag.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/BillboardRenderer.hpp \
@@ -990,6 +991,7 @@ CMakeFiles/mega.dir/src/render/HudRenderer.cpp.o: /home/ivan/ImportantFiles/My\ 
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/LockpickMinigame.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/MossMinigame.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/Player.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RatStalker.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RenderStates.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/SaberStag.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/HudRenderer.hpp \
@@ -1408,6 +1410,7 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o: /home/ivan/ImportantFiles/My
   /usr/include/bits/iscanonical.h \
   /usr/include/bits/libc-header-start.h \
   /usr/include/bits/libm-simd-decl-stubs.h \
+  /usr/include/bits/local_lim.h \
   /usr/include/bits/locale.h \
   /usr/include/bits/long-double.h \
   /usr/include/bits/math-vector.h \
@@ -1415,6 +1418,8 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o: /home/ivan/ImportantFiles/My
   /usr/include/bits/mathcalls-macros.h \
   /usr/include/bits/mathcalls-narrow.h \
   /usr/include/bits/mathcalls.h \
+  /usr/include/bits/posix1_lim.h \
+  /usr/include/bits/posix2_lim.h \
   /usr/include/bits/pthread_stack_min-dynamic.h \
   /usr/include/bits/pthreadtypes-arch.h \
   /usr/include/bits/pthreadtypes.h \
@@ -1462,11 +1467,13 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o: /home/ivan/ImportantFiles/My
   /usr/include/bits/types/wint_t.h \
   /usr/include/bits/typesizes.h \
   /usr/include/bits/uintn-identity.h \
+  /usr/include/bits/uio_lim.h \
   /usr/include/bits/waitflags.h \
   /usr/include/bits/waitstatus.h \
   /usr/include/bits/wchar.h \
   /usr/include/bits/wctype-wchar.h \
   /usr/include/bits/wordsize.h \
+  /usr/include/bits/xopen_lim.h \
   /usr/include/c++/16/algorithm \
   /usr/include/c++/16/array \
   /usr/include/c++/16/backward/auto_ptr.h \
@@ -1669,7 +1676,12 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o: /home/ivan/ImportantFiles/My
   /usr/include/gnu/stubs-64.h \
   /usr/include/gnu/stubs.h \
   /usr/include/inttypes.h \
+  /usr/include/libpng16/png.h \
+  /usr/include/libpng16/pngconf.h \
+  /usr/include/libpng16/pnglibconf.h \
+  /usr/include/limits.h \
   /usr/include/linux/errno.h \
+  /usr/include/linux/limits.h \
   /usr/include/linux/posix_types.h \
   /usr/include/linux/sched/types.h \
   /usr/include/linux/stddef.h \
@@ -1678,6 +1690,7 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o: /home/ivan/ImportantFiles/My
   /usr/include/math.h \
   /usr/include/pthread.h \
   /usr/include/sched.h \
+  /usr/include/setjmp.h \
   /usr/include/stdc-predef.h \
   /usr/include/stdint.h \
   /usr/include/stdio.h \
@@ -1689,10 +1702,12 @@ CMakeFiles/mega.dir/src/render/ModelRenderer.cpp.o: /home/ivan/ImportantFiles/My
   /usr/include/time.h \
   /usr/include/wchar.h \
   /usr/include/wctype.h \
+  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/limits.h \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdarg.h \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdbool.h \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stddef.h \
-  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdint.h
+  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdint.h \
+  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/syslimits.h
 
 CMakeFiles/mega.dir/src/render/RobotRenderer.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/RobotRenderer.cpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Config.hpp \
@@ -2741,7 +2756,7 @@ mega: /usr/lib/Scrt1.o \
   /usr/lib/libGLX.so \
   /usr/lib/libGLdispatch.so.0 \
   /usr/lib/libOpenGL.so \
-  /usr/lib/libSDL3.so.0.4.20 \
+  /usr/lib/libSDL3.so.0.4.22 \
   /usr/lib/libX11.so.6 \
   /usr/lib/libXau.so.6 \
   /usr/lib/libXdmcp.so.6 \
@@ -2750,12 +2765,15 @@ mega: /usr/lib/Scrt1.o \
   /usr/lib/libepoxy.so \
   /usr/lib/libm.so.6 \
   /usr/lib/libmvec.so.1 \
+  /usr/lib/libpng16.so \
   /usr/lib/libxcb.so.1 \
+  /usr/lib/libz.so.1 \
   /usr/lib32/libGLdispatch.so.0 \
   /usr/lib32/libX11.so.6 \
   /usr/lib32/libXau.so.6 \
   /usr/lib32/libXdmcp.so.6 \
   /usr/lib32/libxcb.so.1 \
+  /usr/lib32/libz.so.1 \
   CMakeFiles/mega.dir/src/main.cpp.o \
   CMakeFiles/mega.dir/src/render/BillboardRenderer.cpp.o \
   CMakeFiles/mega.dir/src/render/Framebuffer.cpp.o \
@@ -2774,10 +2792,12 @@ mega: /usr/lib/Scrt1.o \
   CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/Player.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o \
@@ -2786,6 +2806,7 @@ mega: /usr/lib/Scrt1.o \
   CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o \
@@ -2797,7 +2818,10 @@ mega: /usr/lib/Scrt1.o \
   CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o \
-  CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o
 
 
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o:
@@ -2819,6 +2843,8 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o:
 CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o:
 
@@ -2848,15 +2874,13 @@ CMakeFiles/mega.dir/src/render/BillboardRenderer.cpp.o:
 
 /usr/lib/libm.so.6:
 
-CMakeFiles/mega.dir/src/main.cpp.o:
-
-/usr/lib/libXdmcp.so.6:
-
 CMakeFiles/mega_sim.dir/src/core/ObjLoader.cpp.o:
 
 /usr/lib/libXau.so.6:
 
 /usr/lib/libX11.so.6:
+
+/usr/lib/libSDL3.so.0.4.22:
 
 /usr/lib/libOpenGL.so:
 
@@ -2874,6 +2898,22 @@ CMakeFiles/mega_sim.dir/src/core/ObjLoader.cpp.o:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.cpp:
 
+/usr/lib/gcc/x86_64-pc-linux-gnu/16/include/syslimits.h:
+
+/usr/include/setjmp.h:
+
+/usr/include/linux/limits.h:
+
+/usr/include/limits.h:
+
+CMakeFiles/mega.dir/src/main.cpp.o:
+
+/usr/lib/libXdmcp.so.6:
+
+/usr/include/libpng16/pngconf.h:
+
+/usr/include/libpng16/png.h:
+
 /usr/include/c++/16/deque:
 
 /usr/include/c++/16/bits/stl_queue.h:
@@ -2881,6 +2921,8 @@ CMakeFiles/mega_sim.dir/src/core/ObjLoader.cpp.o:
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o:
 
 /usr/include/c++/16/bits/deque.tcc:
+
+/usr/include/bits/posix2_lim.h:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Framebuffer.cpp:
 
@@ -3070,6 +3112,8 @@ CMakeFiles/mega.dir/src/render/RobotRenderer.cpp.o:
 
 /usr/include/c++/16/bits/stl_function.h:
 
+/usr/include/bits/xopen_lim.h:
+
 /usr/include/c++/16/bits/stl_construct.h:
 
 /usr/lib32/libXdmcp.so.6:
@@ -3172,6 +3216,8 @@ CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o:
 
 /usr/include/c++/16/bits/basic_string.h:
 
+/usr/include/bits/local_lim.h:
+
 /usr/include/SDL3/SDL_thread.h:
 
 CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.o:
@@ -3191,6 +3237,8 @@ CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o:
 /usr/include/c++/16/cstdio:
 
 /usr/include/SDL3/SDL_sensor.h:
+
+/usr/lib/libz.so.1:
 
 /usr/include/bits/uintn-identity.h:
 
@@ -3224,6 +3272,8 @@ CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o:
 
 /usr/include/SDL3/SDL_events.h:
 
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o:
+
 /usr/include/c++/16/bits/ios_base.h:
 
 /usr/include/SDL3/SDL_metal.h:
@@ -3234,21 +3284,9 @@ CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o:
 
 /usr/include/c++/16/bits/ostream_insert.h:
 
-/usr/include/c++/16/bits/max_size_type.h:
+/usr/include/c++/16/bits/string_view.tcc:
 
-/usr/include/c++/16/bits/ostream.h:
-
-/usr/include/c++/16/bits/predefined_ops.h:
-
-/home/ivan/ImportantFiles/My\ Games/MEGA/src/core/ObjLoader.hpp:
-
-/usr/include/c++/16/ext/atomicity.h:
-
-/usr/include/c++/16/bits/new_throw.h:
-
-/usr/include/bits/math-vector.h:
-
-/usr/include/SDL3/SDL_platform_defines.h:
+/usr/include/SDL3/SDL_messagebox.h:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/RobotRenderer.hpp:
 
@@ -3272,6 +3310,34 @@ CMakeFiles/mega.dir/src/render/Shader.cpp.o:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/BillboardRenderer.hpp:
 
+/usr/include/bits/uio_lim.h:
+
+/usr/include/bits/math-vector.h:
+
+/usr/include/SDL3/SDL_platform_defines.h:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RatStalker.hpp:
+
+/usr/lib/libc.so:
+
+/usr/include/bits/pthreadtypes.h:
+
+/usr/lib/crtn.o:
+
+/usr/include/c++/16/tr1/legendre_function.tcc:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Framebuffer.hpp:
+
+CMakeFiles/mega.dir/src/render/Framebuffer.cpp.o:
+
+/usr/include/SDL3/SDL_surface.h:
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o:
+
+/usr/include/bits/pthreadtypes-arch.h:
+
+/usr/include/c++/16/bits/atomic_wait.h:
+
 /usr/include/SDL3/SDL_assert.h:
 
 /usr/include/asm/posix_types_64.h:
@@ -3279,6 +3345,8 @@ CMakeFiles/mega.dir/src/render/Shader.cpp.o:
 /usr/include/c++/16/bits/exception_ptr.h:
 
 /usr/include/SDL3/SDL_clipboard.h:
+
+/usr/include/bits/posix1_lim.h:
 
 /usr/include/wchar.h:
 
@@ -3320,6 +3388,8 @@ CMakeFiles/mega.dir/src/render/TextureAtlas.cpp.o:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/MeshValidator.hpp:
 
+/usr/include/libpng16/pnglibconf.h:
+
 /usr/include/linux/sched/types.h:
 
 /usr/include/c++/16/cwchar:
@@ -3330,39 +3400,31 @@ CMakeFiles/mega.dir/src/render/TextureAtlas.cpp.o:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/LootTable.hpp:
 
+/usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stddef.h:
+
+/usr/include/bits/stdint-uintn.h:
+
+/usr/include/asm/errno.h:
+
+CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o:
+
 /usr/include/c++/16/sstream:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp:
 
 /usr/include/bits/types/locale_t.h:
 
-/usr/lib/crtn.o:
-
-/usr/include/c++/16/tr1/legendre_function.tcc:
-
-/home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Framebuffer.hpp:
-
-CMakeFiles/mega.dir/src/render/Framebuffer.cpp.o:
-
-/usr/include/SDL3/SDL_surface.h:
-
-/usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stddef.h:
-
-/usr/include/asm/errno.h:
-
-/usr/include/bits/stdint-uintn.h:
-
-/usr/lib/libSDL3.so.0.4.20:
-
-/usr/include/bits/pthreadtypes-arch.h:
-
-/usr/include/c++/16/bits/atomic_wait.h:
-
 /usr/lib32/libXau.so.6:
 
 /usr/include/c++/16/bits/range_access.h:
 
 /usr/include/SDL3/SDL_mouse.h:
+
+/usr/include/c++/16/bits/stl_iterator_base_funcs.h:
+
+/usr/include/c++/16/bits/stl_algobase.h:
+
+/usr/include/SDL3/SDL_blendmode.h:
 
 /usr/include/stdlib.h:
 
@@ -3382,14 +3444,6 @@ CMakeFiles/mega.dir/src/render/Framebuffer.cpp.o:
 
 /usr/include/SDL3/SDL_pen.h:
 
-/usr/lib/libc.so:
-
-/usr/include/bits/pthreadtypes.h:
-
-/usr/include/c++/16/bits/string_view.tcc:
-
-/usr/include/SDL3/SDL_messagebox.h:
-
 /usr/include/SDL3/SDL_render.h:
 
 /usr/include/c++/16/tr1/exp_integral.tcc:
@@ -3399,6 +3453,20 @@ CMakeFiles/mega.dir/src/render/Framebuffer.cpp.o:
 /usr/include/bits/floatn-common.h:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Math3D.hpp:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/core/ObjLoader.hpp:
+
+/usr/include/c++/16/ext/atomicity.h:
+
+/usr/include/c++/16/bits/new_throw.h:
+
+/usr/include/c++/16/bits/max_size_type.h:
+
+/usr/include/c++/16/bits/ostream.h:
+
+/usr/include/c++/16/bits/predefined_ops.h:
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o:
 
 /usr/include/c++/16/x86_64-pc-linux-gnu/bits/c++config.h:
 
@@ -3478,6 +3546,8 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o:
 
 /usr/include/bits/types/__mbstate_t.h:
 
+/usr/lib32/libz.so.1:
+
 /usr/include/SDL3/SDL_properties.h:
 
 /usr/include/bits/types/cookie_io_functions_t.h:
@@ -3489,12 +3559,6 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o:
 /usr/include/bits/endian.h:
 
 /usr/include/SDL3/SDL_haptic.h:
-
-/usr/include/c++/16/bits/stl_iterator_base_funcs.h:
-
-/usr/include/SDL3/SDL_blendmode.h:
-
-/usr/include/c++/16/bits/stl_algobase.h:
 
 /usr/include/SDL3/SDL_pixels.h:
 
@@ -3527,6 +3591,8 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o:
 /usr/include/bits/time64.h:
 
 CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
+
+/usr/lib/gcc/x86_64-pc-linux-gnu/16/include/limits.h:
 
 /usr/include/c++/16/pstl/execution_defs.h:
 
@@ -3603,6 +3669,8 @@ CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/MossMinigame.hpp:
 
 /usr/include/bits/types/struct_timeval.h:
+
+/usr/lib/libpng16.so:
 
 /usr/include/SDL3/SDL_atomic.h:
 
@@ -3773,6 +3841,8 @@ CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o:
 /usr/include/c++/16/bits/atomic_base.h:
 
 /usr/include/c++/16/bits/std_mutex.h:
+
+CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.cpp:
 

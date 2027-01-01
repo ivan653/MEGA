@@ -645,6 +645,15 @@ void RobotRenderer::renderInteractables(const Shader& worldShader, const Mat4& v
                         {sx * 0.24f, sy * 0.18f, sz * 0.26f}, 3.0f, forceEmissive, furCol * 0.90f);
             drawLitPart(centerM * Mat4::translate({0.0f, -sy * 0.38f, -sz * 0.02f}) * Mat4::rotateX(-0.42f) * Mat4::scale({sx * 0.16f, sy * 0.16f, sz * 0.18f}),
                         {sx * 0.16f, sy * 0.16f, sz * 0.18f}, 3.0f, forceEmissive, darkCol);
+        } else if (type == ItemType::Bandage) { // 2 x 1 x 2 -> sterile white medical bandage roll with red cross
+            Vec3 whiteCol = Vec3{0.94f, 0.94f, 0.92f} * tint.x;
+            Vec3 redCross = Vec3{0.85f, 0.16f, 0.16f} * tint.x;
+            drawLitPart(centerM * Mat4::scale({sx * 0.88f, sy * 0.85f, sz * 0.88f}),
+                        {sx * 0.88f, sy * 0.85f, sz * 0.88f}, 1.0f, forceEmissive, whiteCol);
+            drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.44f, 0.0f}) * Mat4::scale({sx * 0.56f, sy * 0.08f, sz * 0.18f}),
+                        {sx * 0.56f, sy * 0.08f, sz * 0.18f}, 3.0f, forceEmissive, redCross);
+            drawLitPart(centerM * Mat4::translate({0.0f, sy * 0.44f, 0.0f}) * Mat4::scale({sx * 0.18f, sy * 0.08f, sz * 0.56f}),
+                        {sx * 0.18f, sy * 0.08f, sz * 0.56f}, 3.0f, forceEmissive, redCross);
         } else { // ItemType::RatMeat: 3 x 2 x 2 -> raw crimson meat cut with pale bone/fat marbling
             Vec3 meatRed = Vec3{0.84f, 0.26f, 0.24f} * tint.x;
             Vec3 fatCream = Vec3{0.96f, 0.86f, 0.78f} * tint.x;

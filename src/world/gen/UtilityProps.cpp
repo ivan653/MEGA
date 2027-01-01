@@ -35,6 +35,15 @@ bool findAdjacentFloorZone(const WorldGrid& w, const AABB& propOuter,
 
 } // namespace
 
+UtilityZone pickUtilityZone(uint64_t baseSeed, int regX, int regZ, int worldX, int worldZ) {
+    int lx = worldX - regX * cfg::REGION_SIZE;
+    int lz = worldZ - regZ * cfg::REGION_SIZE;
+    int qx = (lx >= cfg::REGION_SIZE / 2) ? 1 : 0;
+    int qz = (lz >= cfg::REGION_SIZE / 2) ? 1 : 0;
+    uint64_t h = regionSeed(baseSeed ^ 0x5A0E77ULL, regX * 2 + qx, regZ * 2 + qz);
+    return static_cast<UtilityZone>(h % 3ULL);
+}
+
 bool canPlaceProp(const WorldGrid& w, const AABB& box, const Vec3& spawnPos, float clearanceMargin) {
     float cx = 0.5f * (box.min.x + box.max.x);
     float cz = 0.5f * (box.min.z + box.max.z);
@@ -65,26 +74,34 @@ bool canPlaceProp(const WorldGrid& w, const AABB& box, const Vec3& spawnPos, flo
 
 void placeWallLamp(WorldGrid& w, std::vector<PointLight3D>& lights,
                    float wallX, float wallZ, int normalX, int normalZ,
-                   int regX, int regZ, const GameSettings& settings) {
+                   int regX, int regZ, const GameSettings& settings,
+                   UtilityZone zone, int ceilH, bool ignoreLightDedupe) {
+    int h = std::clamp(ceilH, 3, 6);
+    int checkY = FLOOR_Y + std::min(h - 1, 2);
     int bx = static_cast<int>(std::floor(wallX - normalX * 0.25f));
     int bz = static_cast<int>(std::floor(wallZ - normalZ * 0.25f));
     int fx = static_cast<int>(std::floor(wallX + normalX * 0.35f));
     int fz = static_cast<int>(std::floor(wallZ + normalZ * 0.35f));
-    if (w.getBlock(bx, 3, bz) == BlockType::Air) return;
-    if (w.getBlock(fx, 3, fz) != BlockType::Air) return;
+    if (w.getBlock(bx, checkY, bz) == BlockType::Air) return;
+    if (w.getBlock(fx, checkY, fz) != BlockType::Air) return;
 
+    float mountOffset = (h <= 3) ? 2.02f : ((h >= 5) ? 2.62f : 2.12f);
     Vec3 lightPos{
         wallX + normalX * 0.42f,
-        static_cast<float>(FLOOR_Y) + 2.22f,
+        static_cast<float>(FLOOR_Y) + mountOffset + 0.10f,
         wallZ + normalZ * 0.42f
     };
-    for (const auto& l : lights) {
-        if (lengthSq(l.pos - lightPos) < 7.5f * 7.5f) return;
+    if (!ignoreLightDedupe) {
+        for (const auto& l : lights) {
+            if (lengthSq(l.pos - lightPos) < 7.5f * 7.5f) return;
+        }
     }
 
-    float y0 = static_cast<float>(FLOOR_Y) + 2.12f;
+    float y0 = static_cast<float>(FLOOR_Y) + mountOffset;
     float y1 = y0 + 0.16f;
     float halfLen = 0.34f;
+    // Cold industrial lighting only across UtilityComplex
+    BlockType lampMat = BlockType::ReactorGlow;
 
     if (normalX != 0) {
         float xWall = wallX;
@@ -95,7 +112,7 @@ void placeWallLamp(WorldGrid& w, std::vector<PointLight3D>& lights,
                   BlockType::Grate, false, false, true, regX, regZ);
         w.addProp({{std::min(xOut1, xOut2), y0, wallZ - halfLen},
                    {std::max(xOut1, xOut2), y1, wallZ + halfLen}},
-                  BlockType::ReactorGlow, false, true, true, regX, regZ);
+                  lampMat, false, true, true, regX, regZ);
     } else {
         float zWall = wallZ;
         float zOut1 = wallZ + normalZ * 0.05f;
@@ -105,14 +122,25 @@ void placeWallLamp(WorldGrid& w, std::vector<PointLight3D>& lights,
                   BlockType::Grate, false, false, true, regX, regZ);
         w.addProp({{wallX - halfLen, y0, std::min(zOut1, zOut2)},
                    {wallX + halfLen, y1, std::max(zOut1, zOut2)}},
-                  BlockType::ReactorGlow, false, true, true, regX, regZ);
+                  lampMat, false, true, true, regX, regZ);
     }
 
     PointLight3D pl;
     pl.pos = lightPos;
-    pl.color = {settings.lampColorR, settings.lampColorG, settings.lampColorB};
     pl.radius = settings.lampRadius;
     pl.intensity = settings.lampIntensity;
+    if (zone == UtilityZone::BlackoutDark) {
+        pl.color = {settings.lampColorR * 0.78f, settings.lampColorG * 0.86f, settings.lampColorB};
+        pl.intensity = settings.lampIntensity * 0.58f;
+        pl.radius = settings.lampRadius * 0.80f;
+        pl.flickers = true;
+        pl.flickerPhase = std::fmod(std::abs(wallX * 0.61f + wallZ * 0.29f), 6.28f);
+    } else {
+        pl.color = {settings.lampColorR, settings.lampColorG, settings.lampColorB};
+        pl.flickers = (zone == UtilityZone::EmergencyAmber) &&
+                      (std::abs(static_cast<int>(wallX * 7 + wallZ * 13)) % 6 == 0);
+        pl.flickerPhase = std::fmod(std::abs(wallX * 0.37f + wallZ * 0.53f), 6.28f);
+    }
     pl.regX = regX;
     pl.regZ = regZ;
     lights.push_back(pl);
@@ -120,12 +148,13 @@ void placeWallLamp(WorldGrid& w, std::vector<PointLight3D>& lights,
 
 void placeWoodenCrates(WorldGrid& w, std::vector<LootSurface>& lootSurfaces,
                        float wallX, float wallZ, int normalX, int normalZ,
-                       int regX, int regZ, const Vec3& spawnPos, Rng& rng) {
+                       int regX, int regZ, const Vec3& spawnPos, Rng& rng,
+                       int ceilH) {
     float depth = 0.74f + rng.nextFloat() * 0.14f;
     float width = 0.78f + rng.nextFloat() * 0.22f;
     float height = 0.76f + rng.nextFloat() * 0.14f;
     float y0 = static_cast<float>(FLOOR_Y);
-    float ceilY = static_cast<float>(FLOOR_Y + CEIL_H) - 0.15f;
+    float ceilY = static_cast<float>(FLOOR_Y + std::clamp(ceilH, 3, 6)) - 0.15f;
 
     AABB baseBox;
     if (normalX != 0) {
@@ -175,7 +204,11 @@ void placeWoodenCrates(WorldGrid& w, std::vector<LootSurface>& lootSurfaces,
             sideBox.max.x = sideBox.min.x + sideW;
         }
         sideBox.max.y = y0 + sideH;
-        if (canPlaceProp(w, sideBox, spawnPos, 0.02f)) {
+        // Verify backing wall behind side crate is solid (never block adjacent doorways!)
+        int sbBackX = static_cast<int>(std::floor(0.5f * (sideBox.min.x + sideBox.max.x) - normalX * 0.65f));
+        int sbBackZ = static_cast<int>(std::floor(0.5f * (sideBox.min.z + sideBox.max.z) - normalZ * 0.65f));
+        if (w.getBlock(sbBackX, FLOOR_Y, sbBackZ) != BlockType::Air &&
+            canPlaceProp(w, sideBox, spawnPos, 0.02f)) {
             w.addProp(sideBox, BlockType::HazardStripe, true, false, true, regX, regZ);
             AABB sideAdj{};
             bool hasSideAdj = findAdjacentFloorZone(w, sideBox, normalX, normalZ, spawnPos, sideAdj);
@@ -406,15 +439,25 @@ void fillCorridorShell(WorldGrid& w, const CorridorSegment& seg) {
     int maxX = std::max(seg.x0, seg.x1);
     int minZ = std::min(seg.z0, seg.z1);
     int maxZ = std::max(seg.z0, seg.z1);
+    int h = std::clamp(seg.height, 3, 6);
+    int regMinX = seg.regX * cfg::REGION_SIZE;
+    int regMaxX = regMinX + cfg::REGION_SIZE - 1;
+    int regMinZ = seg.regZ * cfg::REGION_SIZE;
+    int regMaxZ = regMinZ + cfg::REGION_SIZE - 1;
 
     if (seg.alongX) {
         int zStart = minZ;
         int zEnd = minZ + seg.width - 1;
-        w.fillBox(minX - 1, FLOOR_Y - 1, zStart - 1, maxX + 1, FLOOR_Y + CEIL_H, zEnd + 1, BlockType::Concrete);
+        // Never cap across a region border (prevents concrete walls blocking adjacent region portals!)
+        int sx0 = (minX <= regMinX) ? minX : (minX - 1);
+        int sx1 = (maxX >= regMaxX) ? maxX : (maxX + 1);
+        w.fillBox(sx0, FLOOR_Y - 1, zStart - 1, sx1, FLOOR_Y + h, zEnd + 1, BlockType::Concrete);
     } else {
         int xStart = minX;
         int xEnd = minX + seg.width - 1;
-        w.fillBox(xStart - 1, FLOOR_Y - 1, minZ - 1, xEnd + 1, FLOOR_Y + CEIL_H, maxZ + 1, BlockType::Concrete);
+        int sz0 = (minZ <= regMinZ) ? minZ : (minZ - 1);
+        int sz1 = (maxZ >= regMaxZ) ? maxZ : (maxZ + 1);
+        w.fillBox(xStart - 1, FLOOR_Y - 1, sz0, xEnd + 1, FLOOR_Y + h, sz1, BlockType::Concrete);
     }
 }
 
@@ -423,26 +466,40 @@ void carveCorridor(WorldGrid& w, const CorridorSegment& seg) {
     int maxX = std::max(seg.x0, seg.x1);
     int minZ = std::min(seg.z0, seg.z1);
     int maxZ = std::max(seg.z0, seg.z1);
+    int h = std::clamp(seg.height, 3, 6);
 
     if (seg.alongX) {
         int zStart = minZ;
         int zEnd = minZ + seg.width - 1;
-        w.fillBox(minX, FLOOR_Y, zStart, maxX, FLOOR_Y + CEIL_H - 1, zEnd, BlockType::Air);
+        w.fillBox(minX, FLOOR_Y, zStart, maxX, FLOOR_Y + h - 1, zEnd, BlockType::Air);
         w.fillBox(minX, FLOOR_Y - 1, zStart, maxX, FLOOR_Y - 1, zEnd, BlockType::TechPanel);
-        w.fillBox(minX, FLOOR_Y + CEIL_H, zStart, maxX, FLOOR_Y + CEIL_H, zEnd, BlockType::DarkSteel);
+        for (int z = zStart; z <= zEnd; ++z) {
+            for (int x = minX; x <= maxX; ++x) {
+                if (w.getBlock(x, FLOOR_Y + h, z) != BlockType::Air) {
+                    w.setBlock(x, FLOOR_Y + h, z, BlockType::DarkSteel);
+                }
+            }
+        }
     } else {
         int xStart = minX;
         int xEnd = minX + seg.width - 1;
-        w.fillBox(xStart, FLOOR_Y, minZ, xEnd, FLOOR_Y + CEIL_H - 1, maxZ, BlockType::Air);
+        w.fillBox(xStart, FLOOR_Y, minZ, xEnd, FLOOR_Y + h - 1, maxZ, BlockType::Air);
         w.fillBox(xStart, FLOOR_Y - 1, minZ, xEnd, FLOOR_Y - 1, maxZ, BlockType::TechPanel);
-        w.fillBox(xStart, FLOOR_Y + CEIL_H, minZ, xEnd, FLOOR_Y + CEIL_H, maxZ, BlockType::DarkSteel);
+        for (int z = minZ; z <= maxZ; ++z) {
+            for (int x = xStart; x <= xEnd; ++x) {
+                if (w.getBlock(x, FLOOR_Y + h, z) != BlockType::Air) {
+                    w.setBlock(x, FLOOR_Y + h, z, BlockType::DarkSteel);
+                }
+            }
+        }
     }
 }
 
 void placeHideableLocker(WorldGrid& w, std::vector<LockerPlacement>& lockers,
                          std::vector<LootSurface>& lootSurfaces,
                          float wallX, float wallZ, int normalX, int normalZ,
-                         int regX, int regZ, const Vec3& spawnPos) {
+                         int regX, int regZ, const Vec3& spawnPos,
+                         float clearanceMargin) {
     float depth = 0.88f;
     float width = 1.02f;
     float height = 2.12f;
@@ -462,7 +519,7 @@ void placeHideableLocker(WorldGrid& w, std::vector<LockerPlacement>& lockers,
                  {wallX + width * 0.5f, y0 + height, std::max(zA, zB)}};
     }
 
-    if (!canPlaceProp(w, outer, spawnPos, 0.25f)) return;
+    if (!canPlaceProp(w, outer, spawnPos, clearanceMargin)) return;
 
     w.addProp({{outer.min.x, outer.max.y - t, outer.min.z}, {outer.max.x, outer.max.y, outer.max.z}},
               BlockType::RustPlate, false, false, true, regX, regZ);
@@ -582,51 +639,90 @@ void populateCorridor(WorldGrid& w, const CorridorSegment& seg,
                       std::vector<DoubleCabinetPlacement>& cabinets,
                       std::vector<LootSurface>& lootSurfaces,
                       std::vector<RatBurrowPlacement>& ratBurrows,
+                      std::vector<PipeHazardPlacement>& pipeHazards,
+                      int& steamLeaksCreated, int& gasLeaksCreated,
                       const Vec3& spawnPos, const GameSettings& settings, Rng& rng) {
     int minX = std::min(seg.x0, seg.x1);
     int maxX = std::max(seg.x0, seg.x1);
     int minZ = std::min(seg.z0, seg.z1);
     int maxZ = std::max(seg.z0, seg.z1);
 
+    const int h = std::clamp(seg.height, 3, 6);
+    const float lampSkipChance = (seg.zone == UtilityZone::BlackoutDark) ? 0.58f : 0.0f;
+    const float burrowChance = (seg.zone == UtilityZone::ClutteredBurrows)
+                                   ? std::min(0.95f, settings.ratBurrowSpawnChance * 2.2f)
+                                   : settings.ratBurrowSpawnChance;
+    const int burrowStep = (seg.zone == UtilityZone::ClutteredBurrows) ? 7 : 12;
+
+    // For 2m corridors, pick ONE consistent wall side for furniture so opposing cabinets never choke the passage
+    const bool narrowSingleSide = rng.chance(0.5f);
+
+    (void)pipeHazards;
+    (void)steamLeaksCreated;
+    (void)gasLeaksCreated;
+
     if (seg.alongX) {
         float zNorthWall = static_cast<float>(minZ);
         float zSouthWall = static_cast<float>(minZ + seg.width);
 
-        int lampStep = rng.rangeInt(12, 17);
+        // Overhead ceiling lights for tall wide TechHalls (width >= 5), wall lamps for normal corridors
+        int lampStep = (seg.zone == UtilityZone::BlackoutDark) ? rng.rangeInt(16, 22) : rng.rangeInt(12, 17);
         bool side = rng.chance(0.5f);
         for (int x = minX + 4; x <= maxX - 4; x += lampStep) {
-            if (side) placeWallLamp(w, lights, x + 0.5f, zNorthWall, 0, 1, seg.regX, seg.regZ, settings);
-            else      placeWallLamp(w, lights, x + 0.5f, zSouthWall, 0, -1, seg.regX, seg.regZ, settings);
+            if (!rng.chance(lampSkipChance)) {
+                if (seg.width >= 5) {
+                    float cz = 0.5f * (zNorthWall + zSouthWall);
+                    float cy = static_cast<float>(FLOOR_Y + h) - 0.18f;
+                    w.addProp({{x + 0.15f, cy - 0.06f, cz - 0.30f}, {x + 0.85f, cy + 0.04f, cz + 0.30f}},
+                              BlockType::ReactorGlow, false, true, true, seg.regX, seg.regZ);
+                    PointLight3D pl;
+                    pl.pos = {x + 0.5f, cy - 0.25f, cz};
+                    pl.color = {settings.lampColorR, settings.lampColorG, settings.lampColorB};
+                    pl.radius = settings.lampRadius * 1.15f;
+                    pl.intensity = (seg.zone == UtilityZone::BlackoutDark) ? settings.lampIntensity * 0.60f : settings.lampIntensity * 1.10f;
+                    pl.flickers = (seg.zone == UtilityZone::BlackoutDark);
+                    pl.flickerPhase = std::fmod(std::abs(x * 0.37f + cz * 0.53f), 6.28f);
+                    pl.regX = seg.regX; pl.regZ = seg.regZ;
+                    lights.push_back(pl);
+                } else {
+                    if (side) placeWallLamp(w, lights, x + 0.5f, zNorthWall, 0, 1, seg.regX, seg.regZ, settings, seg.zone, h);
+                    else      placeWallLamp(w, lights, x + 0.5f, zSouthWall, 0, -1, seg.regX, seg.regZ, settings, seg.zone, h);
+                }
+            }
             if (rng.chance(0.35f)) side = !side;
         }
 
-        int step = (seg.width >= 3) ? rng.rangeInt(5, 8) : rng.rangeInt(9, 14);
-        for (int x = minX + 3; x <= maxX - 3; x += step) {
-            bool north = rng.chance(0.5f);
-            float wz = north ? zNorthWall : zSouthWall;
-            int nz = north ? 1 : -1;
-            int wallCheckZ = north ? (minZ - 1) : (minZ + seg.width);
-            if (w.getBlock(x, FLOOR_Y, wallCheckZ) == BlockType::Air ||
-                w.getBlock(x - 1, FLOOR_Y, wallCheckZ) == BlockType::Air ||
-                w.getBlock(x + 1, FLOOR_Y, wallCheckZ) == BlockType::Air) {
-                continue;
-            }
+        if (seg.width >= 2) {
+            int step = (seg.zone == UtilityZone::ClutteredBurrows)
+                           ? rng.rangeInt(4, 6)
+                           : ((seg.width >= 3) ? rng.rangeInt(5, 8) : rng.rangeInt(9, 14));
+            for (int x = minX + 3; x <= maxX - 3; x += step) {
+                bool north = (seg.width == 2) ? narrowSingleSide : rng.chance(0.5f);
+                float wz = north ? zNorthWall : zSouthWall;
+                int nz = north ? 1 : -1;
+                int wallCheckZ = north ? (minZ - 1) : (minZ + seg.width);
+                if (w.getBlock(x, FLOOR_Y, wallCheckZ) == BlockType::Air ||
+                    w.getBlock(x - 1, FLOOR_Y, wallCheckZ) == BlockType::Air ||
+                    w.getBlock(x + 1, FLOOR_Y, wallCheckZ) == BlockType::Air) {
+                    continue;
+                }
 
-            int roll = rng.rangeInt(0, 9);
-            if (seg.width == 2) {
-                if (roll < 5) placeMetalCabinet(w, cabinets, lootSurfaces, x + 0.5f, wz, 0, nz, seg.regX, seg.regZ, spawnPos, rng);
-                else placeShelvingRack(w, lootSurfaces, x + 0.5f, wz, 0, nz, seg.regX, seg.regZ, spawnPos, rng);
-            } else {
-                if (roll < 4) placeWoodenCrates(w, lootSurfaces, x + 0.5f, wz, 0, nz, seg.regX, seg.regZ, spawnPos, rng);
-                else if (roll < 7) {
-                    if (rng.chance(0.25f)) placeHideableLocker(w, lockers, lootSurfaces, x + 0.5f, wz, 0, nz, seg.regX, seg.regZ, spawnPos);
-                    else placeMetalCabinet(w, cabinets, lootSurfaces, x + 0.5f, wz, 0, nz, seg.regX, seg.regZ, spawnPos, rng);
-                } else placeShelvingRack(w, lootSurfaces, x + 0.5f, wz, 0, nz, seg.regX, seg.regZ, spawnPos, rng);
+                int roll = rng.rangeInt(0, 9);
+                if (seg.width == 2) {
+                    if (roll < 5) placeMetalCabinet(w, cabinets, lootSurfaces, x + 0.5f, wz, 0, nz, seg.regX, seg.regZ, spawnPos, rng);
+                    else placeShelvingRack(w, lootSurfaces, x + 0.5f, wz, 0, nz, seg.regX, seg.regZ, spawnPos, rng);
+                } else {
+                    if (roll < 4) placeWoodenCrates(w, lootSurfaces, x + 0.5f, wz, 0, nz, seg.regX, seg.regZ, spawnPos, rng, h);
+                    else if (roll < 7) {
+                        if (rng.chance(0.25f)) placeHideableLocker(w, lockers, lootSurfaces, x + 0.5f, wz, 0, nz, seg.regX, seg.regZ, spawnPos);
+                        else placeMetalCabinet(w, cabinets, lootSurfaces, x + 0.5f, wz, 0, nz, seg.regX, seg.regZ, spawnPos, rng);
+                    } else placeShelvingRack(w, lootSurfaces, x + 0.5f, wz, 0, nz, seg.regX, seg.regZ, spawnPos, rng);
+                }
             }
         }
-        if (settings.ratBurrowSpawnChance > 0.0001f) {
-            for (int x = minX + 5; x <= maxX - 5; x += 12) {
-                if (!rng.chance(settings.ratBurrowSpawnChance)) continue;
+        if (burrowChance > 0.0001f) {
+            for (int x = minX + 5; x <= maxX - 5; x += burrowStep) {
+                if (!rng.chance(burrowChance)) continue;
                 bool north = rng.chance(0.5f);
                 float wz = north ? zNorthWall : zSouthWall;
                 int nz = north ? 1 : -1;
@@ -637,41 +733,63 @@ void populateCorridor(WorldGrid& w, const CorridorSegment& seg,
         float xWestWall = static_cast<float>(minX);
         float xEastWall = static_cast<float>(minX + seg.width);
 
-        int lampStep = rng.rangeInt(12, 17);
+        int lampStep = (seg.zone == UtilityZone::BlackoutDark) ? rng.rangeInt(16, 22) : rng.rangeInt(12, 17);
         bool side = rng.chance(0.5f);
         for (int z = minZ + 4; z <= maxZ - 4; z += lampStep) {
-            if (side) placeWallLamp(w, lights, xWestWall, z + 0.5f, 1, 0, seg.regX, seg.regZ, settings);
-            else      placeWallLamp(w, lights, xEastWall, z + 0.5f, -1, 0, seg.regX, seg.regZ, settings);
+            if (!rng.chance(lampSkipChance)) {
+                if (seg.width >= 5) {
+                    float cx = 0.5f * (xWestWall + xEastWall);
+                    float cy = static_cast<float>(FLOOR_Y + h) - 0.18f;
+                    w.addProp({{cx - 0.30f, cy - 0.06f, z + 0.15f}, {cx + 0.30f, cy + 0.04f, z + 0.85f}},
+                              BlockType::ReactorGlow, false, true, true, seg.regX, seg.regZ);
+                    PointLight3D pl;
+                    pl.pos = {cx, cy - 0.25f, z + 0.5f};
+                    pl.color = {settings.lampColorR, settings.lampColorG, settings.lampColorB};
+                    pl.radius = settings.lampRadius * 1.15f;
+                    pl.intensity = (seg.zone == UtilityZone::BlackoutDark) ? settings.lampIntensity * 0.60f : settings.lampIntensity * 1.10f;
+                    pl.flickers = (seg.zone == UtilityZone::BlackoutDark);
+                    pl.flickerPhase = std::fmod(std::abs(cx * 0.37f + z * 0.53f), 6.28f);
+                    pl.regX = seg.regX; pl.regZ = seg.regZ;
+                    lights.push_back(pl);
+                } else {
+                    if (side) placeWallLamp(w, lights, xWestWall, z + 0.5f, 1, 0, seg.regX, seg.regZ, settings, seg.zone, h);
+                    else      placeWallLamp(w, lights, xEastWall, z + 0.5f, -1, 0, seg.regX, seg.regZ, settings, seg.zone, h);
+                }
+            }
             if (rng.chance(0.35f)) side = !side;
         }
 
-        int step = (seg.width >= 3) ? rng.rangeInt(5, 8) : rng.rangeInt(9, 14);
-        for (int z = minZ + 3; z <= maxZ - 3; z += step) {
-            bool west = rng.chance(0.5f);
-            float wx = west ? xWestWall : xEastWall;
-            int nx = west ? 1 : -1;
-            int wallCheckX = west ? (minX - 1) : (minX + seg.width);
-            if (w.getBlock(wallCheckX, FLOOR_Y, z) == BlockType::Air ||
-                w.getBlock(wallCheckX, FLOOR_Y, z - 1) == BlockType::Air ||
-                w.getBlock(wallCheckX, FLOOR_Y, z + 1) == BlockType::Air) {
-                continue;
-            }
+        if (seg.width >= 2) {
+            int step = (seg.zone == UtilityZone::ClutteredBurrows)
+                           ? rng.rangeInt(4, 6)
+                           : ((seg.width >= 3) ? rng.rangeInt(5, 8) : rng.rangeInt(9, 14));
+            for (int z = minZ + 3; z <= maxZ - 3; z += step) {
+                bool west = (seg.width == 2) ? narrowSingleSide : rng.chance(0.5f);
+                float wx = west ? xWestWall : xEastWall;
+                int nx = west ? 1 : -1;
+                int wallCheckX = west ? (minX - 1) : (minX + seg.width);
+                if (w.getBlock(wallCheckX, FLOOR_Y, z) == BlockType::Air ||
+                    w.getBlock(wallCheckX, FLOOR_Y, z - 1) == BlockType::Air ||
+                    w.getBlock(wallCheckX, FLOOR_Y, z + 1) == BlockType::Air) {
+                    continue;
+                }
 
-            int roll = rng.rangeInt(0, 9);
-            if (seg.width == 2) {
-                if (roll < 5) placeMetalCabinet(w, cabinets, lootSurfaces, wx, z + 0.5f, nx, 0, seg.regX, seg.regZ, spawnPos, rng);
-                else placeShelvingRack(w, lootSurfaces, wx, z + 0.5f, nx, 0, seg.regX, seg.regZ, spawnPos, rng);
-            } else {
-                if (roll < 4) placeWoodenCrates(w, lootSurfaces, wx, z + 0.5f, nx, 0, seg.regX, seg.regZ, spawnPos, rng);
-                else if (roll < 7) {
-                    if (rng.chance(0.25f)) placeHideableLocker(w, lockers, lootSurfaces, wx, z + 0.5f, nx, 0, seg.regX, seg.regZ, spawnPos);
-                    else placeMetalCabinet(w, cabinets, lootSurfaces, wx, z + 0.5f, nx, 0, seg.regX, seg.regZ, spawnPos, rng);
-                } else placeShelvingRack(w, lootSurfaces, wx, z + 0.5f, nx, 0, seg.regX, seg.regZ, spawnPos, rng);
+                int roll = rng.rangeInt(0, 9);
+                if (seg.width == 2) {
+                    if (roll < 5) placeMetalCabinet(w, cabinets, lootSurfaces, wx, z + 0.5f, nx, 0, seg.regX, seg.regZ, spawnPos, rng);
+                    else placeShelvingRack(w, lootSurfaces, wx, z + 0.5f, nx, 0, seg.regX, seg.regZ, spawnPos, rng);
+                } else {
+                    if (roll < 4) placeWoodenCrates(w, lootSurfaces, wx, z + 0.5f, nx, 0, seg.regX, seg.regZ, spawnPos, rng, h);
+                    else if (roll < 7) {
+                        if (rng.chance(0.25f)) placeHideableLocker(w, lockers, lootSurfaces, wx, z + 0.5f, nx, 0, seg.regX, seg.regZ, spawnPos);
+                        else placeMetalCabinet(w, cabinets, lootSurfaces, wx, z + 0.5f, nx, 0, seg.regX, seg.regZ, spawnPos, rng);
+                    } else placeShelvingRack(w, lootSurfaces, wx, z + 0.5f, nx, 0, seg.regX, seg.regZ, spawnPos, rng);
+                }
             }
         }
-        if (settings.ratBurrowSpawnChance > 0.0001f) {
-            for (int z = minZ + 5; z <= maxZ - 5; z += 12) {
-                if (!rng.chance(settings.ratBurrowSpawnChance)) continue;
+        if (burrowChance > 0.0001f) {
+            for (int z = minZ + 5; z <= maxZ - 5; z += burrowStep) {
+                if (!rng.chance(burrowChance)) continue;
                 bool west = rng.chance(0.5f);
                 float wx = west ? xWestWall : xEastWall;
                 int nx = west ? 1 : -1;
@@ -710,8 +828,9 @@ void buildStarterRoom(MegaResult& state, const GameSettings& settings) {
     w.addProp({{57.38f, 1.58f, 55.13f}, {58.62f, 1.64f, 56.00f}}, BlockType::Grate, false, false, true, 0, 0);
     w.addProp({{57.38f, 2.10f, 55.13f}, {58.62f, 2.16f, 56.00f}}, BlockType::Grate, false, false, true, 0, 0);
 
-    // 3) Wall lamp inside starter room
-    placeWallLamp(w, state.pointLights, 58.0f, 61.0f, 0, -1, 0, 0, settings);
+    // 3) Wall lamp inside starter room (ignore 7.5m dedupe so corridor lamps never black out starter room!)
+    placeWallLamp(w, state.pointLights, 58.0f, 61.0f, 0, -1, 0, 0, settings,
+                  UtilityZone::EmergencyAmber, CEIL_H, true);
 }
 
 } // namespace mega::gen_detail

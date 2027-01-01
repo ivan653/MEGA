@@ -156,10 +156,24 @@ CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/TileSetConfig.cpp" -o CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.s
 
+CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o: CMakeFiles/mega_sim.dir/flags.make
+CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.cpp
+CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o -MF CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o.d -o CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/BiomeFlowGraph.cpp"
+
+CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/BiomeFlowGraph.cpp" > CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.i
+
+CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/BiomeFlowGraph.cpp" -o CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.s
+
 CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/ModularTileGenerator.cpp
 CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o -MF CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o.d -o CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/ModularTileGenerator.cpp"
 
 CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.i: cmake_force
@@ -173,7 +187,7 @@ CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/UtilityProps.cpp
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o -MF CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o.d -o CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityProps.cpp"
 
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.i: cmake_force
@@ -184,10 +198,38 @@ CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityProps.cpp" -o CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.s
 
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o: CMakeFiles/mega_sim.dir/flags.make
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/UtilityRooms.cpp
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o -MF CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o.d -o CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityRooms.cpp"
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityRooms.cpp" > CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.i
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityRooms.cpp" -o CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.s
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o: CMakeFiles/mega_sim.dir/flags.make
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/UtilityMacroPlan.cpp
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o -MF CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o.d -o CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityMacroPlan.cpp"
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityMacroPlan.cpp" > CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.i
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityMacroPlan.cpp" -o CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.s
+
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/UtilityComplexGen.cpp
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o -MF CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o.d -o CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityComplexGen.cpp"
 
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.i: cmake_force
@@ -201,7 +243,7 @@ CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/SewerProps.cpp
 CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o -MF CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o.d -o CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/SewerProps.cpp"
 
 CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.i: cmake_force
@@ -215,7 +257,7 @@ CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/SewerBiomeGen.cpp
 CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o -MF CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o.d -o CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/SewerBiomeGen.cpp"
 
 CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.i: cmake_force
@@ -229,7 +271,7 @@ CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/DowntownProps.cpp
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o -MF CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o.d -o CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/DowntownProps.cpp"
 
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.i: cmake_force
@@ -243,7 +285,7 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/DowntownInteriors.cpp
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o -MF CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o.d -o CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/DowntownInteriors.cpp"
 
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.i: cmake_force
@@ -257,7 +299,7 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/DowntownResidential.cpp
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o -MF CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o.d -o CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/DowntownResidential.cpp"
 
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.i: cmake_force
@@ -271,7 +313,7 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/DowntownGen.cpp
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_18) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o -MF CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o.d -o CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/DowntownGen.cpp"
 
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.i: cmake_force
@@ -285,7 +327,7 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/DowntownTileSet.cpp
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_19) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o -MF CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o.d -o CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/DowntownTileSet.cpp"
 
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.i: cmake_force
@@ -296,10 +338,24 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/DowntownTileSet.cpp" -o CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.s
 
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o: CMakeFiles/mega_sim.dir/flags.make
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/UtilityTileSet.cpp
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_20) "Building CXX object CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o -MF CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o.d -o CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityTileSet.cpp"
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityTileSet.cpp" > CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.i
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityTileSet.cpp" -o CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.s
+
 CMakeFiles/mega_sim.dir/src/game/Player.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/Player.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/Player.cpp
 CMakeFiles/mega_sim.dir/src/game/Player.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object CMakeFiles/mega_sim.dir/src/game/Player.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_21) "Building CXX object CMakeFiles/mega_sim.dir/src/game/Player.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/Player.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/Player.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/Player.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/Player.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/Player.cpp.i: cmake_force
@@ -313,7 +369,7 @@ CMakeFiles/mega_sim.dir/src/game/Player.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/GameWorld.cpp
 CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_18) "Building CXX object CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_22) "Building CXX object CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/GameWorld.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.i: cmake_force
@@ -327,7 +383,7 @@ CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/WorldStreaming.cpp
 CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_19) "Building CXX object CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_23) "Building CXX object CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/WorldStreaming.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.i: cmake_force
@@ -341,7 +397,7 @@ CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RobotAI.cpp
 CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_20) "Building CXX object CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_24) "Building CXX object CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/RobotAI.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.i: cmake_force
@@ -355,7 +411,7 @@ CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RatEcology.cpp
 CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_21) "Building CXX object CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_25) "Building CXX object CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/RatEcology.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.i: cmake_force
@@ -369,7 +425,7 @@ CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RatKinematics.cpp
 CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_22) "Building CXX object CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_26) "Building CXX object CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/RatKinematics.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.i: cmake_force
@@ -383,7 +439,7 @@ CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/SaberStag.cpp
 CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_23) "Building CXX object CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_27) "Building CXX object CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/SaberStag.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.i: cmake_force
@@ -397,7 +453,7 @@ CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/SaberStagKinematics.cpp
 CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_24) "Building CXX object CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_28) "Building CXX object CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/SaberStagKinematics.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.i: cmake_force
@@ -408,10 +464,24 @@ CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/game/SaberStagKinematics.cpp" -o CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.s
 
+CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o: CMakeFiles/mega_sim.dir/flags.make
+CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RatStalker.cpp
+CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_29) "Building CXX object CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/RatStalker.cpp"
+
+CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/game/RatStalker.cpp" > CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.i
+
+CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/game/RatStalker.cpp" -o CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.s
+
 CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/WorldInteraction.cpp
 CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_25) "Building CXX object CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_30) "Building CXX object CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/WorldInteraction.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.i: cmake_force
@@ -422,10 +492,24 @@ CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/game/WorldInteraction.cpp" -o CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.s
 
+CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o: CMakeFiles/mega_sim.dir/flags.make
+CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/PipeHazards.cpp
+CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_31) "Building CXX object CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/PipeHazards.cpp"
+
+CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/game/PipeHazards.cpp" > CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.i
+
+CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/game/PipeHazards.cpp" -o CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.s
+
 CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/BackpackAndCrafting.cpp
 CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_26) "Building CXX object CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_32) "Building CXX object CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/BackpackAndCrafting.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.i: cmake_force
@@ -439,7 +523,7 @@ CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/HeldItemsAndCombat.cpp
 CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_27) "Building CXX object CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_33) "Building CXX object CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/HeldItemsAndCombat.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.i: cmake_force
@@ -453,7 +537,7 @@ CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/PlayerAnimation.cpp
 CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_28) "Building CXX object CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_34) "Building CXX object CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/PlayerAnimation.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.i: cmake_force
@@ -467,7 +551,7 @@ CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/WorldRenderGather.cpp
 CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_29) "Building CXX object CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_35) "Building CXX object CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/WorldRenderGather.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.i: cmake_force
@@ -481,7 +565,7 @@ CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/Inventory3D.cpp
 CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_30) "Building CXX object CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_36) "Building CXX object CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/Inventory3D.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.i: cmake_force
@@ -495,7 +579,7 @@ CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/LockpickMinigame.cpp
 CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_31) "Building CXX object CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_37) "Building CXX object CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/LockpickMinigame.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.i: cmake_force
@@ -509,7 +593,7 @@ CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/MossMinigame.cpp
 CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_32) "Building CXX object CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_38) "Building CXX object CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o -MF CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o.d -o CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/game/MossMinigame.cpp"
 
 CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.i: cmake_force
@@ -523,7 +607,7 @@ CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.s: cmake_force
 CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o: CMakeFiles/mega_sim.dir/flags.make
 CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/audio/AudioEngine.cpp
 CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o: CMakeFiles/mega_sim.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_33) "Building CXX object CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_39) "Building CXX object CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o -MF CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o.d -o CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/audio/AudioEngine.cpp"
 
 CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.i: cmake_force
@@ -540,8 +624,11 @@ mega_sim: CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o
+mega_sim: CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o
+mega_sim: CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o
+mega_sim: CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o
@@ -550,6 +637,7 @@ mega_sim: CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o
+mega_sim: CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/game/Player.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o
@@ -558,7 +646,9 @@ mega_sim: CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o
+mega_sim: CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o
+mega_sim: CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o
 mega_sim: CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o

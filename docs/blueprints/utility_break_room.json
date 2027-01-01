@@ -1,0 +1,180 @@
+{
+  "metadata": {
+    "name": "UtilityComplex_BreakRoom",
+    "target_mode": "world_generator",
+    "biome": "UtilityComplex",
+    "units": "meters",
+    "voxel_grid": 1.0,
+    "prop_snap": 0.05,
+    "coordinate_system": "opengl-yup-rh",
+    "player_metrics": {
+      "radius": 0.3,
+      "height": 1.75,
+      "crouch_height": 1.05,
+      "step_height": 0.52
+    }
+  },
+  "levels": [
+    {
+      "id": "L0_BreakRoom",
+      "base_floor_y": 1,
+      "ceiling_y": 4,
+      "tile_def": {
+        "id": "utility_break_room",
+        "name": "Staff Break & Locker Room",
+        "category": "Room",
+        "width": 7,
+        "depth": 9,
+        "allow_rotation": true
+      },
+      "voxel_rooms": [
+        {
+          "id": "break_main",
+          "label": "Break / Locker Room (5x7m, H=3m)",
+          "bounds": {
+            "x": 1,
+            "z": 1,
+            "width": 5,
+            "depth": 7
+          },
+          "floor_block": "GreyTile",
+          "wall_block": "Concrete",
+          "ceiling_block": "DarkSteel"
+        }
+      ],
+      "voxel_overrides": [],
+      "prop_boxes": [
+        {
+          "id": "locker_1",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            1.05,
+            1.0,
+            1.4
+          ],
+          "size": [
+            0.9,
+            2.1,
+            1.0
+          ],
+          "block": "RustPlate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "locker_2",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            1.05,
+            1.0,
+            2.4
+          ],
+          "size": [
+            0.9,
+            2.1,
+            1.0
+          ],
+          "block": "RustPlate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "locker_3",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            1.05,
+            1.0,
+            3.4
+          ],
+          "size": [
+            0.9,
+            2.1,
+            1.0
+          ],
+          "block": "RustPlate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "break_table",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            3.8,
+            1.0,
+            2.5
+          ],
+          "size": [
+            1.4,
+            0.8,
+            2.0
+          ],
+          "block": "WoodWarm",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "medkit_cab",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            3.2,
+            1.8,
+            1.05
+          ],
+          "size": [
+            1.2,
+            0.8,
+            0.4
+          ],
+          "block": "WhiteTile",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        }
+      ],
+      "ports": [
+        {
+          "side": "South",
+          "offset_along": 3,
+          "width": 1,
+          "height": 2,
+          "port_tag": "corridor_main",
+          "required": true
+        }
+      ],
+      "vertical_connectors": [],
+      "lights": [
+        {
+          "id": "l_break_1",
+          "kind": "emissive_prop",
+          "position": [
+            3.5,
+            3.4,
+            4.5
+          ],
+          "block": "WarmBulb"
+        }
+      ],
+      "spawns": [
+        {
+          "id": "sp_break_door",
+          "kind": "door",
+          "position": [
+            3.5,
+            1.0,
+            8.0
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    }
+  ]
+}

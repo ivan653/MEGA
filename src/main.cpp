@@ -536,6 +536,17 @@ int main(int argc, char** argv) {
                   << sz.x << "x" << sz.y << "x" << sz.z << " m)\n";
     }
 
+    ModelRenderer ratStalkerModel;
+    if (!ratStalkerModel.init()) return 1;
+    if (!ratStalkerModel.loadModel("assets/models/rat_stalker.obj", ModelSkinProfile::RatStalker)) {
+        std::cerr << "Warning: failed to load assets/models/rat_stalker.obj\n";
+    } else {
+        Vec3 sz = ratStalkerModel.data().size();
+        std::cout << "Loaded 3D model assets/models/rat_stalker.obj ("
+                  << ratStalkerModel.data().triangleCount() << " tris | size="
+                  << sz.x << "x" << sz.y << "x" << sz.z << " m)\n";
+    }
+
     HudRenderer hud;
     if (!hud.init(cfg::RETRO_WIDTH, cfg::RETRO_HEIGHT)) return 1;
 
@@ -636,9 +647,9 @@ int main(int argc, char** argv) {
     auto applySettingsSliderOrClick = [&](float winX, float winY, bool isDrag) {
         float hx = winX * (static_cast<float>(cfg::RETRO_WIDTH) / std::max(1, winW));
         float hy = winY * (static_cast<float>(cfg::RETRO_HEIGHT) / std::max(1, winH));
-        // Panel bounds: x=[390..890], rows 0..5 at y = 215 + row * 52, height 40
+        // Panel bounds: x=[390..890], rows 0..6 at y = 215 + row * 52, height 40
         if (hx < 390.0f || hx > 890.0f) return;
-        for (int row = 0; row < 6; ++row) {
+        for (int row = 0; row < 7; ++row) {
             float ry0 = 215.0f + row * 52.0f;
             float ry1 = ry0 + 40.0f;
             if (hy >= ry0 && hy <= ry1) {
@@ -668,15 +679,21 @@ int main(int argc, char** argv) {
                     gw.settings.useRandomSeed = !gw.settings.useRandomSeed;
                     gw.settings.saveUserPreferences("mega.cfg");
                 } else if (!isDrag && row == 4) {
+                    // Clicking seed row switches to FIXED mode so user can type/adjust seed directly
+                    gw.settings.useRandomSeed = false;
+                    gw.settings.saveUserPreferences("mega.cfg");
+                } else if (!isDrag && row == 5) {
                     gw.settings.saveUserPreferences("mega.cfg");
                     worldSeed = gw.nextRunSeed();
+                    gw.settings.fixedSeed = worldSeed;
+                    gw.settings.saveUserPreferences("mega.cfg");
                     gw.settingsMenuOpen = false;
                     gw.startNewRun(worldSeed);
                     mesher.syncWorld(gw.map.world);
                     gw.worldStreamChanged = false;
                     mouseCaptured = true;
                     SDL_SetWindowRelativeMouseMode(window, true);
-                } else if (!isDrag && row == 5) {
+                } else if (!isDrag && row == 6) {
                     gw.settings.saveUserPreferences("mega.cfg");
                     gw.settingsMenuOpen = false;
                     mouseCaptured = true;
@@ -768,9 +785,9 @@ int main(int argc, char** argv) {
                     }
                 } else if (gw.settingsMenuOpen) {
                     if (ev.key.key == SDLK_UP || ev.key.key == SDLK_W) {
-                        gw.settingsSelectedRow = (gw.settingsSelectedRow + 5) % 6;
+                        gw.settingsSelectedRow = (gw.settingsSelectedRow + 6) % 7;
                     } else if (ev.key.key == SDLK_DOWN || ev.key.key == SDLK_S) {
-                        gw.settingsSelectedRow = (gw.settingsSelectedRow + 1) % 6;
+                        gw.settingsSelectedRow = (gw.settingsSelectedRow + 1) % 7;
                     } else if (ev.key.key == SDLK_LEFT || ev.key.key == SDLK_A) {
                         if (gw.settingsSelectedRow == 0) {
                             gw.settings.masterVolume = std::max(0.0f, gw.settings.masterVolume - 0.10f);
@@ -782,6 +799,9 @@ int main(int argc, char** argv) {
                             SDL_SetWindowFullscreen(window, gw.settings.fullscreen);
                         } else if (gw.settingsSelectedRow == 3) {
                             gw.settings.useRandomSeed = !gw.settings.useRandomSeed;
+                        } else if (gw.settingsSelectedRow == 4) {
+                            gw.settings.useRandomSeed = false;
+                            if (gw.settings.fixedSeed > 1) gw.settings.fixedSeed--;
                         }
                         gw.settings.saveUserPreferences("mega.cfg");
                     } else if (ev.key.key == SDLK_RIGHT || ev.key.key == SDLK_D) {
@@ -795,7 +815,23 @@ int main(int argc, char** argv) {
                             SDL_SetWindowFullscreen(window, gw.settings.fullscreen);
                         } else if (gw.settingsSelectedRow == 3) {
                             gw.settings.useRandomSeed = !gw.settings.useRandomSeed;
+                        } else if (gw.settingsSelectedRow == 4) {
+                            gw.settings.useRandomSeed = false;
+                            gw.settings.fixedSeed++;
                         }
+                        gw.settings.saveUserPreferences("mega.cfg");
+                    } else if (gw.settingsSelectedRow == 4 &&
+                               ev.key.key >= SDLK_0 && ev.key.key <= SDLK_9) {
+                        uint64_t digit = static_cast<uint64_t>(ev.key.key - SDLK_0);
+                        gw.settings.useRandomSeed = false;
+                        if (gw.settings.fixedSeed < 100000000000000000ULL) {
+                            gw.settings.fixedSeed = gw.settings.fixedSeed * 10ULL + digit;
+                        }
+                        gw.settings.saveUserPreferences("mega.cfg");
+                    } else if (gw.settingsSelectedRow == 4 && ev.key.key == SDLK_BACKSPACE) {
+                        gw.settings.useRandomSeed = false;
+                        gw.settings.fixedSeed /= 10ULL;
+                        if (gw.settings.fixedSeed == 0) gw.settings.fixedSeed = 1;
                         gw.settings.saveUserPreferences("mega.cfg");
                     } else if (ev.key.key == SDLK_RETURN || ev.key.key == SDLK_SPACE) {
                         if (gw.settingsSelectedRow == 2) {
@@ -805,16 +841,18 @@ int main(int argc, char** argv) {
                         } else if (gw.settingsSelectedRow == 3) {
                             gw.settings.useRandomSeed = !gw.settings.useRandomSeed;
                             gw.settings.saveUserPreferences("mega.cfg");
-                        } else if (gw.settingsSelectedRow == 4) {
+                        } else if (gw.settingsSelectedRow == 5) {
                             gw.settings.saveUserPreferences("mega.cfg");
                             worldSeed = gw.nextRunSeed();
+                            gw.settings.fixedSeed = worldSeed;
+                            gw.settings.saveUserPreferences("mega.cfg");
                             gw.settingsMenuOpen = false;
                             gw.startNewRun(worldSeed);
                             mesher.syncWorld(gw.map.world);
                             gw.worldStreamChanged = false;
                             mouseCaptured = true;
                             SDL_SetWindowRelativeMouseMode(window, true);
-                        } else if (gw.settingsSelectedRow == 5) {
+                        } else if (gw.settingsSelectedRow == 6) {
                             gw.settings.saveUserPreferences("mega.cfg");
                             gw.settingsMenuOpen = false;
                             mouseCaptured = true;
@@ -839,7 +877,8 @@ int main(int argc, char** argv) {
                         }
                     }
                 } else if (ev.key.key == SDLK_F && gw.backpackMode != BackpackMode::InHands) {
-                    if (gw.hasHeldItem && gw.hoveredDoorIdx < 0 && gw.hoveredItemIdx < 0) {
+                    if (gw.hasHeldItem && gw.hoveredDoorIdx < 0 && gw.hoveredItemIdx < 0 &&
+                        gw.hoveredValveIdx < 0 && gw.hoveredMossIdx < 0) {
                         gw.useHeldItem(audio);
                     } else {
                         gw.beginInteract(audio, true);
@@ -944,8 +983,13 @@ int main(int argc, char** argv) {
                         } else if (gw.grabbedDoorIdx >= 0) {
                             gw.dragGrabbedDoor(ev.motion.xrel, ev.motion.yrel);
                         } else {
-                            yawDelta += ev.motion.xrel * gw.settings.mouseSensitivity;
-                            pitchDelta -= ev.motion.yrel * gw.settings.mouseSensitivity;
+                            // Guard against Linux/Wayland/SDL3 relative-mouse warp spikes during frame hitches
+                            if (std::abs(ev.motion.xrel) <= 220.0f && std::abs(ev.motion.yrel) <= 220.0f) {
+                                float rx = clampf(ev.motion.xrel, -120.0f, 120.0f);
+                                float ry = clampf(ev.motion.yrel, -120.0f, 120.0f);
+                                yawDelta += rx * gw.settings.mouseSensitivity;
+                                pitchDelta -= ry * gw.settings.mouseSensitivity;
+                            }
                         }
                     }
                 }
@@ -1279,6 +1323,20 @@ int main(int argc, char** argv) {
         }
         saberStagModel.renderSkinnedInstances(view, proj, camPos, camDir, gw.flashlightOn,
                                               gw.settings, visibleLights, stagQueue, &flashPos, &activeFog);
+
+        static std::vector<RatStalkerRenderInstance> stalkerSkinned;
+        static std::vector<ModelSkinnedInstance> stalkerQueue;
+        gw.gatherRatStalkerSkinnedTransforms(stalkerSkinned, &camFrustum, true);
+        stalkerQueue.clear();
+        stalkerQueue.reserve(stalkerSkinned.size());
+        for (const auto& rs : stalkerSkinned) {
+            ModelSkinnedInstance msi;
+            for (int b = 0; b < STALKER_BONE_COUNT; ++b) msi.bones[b] = rs.bones[b];
+            msi.tint = rs.tint;
+            stalkerQueue.push_back(msi);
+        }
+        ratStalkerModel.renderSkinnedInstances(view, proj, camPos, camDir, gw.flashlightOn,
+                                               gw.settings, visibleLights, stalkerQueue, &flashPos, &activeFog);
 
         // Render Megastructure Explorer player model (1st-person full-body awareness OR 3rd-person full body!)
         {

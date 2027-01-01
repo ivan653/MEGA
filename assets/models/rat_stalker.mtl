@@ -1,0 +1,85 @@
+# MEGA // Rat Stalker v3 (Hybrid Shells + Cards, Patchy Mange T6 Pixelated)
+
+newmtl SkinHead
+Kd 0.9000 0.9000 0.8900
+Ks 0.1200 0.1200 0.1200
+Ns 24.0
+map_Kd ../textures/rat_stalker/face_t6.png
+
+newmtl FurBase
+Kd 0.9000 0.9000 0.8900
+Ks 0.1000 0.1000 0.1000
+Ns 24.0
+map_Kd ../textures/rat_stalker/fur_base_t6.png
+
+newmtl SkinLimbs
+Kd 0.9000 0.9000 0.8900
+Ks 0.1200 0.1200 0.1200
+Ns 24.0
+map_Kd ../textures/rat_stalker/limbs_t6.png
+
+newmtl Shell1
+Kd 0.9200 0.9200 0.9000
+Ks 0.0800 0.0800 0.0800
+Ns 24.0
+map_Kd ../textures/rat_stalker/shell_1.png
+map_d ../textures/rat_stalker/shell_1.png
+
+newmtl Shell2
+Kd 0.9200 0.9200 0.9000
+Ks 0.0800 0.0800 0.0800
+Ns 24.0
+map_Kd ../textures/rat_stalker/shell_2.png
+map_d ../textures/rat_stalker/shell_2.png
+
+newmtl Shell3
+Kd 0.9200 0.9200 0.9000
+Ks 0.0800 0.0800 0.0800
+Ns 24.0
+map_Kd ../textures/rat_stalker/shell_3.png
+map_d ../textures/rat_stalker/shell_3.png
+
+newmtl Shell4
+Kd 0.9200 0.9200 0.9000
+Ks 0.0800 0.0800 0.0800
+Ns 24.0
+map_Kd ../textures/rat_stalker/shell_4.png
+map_d ../textures/rat_stalker/shell_4.png
+
+newmtl FurCard
+Kd 0.9200 0.9200 0.9000
+Ks 0.0800 0.0800 0.0800
+Ns 24.0
+map_Kd ../textures/rat_stalker/fur_card.png
+map_d ../textures/rat_stalker/fur_card.png
+
+newmtl EarInner
+Kd 0.4200 0.3400 0.3200
+Ks 0.1000 0.1000 0.1000
+Ns 24.0
+
+newmtl NoseDark
+Kd 0.1600 0.1200 0.1300
+Ks 0.2800 0.2800 0.2800
+Ns 24.0
+
+newmtl ToothBone
+Kd 0.7200 0.6600 0.5000
+Ks 0.2400 0.2400 0.2400
+Ns 24.0
+
+newmtl EyeDark
+Kd 0.0400 0.0400 0.0600
+Ks 0.8500 0.8500 0.8500
+Ns 24.0
+
+newmtl EyeCatchlight
+Kd 0.9600 0.9800 1.0000
+Ks 0.9500 0.9500 0.9500
+Ke 0.55 0.58 0.62
+Ns 24.0
+
+newmtl WhiskerDark
+Kd 0.1600 0.1500 0.1700
+Ks 0.2000 0.2000 0.2000
+Ns 24.0

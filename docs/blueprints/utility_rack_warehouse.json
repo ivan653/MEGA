@@ -1,0 +1,265 @@
+{
+  "metadata": {
+    "name": "UtilityComplex_RackWarehouse",
+    "target_mode": "world_generator",
+    "biome": "UtilityComplex",
+    "units": "meters",
+    "voxel_grid": 1.0,
+    "prop_snap": 0.05,
+    "coordinate_system": "opengl-yup-rh",
+    "player_metrics": {
+      "radius": 0.3,
+      "height": 1.75,
+      "crouch_height": 1.05,
+      "step_height": 0.52
+    }
+  },
+  "levels": [
+    {
+      "id": "L0_RackWarehouse",
+      "base_floor_y": 1,
+      "ceiling_y": 5,
+      "tile_def": {
+        "id": "utility_rack_warehouse",
+        "name": "Rack Warehouse",
+        "category": "Room",
+        "width": 9,
+        "depth": 11,
+        "allow_rotation": true
+      },
+      "voxel_rooms": [
+        {
+          "id": "warehouse_main",
+          "label": "Rack Warehouse (7x9m, H=4m)",
+          "bounds": {
+            "x": 1,
+            "z": 1,
+            "width": 7,
+            "depth": 9
+          },
+          "floor_block": "TechPanel",
+          "wall_block": "Concrete",
+          "ceiling_block": "DarkSteel"
+        }
+      ],
+      "voxel_overrides": [],
+      "prop_boxes": [
+        {
+          "id": "rack_w_n",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            1.5,
+            1.0,
+            2.2
+          ],
+          "size": [
+            0.6,
+            2.15,
+            2.2
+          ],
+          "block": "Grate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "rack_w_s",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            1.5,
+            1.0,
+            5.6
+          ],
+          "size": [
+            0.6,
+            2.15,
+            2.2
+          ],
+          "block": "Grate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "rack_c_n",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            3.5,
+            1.0,
+            2.2
+          ],
+          "size": [
+            0.6,
+            2.15,
+            2.2
+          ],
+          "block": "Grate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "rack_c_s",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            3.5,
+            1.0,
+            5.6
+          ],
+          "size": [
+            0.6,
+            2.15,
+            2.2
+          ],
+          "block": "Grate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "rack_e_n",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            5.5,
+            1.0,
+            2.2
+          ],
+          "size": [
+            0.6,
+            2.15,
+            2.2
+          ],
+          "block": "Grate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "rack_e_s",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            5.5,
+            1.0,
+            5.6
+          ],
+          "size": [
+            0.6,
+            2.15,
+            2.2
+          ],
+          "block": "Grate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "wh_crate_1",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            7.1,
+            1.0,
+            3.0
+          ],
+          "size": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "block": "HazardStripe",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "wh_crate_2",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            7.1,
+            1.0,
+            6.5
+          ],
+          "size": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "block": "HazardStripe",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        }
+      ],
+      "ports": [
+        {
+          "side": "North",
+          "offset_along": 4,
+          "width": 2,
+          "height": 3,
+          "port_tag": "corridor_main",
+          "required": true
+        },
+        {
+          "side": "South",
+          "offset_along": 4,
+          "width": 2,
+          "height": 3,
+          "port_tag": "corridor_service",
+          "required": false
+        }
+      ],
+      "vertical_connectors": [],
+      "lights": [
+        {
+          "id": "l_wh_1",
+          "kind": "emissive_prop",
+          "position": [
+            2.8,
+            4.2,
+            5.0
+          ],
+          "block": "ReactorGlow"
+        },
+        {
+          "id": "l_wh_2",
+          "kind": "emissive_prop",
+          "position": [
+            6.5,
+            4.2,
+            5.0
+          ],
+          "block": "ReactorGlow"
+        }
+      ],
+      "spawns": [
+        {
+          "id": "sp_wh_crate_1",
+          "kind": "crate",
+          "position": [
+            7.5,
+            1.8,
+            3.4
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "sp_wh_crate_2",
+          "kind": "crate",
+          "position": [
+            7.5,
+            1.8,
+            6.9
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    }
+  ]
+}

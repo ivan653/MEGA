@@ -31,6 +31,12 @@ void GameWorld::spawnRobotsInLoadedRegions() {
                        }),
         enemies.end());
 
+    // UtilityComplex is the starting biome: no robots spawn here (fauna-only ecology).
+    // Robot AI/IK remains intact for future biomes and unit tests.
+    if (map.activeBiome == BiomeType::UtilityComplex) {
+        return;
+    }
+
     // Spawn 2-3 robots in each newly loaded region
     for (const auto& reg : map.loadedRegions) {
         int rx = reg.first, rz = reg.second;

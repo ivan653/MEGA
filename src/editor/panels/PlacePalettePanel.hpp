@@ -13,15 +13,16 @@ enum class PlaceItemKind : uint8_t {
     Box,
     Prop,
     CarPrefab,
+    PrefabAssembly, // Multi-part placeholder primitive built via buildPrimitivePrefabBoxes(id, ...)
     ObjModel
 };
 
 enum class PlaceCategory : uint8_t {
     All = 0,
     Architecture,
+    Industrial,
     Furniture,
     Utilities,
-    Prefabs,
     Models
 };
 
@@ -32,7 +33,7 @@ struct PlaceCatalogItem {
     PlaceCategory category = PlaceCategory::Architecture;
     PlaceItemKind kind = PlaceItemKind::None;
 
-    // Box defaults
+    // Box / footprint defaults (used for ghost silhouette preview too!)
     TileBoxKind boxKind = TileBoxKind::Wall;
     TileBoxShape boxShape = TileBoxShape::Box;
     Vec3 boxSize{2.0f, 3.0f, 0.30f};
@@ -43,22 +44,25 @@ struct PlaceCatalogItem {
     std::string modelPath;
 };
 
+class ThumbnailRenderer;
+
 // Modern Unreal/Godot-style Place Actors Palette with search, category pills,
-// crisp procedural vector icon cards, click-to-place mode, and drag-and-drop.
+// 40+ industrial/interior placeholder primitives, REAL 3D FBO-rendered thumbnails,
+// click-to-place ghost mode, and drag-and-drop.
 class PlacePalettePanel {
 public:
     PlacePalettePanel();
 
     void syncModels(const AssetDatabase& db);
 
-    // Returns true if user clicked/selected an item (armed for click-to-place).
-    void render();
+    void render(ThumbnailRenderer* thumbs = nullptr);
 
     bool hasArmedItem() const { return armedItem_.kind != PlaceItemKind::None; }
     const PlaceCatalogItem& armedItem() const { return armedItem_; }
     void clearArmedItem() { armedItem_ = PlaceCatalogItem{}; }
 
     const PlaceCatalogItem* findById(const std::string& id) const;
+    size_t builtinCount() const { return builtinItems_.size(); }
 
 private:
     std::vector<PlaceCatalogItem> builtinItems_;

@@ -131,6 +131,34 @@ bool BillboardRenderer::init() {
     drawRect(buf, 7, 7, 16, 16, 255, 255, 255);
     upload(SpriteType::WaterDrop);
 
+    // 11: SteamPuff (dithered airy PS1 vapor puff — perforated edges so steam/gas feels light, not solid blobs!)
+    constexpr int PUFF_S = 24;
+    for (int y = 0; y < PUFF_S; ++y) {
+        for (int x = 0; x < PUFF_S; ++x) {
+            float dx = (x + 0.5f) - 11.5f;
+            float dy = (y + 0.5f) - 11.5f;
+            float r = std::hypot(dx, dy);
+            float d2 = std::hypot(dx + 3.0f, dy - 1.5f);
+            float d3 = std::hypot(dx - 3.2f, dy + 1.2f);
+            float dist = std::min({r, d2 * 1.15f, d3 * 1.18f});
+            bool keep = false;
+            if (dist < 4.2f) {
+                keep = ((x + y) % 2 == 0) || (dist < 2.6f);
+            } else if (dist < 7.2f) {
+                keep = ((x % 2 == 0) && (y % 2 == 0));
+            }
+            if (keep) {
+                size_t idx = static_cast<size_t>((y * PUFF_S + x) * 4);
+                uint8_t shade = static_cast<uint8_t>(std::clamp(230.0f - dist * 12.0f, 150.0f, 235.0f));
+                buf[idx + 0] = shade;
+                buf[idx + 1] = shade;
+                buf[idx + 2] = shade;
+                buf[idx + 3] = 255;
+            }
+        }
+    }
+    upload(SpriteType::SteamPuff);
+
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);

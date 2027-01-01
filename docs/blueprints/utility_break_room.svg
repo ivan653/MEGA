@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="590" viewBox="0 0 460 590">
+  <defs>
+    <style>
+      .title { font: 700 16px "DejaVu Sans", sans-serif; fill: #e6edf3; }
+      .sub { font: 400 11px "DejaVu Sans", sans-serif; fill: #8b949e; }
+      .lbl { font: 600 11px "DejaVu Sans", sans-serif; fill: #e6edf3; text-anchor: middle; }
+      .dim { font: 400 10px "DejaVu Sans Mono", monospace; fill: #9ecbff; text-anchor: middle; }
+      .port { font: 700 10px "DejaVu Sans Mono", monospace; fill: #56d364; text-anchor: middle; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="460" height="590" fill="#0d1117"/>
+  <text x="55" y="28" class="title">UtilityComplex POI #4: Break / Locker Room</text>
+  <text x="55" y="46" class="sub">Interior 5x7m | Ceiling 3.0m | 3 Lockers, Table, Wall Medkit Cabinet</text>
+  <line x1="430" y1="48" x2="430" y2="20" stroke="#8b949e" stroke-width="1.5"/>
+  <polygon points="430,16 426,24 434,24" fill="#58a6ff"/>
+  <text x="430" y="13" class="dim">N (-Z)</text>
+  <rect x="55.0" y="70.0" width="350.0" height="450.0" fill="#30363d" stroke="#6e7681" stroke-width="2"/>
+  <rect x="105.0" y="120.0" width="250.0" height="350.0" fill="#1c2128" stroke="#484f58" stroke-width="1"/>
+  <line x1="55.0" y1="70.0" x2="55.0" y2="520.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="80.0" y="62.0" class="dim">0</text>
+  <line x1="105.0" y1="70.0" x2="105.0" y2="520.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="130.0" y="62.0" class="dim">1</text>
+  <line x1="155.0" y1="70.0" x2="155.0" y2="520.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="180.0" y="62.0" class="dim">2</text>
+  <line x1="205.0" y1="70.0" x2="205.0" y2="520.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="230.0" y="62.0" class="dim">3</text>
+  <line x1="255.0" y1="70.0" x2="255.0" y2="520.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="280.0" y="62.0" class="dim">4</text>
+  <line x1="305.0" y1="70.0" x2="305.0" y2="520.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="330.0" y="62.0" class="dim">5</text>
+  <line x1="355.0" y1="70.0" x2="355.0" y2="520.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="380.0" y="62.0" class="dim">6</text>
+  <line x1="405.0" y1="70.0" x2="405.0" y2="520.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <line x1="55.0" y1="70.0" x2="405.0" y2="70.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="41.0" y="99.0" class="dim">0</text>
+  <line x1="55.0" y1="120.0" x2="405.0" y2="120.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="41.0" y="149.0" class="dim">1</text>
+  <line x1="55.0" y1="170.0" x2="405.0" y2="170.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="41.0" y="199.0" class="dim">2</text>
+  <line x1="55.0" y1="220.0" x2="405.0" y2="220.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="41.0" y="249.0" class="dim">3</text>
+  <line x1="55.0" y1="270.0" x2="405.0" y2="270.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="41.0" y="299.0" class="dim">4</text>
+  <line x1="55.0" y1="320.0" x2="405.0" y2="320.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="41.0" y="349.0" class="dim">5</text>
+  <line x1="55.0" y1="370.0" x2="405.0" y2="370.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="41.0" y="399.0" class="dim">6</text>
+  <line x1="55.0" y1="420.0" x2="405.0" y2="420.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="41.0" y="449.0" class="dim">7</text>
+  <line x1="55.0" y1="470.0" x2="405.0" y2="470.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <text x="41.0" y="499.0" class="dim">8</text>
+  <line x1="55.0" y1="520.0" x2="405.0" y2="520.0" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+  <rect x="107.5" y="140.0" width="45.0" height="50.0" fill="#8b4a2b" fill-opacity="0.85" stroke="#d29922" stroke-width="1.2"/>
+  <rect x="107.5" y="190.0" width="45.0" height="50.0" fill="#8b4a2b" fill-opacity="0.85" stroke="#d29922" stroke-width="1.2"/>
+  <rect x="107.5" y="240.0" width="45.0" height="50.0" fill="#8b4a2b" fill-opacity="0.85" stroke="#d29922" stroke-width="1.2"/>
+  <rect x="245.0" y="195.0" width="70.0" height="100.0" fill="#7d4e2d" fill-opacity="0.85" stroke="#d29922" stroke-width="1.2"/>
+  <rect x="215.0" y="122.5" width="60.0" height="20.0" fill="#4c566a" fill-opacity="0.85" stroke="#8b949e" stroke-width="1.2"/>
+  <rect x="205.0" y="470.0" width="50.0" height="50.0" fill="#1c2128" stroke="#56d364" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="230.0" y="499.0" class="port">S:1m</text>
+  <circle cx="230.0" cy="295.0" r="6" fill="#f2cc60" fill-opacity="0.85" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="230.0" cy="470.0" r="4" fill="#f0883e"/>
+  <line x1="55" y1="564" x2="155" y2="564" stroke="#e6edf3" stroke-width="2"/>
+  <line x1="55" y1="559" x2="55" y2="569" stroke="#e6edf3" stroke-width="2"/>
+  <line x1="155" y1="559" x2="155" y2="569" stroke="#e6edf3" stroke-width="2"/>
+  <text x="105" y="556" class="dim">2.0 m (1 cell = 1.0 m)</text>
+</svg>

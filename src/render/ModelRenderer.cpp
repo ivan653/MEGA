@@ -2,12 +2,73 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdio>
+#include <png.h>
 #include <queue>
 #include <unordered_map>
 
 namespace mega {
 
 namespace {
+
+GLuint loadPngTexture2D(const std::string& path) {
+    if (path.empty()) return 0;
+    FILE* fp = std::fopen(path.c_str(), "rb");
+    if (!fp) return 0;
+
+    png_structp png = png_create_read_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
+    if (!png) { std::fclose(fp); return 0; }
+    png_infop info = png_create_info_struct(png);
+    if (!info) { png_destroy_read_struct(&png, nullptr, nullptr); std::fclose(fp); return 0; }
+    if (setjmp(png_jmpbuf(png))) {
+        png_destroy_read_struct(&png, &info, nullptr);
+        std::fclose(fp);
+        return 0;
+    }
+
+    png_init_io(png, fp);
+    png_read_info(png, info);
+
+    png_uint_32 w = png_get_image_width(png, info);
+    png_uint_32 h = png_get_image_height(png, info);
+    int colorType = png_get_color_type(png, info);
+    int bitDepth = png_get_bit_depth(png, info);
+
+    if (bitDepth == 16) png_set_strip_16(png);
+    if (colorType == PNG_COLOR_TYPE_PALETTE) png_set_palette_to_rgb(png);
+    if (colorType == PNG_COLOR_TYPE_GRAY && bitDepth < 8) png_set_expand_gray_1_2_4_to_8(png);
+    if (png_get_valid(png, info, PNG_INFO_tRNS)) png_set_tRNS_to_alpha(png);
+    if (colorType == PNG_COLOR_TYPE_RGB || colorType == PNG_COLOR_TYPE_GRAY || colorType == PNG_COLOR_TYPE_PALETTE) {
+        png_set_filler(png, 0xFF, PNG_FILLER_AFTER);
+    }
+    if (colorType == PNG_COLOR_TYPE_GRAY || colorType == PNG_COLOR_TYPE_GRAY_ALPHA) {
+        png_set_gray_to_rgb(png);
+    }
+    png_read_update_info(png, info);
+
+    std::vector<uint8_t> pixels(static_cast<size_t>(w) * static_cast<size_t>(h) * 4);
+    std::vector<png_bytep> rowPtrs(h);
+    // Flip vertically so OBJ UV (v=0 bottom) matches OpenGL texture coordinates
+    for (png_uint_32 y = 0; y < h; ++y) {
+        rowPtrs[y] = pixels.data() + static_cast<size_t>(h - 1 - y) * static_cast<size_t>(w) * 4;
+    }
+    png_read_image(png, rowPtrs.data());
+    png_destroy_read_struct(&png, &info, nullptr);
+    std::fclose(fp);
+
+    GLuint tex = 0;
+    glGenTextures(1, &tex);
+    glBindTexture(GL_TEXTURE_2D, tex);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, static_cast<GLsizei>(w), static_cast<GLsizei>(h),
+                 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+    glBindTexture(GL_TEXTURE_2D, 0);
+    return tex;
+}
 
 static const char* MODEL_VS = R"(#version 330 core
 layout (location = 0) in vec3 aPos;
@@ -37,9 +98,9 @@ uniform mat4 uView;
 uniform mat4 uProj;
 uniform int uSkinned;
 
-const int MAX_SKIN_BATCH = 16;
+const int MAX_SKIN_BATCH = 12;
 layout (std140) uniform BoneBlock {
-    mat4 uBones[MAX_SKIN_BATCH * 13];
+    mat4 uBones[MAX_SKIN_BATCH * 16];
     vec4 uSkinTints[MAX_SKIN_BATCH];
 };
 
@@ -47,7 +108,7 @@ void main() {
     mat4 modelMat;
     vec3 tintCol;
     if (uSkinned != 0) {
-        int base = gl_InstanceID * 13;
+        int base = gl_InstanceID * 16;
         int b0 = int(aBoneIdx.x + 0.5);
         int b1 = int(aBoneIdx.y + 0.5);
         modelMat = uBones[base + b0] * aBoneWeight.x + uBones[base + b1] * aBoneWeight.y;
@@ -99,6 +160,9 @@ uniform float uFogStart;
 uniform float uFogEnd;
 uniform float uLightSteps;
 uniform float uLightDitherStrength;
+uniform sampler2D uDiffuseTex;
+uniform int uHasTex;
+uniform float uAlphaCutoff;
 
 const int MAX_LIGHTS = 48;
 uniform int uLightCount;
@@ -121,20 +185,31 @@ float computeFog(float dist) {
 }
 
 void main() {
+    vec4 texSample = (uHasTex != 0) ? texture(uDiffuseTex, vUV) : vec4(1.0);
+    if (uAlphaCutoff > 0.0 && texSample.a < uAlphaCutoff) {
+        discard;
+    }
+
     if (vEmissive > 0.5) {
-        vec3 emCol = vColor * vTint * 1.35 * uObjectEmissiveScale;
+        vec3 emCol = vColor * texSample.rgb * vTint * 1.35 * uObjectEmissiveScale;
         float fog = computeFog(vViewDist);
         FragColor = vec4(mix(emCol, vec3(0.014, 0.018, 0.024), clamp(fog, 0.0, 1.0)), 1.0);
         return;
     }
 
     vec3 N = normalize(vNormal);
+    if (!gl_FrontFacing) N = -N;
     vec3 V = normalize(uCamPos - vWorldPos);
 
-    // Subtle procedural micro-fur grain at 64px/m so organic surfaces match MEGA's crisp pixel aesthetic
-    vec3 gridCell = floor(vWorldPos * 128.0);
-    float grain = fract(sin(dot(gridCell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-    vec3 baseAlbedo = vColor * vTint * (0.94 + 0.12 * grain);
+    vec3 baseAlbedo;
+    if (uHasTex != 0) {
+        baseAlbedo = texSample.rgb * vColor * vTint;
+    } else {
+        // Subtle procedural micro-fur grain at 64px/m so untextured organic surfaces match MEGA's crisp pixel aesthetic
+        vec3 gridCell = floor(vWorldPos * 128.0);
+        float grain = fract(sin(dot(gridCell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+        baseAlbedo = vColor * vTint * (0.94 + 0.12 * grain);
+    }
 
     vec3 totalDiffuse = vec3(0.85, 0.92, 1.0) * max(uAmbientBrightness * 1.45, 0.045);
     vec3 totalSpec = vec3(0.0);
@@ -216,6 +291,11 @@ ModelRenderer::~ModelRenderer() {
 }
 
 void ModelRenderer::destroyGpuMesh() {
+    for (auto& kv : textureCache_) {
+        if (kv.second) glDeleteTextures(1, &kv.second);
+    }
+    textureCache_.clear();
+    gpuSubmeshes_.clear();
     if (vao_) { glDeleteVertexArrays(1, &vao_); vao_ = 0; }
     if (vbo_) { glDeleteBuffers(1, &vbo_); vbo_ = 0; }
     if (skinVbo_) { glDeleteBuffers(1, &skinVbo_); skinVbo_ = 0; }
@@ -309,12 +389,88 @@ bool ModelRenderer::loadModel(const std::string& objPath, ModelSkinProfile profi
 
     glBindBuffer(GL_UNIFORM_BUFFER, boneUbo_);
     glBufferData(GL_UNIFORM_BUFFER,
-                 static_cast<GLsizeiptr>(16 * (MODEL_SKIN_BONES * sizeof(Mat4) + sizeof(float) * 4)),
+                 static_cast<GLsizeiptr>(12 * (MODEL_SKIN_BONES * sizeof(Mat4) + sizeof(float) * 4)),
                  nullptr, GL_DYNAMIC_DRAW);
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
 
     glBindVertexArray(0);
+
+    // Build GPU submesh table & load any referenced PNG diffuse/alpha textures
+    for (auto& kv : textureCache_) {
+        if (kv.second) glDeleteTextures(1, &kv.second);
+    }
+    textureCache_.clear();
+    gpuSubmeshes_.clear();
+
+    for (const auto& sm : cpuData_.submeshes) {
+        GpuSubmesh gs;
+        gs.indexOffset = static_cast<GLsizei>(sm.indexOffset);
+        gs.indexCount = static_cast<GLsizei>(sm.indexCount);
+        gs.alphaCutout = sm.alphaCutout;
+        gs.doubleSided = sm.doubleSided;
+        if (!sm.diffuseTexPath.empty()) {
+            auto it = textureCache_.find(sm.diffuseTexPath);
+            if (it != textureCache_.end()) {
+                gs.textureId = it->second;
+            } else {
+                GLuint tid = loadPngTexture2D(sm.diffuseTexPath);
+                textureCache_[sm.diffuseTexPath] = tid;
+                gs.textureId = tid;
+            }
+        }
+        gpuSubmeshes_.push_back(gs);
+    }
     return true;
+}
+
+void ModelRenderer::drawSubmeshesInstanced(GLsizei instCount) const {
+    if (gpuSubmeshes_.empty()) {
+        shader_.setInt("uHasTex", 0);
+        shader_.setFloat("uAlphaCutoff", 0.0f);
+        glDrawElementsInstanced(GL_TRIANGLES, indexCount_, GL_UNSIGNED_INT, nullptr, instCount);
+        return;
+    }
+
+    glActiveTexture(GL_TEXTURE0);
+    shader_.setInt("uDiffuseTex", 0);
+
+    // Pass 1: Opaque submeshes (standard back-face culling)
+    shader_.setFloat("uAlphaCutoff", 0.0f);
+    for (const auto& sm : gpuSubmeshes_) {
+        if (sm.alphaCutout) continue;
+        if (sm.textureId != 0) {
+            glBindTexture(GL_TEXTURE_2D, sm.textureId);
+            shader_.setInt("uHasTex", 1);
+        } else {
+            shader_.setInt("uHasTex", 0);
+        }
+        const void* offsetPtr = reinterpret_cast<const void*>(static_cast<uintptr_t>(sm.indexOffset) * sizeof(uint32_t));
+        glDrawElementsInstanced(GL_TRIANGLES, sm.indexCount, GL_UNSIGNED_INT, offsetPtr, instCount);
+    }
+
+    // Pass 2: Alpha-cutout / double-sided fur shells & fur cards
+    bool disabledCull = false;
+    for (const auto& sm : gpuSubmeshes_) {
+        if (!sm.alphaCutout) continue;
+        if (sm.doubleSided && !disabledCull) {
+            glDisable(GL_CULL_FACE);
+            disabledCull = true;
+        }
+        if (sm.textureId != 0) {
+            glBindTexture(GL_TEXTURE_2D, sm.textureId);
+            shader_.setInt("uHasTex", 1);
+            shader_.setFloat("uAlphaCutoff", 0.45f);
+        } else {
+            shader_.setInt("uHasTex", 0);
+            shader_.setFloat("uAlphaCutoff", 0.0f);
+        }
+        const void* offsetPtr = reinterpret_cast<const void*>(static_cast<uintptr_t>(sm.indexOffset) * sizeof(uint32_t));
+        glDrawElementsInstanced(GL_TRIANGLES, sm.indexCount, GL_UNSIGNED_INT, offsetPtr, instCount);
+    }
+    if (disabledCull) {
+        glEnable(GL_CULL_FACE);
+    }
+    glBindTexture(GL_TEXTURE_2D, 0);
 }
 
 void ModelRenderer::bindCommonUniforms(const Mat4& view, const Mat4& proj,
@@ -396,8 +552,7 @@ void ModelRenderer::renderInstances(const Mat4& view, const Mat4& proj,
     glBufferSubData(GL_ARRAY_BUFFER, 0, byteSize, instances.data());
 
     glBindVertexArray(vao_);
-    glDrawElementsInstanced(GL_TRIANGLES, indexCount_, GL_UNSIGNED_INT, nullptr,
-                            static_cast<GLsizei>(instCount));
+    drawSubmeshesInstanced(static_cast<GLsizei>(instCount));
     glBindVertexArray(0);
 }
 
@@ -415,16 +570,16 @@ void ModelRenderer::renderSkinnedInstances(const Mat4& view, const Mat4& proj,
     shader_.setInt("uSkinned", 1);
 
     struct SkinUboData {
-        Mat4 bones[16 * MODEL_SKIN_BONES];
-        float tints[16 * 4];
+        Mat4 bones[12 * MODEL_SKIN_BONES];
+        float tints[12 * 4];
     };
     SkinUboData uboData{};
 
     glBindVertexArray(vao_);
     glBindBufferBase(GL_UNIFORM_BUFFER, 0, boneUbo_);
 
-    for (size_t offset = 0; offset < instances.size(); offset += 16) {
-        size_t batchCount = std::min<size_t>(16, instances.size() - offset);
+    for (size_t offset = 0; offset < instances.size(); offset += 12) {
+        size_t batchCount = std::min<size_t>(12, instances.size() - offset);
         for (size_t i = 0; i < batchCount; ++i) {
             const auto& inst = instances[offset + i];
             for (int b = 0; b < MODEL_SKIN_BONES; ++b) {
@@ -437,8 +592,7 @@ void ModelRenderer::renderSkinnedInstances(const Mat4& view, const Mat4& proj,
         }
         glBindBuffer(GL_UNIFORM_BUFFER, boneUbo_);
         glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(SkinUboData), &uboData);
-        glDrawElementsInstanced(GL_TRIANGLES, indexCount_, GL_UNSIGNED_INT, nullptr,
-                                static_cast<GLsizei>(batchCount));
+        drawSubmeshesInstanced(static_cast<GLsizei>(batchCount));
     }
 
     glBindVertexArray(0);

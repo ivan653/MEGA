@@ -102,6 +102,10 @@ Mat4 GameWorld::heldItemWorldMatrix() const {
             localOff = {0.19f, -0.14f, -0.36f};
             poseRot = Mat4::rotateX(0.25f) * Mat4::rotateY(-0.30f);
             break;
+        case ItemType::Bandage:
+            localOff = {0.19f, -0.14f, -0.36f};
+            poseRot = Mat4::rotateX(0.30f) * Mat4::rotateY(-0.22f);
+            break;
     }
 
     Vec3 worldPos = eye + right * localOff.x + up * localOff.y - fwd * localOff.z;
@@ -435,17 +439,48 @@ bool GameWorld::performMeleeAttack(AudioEngine& audio) {
                     });
                 }
                 damageSaberStag(*hitStag, damage, fwd, player.position, audio);
-            } else if (wallT < reach * 0.88f) {
-                landedHit = true;
-                Vec3 hitPos = origin + fwd * wallT;
-                audio.play3D(SoundId::DoorImpact, hitPos, 0.45f, 0.0f, 0.55f);
-                for (int s = 0; s < 4; ++s) {
-                    particles.push_back({
-                        hitPos,
-                        {(rng.nextFloat() - 0.5f) * 3.0f, rng.nextFloat() * 2.2f, (rng.nextFloat() - 0.5f) * 3.0f},
-                        0.18f,
-                        {0.95f, 0.85f, 0.45f}
-                    });
+            } else {
+                // Check if melee strike hits a live UtilityComplex RatStalker!
+                RatStalker* hitStalker = nullptr;
+                float stalkerBest = std::min(wallT, reach);
+                for (auto& rs : ratStalkers) {
+                    if (rs.state == RatStalkerState::Dead) continue;
+                    Vec3 sCenter{rs.pos.x, rs.pos.y + 0.65f, rs.pos.z};
+                    Vec3 toS = sCenter - origin;
+                    float dist = length(toS);
+                    if (dist > reach + 0.65f || dist < 0.05f) continue;
+                    Vec3 dirS = toS / dist;
+                    if (dot(fwd, dirS) < 0.50f) continue;
+                    if (dist < stalkerBest + 0.65f) {
+                        stalkerBest = dist;
+                        hitStalker = &rs;
+                    }
+                }
+                if (hitStalker) {
+                    landedHit = true;
+                    audio.play(SoundId::HitEnemy, 0.95f);
+                    Vec3 hitPos = origin + fwd * std::min(stalkerBest, reach);
+                    for (int s = 0; s < 6; ++s) {
+                        particles.push_back({
+                            hitPos,
+                            {(rng.nextFloat() - 0.5f) * 3.8f, rng.nextFloat() * 2.8f, (rng.nextFloat() - 0.5f) * 3.8f},
+                            0.24f,
+                            {0.88f, 0.18f, 0.16f}
+                        });
+                    }
+                    damageRatStalker(*hitStalker, damage, fwd, player.position, audio);
+                } else if (wallT < reach * 0.88f) {
+                    landedHit = true;
+                    Vec3 hitPos = origin + fwd * wallT;
+                    audio.play3D(SoundId::DoorImpact, hitPos, 0.45f, 0.0f, 0.55f);
+                    for (int s = 0; s < 4; ++s) {
+                        particles.push_back({
+                            hitPos,
+                            {(rng.nextFloat() - 0.5f) * 3.0f, rng.nextFloat() * 2.2f, (rng.nextFloat() - 0.5f) * 3.0f},
+                            0.18f,
+                            {0.95f, 0.85f, 0.45f}
+                        });
+                    }
                 }
             }
         }
@@ -511,6 +546,21 @@ bool GameWorld::useHeldItem(AudioEngine& audio) {
             if (inventory.flashlightBattery > 0.0f) {
                 flashlightOn = !flashlightOn;
                 audio.play(SoundId::FlashlightClick, 0.95f);
+                return true;
+            }
+            return false;
+        case ItemType::Bandage:
+            if (playerBleeding || health < settings.maxHealth) {
+                bool wasBleeding = playerBleeding;
+                playerBleeding = false;
+                health = std::min(settings.maxHealth, health + settings.bandageHealAmount);
+                hasHeldItem = false;
+                heldPlaceMode = false;
+                heldItemDurability = 0;
+                audio.play(SoundId::Pickup, 0.85f);
+                hudNoticeText = wasBleeding ? "BLEEDING STOPPED" : "BANDAGED";
+                hudNoticeTimer = 2.0f;
+                syncInventoryCounts();
                 return true;
             }
             return false;

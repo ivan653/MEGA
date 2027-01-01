@@ -147,6 +147,26 @@ void GameWorld::syncLockersFromMap() {
         doors.push_back(door);
     }
 
+    // 2.55) Hinged Metal Doors on UtilityComplex POI Rooms (Control Room, Break Room, etc.)
+    for (const auto& rd : map.poiRoomDoors) {
+        if (hasDoorNear(rd.hingePos, [](const HingeDoor& d) {
+                return !d.isCabinet && !d.isLocker && !d.isExitDoor && !d.isHatch;
+            })) continue;
+
+        HingeDoor door;
+        door.hingePos = rd.hingePos;
+        door.width = rd.width;
+        door.height = rd.height;
+        door.thickness = 0.08f;
+        door.closedYaw = rd.closedYaw;
+        door.openSign = rd.openSign;
+        door.maxAngle = 1.85f;
+        door.locked = rd.locked;
+        door.regX = rd.regX;
+        door.regZ = rd.regZ;
+        doors.push_back(door);
+    }
+
     // 2.6) Hinged Metal Doors on 3x3 Sewer-Hatch Dead-End Rooms
     for (const auto& rd : map.hatchRoomDoors) {
         if (hasDoorNear(rd.hingePos, [](const HingeDoor& d) {
@@ -218,6 +238,13 @@ void GameWorld::syncLockersFromMap() {
                                       std::abs(mp.regZ - map.currentRegZ) > keepRadius;
                            }),
             mossPatches.end());
+        pipeHazards.erase(
+            std::remove_if(pipeHazards.begin(), pipeHazards.end(),
+                           [&](const WorldPipeHazard& ph) {
+                               return std::abs(ph.regX - map.currentRegX) > keepRadius ||
+                                      std::abs(ph.regZ - map.currentRegZ) > keepRadius;
+                           }),
+            pipeHazards.end());
         creatures.erase(
             std::remove_if(creatures.begin(), creatures.end(),
                            [&](const WorldCreature& cr) {
@@ -260,9 +287,52 @@ void GameWorld::syncLockersFromMap() {
                            }),
             worldItems.end());
         hoveredMossIdx = -1;
+        hoveredValveIdx = -1;
         hoveredCreatureIdx = -1;
         hoveredStagIdx = -1;
         hoveredItemIdx = -1;
+
+        // Prune distant region doors (preserving starter room (0,0) doors & remapping linkedDoorIdx!)
+        if (grabbedDoorIdx < 0 && !lockpick.active) {
+            std::vector<int> oldToNew(doors.size(), -1);
+            std::vector<HingeDoor> keptDoors;
+            keptDoors.reserve(doors.size());
+            for (size_t i = 0; i < doors.size(); ++i) {
+                const auto& d = doors[i];
+                bool keep = (d.regX == 0 && d.regZ == 0) ||
+                            (std::abs(d.regX - map.currentRegX) <= keepRadius &&
+                             std::abs(d.regZ - map.currentRegZ) <= keepRadius);
+                if (keep) {
+                    oldToNew[i] = static_cast<int>(keptDoors.size());
+                    keptDoors.push_back(d);
+                }
+            }
+            if (keptDoors.size() != doors.size()) {
+                for (auto& d : keptDoors) {
+                    if (d.linkedDoorIdx >= 0 && d.linkedDoorIdx < static_cast<int>(oldToNew.size())) {
+                        d.linkedDoorIdx = oldToNew[d.linkedDoorIdx];
+                    } else {
+                        d.linkedDoorIdx = -1;
+                    }
+                }
+                doors.swap(keptDoors);
+                hoveredDoorIdx = -1;
+                for (auto& e : enemies) {
+                    if (e.sawPlayerEnterLockerIdx >= 0 &&
+                        e.sawPlayerEnterLockerIdx < static_cast<int>(oldToNew.size())) {
+                        e.sawPlayerEnterLockerIdx = oldToNew[e.sawPlayerEnterLockerIdx];
+                    } else {
+                        e.sawPlayerEnterLockerIdx = -1;
+                    }
+                    if (e.openingDoorIdx >= 0 &&
+                        e.openingDoorIdx < static_cast<int>(oldToNew.size())) {
+                        e.openingDoorIdx = oldToNew[e.openingDoorIdx];
+                    } else {
+                        e.openingDoorIdx = -1;
+                    }
+                }
+            }
+        }
     }
 
     // Re-bind burrowIdx on active rats after map.ratBurrows streaming shifts
@@ -289,6 +359,34 @@ void GameWorld::syncLockersFromMap() {
         }
         if (exists) continue;
         mossPatches.push_back({mp.centerPos, mp.normalX, mp.normalZ, mp.width, mp.height, mp.patchSeed, false, mp.regX, mp.regZ});
+    }
+
+    // UtilityComplex Steam & Gas Pipe Hazards (with interactive shutoff valves)
+    for (const auto& ph : map.pipeHazards) {
+        bool exists = false;
+        for (const auto& existing : pipeHazards) {
+            if (lengthSq(existing.leakPos - ph.leakPos) < 0.04f) {
+                exists = true;
+                break;
+            }
+        }
+        if (exists) continue;
+        WorldPipeHazard wph;
+        wph.kind = ph.kind;
+        wph.circuitId = ph.circuitId;
+        wph.isMasterValve = ph.isMasterValve;
+        wph.leakPos = ph.leakPos;
+        wph.leakDir = ph.leakDir;
+        wph.hazardRadius = ph.hazardRadius;
+        wph.soundMaskRadius = ph.soundMaskRadius;
+        wph.active = true;
+        wph.hasValve = ph.hasValve;
+        wph.valvePos = ph.valvePos;
+        wph.valveNormalX = ph.valveNormalX;
+        wph.valveNormalZ = ph.valveNormalZ;
+        wph.regX = ph.regX;
+        wph.regZ = ph.regZ;
+        pipeHazards.push_back(wph);
     }
 
     // 2.10) Spawn Horned Rats at Wall Burrows in BOTH biomes (configurable maxRatsPerBurrow!)
@@ -465,8 +563,38 @@ void GameWorld::syncLockersFromMap() {
                          (static_cast<uint64_t>(std::llround(surfCenter.z * 100.0f)) * 83492791ULL);
         Rng sRng(sSeed);
 
-        const auto& tbl = lootTables.get(ls.source);
-        if (tbl.maxItems <= 0 || !sRng.chance(tbl.spawnChance)) continue;
+        const auto& baseTbl = lootTables.get(ls.source);
+        if (baseTbl.maxItems <= 0 || !sRng.chance(baseTbl.spawnChance)) continue;
+
+        // Apply subtle Underrail-style proportional loot bias per sub-location cluster
+        // (keeps all items possible, while giving each wing a learnable loot identity!)
+        LootSourceTable tbl = baseTbl;
+        auto boost = [&](ItemType t, float mult) {
+            tbl.weights[static_cast<size_t>(t)] *= mult;
+        };
+        if (ls.cluster == UtilityCluster::RecreationStaff) {
+            boost(ItemType::Food, 2.0f);
+            boost(ItemType::Water, 2.0f);
+            boost(ItemType::Bandage, 2.2f);
+            boost(ItemType::Lockpick, 1.45f);
+            boost(ItemType::Battery, 1.25f);
+        } else if (ls.cluster == UtilityCluster::IndustrialWorkshop) {
+            boost(ItemType::Knife, 2.2f);
+            boost(ItemType::Battery, 1.8f);
+            boost(ItemType::Flashlight, 1.6f);
+            boost(ItemType::Broom, 1.45f);
+            boost(ItemType::Mop, 1.45f);
+            boost(ItemType::Food, 0.65f);
+        } else if (ls.cluster == UtilityCluster::ThermalCore) {
+            boost(ItemType::Lockpick, 1.8f);
+            boost(ItemType::Battery, 1.75f);
+            boost(ItemType::Water, 1.25f);
+        } else if (ls.cluster == UtilityCluster::StorageSewer) {
+            boost(ItemType::Food, 1.25f);
+            boost(ItemType::Water, 1.25f);
+            boost(ItemType::Broom, 1.3f);
+            boost(ItemType::Mop, 1.3f);
+        }
 
         int count = sRng.rangeInt(1, tbl.maxItems);
         for (int k = 0; k < count; ++k) {

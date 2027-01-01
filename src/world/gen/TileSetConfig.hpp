@@ -4,6 +4,7 @@
 #include "core/Math3D.hpp"
 #include "core/Rng.hpp"
 #include "world/WorldGrid.hpp"
+#include "world/gen/BiomeFlowGraph.hpp"
 #include <array>
 #include <cstdint>
 #include <functional>
@@ -200,8 +201,8 @@ struct CustomLootTableDef {
     float spawnChance = 0.48f;
     int maxItems = 2;
     std::array<float, ITEM_TYPE_COUNT> weights = {
-        0.02f, 0.22f, 0.30f, 0.24f, 0.11f, 0.01f, 0.01f,
-        0.06f, 0.03f, 0.0f,  0.0f,  0.0f,  0.0f,  0.0f
+        0.02f, 0.21f, 0.28f, 0.23f, 0.10f, 0.01f, 0.01f,
+        0.06f, 0.03f, 0.0f,  0.0f,  0.0f,  0.0f,  0.0f, 0.05f
     };
 
     LootSourceTable toLootSourceTable() const {
@@ -211,6 +212,17 @@ struct CustomLootTableDef {
         t.weights = weights;
         return t;
     }
+};
+
+// Hand-painted / stamped room placement authored in the 2D World Map Editor.
+// Placed first during ModularTileGenerator::generate and seamlessly extended via open ports!
+struct PinnedTilePlacement {
+    std::string tileTypeId;
+    int worldX = 0;
+    int worldZ = 0;
+    int floorY = 1;
+    int ceilingY = 5;    // <= floorY uses tile's default height
+    int rotation90 = 0;  // 0, 1, 2, 3 (CW)
 };
 
 // Complete serializable & code-first world generation tileset configuration
@@ -224,6 +236,8 @@ struct TileSetConfig {
     std::vector<TileTypeDef> tiles;
     std::vector<TileInteractionRule> interactions;
     std::vector<CustomLootTableDef> lootTables;
+    std::vector<PinnedTilePlacement> pinnedTiles;
+    BiomeFlowGraph flowGraph;
 
     const TileTypeDef* findTile(const std::string& id) const;
     const CustomLootTableDef* findLootTable(const std::string& id) const;
@@ -245,7 +259,7 @@ struct TileCarveContext {
 using TileCarverFn = std::function<void(WorldGrid&, const TileCarveContext&, Rng&)>;
 
 // Universal post-carver override applier (customCells floor/wall + customBoxes + variant extraBoxes)
-void applyTileOverrides(WorldGrid& world, const TileCarveContext& ctx);
+void applyTileOverrides(WorldGrid& world, const TileCarveContext& ctx, bool carvePorts = true);
 
 // Code-first C++ carver registry (extensible by developers and agents in C++)
 class TileCarverRegistry {
@@ -272,7 +286,10 @@ const char* blockTypeName(BlockType b);
 const char* itemTypeName(ItemType t);
 
 // Built-in default code-first tilesets & validation/serialization
+void registerUtilityAndSewerCarvers();
 TileSetConfig createDefaultTileSetConfig();
+TileSetConfig createUtilityComplexTileSetConfig();
+TileSetConfig createSewerTileSetConfig();
 TileSetConfig createDowntownTileSetConfig();
 std::vector<std::string> validateTileSetConfig(const TileSetConfig& cfg);
 bool saveTileSetToJson(const std::string& path, const TileSetConfig& cfg, std::string* outError = nullptr);

@@ -38,6 +38,8 @@ private:
     bool wireframe_ = false;
     bool useTextures_ = true;
     bool frustumCull_ = true;
+    bool cutawayEnabled_ = true;
+    float cutawayY_ = 3.8f;
 
     void ensureFboSize(int w, int h);
     void destroyFbo();

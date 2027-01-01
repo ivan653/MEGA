@@ -18,6 +18,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o.d"
   "CMakeFiles/mega_tests.dir/tests/SaberStagTests.cpp.o"
   "CMakeFiles/mega_tests.dir/tests/SaberStagTests.cpp.o.d"
+  "CMakeFiles/mega_tests.dir/tests/UtilityGameplayTests.cpp.o"
+  "CMakeFiles/mega_tests.dir/tests/UtilityGameplayTests.cpp.o.d"
   "CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.o"
   "CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.o.d"
   "mega_tests"

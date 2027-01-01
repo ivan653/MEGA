@@ -324,5 +324,6 @@ CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/Player.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RenderStates.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/SaberStag.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RatStalker.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp

@@ -18,6 +18,7 @@ enum class SpriteType : int {
     Projectile   = 8,
     Spark        = 9,
     WaterDrop    = 10,
+    SteamPuff    = 11,
     COUNT
 };
 

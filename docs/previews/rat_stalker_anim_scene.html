@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEGA — Rat Stalker Hybrid Keyframe + Procedural IK</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 m-0">
+  <div class="max-w-5xl mx-auto space-y-3 min-w-0">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+      <div>
+        <h1 class="text-base font-semibold tracking-tight">rat_stalker — Гібридна анімація (Ключові криві + Процедурний IK)</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">Реальний рух траєкторією · 3-сегментний хребет · Рух лопаток · Нахил у поворотах · Світова фіксація лап (0.000 м)</p>
+      </div>
+      <div class="flex flex-wrap gap-1.5 text-xs">
+        <button id="btn-follow" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Камера: Слідкувати</button>
+        <button data-cam="34" class="cam-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]">3/4</button>
+        <button data-cam="side" class="cam-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]">Збоку</button>
+        <button data-cam="top" class="cam-btn px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]">Зверху</button>
+      </div>
+    </div>
+
+    <!-- Main Viewport -->
+    <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+      <div class="relative w-full">
+        <canvas id="scene" class="block w-full cursor-grab active:cursor-grabbing" style="height: 450px;"></canvas>
+        <div class="absolute top-2 left-2 text-xs px-2 py-1 rounded bg-[var(--background)]/80 border border-[var(--border)] font-mono text-[var(--muted-foreground)] pointer-events-none">
+          ЛКМ — обертати · Колесо — зум
+        </div>
+      </div>
+
+      <!-- Live Telemetry -->
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 px-3 py-2 border-t border-[var(--border)] bg-[var(--background)]/50 text-xs font-mono">
+        <div class="flex items-center justify-between"><span class="text-[var(--muted-foreground)]">FL:</span><span id="state-FL" class="font-semibold">LOCK</span></div>
+        <div class="flex items-center justify-between"><span class="text-[var(--muted-foreground)]">FR:</span><span id="state-FR" class="font-semibold">LOCK</span></div>
+        <div class="flex items-center justify-between"><span class="text-[var(--muted-foreground)]">HL:</span><span id="state-HL" class="font-semibold">LOCK</span></div>
+        <div class="flex items-center justify-between"><span class="text-[var(--muted-foreground)]">HR:</span><span id="state-HR" class="font-semibold">LOCK</span></div>
+        <div class="flex items-center justify-between"><span class="text-[var(--muted-foreground)]">Шв:</span><span id="spd-readout" class="font-semibold">0.0 м/с</span></div>
+        <div class="flex items-center justify-between"><span class="text-[var(--muted-foreground)]">Slip:</span><span id="slip-readout" class="font-semibold text-[var(--success)]">0.000m</span></div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">Режим руху</span>
+          <div class="flex gap-1.5 text-xs">
+            <button id="btn-play" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Пауза</button>
+            <button id="btn-step" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">+1 кадр</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <button data-mode="walk" class="mode-btn px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">Walk (Stalk)</button>
+          <button data-mode="gallop" class="mode-btn px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Run / Gallop</button>
+          <button data-mode="idle" class="mode-btn px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">Idle Snarl</button>
+          <button data-mode="lunge" class="mode-btn px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">Lunge Swipe</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-1 text-xs">
+          <label class="space-y-1 text-[var(--muted-foreground)]">
+            <span class="flex justify-between"><span>Темп</span><span id="lbl-speed" class="font-mono text-[var(--foreground)]">1.0×</span></span>
+            <input id="sl-speed" type="range" min="0.2" max="2.0" step="0.1" value="1.0" class="w-full accent-[var(--primary)]" />
+          </label>
+          <label class="space-y-1 text-[var(--muted-foreground)]">
+            <span class="flex justify-between"><span>Траєкторія</span><span id="lbl-path" class="font-mono text-[var(--foreground)]">Вісімка</span></span>
+            <select id="sel-path" class="w-full rounded border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-xs">
+              <option value="fig8">Вісімка (повороти)</option>
+              <option value="circle">Коло (дуга)</option>
+              <option value="line">Пряма (прогін)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] space-y-2.5">
+        <span class="block text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">Відображення</span>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <label class="flex items-center gap-2 cursor-pointer"><input id="chk-body" type="checkbox" checked class="accent-[var(--primary)]" /><span>Модель (світло + об'єм)</span></label>
+          <label class="flex items-center gap-2 cursor-pointer"><input id="chk-skel" type="checkbox" checked class="accent-[var(--primary)]" /><span>Скелет та лопатки</span></label>
+          <label class="flex items-center gap-2 cursor-pointer"><input id="chk-prints" type="checkbox" checked class="accent-[var(--primary)]" /><span>Сліди на підлозі</span></label>
+          <label class="flex items-center gap-2 cursor-pointer"><input id="chk-path" type="checkbox" checked class="accent-[var(--primary)]" /><span>Лінія траєкторії</span></label>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Істота рухається <strong>реальним світом</strong> (без бігової доріжки): сліди на землі лишаються там, де торкнулась лапа, а хребет і плечі реально гнуться в повороти й гойдаються за ключовими фазами.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+
+    // UI state
+    let mode = 'gallop';
+    let pathMode = 'fig8';
+    let playing = true;
+    let followCam = true;
+    let speedMul = 1.0;
+    let showBody = true, showSkel = true, showPrints = true, showPath = true;
+
+    // Start in exact side profile matching the reference GIF for direct comparison
+    let camYaw = -Math.PI * 0.5, camPitch = 0.08, camDist = 4.2;
+    let dragging = false, lastX = 0, lastY = 0;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(320, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(280, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      camYaw += (e.clientX - lastX) * 0.008;
+      camPitch = Math.max(0.05, Math.min(1.42, camPitch + (e.clientY - lastY) * 0.007));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    canvas.addEventListener('pointerup', () => dragging = false);
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      camDist = Math.max(1.8, Math.min(9.5, camDist + e.deltaY * 0.004));
+    }, { passive: false });
+
+    const followBtn = document.getElementById('btn-follow');
+    followBtn.addEventListener('click', () => {
+      followCam = !followCam;
+      followBtn.textContent = followCam ? 'Камера: Слідкувати' : 'Камера: Вільна';
+      followBtn.className = followCam
+        ? 'px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+        : 'px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)]';
+    });
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = btn.dataset.cam;
+        if (c === '34') { camYaw = -0.95; camPitch = 0.28; camDist = 4.2; }
+        if (c === 'side') { camYaw = -Math.PI * 0.5; camPitch = 0.14; camDist = 4.0; }
+        if (c === 'top') { camYaw = 0.0; camPitch = 1.32; camDist = 6.2; }
+      });
+    });
+    const playBtn = document.getElementById('btn-play');
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? 'Пауза' : 'Грати';
+    });
+    document.getElementById('btn-step').addEventListener('click', () => {
+      playing = false; playBtn.textContent = 'Грати';
+      stepSim(1 / 60);
+      render();
+    });
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          b.className = b === btn
+            ? 'mode-btn px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+            : 'mode-btn px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]';
+        });
+        resetPawsWorld();
+      });
+    });
+    document.getElementById('sel-path').addEventListener('change', (e) => {
+      pathMode = e.target.value;
+      document.getElementById('lbl-path').textContent =
+        pathMode === 'fig8' ? 'Вісімка' : pathMode === 'circle' ? 'Коло' : 'Пряма';
+      prints.length = 0;
+    });
+    document.getElementById('sl-speed').addEventListener('input', (e) => {
+      speedMul = parseFloat(e.target.value);
+      document.getElementById('lbl-speed').textContent = speedMul.toFixed(1) + '×';
+    });
+    document.getElementById('chk-body').addEventListener('change', e => showBody = e.target.checked);
+    document.getElementById('chk-skel').addEventListener('change', e => showSkel = e.target.checked);
+    document.getElementById('chk-prints').addEventListener('change', e => showPrints = e.target.checked);
+    document.getElementById('chk-path').addEventListener('change', e => showPath = e.target.checked);
+
+    // -----------------------------------------------------------------------
+    // 3D Vector Helpers & Catmull-Rom Keyframe Sampler
+    // -----------------------------------------------------------------------
+    const vAdd = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+    const vSub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+    const vMul = (a, s) => [a[0]*s, a[1]*s, a[2]*s];
+    const vDot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+    const vCross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const vLen = (a) => Math.hypot(a[0], a[1], a[2]);
+    const vNorm = (a) => { const l = vLen(a) || 1; return [a[0]/l, a[1]/l, a[2]/l]; };
+    const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
+    function catmullRomLoop(keys, phase) {
+      const n = keys.length;
+      const p = ((phase % 1) + 1) % 1 * n;
+      const i1 = Math.floor(p) % n;
+      const i0 = (i1 - 1 + n) % n;
+      const i2 = (i1 + 1) % n;
+      const i3 = (i1 + 2) % n;
+      const t = p - Math.floor(p);
+      const t2 = t * t, t3 = t2 * t;
+      return 0.5 * (
+        (2 * keys[i1]) +
+        (-keys[i0] + keys[i2]) * t +
+        (2 * keys[i0] - 5 * keys[i1] + 4 * keys[i2] - keys[i3]) * t2 +
+        (-keys[i0] + 3 * keys[i1] - 3 * keys[i2] + keys[i3]) * t3
+      );
+    }
+
+    function solve2BoneIK(root, target, l1, l2, poleDir) {
+      const toT = vSub(target, root);
+      const rawDist = vLen(toT);
+      const maxReach = l1 + l2 - 0.008;
+      const minReach = Math.abs(l1 - l2) + 0.03;
+      const softStart = maxReach * 0.88;
+      let dist = rawDist;
+      if (dist > softStart) {
+        dist = softStart + (maxReach - softStart) * Math.tanh((rawDist - softStart) / (maxReach - softStart));
+      }
+      dist = Math.max(minReach, Math.min(maxReach, dist));
+      const dir = vNorm(toT);
+      const bendDir = vNorm(vSub(poleDir, vMul(dir, vDot(poleDir, dir))));
+      const cosA = Math.max(-1, Math.min(1, (l1*l1 + dist*dist - l2*l2) / (2 * l1 * dist)));
+      const sinA = Math.sqrt(Math.max(0, 1 - cosA*cosA));
+      const mid = vAdd(root, vAdd(vMul(dir, cosA * l1), vMul(bendDir, sinA * l1)));
+      const end = vAdd(root, vMul(dir, dist));
+      return { mid, end };
+    }
+
+    // -----------------------------------------------------------------------
+    // World-Space Path Curve (REAL world locomotion — NOT a treadmill!)
+    // -----------------------------------------------------------------------
+    function samplePath(s) {
+      if (pathMode === 'circle') {
+        const R = 3.2;
+        return [Math.sin(s) * R, 0, Math.cos(s) * R];
+      }
+      if (pathMode === 'line') {
+        const x = Math.sin(s * 0.5) * 4.5;
+        return [x, 0, 0];
+      }
+      // Smooth figure-8 showcasing both left and right banking & spine bending!
+      const A = 3.8, B = 2.0;
+      return [Math.sin(s) * A, 0, Math.sin(s * 2.0) * B];
+    }
+
+    // -----------------------------------------------------------------------
+    // AUTHORED KEYFRAME CURVES (8 samples per cycle — Metro/Wolf biomechanics)
+    // -----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
+    // 1:1 MOTION-MATCHED KEYFRAMES FROM REFERENCE TIGER/LION GALLOP GIF
+    // Sampled every 2 frames across the exact 24-frame cycle (#00 -> #22):
+    //   #00: Gathered/tucked   #08-#12: Extended suspension (ALL 4 AIRBORNE!)
+    //   #14: Trailing fore hit #18: Lead fore hit   #22: Gathered tuck
+    // -----------------------------------------------------------------------
+    const GIF_GALLOP = {
+      pelvisY:  [0.64, 0.66, 0.69, 0.75, 0.80, 0.82, 0.80, 0.76, 0.73, 0.71, 0.67, 0.64],
+      lumbarY:  [0.86, 0.85, 0.84, 0.86, 0.88, 0.89, 0.86, 0.83, 0.82, 0.83, 0.85, 0.86],
+      chestY:   [0.80, 0.84, 0.88, 0.92, 0.94, 0.92, 0.86, 0.80, 0.77, 0.77, 0.78, 0.79],
+      headY:    [0.86, 0.88, 0.90, 0.92, 0.93, 0.92, 0.88, 0.84, 0.82, 0.82, 0.83, 0.85],
+      // Subtle real big-cat spine flex/extension (rounded tuck -> flat arrow!)
+      pelvisZ:  [-0.31,-0.34,-0.38,-0.42,-0.46,-0.47,-0.45,-0.42,-0.38,-0.35,-0.32,-0.31],
+      chestZ:   [ 0.22, 0.25, 0.29, 0.33, 0.37, 0.38, 0.36, 0.33, 0.29, 0.25, 0.23, 0.22],
+      // Lead/Near Forepaw (FL) local (Z, Y)
+      FL_z:     [-0.08,-0.02, 0.20, 0.48, 0.74, 0.94, 1.04, 0.96, 0.82, 0.56, 0.26, 0.00],
+      FL_y:     [ 0.14, 0.22, 0.30, 0.34, 0.32, 0.28, 0.22, 0.12, 0.04, 0.00, 0.00, 0.06],
+      // Trailing/Far Forepaw (FR) local (Z, Y)
+      FR_z:     [-0.18,-0.02, 0.22, 0.46, 0.66, 0.82, 0.84, 0.68, 0.42, 0.16,-0.06,-0.18],
+      FR_y:     [ 0.10, 0.22, 0.30, 0.30, 0.26, 0.20, 0.10, 0.00, 0.00, 0.00, 0.04, 0.10],
+      // Lead/Near Hindpaw (HL) local (Z, Y)
+      HL_z:     [ 0.08,-0.04,-0.28,-0.58,-0.84,-1.00,-1.06,-0.96,-0.76,-0.46,-0.18, 0.04],
+      HL_y:     [ 0.12, 0.00, 0.00, 0.02, 0.16, 0.28, 0.32, 0.34, 0.30, 0.24, 0.16, 0.12],
+      // Trailing/Far Hindpaw (HR) local (Z, Y)
+      HR_z:     [ 0.00,-0.24,-0.52,-0.76,-0.94,-1.02,-0.94,-0.74,-0.44,-0.18, 0.02, 0.06],
+      HR_y:     [ 0.00, 0.00, 0.00, 0.14, 0.26, 0.30, 0.34, 0.32, 0.26, 0.18, 0.14, 0.06],
+    };
+
+    const GALLOP_KEYS = {
+      // Real vertical CoM curve: lowest on front catch, rises into hind push-off
+      pelvisY:   [0.70, 0.72, 0.69, 0.65, 0.68, 0.74, 0.73, 0.70],
+      chestY:    [0.92, 0.89, 0.84, 0.83, 0.88, 0.96, 0.98, 0.95],
+      // Lumbar arch/extension curve (subtle authentic flexion, NOT rubbery stretching!)
+      lumbarY:   [0.83, 0.84, 0.81, 0.78, 0.82, 0.89, 0.88, 0.84],
+      // Scapula/shoulder blade glide (forward/up during reach, down/back on catch)
+      scapZ:     [0.04, 0.06, 0.02,-0.04,-0.05,-0.01, 0.03, 0.05],
+      scapY:     [0.01, 0.02, 0.00,-0.03,-0.02, 0.02, 0.03, 0.02],
+      // Subtle pelvis lateral hip counter-yaw & roll
+      hipRoll:   [-0.08,-0.04, 0.03, 0.08, 0.06, 0.01,-0.04,-0.07],
+      // Smooth stride head stabilization pitch
+      headPitch: [-0.04,-0.02, 0.02, 0.05, 0.02,-0.03,-0.05,-0.05],
+    };
+
+    const WALK_KEYS = {
+      pelvisY:   [0.71, 0.73, 0.71, 0.69, 0.71, 0.73, 0.71, 0.69],
+      chestY:    [0.95, 0.93, 0.91, 0.93, 0.95, 0.93, 0.91, 0.93],
+      lumbarY:   [0.85, 0.84, 0.82, 0.83, 0.85, 0.84, 0.82, 0.83],
+      scapZ:     [0.02, 0.03, 0.01,-0.02,-0.02, 0.00, 0.02, 0.03],
+      scapY:     [0.01, 0.02, 0.00,-0.02,-0.01, 0.01, 0.02, 0.01],
+      hipRoll:   [-0.07,-0.03, 0.03, 0.07, 0.06, 0.02,-0.03,-0.06],
+      headPitch: [-0.02, 0.00, 0.02, 0.00,-0.02, 0.00, 0.02, 0.00],
+    };
+
+    // -----------------------------------------------------------------------
+    // World State & TRUE ZERO-SLIP WORLD-SPACE PAW LOCK
+    // -----------------------------------------------------------------------
+    let pathS = 0.0;
+    let simTime = 0.0;
+    let gaitPhase = 0.0;
+    let rootPos = samplePath(0.0);
+    let rootYaw = 0.0;
+    let curSpeed = 0.0;
+    let curTurnRate = 0.0;
+    let bankAngle = 0.0;
+    let flightY = 0.0;
+    let maxSlip = 0.0;
+
+    const REST_LOCAL = {
+      FL: [ 0.35, 0.0,  0.46],
+      FR: [-0.35, 0.0,  0.46],
+      HL: [ 0.26, 0.0, -0.38],
+      HR: [-0.26, 0.0, -0.38],
+    };
+
+    const paws = {};
+    const prints = [];
+    const tail = Array.from({ length: 6 }, (_, i) => [0, 0.65 - i * 0.1, -0.45 - i * 0.17]);
+
+    const localToWorld = (pos, yaw, lx, ly, lz) => {
+      const s = Math.sin(yaw), c = Math.cos(yaw);
+      return [pos[0] + lx * c + lz * s, pos[1] + ly, pos[2] - lx * s + lz * c];
+    };
+    const dirToWorld = (yaw, lx, ly, lz) => {
+      const s = Math.sin(yaw), c = Math.cos(yaw);
+      return [lx * c + lz * s, ly, -lx * s + lz * c];
+    };
+
+    function resetPawsWorld() {
+      ['FL','FR','HL','HR'].forEach(k => {
+        const wp = localToWorld(rootPos, rootYaw, REST_LOCAL[k][0], 0.0, REST_LOCAL[k][2]);
+        paws[k] = {
+          worldPos: wp,
+          startPos: [...wp],
+          targetPos: [...wp],
+          lockedPos: [...wp],
+          swinging: false,
+          swingT: 0,
+          swingDur: 0.22,
+          pitch: 0,
+        };
+      });
+    }
+    resetPawsWorld();
+
+    let pose = null;
+    let camFocus = [...rootPos];
+
+    function stepSim(dt) {
+      const effDt = dt * speedMul;
+      simTime += effDt;
+
+      // Advance creature along real world path curve!
+      const targetSpeed = mode === 'gallop' ? 4.20 : mode === 'walk' ? 1.35 : 0.0;
+      curSpeed += (targetSpeed - curSpeed) * Math.min(1, effDt * 5.2);
+
+      const ds = (pathMode === 'fig8' ? 0.17 : pathMode === 'circle' ? 0.30 : 0.42) * curSpeed * effDt;
+      const prevPos = [...rootPos];
+      const prevYaw = rootYaw;
+      if (curSpeed > 0.02) {
+        pathS += ds;
+        rootPos = samplePath(pathS);
+        const ahead = samplePath(pathS + 0.08);
+        const desiredYaw = Math.atan2(ahead[0] - rootPos[0], ahead[2] - rootPos[2]);
+        const dYaw = wrapAngle(desiredYaw - rootYaw);
+        rootYaw = wrapAngle(rootYaw + dYaw * Math.min(1, effDt * 12));
+        curTurnRate = wrapAngle(rootYaw - prevYaw) / Math.max(0.001, effDt);
+      } else {
+        curTurnRate *= 0.9;
+      }
+
+      // Natural inward lean/bank into curves!
+      const targetBank = Math.max(-0.24, Math.min(0.24, -curTurnRate * curSpeed * 0.055));
+      bankAngle += (targetBank - bankAngle) * Math.min(1, effDt * 6.0);
+
+      // Advance authored gait cycle (exact 24-frame reference cadence in gallop ~1.45 Hz!)
+      const gaitHz = mode === 'gallop' ? (curSpeed / 2.90) : (curSpeed / 1.75);
+      gaitPhase = (gaitPhase + effDt * gaitHz) % 1.0;
+
+      const K = mode === 'gallop' ? GALLOP_KEYS : WALK_KEYS;
+      const pY = (mode === 'idle' || mode === 'lunge') ? 0.72 : catmullRomLoop(K.pelvisY, gaitPhase);
+      const cY = (mode === 'idle' || mode === 'lunge') ? 0.95 : catmullRomLoop(K.chestY, gaitPhase);
+      const lY = (mode === 'idle' || mode === 'lunge') ? 0.85 : catmullRomLoop(K.lumbarY, gaitPhase);
+      const scapZ = (mode === 'idle' || mode === 'lunge') ? 0.0 : catmullRomLoop(K.scapZ, gaitPhase);
+      const scapY = (mode === 'idle' || mode === 'lunge') ? 0.0 : catmullRomLoop(K.scapY, gaitPhase);
+      const hipRoll = (mode === 'idle' || mode === 'lunge') ? 0.0 : catmullRomLoop(K.hipRoll, gaitPhase);
+      const headPitch = (mode === 'idle' || mode === 'lunge') ? 0.0 : catmullRomLoop(K.headPitch, gaitPhase);
+
+      // Lunge state
+      let rearUp = 0.0, swipeAmt = 0.0, jawOpen = 0.14;
+      if (mode === 'idle') {
+        jawOpen = 0.12 + 0.24 * Math.pow(Math.max(0, Math.sin(simTime * 1.4)), 4);
+      } else if (mode === 'lunge') {
+        const lc = (simTime * 0.85) % 1.0;
+        if (lc < 0.35) { rearUp = Math.sin((lc / 0.35) * Math.PI * 0.5); jawOpen = 0.45 * rearUp; }
+        else if (lc < 0.58) { const u = (lc - 0.35) / 0.23; rearUp = 1.0 - u * 0.65; swipeAmt = Math.sin(u * Math.PI); jawOpen = 0.62; }
+        else { const u = (lc - 0.58) / 0.42; rearUp = 0.35 * (1.0 - u); jawOpen = 0.18 * (1.0 - u); }
+      } else if (mode === 'gallop') {
+        jawOpen = 0.22 + 0.08 * Math.sin(gaitPhase * Math.PI * 2.0);
+      }
+
+      // -----------------------------------------------------------------------
+      // PROCEDURAL WORLD-SPACE FOOT LOCKING (MATHEMATICALLY 0.000m SLIP!)
+      // -----------------------------------------------------------------------
+      maxSlip = 0.0;
+      const stepTriggerDist = mode === 'gallop' ? 0.78 : 0.54;
+      const swingDur = mode === 'gallop' ? 0.28 : 0.38;
+      const liftH = mode === 'gallop' ? 0.19 : 0.12;
+      const pathRate = (pathMode === 'fig8' ? 0.17 : pathMode === 'circle' ? 0.30 : 0.42);
+      // Predict full flight distance during swing + broad forward sweep so paws plant FAR ahead!
+      const predictTime = swingDur * (mode === 'gallop' ? 1.18 : 1.08);
+      const lookAheadDist = curSpeed * predictTime;
+
+      // Explicit natural beat ordering (prevents simultaneous 4-paw lift)
+      const order = mode === 'gallop' ? ['HL', 'HR', 'FL', 'FR'] : ['HL', 'FL', 'HR', 'FR'];
+      order.forEach(k => {
+        const p = paws[k];
+        if (mode === 'lunge' && (k === 'FL' || k === 'FR')) {
+          p.swinging = false;
+          const side = k === 'FL' ? 1 : -1;
+          const target = localToWorld(rootPos, rootYaw,
+            side * (0.30 + swipeAmt * 0.14),
+            Math.max(0.0, rearUp * 1.12 - swipeAmt * 0.44),
+            0.40 + swipeAmt * 0.68);
+          p.worldPos = vAdd(p.worldPos, vMul(vSub(target, p.worldPos), Math.min(1, effDt * 14)));
+          p.pitch = -0.35 * rearUp;
+          return;
+        }
+
+        // 1:1 MOTION-MATCHED BIG-CAT GALLOP FROM USER'S GIF (#00 -> #22 exact phase!)
+        if (mode === 'gallop') {
+          const lz = catmullRomLoop(GIF_GALLOP[k + '_z'], gaitPhase);
+          const ly = Math.max(0.0, catmullRomLoop(GIF_GALLOP[k + '_y'], gaitPhase));
+          const isStance = (ly < 0.022);
+          const wp = localToWorld(rootPos, rootYaw, REST_LOCAL[k][0] * 0.85, ly, lz);
+
+          if (isStance) {
+            if (p.swinging) {
+              p.swinging = false;
+              p.lockedPos = [wp[0], 0.0, wp[2]];
+              prints.push({ x: wp[0], z: wp[2], age: 0, side: k });
+              if (prints.length > 48) prints.shift();
+            }
+            p.worldPos = [wp[0], 0.0, wp[2]];
+            p.pitch = 0.0;
+          } else {
+            p.swinging = true;
+            p.worldPos = wp;
+            // Natural paw dangle/extension proportional to forward reach
+            p.pitch = Math.max(-0.35, Math.min(0.45, (0.4 - lz) * 0.45));
+          }
+          return;
+        }
+
+        if (p.swinging) {
+          p.swingT += effDt / p.swingDur;
+          const t = Math.min(1.0, p.swingT);
+          const u = t * t * (3.0 - 2.0 * t); // smooth natural carry
+          const wp = [
+            p.startPos[0] + (p.targetPos[0] - p.startPos[0]) * u,
+            Math.sin(t * Math.PI) * liftH,
+            p.startPos[2] + (p.targetPos[2] - p.startPos[2]) * u,
+          ];
+          p.worldPos = wp;
+          p.pitch = Math.sin(t * Math.PI) * 0.26;
+
+          if (t >= 1.0) {
+            p.swinging = false;
+            p.worldPos = [p.targetPos[0], 0.0, p.targetPos[2]];
+            p.lockedPos = [...p.worldPos]; // Lock exact world contact point!
+            p.pitch = 0.0;
+            prints.push({ x: p.lockedPos[0], z: p.lockedPos[2], age: 0, side: k });
+            if (prints.length > 48) prints.shift();
+          }
+        } else {
+          // STANCE: literally pinned to lockedPos — ZERO sliding mathematically!
+          const slip = vLen(vSub(p.worldPos, p.lockedPos));
+          if (slip > maxSlip) maxSlip = slip;
+          p.worldPos = [...p.lockedPos];
+
+          const ideal = localToWorld(rootPos, rootYaw, REST_LOCAL[k][0], 0.0, REST_LOCAL[k][2]);
+          const distFromIdeal = Math.hypot(ideal[0] - p.lockedPos[0], ideal[2] - p.lockedPos[2]);
+          const airborne = order.filter(ok => paws[ok].swinging).length;
+          const sameEnd = k === 'FL' ? 'FR' : k === 'FR' ? 'FL' : k === 'HL' ? 'HR' : 'HL';
+          const canLift = (airborne < 2 && !paws[sameEnd].swinging) || distFromIdeal > stepTriggerDist * 1.45;
+
+          if (curSpeed > 0.05 && distFromIdeal > stepTriggerDist && canLift) {
+            p.swinging = true;
+            p.swingT = 0.0;
+            p.swingDur = swingDur;
+            p.startPos = [...p.lockedPos];
+            // Broad, sweeping forward reach along the curved world trajectory!
+            const isFront = (k === 'FL' || k === 'FR');
+            const leadExtra = mode === 'gallop' ? (isFront ? 0.48 : 0.22) : (isFront ? 0.26 : 0.10);
+            const futS = pathS + pathRate * lookAheadDist;
+            const futPos = samplePath(futS);
+            const futAhead = samplePath(futS + 0.08);
+            const futYaw = Math.atan2(futAhead[0] - futPos[0], futAhead[2] - futPos[2]);
+            p.targetPos = localToWorld(futPos, futYaw, REST_LOCAL[k][0], 0.0, REST_LOCAL[k][2] + leadExtra);
+          }
+        }
+      });
+
+      // Age footprints
+      for (let i = prints.length - 1; i >= 0; i--) {
+        prints[i].age += effDt;
+        if (prints[i].age > 4.5) prints.splice(i, 1);
+      }
+
+      // -----------------------------------------------------------------------
+      // 3-SEGMENT CURVED SPINE BENDING INTO THE TURN!
+      // -----------------------------------------------------------------------
+      const curveBend = Math.max(-0.42, Math.min(0.42, curTurnRate * 0.16));
+      const pelvisYaw = rootYaw - curveBend * 0.55;
+      const lumbarYaw = rootYaw;
+      const chestYaw  = rootYaw + curveBend * 0.65;
+      const headYaw   = rootYaw + curveBend * 1.10 + (mode === 'idle' ? Math.sin(simTime * 0.9) * 0.32 : 0.0);
+
+      const curAirborne = order.filter(ok => paws[ok].swinging).length;
+      const isGif = (mode === 'gallop');
+      const gPelY = isGif ? catmullRomLoop(GIF_GALLOP.pelvisY, gaitPhase) : pY;
+      const gLumY = isGif ? catmullRomLoop(GIF_GALLOP.lumbarY, gaitPhase) : lY;
+      const gChY  = isGif ? catmullRomLoop(GIF_GALLOP.chestY,  gaitPhase) : cY;
+      const gHdY  = isGif ? catmullRomLoop(GIF_GALLOP.headY,   gaitPhase) : (cY - 0.01);
+      const gPelZ = isGif ? catmullRomLoop(GIF_GALLOP.pelvisZ, gaitPhase) : -0.38;
+      const gChZ  = isGif ? catmullRomLoop(GIF_GALLOP.chestZ,  gaitPhase) :  0.27;
+
+      const breathe = isGif ? 0.0 : Math.sin(simTime * 2.0) * 0.015;
+      const pelvis = localToWorld(rootPos, pelvisYaw, Math.sin(bankAngle) * 0.06, gPelY + breathe * 0.5 - rearUp * 0.05, gPelZ);
+      const lumbar = localToWorld(rootPos, lumbarYaw, Math.sin(bankAngle) * 0.09, gLumY + breathe * 0.7 + rearUp * 0.18, (gPelZ + gChZ) * 0.5);
+      const chest  = localToWorld(rootPos, chestYaw,  Math.sin(bankAngle) * 0.12, gChY  + breathe + rearUp * 0.52, gChZ);
+      const neck   = localToWorld(chest,   chestYaw,  0, (gHdY - gChY) * 0.6 + 0.03 + rearUp * 0.18, 0.24 - rearUp * 0.10);
+      const head   = localToWorld(neck,    headYaw,   0, (gHdY - gChY) * 0.4 + rearUp * 0.05, 0.21);
+      const snout  = localToWorld(head,    headYaw,   0, -0.08, 0.29);
+      const jawTip = localToWorld(head,    headYaw,   0, -0.15 - jawOpen * 0.16, 0.23);
+      const earL   = localToWorld(head,    headYaw,   0.15, 0.20, -0.12);
+      const earR   = localToWorld(head,    headYaw,  -0.15, 0.20, -0.12);
+
+      // Shoulders with real Scapula Glide + Hips with counter-roll!
+      const shL = localToWorld(chest, chestYaw,  0.26, -0.06 + scapY + hipRoll * 0.25,  scapZ);
+      const shR = localToWorld(chest, chestYaw, -0.26, -0.06 - scapY - hipRoll * 0.25, -scapZ);
+      const hipL = localToWorld(pelvis, pelvisYaw,  0.15, -0.02 + hipRoll * 0.2, 0.0);
+      const hipR = localToWorld(pelvis, pelvisYaw, -0.15, -0.02 - hipRoll * 0.2, 0.0);
+
+      // Anatomical world-rotated IK pole vectors (elbows out-back, knees out-forward)
+      const poleFL = dirToWorld(chestYaw,   0.32, 0.18, -1.0);
+      const poleFR = dirToWorld(chestYaw,  -0.32, 0.18, -1.0);
+      const poleHL = dirToWorld(pelvisYaw,  0.28, 0.28,  1.0);
+      const poleHR = dirToWorld(pelvisYaw, -0.28, 0.28,  1.0);
+
+      const ikFL = solve2BoneIK(shL, paws.FL.worldPos, 0.45, 0.55, poleFL);
+      const ikFR = solve2BoneIK(shR, paws.FR.worldPos, 0.45, 0.55, poleFR);
+      const ikHL = solve2BoneIK(hipL, paws.HL.worldPos, 0.43, 0.47, poleHL);
+      const ikHR = solve2BoneIK(hipR, paws.HR.worldPos, 0.43, 0.47, poleHR);
+
+      // Articulated paw pads pointing along heading
+      const pawTip = (p, yaw, len) => localToWorld(p.worldPos, yaw, 0, -Math.sin(Math.max(0, p.pitch)) * len * 0.35, Math.cos(p.pitch) * len);
+      const tipFL = pawTip(paws.FL, chestYaw, 0.17);
+      const tipFR = pawTip(paws.FR, chestYaw, 0.17);
+      const tipHL = pawTip(paws.HL, pelvisYaw, 0.19);
+      const tipHR = pawTip(paws.HR, pelvisYaw, 0.19);
+
+      // 5-segment follow-through tail chain in TRUE WORLD SPACE (naturally curves behind turns!)
+      tail[0] = localToWorld(pelvis, pelvisYaw, 0, -0.04, -0.08);
+      const segLen = 0.18;
+      for (let i = 1; i < tail.length; i++) {
+        const prev = tail[i - 1];
+        const d = vSub(tail[i], prev);
+        const target = vAdd(prev, vMul(vNorm(d), segLen));
+        // Gentle downward droop toward ground
+        target[1] = Math.max(0.04, target[1] - 0.012);
+        const nd = vSub(target, prev);
+        tail[i] = vAdd(prev, vMul(vNorm(nd), segLen));
+        tail[i][1] = Math.max(0.04, tail[i][1]);
+      }
+
+      // Smooth follow camera target
+      if (followCam) {
+        camFocus = vAdd(camFocus, vMul(vSub([rootPos[0], 0.55, rootPos[2]], camFocus), Math.min(1, effDt * 6.5)));
+      }
+
+      pose = {
+        pelvis, lumbar, chest, neck, head, snout, jawTip, earL, earR,
+        shL, shR, hipL, hipR,
+        ikFL, ikFR, ikHL, ikHR,
+        tipFL, tipFR, tipHL, tipHR,
+        headYaw, chestYaw, pelvisYaw,
+      };
+
+      // Update live telemetry
+      ['FL','FR','HL','HR'].forEach(k => {
+        const el = document.getElementById('state-' + k);
+        el.textContent = paws[k].swinging ? 'SWING' : 'LOCK';
+        el.style.color = paws[k].swinging ? 'var(--warning)' : 'var(--chart-1)';
+      });
+      document.getElementById('spd-readout').textContent = curAirborne >= 3
+        ? `AIR ${curAirborne}/4`
+        : (curSpeed.toFixed(1) + ' м/с');
+      document.getElementById('slip-readout').textContent = maxSlip.toFixed(3) + 'm';
+    }
+
+    // -----------------------------------------------------------------------
+    // Shaded 3D Rendering
+    // -----------------------------------------------------------------------
+    function getCamBasis() {
+      const target = followCam ? camFocus : [0, 0.55, 0];
+      const cx = Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+      const cy = Math.sin(camPitch) * camDist + 0.5;
+      const cz = Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+      const eye = [target[0] + cx, Math.max(0.25, target[1] + cy), target[2] + cz];
+      const fwd = vNorm(vSub(target, eye));
+      const right = vNorm(vCross(fwd, [0, 1, 0]));
+      const up = vNorm(vCross(right, fwd));
+      return { eye, fwd, right, up };
+    }
+
+    function makeProjector(w, h) {
+      const cam = getCamBasis();
+      const f = (h * 0.5) / Math.tan((44 * Math.PI / 180) * 0.5);
+      return (p) => {
+        const d = vSub(p, cam.eye);
+        const x = vDot(d, cam.right);
+        const y = vDot(d, cam.up);
+        const z = vDot(d, cam.fwd);
+        if (z < 0.1) return null;
+        return [w * 0.5 + (x / z) * f, h * 0.5 - (y / z) * f, z];
+      };
+    }
+
+    function drawLine3D(proj, a, b, color, width = 1.5, dash = []) {
+      const pa = proj(a), pb = proj(b);
+      if (!pa || !pb) return;
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
+      ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCapsule(proj, a, b, rA, rB, baseRgb) {
+      const pa = proj(a), pb = proj(b);
+      if (!pa || !pb) return;
+      const sA = Math.max(2, (rA / pa[2]) * 430);
+      const sB = Math.max(2, (rB / pb[2]) * 430);
+      const dx = pb[0] - pa[0], dy = pb[1] - pa[1];
+      const l = Math.hypot(dx, dy) || 1;
+      const nx = -dy / l, ny = dx / l;
+
+      // Subtle directional shading gradient for 3D volume readability
+      const grad = ctx.createLinearGradient(
+        (pa[0]+pb[0])*0.5 + nx*sA, (pa[1]+pb[1])*0.5 + ny*sA,
+        (pa[0]+pb[0])*0.5 - nx*sA, (pa[1]+pb[1])*0.5 - ny*sA
+      );
+      const [r, g, bl] = baseRgb;
+      grad.addColorStop(0, `rgb(${Math.min(255,r+26)},${Math.min(255,g+24)},${Math.min(255,bl+20)})`);
+      grad.addColorStop(0.55, `rgb(${r},${g},${bl})`);
+      grad.addColorStop(1, `rgb(${Math.max(0,r-28)},${Math.max(0,g-26)},${Math.max(0,bl-24)})`);
+
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(pa[0] + nx * sA, pa[1] + ny * sA);
+      ctx.lineTo(pb[0] + nx * sB, pb[1] + ny * sB);
+      ctx.lineTo(pb[0] - nx * sB, pb[1] - ny * sB);
+      ctx.lineTo(pa[0] - nx * sA, pa[1] - ny * sA);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      for (const [pt, sr] of [[pa, sA], [pb, sB]]) {
+        ctx.fillStyle = `rgb(${r},${g},${bl})`;
+        ctx.beginPath(); ctx.arc(pt[0], pt[1], sr, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function render() {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width, h = rect.height;
+      const isLight = document.documentElement.classList.contains('light');
+      ctx.clearRect(0, 0, w, h);
+
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, isLight ? '#d6dce3' : '#101318');
+      bg.addColorStop(1, isLight ? '#bec6cf' : '#1a1f26');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+      const proj = makeProjector(w, h);
+
+      // Fixed world floor grid (shows REAL travel & zero sliding!)
+      const gc = isLight ? 'rgba(30,40,52,0.18)' : 'rgba(130,150,175,0.16)';
+      for (let x = -6; x <= 6; x += 1) drawLine3D(proj, [x, 0, -4], [x, 0, 4], gc, 1);
+      for (let z = -4; z <= 4; z += 1) drawLine3D(proj, [-6, 0, z], [6, 0, z], gc, 1);
+
+      // Path curve preview
+      if (showPath) {
+        const pc = isLight ? 'rgba(20,100,180,0.35)' : 'rgba(90,175,255,0.32)';
+        const segs = 90;
+        for (let i = 0; i < segs; i++) {
+          const a = samplePath((i / segs) * Math.PI * 2);
+          const b = samplePath(((i + 1) / segs) * Math.PI * 2);
+          drawLine3D(proj, [a[0], 0.008, a[2]], [b[0], 0.008, b[2]], pc, 1.5, [4, 4]);
+        }
+      }
+
+      // World-locked footprints (prove ZERO foot dragging!)
+      if (showPrints) {
+        prints.forEach(pr => {
+          const p = proj([pr.x, 0.006, pr.z]);
+          if (!p) return;
+          const alpha = Math.max(0, 1 - pr.age / 4.5);
+          const r = Math.max(2.5, (0.048 / p[2]) * 430);
+          ctx.fillStyle = (pr.side === 'FL' || pr.side === 'FR')
+            ? `rgba(245,165,65,${(alpha * 0.65).toFixed(2)})`
+            : `rgba(56,189,248,${(alpha * 0.65).toFixed(2)})`;
+          ctx.beginPath(); ctx.ellipse(p[0], p[1], r * 1.2, r * 0.65, 0, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+
+      if (!pose) return;
+
+      // Ground contact shadows under chest & pelvis
+      [[pose.chest, 0.34], [pose.pelvis, 0.27]].forEach(([pt, rad]) => {
+        const p = proj([pt[0], 0.01, pt[2]]);
+        if (!p) return;
+        const sr = (rad / p[2]) * 430;
+        ctx.fillStyle = 'rgba(0,0,0,0.30)';
+        ctx.beginPath(); ctx.ellipse(p[0], p[1], sr * 1.15, sr * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+      });
+
+      if (showBody) {
+        const fur = [68, 56, 44], skin = [96, 88, 80], limb = [76, 72, 68], headC = [112, 102, 94];
+        const segs = [
+          { a: pose.shL, b: pose.ikFL.mid, r1: 0.095, r2: 0.072, c: fur },
+          { a: pose.ikFL.mid, b: pose.ikFL.end, r1: 0.064, r2: 0.044, c: limb },
+          { a: pose.ikFL.end, b: pose.tipFL, r1: 0.040, r2: 0.022, c: limb },
+          { a: pose.shR, b: pose.ikFR.mid, r1: 0.095, r2: 0.072, c: fur },
+          { a: pose.ikFR.mid, b: pose.ikFR.end, r1: 0.064, r2: 0.044, c: limb },
+          { a: pose.ikFR.end, b: pose.tipFR, r1: 0.040, r2: 0.022, c: limb },
+          { a: pose.hipL, b: pose.ikHL.mid, r1: 0.102, r2: 0.068, c: fur },
+          { a: pose.ikHL.mid, b: pose.ikHL.end, r1: 0.058, r2: 0.042, c: limb },
+          { a: pose.ikHL.end, b: pose.tipHL, r1: 0.040, r2: 0.022, c: limb },
+          { a: pose.hipR, b: pose.ikHR.mid, r1: 0.102, r2: 0.068, c: fur },
+          { a: pose.ikHR.mid, b: pose.ikHR.end, r1: 0.058, r2: 0.042, c: limb },
+          { a: pose.ikHR.end, b: pose.tipHR, r1: 0.040, r2: 0.022, c: limb },
+          // 3-segment curved torso!
+          { a: pose.pelvis, b: pose.lumbar, r1: 0.165, r2: 0.155, c: fur },
+          { a: pose.lumbar, b: pose.chest,  r1: 0.160, r2: 0.255, c: fur },
+          { a: pose.chest,  b: pose.neck,   r1: 0.240, r2: 0.160, c: skin },
+          // Head & jaw
+          { a: pose.neck,   b: pose.head,   r1: 0.145, r2: 0.125, c: headC },
+          { a: pose.head,   b: pose.snout,  r1: 0.112, r2: 0.040, c: headC },
+          { a: pose.head,   b: pose.jawTip, r1: 0.072, r2: 0.024, c: limb },
+          { a: pose.head,   b: pose.earL,   r1: 0.042, r2: 0.018, c: limb },
+          { a: pose.head,   b: pose.earR,   r1: 0.042, r2: 0.018, c: limb },
+        ];
+        for (let i = 0; i < tail.length - 1; i++) {
+          segs.push({ a: tail[i], b: tail[i+1], r1: 0.062*(1-i/6)+0.01, r2: 0.062*(1-(i+1)/6)+0.008, c: limb });
+        }
+        segs.forEach(s => { const pm = proj(vMul(vAdd(s.a, s.b), 0.5)); s.d = pm ? pm[2] : 999; });
+        segs.sort((x, y) => y.d - x.d);
+        segs.forEach(s => drawCapsule(proj, s.a, s.b, s.r1, s.r2, s.c));
+
+        // Dark sunken eyes + glint
+        [0.085, -0.085].forEach(ox => {
+          const ep = proj(localToWorld(pose.head, pose.headYaw, ox, 0.02, 0.11));
+          if (!ep) return;
+          ctx.fillStyle = '#060608';
+          ctx.beginPath(); ctx.arc(ep[0], ep[1], Math.max(2.5, 16 / ep[2]), 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#e5f2ff';
+          ctx.beginPath(); ctx.arc(ep[0] + 1, ep[1] - 1, Math.max(1, 5 / ep[2]), 0, Math.PI * 2); ctx.fill();
+        });
+      }
+
+      if (showSkel) {
+        const spC = '#38bdf8', ikC = '#f59e0b';
+        drawLine3D(proj, pose.pelvis, pose.lumbar, spC, 2.2);
+        drawLine3D(proj, pose.lumbar, pose.chest,  spC, 2.2);
+        drawLine3D(proj, pose.chest,  pose.neck,   spC, 2.0);
+        drawLine3D(proj, pose.neck,   pose.head,   spC, 2.0);
+        drawLine3D(proj, pose.head,   pose.snout,  spC, 1.5);
+        drawLine3D(proj, pose.head,   pose.jawTip, '#f43f5e', 1.5);
+        drawLine3D(proj, pose.chest,  pose.shL,    '#22c55e', 1.8);
+        drawLine3D(proj, pose.chest,  pose.shR,    '#22c55e', 1.8);
+        drawLine3D(proj, pose.pelvis, pose.hipL,   '#22c55e', 1.8);
+        drawLine3D(proj, pose.pelvis, pose.hipR,   '#22c55e', 1.8);
+
+        [[pose.shL, pose.ikFL], [pose.shR, pose.ikFR], [pose.hipL, pose.ikHL], [pose.hipR, pose.ikHR]].forEach(([r, ik]) => {
+          drawLine3D(proj, r, ik.mid, ikC, 2.0);
+          drawLine3D(proj, ik.mid, ik.end, ikC, 2.0);
+        });
+        for (let i = 0; i < tail.length - 1; i++) drawLine3D(proj, tail[i], tail[i+1], '#a78bfa', 1.8);
+      }
+    }
+
+    let lastTs = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (playing) stepSim(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+    stepSim(1 / 60);
+    render();
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>

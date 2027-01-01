@@ -4,6 +4,7 @@
 #include "editor/core/EditorCommand.hpp"
 #include "editor/core/EditorEventBus.hpp"
 #include "editor/core/GizmoMath.hpp"
+#include "editor/core/RoomBrushTool.hpp"
 #include "editor/core/SelectionModel.hpp"
 #include "editor/core/TileValidator.hpp"
 #include "editor/core/ViewportCamera.hpp"
@@ -96,12 +97,27 @@ private:
     bool showGrid_ = true;
     bool showPorts3D_ = true;
 
-    // Floor / Wall Voxel Paint Brush state
-    enum class PaintToolMode : uint8_t { Off = 0, Floor = 1, Wall = 2 };
+    // Floor / Wall Voxel Paint Brush & Escapists 2 / RimWorld Room Brush state
+    enum class PaintToolMode : uint8_t { Off = 0, Floor = 1, Wall = 2, RoomBrush = 3 };
     PaintToolMode paintMode_ = PaintToolMode::Off;
     BlockType paintBlock_ = BlockType::GreyTile;
     bool paintingStroke_ = false;
     TileTypeDef paintBeforeSnapshot_;
+
+    RoomBrushSettings roomBrush_;
+    bool roomDragging_ = false;
+    Vec3 roomDragStart_{};
+    Vec3 roomDragEnd_{};
+
+    // Zone Copy / Paste with live 3D ghost silhouette
+    ZoneClipboard clipboard_;
+    bool pasteGhostMode_ = false;
+
+    // Marquee screen-space box selection
+    bool marqueeActive_ = false;
+    Vec2 marqueeStart_{};
+    Vec2 marqueeEnd_{};
+    float pulseTime_ = 0.0f;
 
     // Interactive hover, deadzone direct-drag & gizmo drag state
     ObjectRef hoveredObj_{};

@@ -202,6 +202,7 @@ CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Config.hpp \
  /usr/include/c++/16/sstream /usr/include/c++/16/bits/sstream.tcc \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
  /usr/include/c++/16/functional /usr/include/c++/16/bits/refwrap.h \
  /usr/include/c++/16/bits/std_function.h \
  /usr/include/c++/16/bits/binders.h \
@@ -244,7 +245,13 @@ CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o: \
  /usr/include/SDL3/SDL_time.h /usr/include/SDL3/SDL_timer.h \
  /usr/include/SDL3/SDL_tray.h /usr/include/SDL3/SDL_version.h \
  /usr/include/SDL3/SDL_oldnames.h \
- /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/MaterialPicker.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ThumbnailRenderer.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.hpp \
+ /usr/include/epoxy/gl.h /usr/include/epoxy/common.h \
+ /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdbool.h \
+ /usr/include/epoxy/gl_generated.h /usr/include/inttypes.h \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/TextureAtlas.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.hpp \
  /usr/include/c++/16/filesystem /usr/include/c++/16/bits/fs_fwd.h \
  /usr/include/c++/16/bits/chrono.h /usr/include/c++/16/ratio \
  /usr/include/c++/16/ctime /usr/include/c++/16/bits/parse_numbers.h \

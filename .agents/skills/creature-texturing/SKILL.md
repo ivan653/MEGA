@@ -31,9 +31,14 @@ Use this skill whenever designing, generating, or choosing the artistic texturin
    - Never stretch a front-facing face or torso texture across the back of the head or spine.
    - Map `aUV` across the front ~160° (`frontWrap`), and smoothly blend (`backMask = smoothstep(0.42π, 0.62π, |ang|)`) into a seamless tileable `aBackUV` channel using the creature's limb/skin texture on the occiput and back.
 3. **PS1 / Retro Rendering Alignment:**
-   - Use `GL_NEAREST` texture filtering (at `64×64`–`256×256` effective texel density) paired with 4×4 Bayer ordered dithering (`~28–30` color levels) and height-based volumetric fog.
-4. **Sequential Generation:**
+   - Use `GL_NEAREST` texture filtering (at `64×64`–`256×256` effective texel density) paired with 4×4 Bayer ordered dithering (`~24–30` color levels) and height-based volumetric fog.
+   - To make PS1 pixelation read identically in **both** MEGA (`GL_NEAREST`) and Blender/external viewers, downsample to `96×96`, apply 4×4 Bayer dithering + quantization, then upscale back to `512×512` using `Image.Resampling.NEAREST`.
+4. **Cross-Part Color Harmonization & Mange Variation:**
+   - Check per-texture `mean RGB` / `std RGB` across `face`, `torso`, and `limbs` — mathematically match limb/skin luminance and saturation to the muted torso/face palette to avoid bright "raw sausage" seams.
+   - Smooth fur streaks along the `V` flow axis (never horizontal bark-like bands). For diseased/patchy fur (mange/ringworm), modulate both the base coat and shell alpha masks with multi-octave tileable value noise exposing raw pale skin + darkened scab borders.
+5. **Sequential Generation & Real-3D Verification:**
    - When invoking `image-generator` for multiple textures (face, torso, limbs), run **1–2 requests at a time** to avoid `HTTP 503` capacity errors.
+   - When comparing fur/UV variants before final export, prefer a real Python Z-buffer software rasterizer rendering actual triangles, UVs, and alpha-cutout layers (with OpenGL `V = 0` bottom origin) over AI concept images.
 
 ---
 

@@ -25,13 +25,78 @@ struct PointLight3D {
     int regZ = 0;
 };
 
+enum class UtilityZone : uint8_t {
+    EmergencyAmber = 0,   // Warm amber/emergency lights, clearer paths
+    BlackoutDark = 1,     // Unpowered dark sector, sparse/flickering lights, grates
+    ClutteredBurrows = 2  // Cluttered storage, high horned-rat burrow density
+};
+
+enum class CorridorKind : uint8_t {
+    MainTransit = 0,   // 3m wide, 4m ceiling (region border spines & main arteries)
+    ServiceBypass = 1, // 1..2m wide, 3m ceiling (tight maintenance bypasses)
+    TechHall = 2,      // 5..6m wide, 5..6m ceiling (tall technical halls)
+    LoopReturn = 3     // L-shaped ring/donut return corridor
+};
+
+enum class UtilityCluster : uint8_t {
+    Neutral = 0,
+    ThermalCore = 1,        // Boiler / pressure core: utility gear, lockpicks, batteries, steam/gas
+    RecreationStaff = 2,    // Control / break / locker wing: higher food, water, lockpicks
+    IndustrialWorkshop = 3, // Workshop / substation / warehouse: higher tools, knife, batteries, flashlight
+    StorageSewer = 4        // Storage / sewer access: balanced bulk supplies + rat burrows
+};
+
+enum class UtilityPoiType : uint8_t {
+    BoilerHall = 0,         // 8x10m, 6m ceiling, boilers, master steam/gas valves
+    RackWarehouse = 1,      // 7x9m, 4m ceiling, through-pass 3 shelving rack rows
+    ControlRoom = 2,        // 5x6m, 3m ceiling, Glass viewing window, console, shelter candidate
+    BreakRoom = 3,          // 5x7m, 3m ceiling, hideable lockers, table, medkit cabinet
+    PipeJunction = 4,       // Legacy enum kept for compatibility
+    TransformerRoom = 5,    // 6x7m, 4m ceiling, high-voltage transformer cabinets & breaker cage
+    MaintenanceWorkshop = 6 // 6x8m, 4m ceiling, workbenches, tool racks, spare pipes & crates
+};
+
 struct CorridorSegment {
     int x0, z0, x1, z1;
-    int width = 3;         // 2..4 meters
+    int width = 3;         // 1..6 meters (1-2m service, 3m transit, 5-6m tech hall)
+    int height = 4;        // 3..6 meters ceiling height
     bool alongX = false;
     bool isLoopReturn = false; // True for L-shaped ring/donut return corridor legs
+    CorridorKind kind = CorridorKind::MainTransit;
+    UtilityZone zone = UtilityZone::EmergencyAmber;
     int connections = 0;   // Base 1..3 connections (+1 when a ring loop reconnects)
     int targetConnections = 2;
+    int regX = 0;
+    int regZ = 0;
+};
+
+enum class PipeHazardKind : uint8_t {
+    SteamLeak = 0, // Close-range burn, white fog, loud hiss that masks footsteps
+    GasLeak = 1    // Greenish haze, oxygen drain + coughing, shut off via wall valve
+};
+
+struct PipeHazardPlacement {
+    PipeHazardKind kind = PipeHazardKind::SteamLeak;
+    uint64_t circuitId = 0;    // Shared pressure circuit ID (Boiler Master Valve controls all leaks on this circuit!)
+    bool isMasterValve = false;// True for the upstream BoilerHall header valve controlling the whole circuit
+    Vec3 leakPos{};
+    Vec3 leakDir{0.0f, -1.0f, 0.0f};
+    float hazardRadius = 2.4f;
+    float soundMaskRadius = 9.0f;
+    bool hasValve = false;
+    Vec3 valvePos{};
+    int valveNormalX = 0;
+    int valveNormalZ = 1;
+    int regX = 0;
+    int regZ = 0;
+};
+
+struct UtilityPoiRoom {
+    UtilityPoiType type = UtilityPoiType::BoilerHall;
+    UtilityZone zone = UtilityZone::EmergencyAmber;
+    int x0 = 0, z0 = 0, x1 = 0, z1 = 0; // Interior walkable voxel bounds (inclusive)
+    int ceilingHeight = 4;
+    bool isShelterCandidate = false;
     int regX = 0;
     int regZ = 0;
 };
@@ -134,6 +199,17 @@ struct RatBurrowPlacement {
     int regZ = 0;
 };
 
+// Solitary UtilityComplex rat_stalker patrol spawn anchored to a checkpoint outgoing tunnel
+struct StalkerSpawnPlacement {
+    Vec3 pos;
+    Vec3 patrolDir{0.0f, 0.0f, 1.0f};
+    float patrolSpan = 22.0f;
+    int checkpointIdx = 0;
+    uint64_t seed = 0;
+    int regX = 0;
+    int regZ = 0;
+};
+
 // 3D interior clearance volume where loot items can spawn, plus optional adjacent floor zone beside storage
 struct LootSurface {
     LootSource source = LootSource::Crate;
@@ -142,9 +218,11 @@ struct LootSurface {
     AABB adjacentFloorBox{}; // Floor clearance zone right beside storage (ideal for tall brooms/mops!)
     int regX = 0;
     int regZ = 0;
+    UtilityCluster cluster = UtilityCluster::Neutral;
 };
 
 struct TileSetConfig;
+struct UtilityMacroPlan;
 
 struct MegaResult {
     WorldGrid world;
@@ -156,6 +234,7 @@ struct MegaResult {
     std::vector<LockerPlacement> lockers;
     std::vector<DoubleCabinetPlacement> cabinets;
     std::vector<RoomDoorPlacement> roomDoors;
+    std::vector<RoomDoorPlacement> poiRoomDoors;
     std::vector<RoomDoorPlacement> hatchRoomDoors;
     std::vector<RoomDoorPlacement> sewerDoors;
     std::vector<HatchPlacement> hatches;
@@ -163,13 +242,27 @@ struct MegaResult {
     std::vector<SewerSegment> sewerTunnels;
     std::vector<MossPatchPlacement> mossPatches;
     std::vector<RatBurrowPlacement> ratBurrows;
+    std::vector<StalkerSpawnPlacement> stalkerSpawns;
     std::vector<LootSurface> lootSurfaces;
+    std::vector<UtilityPoiRoom> utilityPoiRooms;
+    std::vector<PipeHazardPlacement> pipeHazards;
     std::set<std::pair<int, int>> loadedRegions;
     int currentRegX = 0;
     int currentRegZ = 0;
     int ringLoopsCreated = 0;
     int deadEndRoomsCreated = 0;
     int hatchRoomsCreated = 0;
+    int utilityBoilerHallsCreated = 0;
+    int utilityRackWarehousesCreated = 0;
+    int utilityControlRoomsCreated = 0;
+    int utilityBreakRoomsCreated = 0;
+    int utilityPipeJunctionsCreated = 0;
+    int utilityTransformerRoomsCreated = 0;
+    int utilityWorkshopsCreated = 0;
+    int utilityMacroDistrictsCreated = 0;
+    int utilityMacroCheckpointsCreated = 0;
+    int utilitySteamLeaksCreated = 0;
+    int utilityGasLeaksCreated = 0;
     int sewerTJunctionsCreated = 0;
     int sewerParallelDoorsCreated = 0;
     int downtownStreetLampsCreated = 0;
@@ -185,6 +278,7 @@ struct MegaResult {
     BiomeType activeBiome = BiomeType::UtilityComplex;
     bool isCustomTileSet = false;
     std::shared_ptr<const TileSetConfig> activeTileSet;
+    std::shared_ptr<const UtilityMacroPlan> utilityMacroPlan;
     double generationMs = 0.0;
 
     explicit MegaResult(BiomeType biome = BiomeType::UtilityComplex)
@@ -227,7 +321,6 @@ public:
     static bool updateInfiniteStream(MegaResult& state, const Vec3& playerPos,
                                      const GameSettings& settings);
 
-private:
     static void generateRegion(MegaResult& state, int regX, int regZ,
                                const GameSettings& settings);
 };

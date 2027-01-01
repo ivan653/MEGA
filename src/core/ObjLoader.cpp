@@ -16,6 +16,9 @@ struct MaterialInfo {
     Vec3 kd{0.72f, 0.72f, 0.72f};
     float ks = 0.18f;
     float emissive = 0.0f;
+    std::string diffuseTexPath;
+    bool alphaCutout = false;
+    bool doubleSided = false;
 };
 
 void loadMtlLibrary(const std::filesystem::path& mtlPath,
@@ -23,6 +26,7 @@ void loadMtlLibrary(const std::filesystem::path& mtlPath,
     std::ifstream in(mtlPath);
     if (!in.good()) return;
 
+    const std::filesystem::path mtlDir = mtlPath.parent_path();
     std::string curName;
     std::string line;
     while (std::getline(in, line)) {
@@ -34,7 +38,12 @@ void loadMtlLibrary(const std::filesystem::path& mtlPath,
         if (cmd == "newmtl") {
             iss >> curName;
             if (!curName.empty() && outMtls.find(curName) == outMtls.end()) {
-                outMtls[curName] = MaterialInfo{};
+                MaterialInfo mi{};
+                if (curName.rfind("Shell", 0) == 0 || curName.rfind("FurCard", 0) == 0) {
+                    mi.alphaCutout = true;
+                    mi.doubleSided = true;
+                }
+                outMtls[curName] = mi;
             }
         } else if (!curName.empty()) {
             auto& m = outMtls[curName];
@@ -49,6 +58,20 @@ void loadMtlLibrary(const std::filesystem::path& mtlPath,
                 float ex = 0.0f, ey = 0.0f, ez = 0.0f;
                 if (iss >> ex >> ey >> ez) {
                     if (std::max({ex, ey, ez}) > 0.05f) m.emissive = 1.0f;
+                }
+            } else if (cmd == "map_Kd") {
+                std::string texRel;
+                if (iss >> texRel) {
+                    m.diffuseTexPath = (mtlDir / texRel).lexically_normal().string();
+                }
+            } else if (cmd == "map_d") {
+                std::string alphaRel;
+                if (iss >> alphaRel) {
+                    m.alphaCutout = true;
+                    m.doubleSided = true;
+                    if (m.diffuseTexPath.empty()) {
+                        m.diffuseTexPath = (mtlDir / alphaRel).lexically_normal().string();
+                    }
                 }
             }
         }
@@ -119,6 +142,23 @@ bool ObjLoader::loadFromFile(const std::string& objPath, ObjModelData& outData) 
     std::filesystem::path baseDir = std::filesystem::path(resolved).parent_path();
     std::unordered_map<std::string, MaterialInfo> materials;
     MaterialInfo currentMtl{};
+    std::string currentMtlName;
+    uint32_t submeshStartIndex = 0;
+
+    auto flushSubmesh = [&]() {
+        uint32_t curSize = static_cast<uint32_t>(outData.indices.size());
+        if (curSize > submeshStartIndex) {
+            ObjSubmesh sm;
+            sm.materialName = currentMtlName;
+            sm.diffuseTexPath = currentMtl.diffuseTexPath;
+            sm.alphaCutout = currentMtl.alphaCutout;
+            sm.doubleSided = currentMtl.doubleSided;
+            sm.indexOffset = submeshStartIndex;
+            sm.indexCount = curSize - submeshStartIndex;
+            outData.submeshes.push_back(std::move(sm));
+            submeshStartIndex = curSize;
+        }
+    };
 
     std::vector<Vec3> positions;
     std::vector<Vec3> vColors;
@@ -152,8 +192,13 @@ bool ObjLoader::loadFromFile(const std::string& objPath, ObjModelData& outData) 
         } else if (cmd == "usemtl") {
             std::string mName;
             if (iss >> mName) {
+                if (mName != currentMtlName) {
+                    flushSubmesh();
+                    currentMtlName = mName;
+                }
                 auto it = materials.find(mName);
                 if (it != materials.end()) currentMtl = it->second;
+                else currentMtl = MaterialInfo{};
             }
         } else if (cmd == "v") {
             Vec3 p{};
@@ -240,6 +285,8 @@ bool ObjLoader::loadFromFile(const std::string& objPath, ObjModelData& outData) 
             }
         }
     }
+
+    flushSubmesh();
 
     if (outData.empty()) {
         outData.bounds = {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}};

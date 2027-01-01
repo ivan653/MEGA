@@ -353,6 +353,52 @@ void MeshValidator::computeSkinWeights(const ObjModelData& model,
             continue;
         }
 
+        if (profile == ModelSkinProfile::RatStalker) {
+            // 16-bone RatStalker quadrupedal profile (rebuilt assets/models/rat_stalker.obj):
+            // 0=Head, 1=Chest, 2=Pelvis, 3=Tail,
+            // 4/5=FL Upper/Lower, 6/7=FR Upper/Lower, 8/9=HL Upper/Lower, 10/11=HR Upper/Lower,
+            // 12=FL Paw+Claws, 13=FR Paw+Claws, 14=HL Paw+Claws, 15=HR Paw+Claws
+            // Each limb segment is now an independent watertight capsule with overlapping joint caps!
+            float midX = 0.5f * (ib.min.x + ib.max.x);
+            float midZ = 0.5f * (ib.min.z + ib.max.z);
+            bool isTail = (v.z < -0.595f && ib.max.x < 0.12f && ib.min.x > -0.12f);
+            bool isPawOrClaw = (ib.max.y < 0.080f && std::abs(midX) > 0.12f && midZ > -0.58f && midZ < 0.65f);
+            bool isLegShaft = (ib.min.y < 0.05f && ib.max.y > 0.65f && std::abs(midX) > 0.14f && std::abs(ib.max.x - ib.min.x) < 0.22f && midZ > -0.58f && midZ < 0.50f);
+            if (isTail) {
+                float tTail = std::clamp((-0.595f - v.z) / 0.14f, 0.0f, 1.0f);
+                sv = {3.0f, 2.0f, tTail, 1.0f - tTail};
+            } else if (isPawOrClaw) {
+                bool isFront = (midZ > 0.0f);
+                float pBone = isFront ? ((midX > 0.0f) ? 12.0f : 13.0f)
+                                      : ((midX > 0.0f) ? 14.0f : 15.0f);
+                sv = {pBone, pBone, 1.0f, 0.0f};
+            } else if (isLegShaft) {
+                bool isFront = (midZ > 0.0f);
+                float uBone = isFront ? ((midX > 0.0f) ? 4.0f : 6.0f)
+                                      : ((midX > 0.0f) ? 8.0f : 10.0f);
+                float lBone = uBone + 1.0f;
+                float kneeY = isFront ? 0.37f : 0.36f;
+                if (v.y >= kneeY + 0.04f) {
+                    sv = {uBone, uBone, 1.0f, 0.0f};
+                } else if (v.y <= kneeY - 0.04f) {
+                    sv = {lBone, lBone, 1.0f, 0.0f};
+                } else {
+                    float tUpper = std::clamp((v.y - (kneeY - 0.04f)) / 0.08f, 0.0f, 1.0f);
+                    sv = {uBone, lBone, tUpper, 1.0f - tUpper};
+                }
+            } else if (v.z >= 0.48f && v.y >= 0.74f) {
+                // Skull, snout, nose, ears, eyes, whiskers, teeth
+                float tHead = std::clamp((v.z - 0.48f) / 0.14f, 0.0f, 1.0f);
+                sv = {0.0f, 1.0f, tHead, 1.0f - tHead};
+            } else {
+                // Torso spine (FurBase + Shell1..4 + FurCard): smooth blend Chest(1) <-> Pelvis(2)
+                float tPelvis = std::clamp((0.08f - v.z) / 0.38f, 0.0f, 1.0f);
+                sv = {2.0f, 1.0f, tPelvis, 1.0f - tPelvis};
+            }
+            outWeights[i] = sv;
+            continue;
+        }
+
         if (profile == ModelSkinProfile::SaberStag) {
             // 12-bone SaberStag profile:
             // 0=Head, 1=Chest, 2=Pelvis, 3=Tail,

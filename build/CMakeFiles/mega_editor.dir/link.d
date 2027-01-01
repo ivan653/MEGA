@@ -10,6 +10,7 @@ mega_editor: \
   CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o \
+  CMakeFiles/mega_editor.dir/src/editor/render/ThumbnailRenderer.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o \
@@ -17,6 +18,7 @@ mega_editor: \
   CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.o \
+  CMakeFiles/mega_editor.dir/src/editor/panels/FlowGraphPanel.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o \
   CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o \
   CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o \
@@ -27,8 +29,11 @@ mega_editor: \
   CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o \
@@ -37,6 +42,7 @@ mega_editor: \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/Player.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o \
@@ -45,7 +51,9 @@ mega_editor: \
   CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o \
@@ -60,6 +68,7 @@ mega_editor: \
   CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o \
   libimgui_editor.a \
   /usr/lib/libSDL3.so.0.4.22 \
   /usr/lib/libGLX.so \
@@ -129,6 +138,8 @@ CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o:
 
 CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o:
 
+CMakeFiles/mega_editor.dir/src/editor/render/ThumbnailRenderer.cpp.o:
+
 CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o:
 
 CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o:
@@ -142,6 +153,8 @@ CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o:
 CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o:
 
 CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.o:
+
+CMakeFiles/mega_editor.dir/src/editor/panels/FlowGraphPanel.cpp.o:
 
 CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o:
 
@@ -163,9 +176,15 @@ CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o:
 
+CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o:
+
 CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o:
 
@@ -183,6 +202,8 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o:
 
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o:
+
 CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o:
@@ -199,7 +220,11 @@ CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o:
 
+CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o:
+
 CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o:
 
@@ -228,6 +253,8 @@ CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o:
 CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o:
 
 CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o:
 
 libimgui_editor.a:
 

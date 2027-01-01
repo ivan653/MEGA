@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1286" height="1044" viewBox="0 0 1286 1044">
+  <defs><style>
+    .title { font: 700 20px "DejaVu Sans", sans-serif; fill: #e6edf3; }
+    .sub { font: 400 12px "DejaVu Sans", sans-serif; fill: #8b949e; }
+    .rm { font: 700 10px "DejaVu Sans", sans-serif; fill: #e6edf3; text-anchor: middle; }
+    .dim { font: 400 9px "DejaVu Sans Mono", monospace; fill: #8b949e; text-anchor: middle; }
+  </style></defs>
+  <rect x="0" y="0" width="1286" height="1044" fill="#0a0e13"/>
+  <text x="45" y="32" class="title">Zoomed Detail #2 — Organic Workshop &amp; Substation Complex (260 x 200 m)</text>
+  <text x="45" y="52" class="sub">Retrofitted annexes, direct room-to-room loops, high machine shops next to low control/vault rooms</text>
+  <rect x="45.0" y="76.0" width="1196.0" height="920.0" fill="#11161d" stroke="#30363d" stroke-width="2"/>
+  <line x1="45.0" y1="76.0" x2="45.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="91.0" y1="76.0" x2="91.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="137.0" y1="76.0" x2="137.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="183.0" y1="76.0" x2="183.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="229.0" y1="76.0" x2="229.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="275.0" y1="76.0" x2="275.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="321.0" y1="76.0" x2="321.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="367.0" y1="76.0" x2="367.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="413.0" y1="76.0" x2="413.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="459.0" y1="76.0" x2="459.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="505.0" y1="76.0" x2="505.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="551.0" y1="76.0" x2="551.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="597.0" y1="76.0" x2="597.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="643.0" y1="76.0" x2="643.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="689.0" y1="76.0" x2="689.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="735.0" y1="76.0" x2="735.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="781.0" y1="76.0" x2="781.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="827.0" y1="76.0" x2="827.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="873.0" y1="76.0" x2="873.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="919.0" y1="76.0" x2="919.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="965.0" y1="76.0" x2="965.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="1011.0" y1="76.0" x2="1011.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="1057.0" y1="76.0" x2="1057.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="1103.0" y1="76.0" x2="1103.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="1149.0" y1="76.0" x2="1149.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="1195.0" y1="76.0" x2="1195.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="1241.0" y1="76.0" x2="1241.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="76.0" x2="1241.0" y2="76.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="122.0" x2="1241.0" y2="122.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="168.0" x2="1241.0" y2="168.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="214.0" x2="1241.0" y2="214.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="260.0" x2="1241.0" y2="260.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="306.0" x2="1241.0" y2="306.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="352.0" x2="1241.0" y2="352.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="398.0" x2="1241.0" y2="398.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="444.0" x2="1241.0" y2="444.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="490.0" x2="1241.0" y2="490.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="536.0" x2="1241.0" y2="536.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="582.0" x2="1241.0" y2="582.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="628.0" x2="1241.0" y2="628.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="674.0" x2="1241.0" y2="674.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="720.0" x2="1241.0" y2="720.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="766.0" x2="1241.0" y2="766.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="812.0" x2="1241.0" y2="812.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="858.0" x2="1241.0" y2="858.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="904.0" x2="1241.0" y2="904.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="950.0" x2="1241.0" y2="950.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <line x1="45.0" y1="996.0" x2="1241.0" y2="996.0" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1"/>
+  <polyline points="45.0,554.4 451.6,554.4 451.6,471.6 858.3,471.6 858.3,591.2 1241.0,591.2" fill="none" stroke="#222c38" stroke-width="25.3" stroke-linejoin="miter"/>
+  <polyline points="45.0,554.4 451.6,554.4 451.6,471.6 858.3,471.6 858.3,591.2 1241.0,591.2" fill="none" stroke="#6e7681" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <polyline points="699.4,507.6 727.3,507.6" fill="none" stroke="#2b3542" stroke-width="13.8"/>
+  <polyline points="699.4,507.6 727.3,507.6" fill="none" stroke="#6e7681" stroke-width="1.2"/>
+  <polyline points="757.2,459.2 757.2,425.0" fill="none" stroke="#2b3542" stroke-width="13.8"/>
+  <polyline points="757.2,459.2 757.2,425.0" fill="none" stroke="#6e7681" stroke-width="1.2"/>
+  <polyline points="536.3,511.7 536.3,478.4" fill="none" stroke="#2b3542" stroke-width="13.8"/>
+  <polyline points="536.3,511.7 536.3,478.4" fill="none" stroke="#6e7681" stroke-width="1.2"/>
+  <polyline points="407.2,554.4 383.3,554.4" fill="none" stroke="#2b3542" stroke-width="13.8"/>
+  <polyline points="407.2,554.4 383.3,554.4" fill="none" stroke="#6e7681" stroke-width="1.2"/>
+  <polyline points="455.6,644.1 455.6,678.9" fill="none" stroke="#2b3542" stroke-width="13.8"/>
+  <polyline points="455.6,644.1 455.6,678.9" fill="none" stroke="#6e7681" stroke-width="1.2"/>
+  <polyline points="555.8,312.0 536.3,312.0" fill="none" stroke="#2b3542" stroke-width="13.8"/>
+  <polyline points="555.8,312.0 536.3,312.0" fill="none" stroke="#6e7681" stroke-width="1.2"/>
+  <polyline points="286.7,541.7 267.6,541.7" fill="none" stroke="#2b3542" stroke-width="13.8"/>
+  <polyline points="286.7,541.7 267.6,541.7" fill="none" stroke="#6e7681" stroke-width="1.2"/>
+  <polyline points="557.2,566.9 557.2,594.3" fill="none" stroke="#2b3542" stroke-width="13.8"/>
+  <polyline points="557.2,566.9 557.2,594.3" fill="none" stroke="#6e7681" stroke-width="1.2"/>
+  <polyline points="442.2,766.3 442.2,796.4" fill="none" stroke="#2b3542" stroke-width="13.8"/>
+  <polyline points="442.2,766.3 442.2,796.4" fill="none" stroke="#6e7681" stroke-width="1.2"/>
+  <rect x="586.6" y="482.5" width="112.8" height="107.1" fill="#24303e" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="643.0" y="530.0" class="rm">MACHINE</text>
+  <text x="643.0" y="542.0" class="rm">SHOP</text>
+  <text x="643.0" y="556.0" class="dim">24x23m H=6m</text>
+  <rect x="727.3" y="459.2" width="115.0" height="73.6" fill="#24303e" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="784.8" y="490.0" class="rm">TRANSFORMER</text>
+  <text x="784.8" y="502.0" class="rm">HALL</text>
+  <text x="784.8" y="516.0" class="dim">25x16m H=6m</text>
+  <rect x="647.5" y="594.1" width="87.4" height="73.6" fill="#272136" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="691.2" y="624.9" class="rm">ASSEMBLY</text>
+  <text x="691.2" y="636.9" class="rm">CONCOURSE</text>
+  <text x="691.2" y="650.9" class="dim">19x16m H=5m</text>
+  <rect x="695.0" y="346.8" width="92.0" height="78.2" fill="#24303e" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="741.0" y="385.9" class="rm">WELDING BAY</text>
+  <text x="741.0" y="399.9" class="dim">20x17m H=5m</text>
+  <rect x="499.2" y="511.7" width="82.8" height="55.2" fill="#272136" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="540.6" y="539.3" class="rm">SWITCHGEAR</text>
+  <text x="540.6" y="553.3" class="dim">18x12m H=4m</text>
+  <rect x="407.2" y="524.5" width="87.4" height="59.8" fill="#272136" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="450.9" y="554.4" class="rm">TOOL CRIB</text>
+  <text x="450.9" y="568.4" class="dim">19x13m H=3m</text>
+  <rect x="708.4" y="543.5" width="36.8" height="46.0" fill="#272136" fill-opacity="0.93" stroke="#79c0ff" stroke-width="2"/>
+  <text x="726.8" y="566.5" class="rm">GRID CTRL</text>
+  <text x="726.8" y="580.5" class="dim">8x10m H=3m</text>
+  <rect x="463.1" y="368.0" width="110.4" height="110.4" fill="#24303e" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="518.3" y="417.2" class="rm">GENERATOR</text>
+  <text x="518.3" y="429.2" class="rm">BAY</text>
+  <text x="518.3" y="443.2" class="dim">24x24m H=5m</text>
+  <rect x="403.3" y="358.8" width="55.2" height="59.8" fill="#272136" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="430.9" y="382.7" class="rm">BATTERY</text>
+  <text x="430.9" y="394.7" class="rm">BANK</text>
+  <text x="430.9" y="408.7" class="dim">12x13m H=4m</text>
+  <rect x="398.9" y="423.2" width="36.8" height="50.6" fill="#272136" fill-opacity="0.93" stroke="#79c0ff" stroke-width="2"/>
+  <text x="417.3" y="448.5" class="rm">QA LAB</text>
+  <text x="417.3" y="462.5" class="dim">8x11m H=3m</text>
+  <rect x="754.2" y="537.4" width="50.6" height="55.2" fill="#272136" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="779.5" y="565.0" class="rm">PARTS CAGE</text>
+  <text x="779.5" y="579.0" class="dim">11x12m H=3m</text>
+  <rect x="432.6" y="588.9" width="46.0" height="55.2" fill="#272136" fill-opacity="0.93" stroke="#f2cc60" stroke-width="2"/>
+  <text x="455.6" y="616.5" class="rm">CABLE VAULT</text>
+  <text x="455.6" y="630.5" class="dim">10x12m H=3m</text>
+  <rect x="408.5" y="317.4" width="36.8" height="36.8" fill="#272136" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="426.9" y="335.8" class="rm">SCRAP ANNEX</text>
+  <text x="426.9" y="349.8" class="dim">8x8m H=3m</text>
+  <rect x="286.7" y="497.6" width="96.6" height="87.4" fill="#24303e" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="335.0" y="535.3" class="rm">MACHINE</text>
+  <text x="335.0" y="547.3" class="rm">SHOP</text>
+  <text x="335.0" y="561.3" class="dim">21x19m H=6m</text>
+  <rect x="408.2" y="678.9" width="105.8" height="87.4" fill="#24303e" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="461.1" y="716.6" class="rm">TRANSFORMER</text>
+  <text x="461.1" y="728.6" class="rm">HALL</text>
+  <text x="461.1" y="742.6" class="dim">23x19m H=6m</text>
+  <rect x="578.1" y="360.5" width="78.2" height="46.0" fill="#272136" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="617.2" y="377.5" class="rm">ASSEMBLY</text>
+  <text x="617.2" y="389.5" class="rm">CONCOURSE</text>
+  <text x="617.2" y="403.5" class="dim">17x10m H=5m</text>
+  <rect x="555.8" y="291.5" width="110.4" height="64.4" fill="#24303e" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="611.0" y="323.7" class="rm">WELDING BAY</text>
+  <text x="611.0" y="337.7" class="dim">24x14m H=5m</text>
+  <rect x="330.0" y="683.1" width="73.6" height="55.2" fill="#272136" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="366.8" y="710.7" class="rm">SWITCHGEAR</text>
+  <text x="366.8" y="724.7" class="dim">16x12m H=4m</text>
+  <rect x="448.9" y="286.5" width="87.4" height="46.0" fill="#272136" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="492.6" y="309.5" class="rm">TOOL CRIB</text>
+  <text x="492.6" y="323.5" class="dim">19x10m H=3m</text>
+  <rect x="700.4" y="305.4" width="36.8" height="36.8" fill="#272136" fill-opacity="0.93" stroke="#79c0ff" stroke-width="2"/>
+  <text x="718.8" y="323.8" class="rm">GRID CTRL</text>
+  <text x="718.8" y="337.8" class="dim">8x8m H=3m</text>
+  <rect x="143.4" y="509.5" width="124.2" height="64.4" fill="#24303e" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="205.5" y="535.7" class="rm">GENERATOR</text>
+  <text x="205.5" y="547.7" class="rm">BAY</text>
+  <text x="205.5" y="561.7" class="dim">27x14m H=5m</text>
+  <rect x="532.3" y="594.3" width="78.2" height="73.6" fill="#272136" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="571.4" y="625.1" class="rm">BATTERY</text>
+  <text x="571.4" y="637.1" class="rm">BANK</text>
+  <text x="571.4" y="651.1" class="dim">17x16m H=4m</text>
+  <rect x="782.1" y="597.2" width="36.8" height="46.0" fill="#272136" fill-opacity="0.93" stroke="#79c0ff" stroke-width="2"/>
+  <text x="800.5" y="620.2" class="rm">QA LAB</text>
+  <text x="800.5" y="634.2" class="dim">8x10m H=3m</text>
+  <rect x="393.5" y="796.4" width="82.8" height="73.6" fill="#272136" fill-opacity="0.93" stroke="#a371f7" stroke-width="2"/>
+  <text x="434.9" y="833.2" class="rm">PARTS CAGE</text>
+  <text x="434.9" y="847.2" class="dim">18x16m H=3m</text>
+  <line x1="664.2" y1="591.8" x2="682.6" y2="591.8" stroke="#f0883e" stroke-width="4"/>
+  <line x1="584.3" y1="530.1" x2="584.3" y2="548.5" stroke="#f0883e" stroke-width="4"/>
+  <line x1="496.9" y1="536.5" x2="496.9" y2="554.9" stroke="#f0883e" stroke-width="4"/>
+  <line x1="712.4" y1="591.8" x2="730.8" y2="591.8" stroke="#79c0ff" stroke-width="4"/>
+  <line x1="460.8" y1="384.1" x2="460.8" y2="402.5" stroke="#f0883e" stroke-width="4"/>
+  <line x1="410.3" y1="420.9" x2="428.7" y2="420.9" stroke="#79c0ff" stroke-width="4"/>
+  <line x1="770.3" y1="535.1" x2="788.7" y2="535.1" stroke="#f0883e" stroke-width="4"/>
+  <line x1="446.4" y1="586.6" x2="464.8" y2="586.6" stroke="#f0883e" stroke-width="4"/>
+  <line x1="417.7" y1="356.5" x2="436.1" y2="356.5" stroke="#f0883e" stroke-width="4"/>
+  <line x1="575.8" y1="378.0" x2="575.8" y2="396.4" stroke="#f0883e" stroke-width="4"/>
+  <line x1="608.0" y1="358.2" x2="626.4" y2="358.2" stroke="#8ddb99" stroke-width="4"/>
+  <line x1="405.9" y1="701.5" x2="405.9" y2="719.9" stroke="#f0883e" stroke-width="4"/>
+  <line x1="709.6" y1="344.5" x2="728.0" y2="344.5" stroke="#79c0ff" stroke-width="4"/>
+  <line x1="784.2" y1="594.9" x2="802.6" y2="594.9" stroke="#79c0ff" stroke-width="4"/>
+  <line x1="664.2" y1="591.8" x2="682.6" y2="591.8" stroke="#f0883e" stroke-width="4"/>
+  <line x1="589.4" y1="591.9" x2="607.8" y2="591.9" stroke="#f0883e" stroke-width="4"/>
+  <line x1="712.4" y1="591.8" x2="730.8" y2="591.8" stroke="#f0883e" stroke-width="4"/>
+  <line x1="496.9" y1="536.5" x2="496.9" y2="554.9" stroke="#f0883e" stroke-width="4"/>
+  <line x1="446.4" y1="586.6" x2="464.8" y2="586.6" stroke="#f0883e" stroke-width="4"/>
+  <line x1="575.8" y1="378.0" x2="575.8" y2="396.4" stroke="#f0883e" stroke-width="4"/>
+  <line x1="410.3" y1="420.9" x2="428.7" y2="420.9" stroke="#f0883e" stroke-width="4"/>
+  <line x1="405.9" y1="701.5" x2="405.9" y2="719.9" stroke="#f0883e" stroke-width="4"/>
+  <line x1="608.0" y1="358.2" x2="626.4" y2="358.2" stroke="#f0883e" stroke-width="4"/>
+  <line x1="45" y1="1026" x2="275.0" y2="1026" stroke="#e6edf3" stroke-width="2"/>
+  <text x="160.0" y="1019" class="rm">50 METERS | Orange=Door, Green=Archway, Blue=Glass Window</text>
+</svg>

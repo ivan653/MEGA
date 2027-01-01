@@ -234,7 +234,7 @@ void carveAtriumHall(WorldGrid& world, const TileCarveContext& ctx, Rng& rng) {
 
 } // namespace
 
-void applyTileOverrides(WorldGrid& world, const TileCarveContext& ctx) {
+void applyTileOverrides(WorldGrid& world, const TileCarveContext& ctx, bool carvePorts) {
     int x0 = ctx.worldX;
     int z0 = ctx.worldZ;
     int fy = ctx.floorY;
@@ -266,6 +266,40 @@ void applyTileOverrides(WorldGrid& world, const TileCarveContext& ctx) {
         }
     }
 
+    // Carve REAL open passages/doorways through perimeter walls for every TilePort!
+    // (When carvePorts=false, e.g. BiomeFlowGraph rooms, carvePassageBetween opens ONLY connected walls so no holes lead to void!)
+    if (carvePorts) for (const auto& p : ctx.tile.ports) {
+        if (p.side == PortSide::Up || p.side == PortSide::Down) continue;
+        PortSide rs = rotatePortSideCW(p.side, ctx.rotation90);
+        int py0 = fy + p.localY;
+        int py1 = std::min(cy - 1, py0 + std::max(2, p.height) - 1);
+        int pw = std::max(1, p.width);
+        int off = p.offsetAlong;
+        if (rs == PortSide::North) {
+            int ox0 = x0 + std::clamp(off, 1, std::max(1, ctx.sizeX - 2));
+            int ox1 = std::min(x0 + ctx.sizeX - 2, ox0 + pw - 1);
+            world.fillBox(ox0, py0, z0, ox1, py1, z0, BlockType::Air);
+            world.fillBox(ox0, py0 - 1, z0, ox1, py0 - 1, z0, ctx.variant.floorBlock);
+        } else if (rs == PortSide::South) {
+            int ox0 = x0 + std::clamp(off, 1, std::max(1, ctx.sizeX - 2));
+            int ox1 = std::min(x0 + ctx.sizeX - 2, ox0 + pw - 1);
+            int wz = z0 + ctx.sizeZ - 1;
+            world.fillBox(ox0, py0, wz, ox1, py1, wz, BlockType::Air);
+            world.fillBox(ox0, py0 - 1, wz, ox1, py0 - 1, wz, ctx.variant.floorBlock);
+        } else if (rs == PortSide::West) {
+            int oz0 = z0 + std::clamp(off, 1, std::max(1, ctx.sizeZ - 2));
+            int oz1 = std::min(z0 + ctx.sizeZ - 2, oz0 + pw - 1);
+            world.fillBox(x0, py0, oz0, x0, py1, oz1, BlockType::Air);
+            world.fillBox(x0, py0 - 1, oz0, x0, py0 - 1, oz1, ctx.variant.floorBlock);
+        } else if (rs == PortSide::East) {
+            int oz0 = z0 + std::clamp(off, 1, std::max(1, ctx.sizeZ - 2));
+            int oz1 = std::min(z0 + ctx.sizeZ - 2, oz0 + pw - 1);
+            int wx = x0 + ctx.sizeX - 1;
+            world.fillBox(wx, py0, oz0, wx, py1, oz1, BlockType::Air);
+            world.fillBox(wx, py0 - 1, oz0, wx, py0 - 1, oz1, ctx.variant.floorBlock);
+        }
+    }
+
     // Tile-level + Variant-specific 3D boxes
     for (const auto& boxDef : ctx.tile.customBoxes) {
         applySingleBoxOverride(world, ctx, boxDef);
@@ -285,6 +319,11 @@ TileCarverRegistry::TileCarverRegistry() {
 
 TileCarverRegistry& TileCarverRegistry::instance() {
     static TileCarverRegistry reg;
+    static bool initializedBiomes = false;
+    if (!initializedBiomes) {
+        initializedBiomes = true;
+        registerUtilityAndSewerCarvers();
+    }
     return reg;
 }
 
@@ -447,6 +486,7 @@ const char* itemTypeName(ItemType t) {
         case ItemType::Moss:       return "Moss";
         case ItemType::RatCarcass: return "RatCarcass";
         case ItemType::RatMeat:    return "RatMeat";
+        case ItemType::Bandage:    return "Bandage";
     }
     return "Food";
 }
@@ -462,13 +502,13 @@ TileSetConfig createDefaultTileSetConfig() {
     // Default loot tables
     cfg.lootTables = {
         {"crate_default", "Wooden Crate", 0.50f, 2,
-         {0.02f, 0.22f, 0.30f, 0.24f, 0.11f, 0.01f, 0.01f, 0.06f, 0.03f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+         {0.02f, 0.21f, 0.28f, 0.23f, 0.10f, 0.01f, 0.01f, 0.06f, 0.03f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.05f}},
         {"cabinet_standard", "Metal Cabinet", 0.68f, 2,
-         {0.08f, 0.26f, 0.18f, 0.18f, 0.15f, 0.02f, 0.02f, 0.06f, 0.05f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+         {0.07f, 0.24f, 0.17f, 0.17f, 0.14f, 0.02f, 0.02f, 0.05f, 0.04f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.08f}},
         {"rare_cabinet", "Rare Supply Cabinet", 0.88f, 3,
-         {0.06f, 0.14f, 0.10f, 0.10f, 0.12f, 0.12f, 0.12f, 0.12f, 0.12f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+         {0.06f, 0.13f, 0.09f, 0.09f, 0.11f, 0.11f, 0.11f, 0.11f, 0.11f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.08f}},
         {"locker_corridor", "Corridor Locker", 0.30f, 1,
-         {0.02f, 0.18f, 0.14f, 0.16f, 0.36f, 0.03f, 0.03f, 0.05f, 0.03f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}}
+         {0.02f, 0.17f, 0.13f, 0.15f, 0.34f, 0.03f, 0.03f, 0.04f, 0.03f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.06f}}
     };
 
     // 1. Starter Hub (6x6, 4-way)
@@ -858,6 +898,87 @@ bool saveTileSetToJson(const std::string& path, const TileSetConfig& cfg, std::s
         }
         j["interactions"] = jRules;
 
+        json jPinned = json::array();
+        for (const auto& pt : cfg.pinnedTiles) {
+            jPinned.push_back({
+                {"tileTypeId", pt.tileTypeId},
+                {"worldX", pt.worldX},
+                {"worldZ", pt.worldZ},
+                {"floorY", pt.floorY},
+                {"ceilingY", pt.ceilingY},
+                {"rotation90", pt.rotation90}
+            });
+        }
+        j["pinnedTiles"] = jPinned;
+
+        // Serialize BiomeFlowGraph (spine, branch rules, and hierarchical clusters)
+        {
+            json jFg;
+            jFg["enabled"] = cfg.flowGraph.enabled;
+            jFg["spineLength"] = cfg.flowGraph.spineLength;
+            jFg["spineSegmentMeters"] = cfg.flowGraph.spineSegmentMeters;
+            jFg["spineWidth"] = cfg.flowGraph.spineWidth;
+            jFg["spineHeight"] = cfg.flowGraph.spineHeight;
+            jFg["spineTurnChance"] = cfg.flowGraph.spineTurnChance;
+
+            json jBr = json::array();
+            for (const auto& br : cfg.flowGraph.branchRules) {
+                jBr.push_back({
+                    {"name", br.name},
+                    {"enabled", br.enabled},
+                    {"chance", br.chance},
+                    {"side", static_cast<int>(br.side)},
+                    {"minSpacing", br.minSpacing},
+                    {"maxInstances", br.maxInstances},
+                    {"viaSubTunnel", br.viaSubTunnel},
+                    {"subTunnelLength", br.subTunnelLength},
+                    {"subTunnelWidth", br.subTunnelWidth},
+                    {"targetClusterId", br.targetClusterId},
+                    {"targetTileId", br.targetTileId}
+                });
+            }
+            jFg["branchRules"] = jBr;
+
+            json jCl = json::array();
+            for (const auto& cl : cfg.flowGraph.clusters) {
+                json jc;
+                jc["id"] = cl.id;
+                jc["name"] = cl.name;
+                jc["color"] = {cl.colorR, cl.colorG, cl.colorB};
+                jc["mode"] = static_cast<int>(cl.mode);
+                jc["chaos"] = cl.chaos;
+                jc["organicRoomPool"] = cl.organicRoomPool;
+                jc["organicRoomBudget"] = cl.organicRoomBudget;
+
+                json jSt = json::array();
+                for (const auto& st : cl.stages) {
+                    jSt.push_back({
+                        {"name", st.name},
+                        {"allowedTileIds", st.allowedTileIds},
+                        {"minCount", st.minCount},
+                        {"maxCount", st.maxCount},
+                        {"sideTileIds", st.sideTileIds},
+                        {"sideBranchChance", st.sideBranchChance}
+                    });
+                }
+                jc["stages"] = jSt;
+
+                json jPr = json::array();
+                for (const auto& pr : cl.prefabRooms) {
+                    jPr.push_back({
+                        {"tileTypeId", pr.tileTypeId},
+                        {"relX", pr.relX},
+                        {"relZ", pr.relZ},
+                        {"rotation90", pr.rotation90}
+                    });
+                }
+                jc["prefabRooms"] = jPr;
+                jCl.push_back(jc);
+            }
+            jFg["clusters"] = jCl;
+            j["flowGraph"] = jFg;
+        }
+
         std::ofstream out(path);
         if (!out) {
             if (outError) *outError = "Cannot open file for writing: " + path;
@@ -1081,6 +1202,91 @@ bool loadTileSetFromJson(const std::string& path, TileSetConfig& out, std::strin
                 r.doorSpawnChance = jr.value("doorSpawnChance", 0.0f);
                 r.lockedDoorChance = jr.value("lockedDoorChance", 0.0f);
                 cfg.interactions.push_back(r);
+            }
+        }
+
+        if (j.contains("pinnedTiles") && j["pinnedTiles"].is_array()) {
+            for (const auto& jp : j["pinnedTiles"]) {
+                PinnedTilePlacement pt;
+                pt.tileTypeId = jp.value("tileTypeId", "");
+                pt.worldX = jp.value("worldX", 0);
+                pt.worldZ = jp.value("worldZ", 0);
+                pt.floorY = jp.value("floorY", 1);
+                pt.ceilingY = jp.value("ceilingY", 5);
+                pt.rotation90 = jp.value("rotation90", 0);
+                if (!pt.tileTypeId.empty()) cfg.pinnedTiles.push_back(pt);
+            }
+        }
+
+        if (j.contains("flowGraph") && j["flowGraph"].is_object()) {
+            const auto& jFg = j["flowGraph"];
+            cfg.flowGraph.enabled = jFg.value("enabled", false);
+            cfg.flowGraph.spineLength = jFg.value("spineLength", 10);
+            cfg.flowGraph.spineSegmentMeters = jFg.value("spineSegmentMeters", 10);
+            cfg.flowGraph.spineWidth = jFg.value("spineWidth", 5);
+            cfg.flowGraph.spineHeight = jFg.value("spineHeight", 4);
+            cfg.flowGraph.spineTurnChance = jFg.value("spineTurnChance", 0.2f);
+            if (jFg.contains("branchRules") && jFg["branchRules"].is_array()) {
+                for (const auto& jb : jFg["branchRules"]) {
+                    SpineBranchRule br;
+                    br.name = jb.value("name", "Branch");
+                    br.enabled = jb.value("enabled", true);
+                    br.chance = jb.value("chance", 0.4f);
+                    br.side = static_cast<BranchSideMode>(jb.value("side", 0));
+                    br.minSpacing = jb.value("minSpacing", 2);
+                    br.maxInstances = jb.value("maxInstances", 4);
+                    br.viaSubTunnel = jb.value("viaSubTunnel", true);
+                    br.subTunnelLength = jb.value("subTunnelLength", 8);
+                    br.subTunnelWidth = jb.value("subTunnelWidth", 4);
+                    br.targetClusterId = jb.value("targetClusterId", "");
+                    br.targetTileId = jb.value("targetTileId", "");
+                    cfg.flowGraph.branchRules.push_back(std::move(br));
+                }
+            }
+            if (jFg.contains("clusters") && jFg["clusters"].is_array()) {
+                for (const auto& jc : jFg["clusters"]) {
+                    ClusterDef cl;
+                    cl.id = jc.value("id", "cluster");
+                    cl.name = jc.value("name", cl.id);
+                    if (jc.contains("color") && jc["color"].is_array() && jc["color"].size() == 3) {
+                        cl.colorR = jc["color"][0].get<float>();
+                        cl.colorG = jc["color"][1].get<float>();
+                        cl.colorB = jc["color"][2].get<float>();
+                    }
+                    cl.mode = static_cast<ClusterStructureMode>(jc.value("mode", 0));
+                    cl.chaos = jc.value("chaos", 0.2f);
+                    if (jc.contains("organicRoomPool") && jc["organicRoomPool"].is_array()) {
+                        for (const auto& s : jc["organicRoomPool"]) cl.organicRoomPool.push_back(s.get<std::string>());
+                    }
+                    cl.organicRoomBudget = jc.value("organicRoomBudget", 5);
+                    if (jc.contains("stages") && jc["stages"].is_array()) {
+                        for (const auto& js : jc["stages"]) {
+                            ClusterStageDef st;
+                            st.name = js.value("name", "Stage");
+                            if (js.contains("allowedTileIds") && js["allowedTileIds"].is_array()) {
+                                for (const auto& s : js["allowedTileIds"]) st.allowedTileIds.push_back(s.get<std::string>());
+                            }
+                            st.minCount = js.value("minCount", 1);
+                            st.maxCount = js.value("maxCount", 1);
+                            if (js.contains("sideTileIds") && js["sideTileIds"].is_array()) {
+                                for (const auto& s : js["sideTileIds"]) st.sideTileIds.push_back(s.get<std::string>());
+                            }
+                            st.sideBranchChance = js.value("sideBranchChance", 0.0f);
+                            cl.stages.push_back(std::move(st));
+                        }
+                    }
+                    if (jc.contains("prefabRooms") && jc["prefabRooms"].is_array()) {
+                        for (const auto& jp : jc["prefabRooms"]) {
+                            PrefabClusterRoom pr;
+                            pr.tileTypeId = jp.value("tileTypeId", "");
+                            pr.relX = jp.value("relX", 0);
+                            pr.relZ = jp.value("relZ", 0);
+                            pr.rotation90 = jp.value("rotation90", 0);
+                            if (!pr.tileTypeId.empty()) cl.prefabRooms.push_back(std::move(pr));
+                        }
+                    }
+                    cfg.flowGraph.clusters.push_back(std::move(cl));
+                }
             }
         }
 

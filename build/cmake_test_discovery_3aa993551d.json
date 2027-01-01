@@ -1,5 +1,5 @@
 {
-  "tests": 64,
+  "tests": 82,
   "name": "AllTests",
   "testsuites": [
     {
@@ -9,7 +9,7 @@
         {
           "name": "BoundsAndBlockPlacement",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
-          "line": 15
+          "line": 16
         }
       ]
     },
@@ -20,7 +20,7 @@
         {
           "name": "GravityLandsOnFloorAndStepUpWorks",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
-          "line": 31
+          "line": 32
         }
       ]
     },
@@ -31,7 +31,7 @@
         {
           "name": "GeneratesConnectedMultiBiomeMegastructureQuickly",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
-          "line": 64
+          "line": 65
         }
       ]
     },
@@ -42,7 +42,7 @@
         {
           "name": "RaycastAndStarterRoomSurvivalWork",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
-          "line": 91
+          "line": 94
         }
       ]
     },
@@ -53,7 +53,7 @@
         {
           "name": "PanningObstacleThicknessAndConditionalEcho",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
-          "line": 216
+          "line": 213
         }
       ]
     },
@@ -64,7 +64,7 @@
         {
           "name": "ParsesPlayerLightingAndAudioSettings",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
-          "line": 311
+          "line": 308
         }
       ]
     },
@@ -75,7 +75,7 @@
         {
           "name": "NoclipInvisibilityAndSpeedWork",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
-          "line": 344
+          "line": 341
         }
       ]
     },
@@ -86,7 +86,7 @@
         {
           "name": "DeadEndsConvertToRingLoopsAndRareCabinetRooms",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
-          "line": 416
+          "line": 413
         }
       ]
     },
@@ -97,7 +97,67 @@
         {
           "name": "HatchRoomsLaddersAndSewerTopologyWork",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
-          "line": 522
+          "line": 519
+        }
+      ]
+    },
+    {
+      "name": "UtilityComplexReworkTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "VariedGeometryPoiRoomsMicroZonesAndNoRobots",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
+          "line": 679
+        }
+      ]
+    },
+    {
+      "name": "UtilityComplexPipeHazardsTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "SteamBurnGasCoughValveShutoffAndAcousticMasking",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
+          "line": 763
+        }
+      ]
+    },
+    {
+      "name": "UtilityComplexAuditFixesTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "OverheadSteamGlassRaycastRatAcousticsAndDoorUnloading",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
+          "line": 847
+        }
+      ]
+    },
+    {
+      "name": "UtilityComplexClusterTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "BoilerMasterValveShutsOffDownstreamCorridorsAndAllClustersReachable",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
+          "line": 912
+        }
+      ]
+    },
+    {
+      "name": "UtilityMacroBiomeTest",
+      "tests": 2,
+      "testsuite": [
+        {
+          "name": "VariantBAsymmetricRingDistrictsAndCheckpointsStreamCleanly",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
+          "line": 1037
+        },
+        {
+          "name": "ZeroRoomOrCorridorOverlapAnd100PercentReachableAcrossMultipleSeeds",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/PhysicsAndWorldGenTests.cpp",
+          "line": 1107
         }
       ]
     },
@@ -297,6 +357,57 @@
       ]
     },
     {
+      "name": "UtilityGameplayTests",
+      "tests": 9,
+      "testsuite": [
+        {
+          "name": "NoRobotsSpawnInUtilityComplex",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/UtilityGameplayTests.cpp",
+          "line": 12
+        },
+        {
+          "name": "CheckpointGatingMasterValveBfsInvariant",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/UtilityGameplayTests.cpp",
+          "line": 25
+        },
+        {
+          "name": "GasGateShutsOffViaMasterValveCircuitId",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/UtilityGameplayTests.cpp",
+          "line": 93
+        },
+        {
+          "name": "RatStalkerAcousticCoughVsSteamMasking",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/UtilityGameplayTests.cpp",
+          "line": 130
+        },
+        {
+          "name": "RatStalkerWoundedRetreatAndBleedBandageLoop",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/UtilityGameplayTests.cpp",
+          "line": 174
+        },
+        {
+          "name": "RatStalkerObjSubmeshesAndSkinWeights",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/UtilityGameplayTests.cpp",
+          "line": 217
+        },
+        {
+          "name": "ProceduralMacroPlanVariesBySeed",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/UtilityGameplayTests.cpp",
+          "line": 256
+        },
+        {
+          "name": "InfiniteOuterMacroCellsAndDeterministicSpawns",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/UtilityGameplayTests.cpp",
+          "line": 276
+        },
+        {
+          "name": "ConfigSettingsUtilityGameplayRoundTrip",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/UtilityGameplayTests.cpp",
+          "line": 313
+        }
+      ]
+    },
+    {
       "name": "PlayerExplorerModelAndAnimTest",
       "tests": 1,
       "testsuite": [
@@ -456,67 +567,82 @@
     },
     {
       "name": "EditorCoreTests",
-      "tests": 12,
+      "tests": 15,
       "testsuite": [
         {
           "name": "CommandStackUndoRedoDirtyAndMerge",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
-          "line": 18
+          "line": 19
         },
         {
           "name": "CompoundCommandAtomicUndoRedo",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
-          "line": 50
+          "line": 51
         },
         {
           "name": "SelectionModelMultiSelectAndActive",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
-          "line": 71
+          "line": 72
         },
         {
           "name": "EventBusPubSubAndUnsubscribe",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
-          "line": 94
+          "line": 95
         },
         {
           "name": "ViewportCameraRayAndFrameAABB",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
-          "line": 109
+          "line": 110
         },
         {
           "name": "GizmoMathSnapPickAndDelta",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
-          "line": 124
+          "line": 125
         },
         {
           "name": "AssetDatabaseScanCrudAndHotReload",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
-          "line": 149
+          "line": 150
         },
         {
           "name": "TileValidatorAndBlueprintImport",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
-          "line": 183
+          "line": 184
         },
         {
           "name": "DebugMetricsBufferStats",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
-          "line": 231
+          "line": 232
         },
         {
           "name": "ApartmentFloorPaintAndThreeCratesWork",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
-          "line": 244
+          "line": 245
         },
         {
           "name": "IntersectionCarVariantAndCustomModelRoundTripJson",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
-          "line": 276
+          "line": 277
         },
         {
           "name": "SuppressedCarverPropDoesNotLeaveGhostDuplicate",
           "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
-          "line": 340
+          "line": 341
+        },
+        {
+          "name": "RoomBrushZoneClipboardAndPlaceholderPrimitivesWork",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
+          "line": 366
+        },
+        {
+          "name": "UtilityComplexStarterAndPinnedRoomsRoundTripAndGenerate",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
+          "line": 420
+        },
+        {
+          "name": "FlowGraphStrictThreeCrateRoomChainsInRowWithoutVoidHoles",
+          "file": "\/home\/ivan\/ImportantFiles\/My Games\/MEGA\/tests\/EditorCoreTests.cpp",
+          "line": 479
         }
       ]
     }

@@ -9,6 +9,7 @@
 #include <array>
 #include <epoxy/gl.h>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace mega {
@@ -18,7 +19,7 @@ struct ModelRenderInstance {
     Vec3 tint{1.0f, 1.0f, 1.0f};
 };
 
-static constexpr int MODEL_SKIN_BONES = 13;
+static constexpr int MODEL_SKIN_BONES = 16;
 
 struct ModelSkinnedInstance {
     std::array<Mat4, MODEL_SKIN_BONES> bones;
@@ -58,6 +59,14 @@ public:
                                 const BiomeFogConfig* fogOverride = nullptr) const;
 
 private:
+    struct GpuSubmesh {
+        GLsizei indexOffset = 0;
+        GLsizei indexCount = 0;
+        GLuint textureId = 0;
+        bool alphaCutout = false;
+        bool doubleSided = false;
+    };
+
     GLuint vao_ = 0;
     GLuint vbo_ = 0;
     GLuint skinVbo_ = 0;
@@ -68,8 +77,11 @@ private:
     GLsizei indexCount_ = 0;
     Shader shader_;
     ObjModelData cpuData_;
+    std::vector<GpuSubmesh> gpuSubmeshes_;
+    std::unordered_map<std::string, GLuint> textureCache_;
 
     void destroyGpuMesh();
+    void drawSubmeshesInstanced(GLsizei instCount) const;
     void bindCommonUniforms(const Mat4& view, const Mat4& proj,
                             const Vec3& camPos, const Vec3& camDir,
                             bool flashlightOn,

@@ -55,13 +55,20 @@ Follow Unreal / Blender / Godot desktop ergonomics (full spec in [ui-ux-and-arch
 ## 3. Core Subsystems to Implement & Maintain
 
 ### A. Domain Editors ([domain-editors-and-assets.md](references/domain-editors-and-assets.md))
-1. **Tile Editor**: 3D textured `WorldMesher` viewport with `0.05 m / 0.25 m / 1.0 m` grid snap, 3D Translate/Rotate/Scale gizmos, multi-select, `TileWallBoxDef` (`Box/Arch/LShape/Sloped`), `TilePort` validation, Blueprint JSON import/export, and deterministic C++ codegen.
-2. **Biome Editor**: Live authoring of `BiomePalette` blocks/lighting, `BiomeFogConfig`, `TileSetConfig` weights/adjacency rules, and `LootTable` distributions with live 2D/3D multi-region preview and seed scrubbing.
+1. **Tile Editor (`1. Rooms / F1`)**: 3D textured `WorldMesher` viewport with cell-centered `1.0 m` snap (`floor(v) + 0.5f`) and `0.05 m / 0.25 m / Free` modes, 3D Translate/Rotate/Scale gizmos, multi-select with double halo & `SELECTED` badge, `RoomBrushTool` (`N` — Escapists 2 / RimWorld drag-built rooms with height, materials & doorway), `ZoneClipboard` (`Ctrl+C/V` with live 3D ghost silhouette & `R` rotate), `TileWallBoxDef` (`Box/Arch/LShape/Sloped`), **real carved `TilePort` openings** in single-room preview (with `carvePorts = false` in connected world generators so unconnected ports never open into void), Blueprint JSON import/export, and deterministic C++ codegen.
+2. **Flow Graph & Biome Editor (`2. Flow Graph / F2`, `3. 2D Map / F3`, `4. 3D World / F4`)**:
+   - Unified hierarchical `BiomeFlowGraph` (`Main Tunnel Spine` → `SpineBranchRule` → `ClusterDef` supporting `StrictSequence` with pre-validated straight chains & explicit `minCount`/`maxCount`, `SemiStructured`, `OrganicChaotic`, and `PrefabCluster`), plus optional `rootTileId = "__none__"` to start directly in the spine tunnel.
+   - Real in-game C++ room carvers (`UtilityTileSet.cpp`, `DowntownTileSet.cpp`) registered in `TileCarverRegistry` so tiles show authentic furniture, pipes, and fixtures instead of empty `box_room` stubs.
+   - `Preview2DView` with `Room Brush (B)`, `Stamp Tile (T)`, `Select/Zone (Q)` marquee copy/paste ghosts, and `PinnedTilePlacement` persistence.
+   - `Preview3DView` with real-time GLSL **`Cutaway Roofs` (`Cut Y`)** diorama slicing so interiors are immediately visible from above.
+   - Never silently overwrite existing user tileset JSON files during `EditorApp::init()`.
 3. **Procedural Animation Editor**: Dedicated 3D testbed for MEGA's procedural rigs (`PlayerAnimation`, `RatKinematics`, `SaberStagKinematics`, `RobotAI`) with live IK/gait/LBS parameter sliders, virtual slope & obstacle props, draggable IK targets, skeleton/pole-vector/CoM overlays, and real-time `MeshValidator` diagnostics.
 
 ### B. Full-Featured File & Asset Manager ([domain-editors-and-assets.md](references/domain-editors-and-assets.md))
 - Backed by a headless `AssetDatabase` (`src/editor/core/AssetDatabase.hpp`) indexing `assets/` (`.json`, `.obj`, `.mtl`, `.png`, `.cfg`, `.wav`, `.glsl`).
-- Split folder tree + breadcrumbed grid/list view, live search & type filters, cached offscreen FBO thumbnails, drag-and-drop into viewports/inspectors, safe rename/move/duplicate/delete with reference checks, and filesystem hot-reload polling.
+- **Real 3D FBO thumbnails (`ThumbnailRenderer`)**: Render all Place Palette primitives, props, and `.obj` models via offscreen FBO with actual `TextureAtlas` materials (never hand-drawn 2D icons).
+- Split folder tree + breadcrumbed grid/list view, live search & type filters, drag-and-drop into viewports/inspectors, safe rename/move/duplicate/delete with reference checks, and filesystem hot-reload polling.
+- **UI/Generator Parity Checklist**: Keep `CommandStack` undo + dirty flags wired on **every** panel control (always pass a non-zero `mergeKey` when `allowMerge = true`), keep hotkey labels in menus/Command Palette synced with `EditorApp`, spawn both `def.props` and `var.extraProps`, and always honor `suppressedCarverCenters`.
 
 ### C. PIE Runtime & Debug Toolset ([runtime-debug-and-engine-roadmap.md](references/runtime-debug-and-engine-roadmap.md))
 - **PIE Sandbox**: Run a real `GameWorld` (`FIXED_DT = 1/60`) inside the editor viewport from a cloned state snapshot, supporting Play, Pause, Single-Frame Step, Time-Scale, and Camera Eject.

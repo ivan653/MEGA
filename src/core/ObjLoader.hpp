@@ -16,9 +16,19 @@ struct ObjVertex {
     float emissive = 0.0f;
 };
 
+struct ObjSubmesh {
+    std::string materialName;
+    std::string diffuseTexPath; // Resolved path from map_Kd (empty if untextured)
+    bool alphaCutout = false;   // True if map_d is present or fur shell/card material
+    bool doubleSided = false;   // True for alpha-cutout fur shells/cards
+    uint32_t indexOffset = 0;
+    uint32_t indexCount = 0;
+};
+
 struct ObjModelData {
     std::vector<ObjVertex> vertices;
     std::vector<uint32_t> indices;
+    std::vector<ObjSubmesh> submeshes;
     AABB bounds{{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}};
 
     bool empty() const { return indices.empty() || vertices.empty(); }

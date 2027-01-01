@@ -188,11 +188,12 @@ CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o: \
  /usr/include/SDL3/SDL_tray.h /usr/include/SDL3/SDL_version.h \
  /usr/include/SDL3/SDL_oldnames.h \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/Preview2DView.hpp \
- /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/ModularTileGenerator.hpp \
- /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Config.hpp \
- /usr/include/c++/16/fstream /usr/include/c++/16/istream \
- /usr/include/c++/16/ios /usr/include/c++/16/exception \
- /usr/include/c++/16/bits/exception_ptr.h \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorCommand.hpp \
+ /usr/include/c++/16/memory \
+ /usr/include/c++/16/bits/stl_raw_storage_iter.h \
+ /usr/include/c++/16/bits/align.h /usr/include/c++/16/bits/unique_ptr.h \
+ /usr/include/c++/16/bits/ostream.h /usr/include/c++/16/ios \
+ /usr/include/c++/16/exception /usr/include/c++/16/bits/exception_ptr.h \
  /usr/include/c++/16/bits/cxxabi_init_exception.h \
  /usr/include/c++/16/bits/nested_exception.h \
  /usr/include/c++/16/bits/ios_base.h /usr/include/c++/16/ext/atomicity.h \
@@ -227,9 +228,22 @@ CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o: \
  /usr/include/c++/16/bits/streambuf_iterator.h \
  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/ctype_inline.h \
  /usr/include/c++/16/bits/locale_facets.tcc \
- /usr/include/c++/16/bits/basic_ios.tcc /usr/include/c++/16/ostream \
- /usr/include/c++/16/bits/ostream.h \
- /usr/include/c++/16/bits/ostream_print.h \
+ /usr/include/c++/16/bits/basic_ios.tcc \
+ /usr/include/c++/16/bits/shared_ptr.h \
+ /usr/include/c++/16/bits/shared_ptr_base.h \
+ /usr/include/c++/16/bits/allocated_ptr.h \
+ /usr/include/c++/16/ext/concurrence.h \
+ /usr/include/c++/16/bits/shared_ptr_atomic.h \
+ /usr/include/c++/16/bits/atomic_base.h \
+ /usr/include/c++/16/bits/atomic_lockfree_defines.h \
+ /usr/include/c++/16/bits/atomic_wait.h \
+ /usr/include/c++/16/backward/auto_ptr.h \
+ /usr/include/c++/16/bits/ranges_uninitialized.h \
+ /usr/include/c++/16/pstl/glue_memory_defs.h \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/ModularTileGenerator.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Config.hpp \
+ /usr/include/c++/16/fstream /usr/include/c++/16/istream \
+ /usr/include/c++/16/ostream /usr/include/c++/16/bits/ostream_print.h \
  /usr/include/c++/16/bits/ostream.tcc \
  /usr/include/c++/16/bits/istream.tcc /usr/include/c++/16/bits/codecvt.h \
  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/basic_file.h \
@@ -241,24 +255,14 @@ CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Rng.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp \
- /usr/include/c++/16/memory \
- /usr/include/c++/16/bits/stl_raw_storage_iter.h \
- /usr/include/c++/16/bits/align.h /usr/include/c++/16/bits/unique_ptr.h \
- /usr/include/c++/16/bits/shared_ptr.h \
- /usr/include/c++/16/bits/shared_ptr_base.h \
- /usr/include/c++/16/bits/allocated_ptr.h \
- /usr/include/c++/16/ext/concurrence.h \
- /usr/include/c++/16/bits/shared_ptr_atomic.h \
- /usr/include/c++/16/bits/atomic_base.h \
- /usr/include/c++/16/bits/atomic_lockfree_defines.h \
- /usr/include/c++/16/bits/atomic_wait.h \
- /usr/include/c++/16/backward/auto_ptr.h \
- /usr/include/c++/16/bits/ranges_uninitialized.h \
- /usr/include/c++/16/pstl/glue_memory_defs.h /usr/include/c++/16/set \
- /usr/include/c++/16/bits/stl_tree.h /usr/include/c++/16/bits/stl_set.h \
+ /usr/include/c++/16/set /usr/include/c++/16/bits/stl_tree.h \
+ /usr/include/c++/16/bits/stl_set.h \
  /usr/include/c++/16/bits/stl_multiset.h /usr/include/c++/16/utility \
  /usr/include/c++/16/bits/stl_relops.h /usr/include/c++/16/bits/intcmp.h \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
+ /usr/include/c++/16/unordered_set \
+ /usr/include/c++/16/bits/unordered_set.h \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/Preview3DView.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.hpp \
  /usr/include/epoxy/gl.h /usr/include/epoxy/common.h \
@@ -268,20 +272,22 @@ CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/AssetDatabase.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/DebugMetrics.hpp \
- /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorCommand.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/TileValidator.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/AssetBrowserPanel.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/CommandPalette.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/ConsolePanel.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/DiagnosticsPanel.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/FlowGraphPanel.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/InspectorPanel.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorPanels.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GizmoMath.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/OutlinerPanel.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/PlacePalettePanel.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/WorkspaceLayout.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ThumbnailRenderer.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/viewports/TileViewport.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/ObjLoader.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomBrushTool.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/ViewportCamera.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/DebugDraw3D.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ViewportFbo.hpp \

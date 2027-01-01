@@ -44,6 +44,8 @@ int classifySewerCell(const GameWorld& gw, int wx, int wz) {
     for (const auto& d : gw.doors) {
         if (d.isHatch || d.isCabinet || d.angle >= 0.75f) continue;
         if (std::abs(d.hingePos.y - static_cast<float>(SEWER_Y)) > 1.5f) continue;
+        if (std::abs(d.hingePos.x - static_cast<float>(wx)) > 2.5f ||
+            std::abs(d.hingePos.z - static_cast<float>(wz)) > 2.5f) continue;
         if (d.worldBounds().intersects(cellBox)) return 0;
     }
 
@@ -52,14 +54,15 @@ int classifySewerCell(const GameWorld& gw, int wx, int wz) {
         return 1;
     }
 
-    // Grate bridge prop spanning across drainage channel at y ~ -5.0
+    // Grate bridge prop spanning across drainage channel at y ~ -5.0 (fast O(1) spatial bucket query!)
     AABB bridgeProbe{
         {static_cast<float>(wx) + 0.25f, static_cast<float>(SEWER_Y) - 0.14f, static_cast<float>(wz) + 0.25f},
         {static_cast<float>(wx) + 0.75f, static_cast<float>(SEWER_Y) + 0.06f, static_cast<float>(wz) + 0.75f}
     };
-    for (const auto& pc : gw.map.world.propColliders()) {
-        if (pc.intersects(bridgeProbe)) return 1;
-    }
+    thread_local std::vector<AABB> localProps;
+    localProps.clear();
+    gw.map.world.queryPropCollidersNear(bridgeProbe, localProps);
+    if (!localProps.empty()) return 1;
 
     // Drainage channel with solid bottom at y = -7
     if (gw.map.world.getCell(wx, SEWER_Y - 2, wz).isSolid()) {
@@ -448,6 +451,14 @@ void GameWorld::updateSaberStags(float dt, AudioEngine& audio) {
 
         if (!stag.rigInitialized) {
             stag.initRigFromPose();
+        }
+
+        // Performance sleep cull: skip expensive sewer A* & IK when stag is far from player (> 75m)
+        float dxP = player.position.x - stag.pos.x;
+        float dzP = player.position.z - stag.pos.z;
+        float distXZSq = dxP * dxP + dzP * dzP;
+        if (distXZSq > 75.0f * 75.0f) {
+            continue;
         }
 
         // Vertical jump / drainage channel height tracking

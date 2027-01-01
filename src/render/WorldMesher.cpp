@@ -422,7 +422,7 @@ void WorldMesher::buildPropMeshes(const WorldGrid& world) {
                 v.texLayer = layer;
                 bool nearFloor = (!p.emissive && fd.ny == 0 &&
                                   (std::abs(v.y - 1.0f) <= 0.06f || std::abs(v.y + 5.0f) <= 0.06f));
-                v.ao = nearFloor ? 0.62f : 0.94f;
+                v.ao = (p.material == BlockType::Glass) ? 1.0f : (nearFloor ? 0.62f : 0.94f);
                 v.emissive = emissive;
                 b.verts.push_back(v);
             }

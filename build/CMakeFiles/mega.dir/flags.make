@@ -4,7 +4,7 @@
 # compile CXX with /usr/bin/c++
 CXX_DEFINES = 
 
-CXX_INCLUDES = -I"/home/ivan/ImportantFiles/My Games/MEGA/src"
+CXX_INCLUDES = -I"/home/ivan/ImportantFiles/My Games/MEGA/src" -isystem /usr/include/libpng16
 
 CXX_FLAGS = -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -O3
 

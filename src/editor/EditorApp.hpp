@@ -13,10 +13,12 @@
 #include "editor/panels/CommandPalette.hpp"
 #include "editor/panels/ConsolePanel.hpp"
 #include "editor/panels/DiagnosticsPanel.hpp"
+#include "editor/panels/FlowGraphPanel.hpp"
 #include "editor/panels/InspectorPanel.hpp"
 #include "editor/panels/OutlinerPanel.hpp"
 #include "editor/panels/PlacePalettePanel.hpp"
 #include "editor/panels/WorkspaceLayout.hpp"
+#include "editor/render/ThumbnailRenderer.hpp"
 #include "editor/viewports/TileViewport.hpp"
 #include "world/gen/ModularTileGenerator.hpp"
 #include "world/gen/TileSetConfig.hpp"
@@ -68,13 +70,15 @@ private:
     editor::DiagnosticsPanel diagnosticsPanel_;
     editor::ConsolePanel console_;
     editor::CommandPalette commandPalette_;
+    editor::FlowGraphPanel flowGraphPanel_;
+    editor::ThumbnailRenderer thumbnails_;
     editor::TileViewport tileViewport_;
     Preview2DView view2D_;
     Preview3DView view3D_;
 
     // Paths & modal state
     std::string tilesetDir_ = "assets/world_gen";
-    std::string configPath_ = "assets/world_gen/default_tileset.json";
+    std::string configPath_ = "assets/world_gen/utility_complex_tileset.json";
     std::string cppExportPath_ = "assets/world_gen/exported_tileset.cpp";
     bool showSaveAsModal_ = false;
     std::string saveAsName_ = "my_tileset.json";

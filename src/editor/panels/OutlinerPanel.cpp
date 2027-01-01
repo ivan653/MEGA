@@ -1,4 +1,6 @@
 #include "editor/panels/OutlinerPanel.hpp"
+#include "editor/EditorTheme.hpp"
+#include "editor/panels/MaterialPicker.hpp"
 #include "imgui.h"
 #include <algorithm>
 #include <cctype>
@@ -47,6 +49,29 @@ const char* portSideShort(PortSide s) {
     return "Port";
 }
 
+ImU32 tileCategoryBadgeColor(TileCategory cat) {
+    switch (cat) {
+        case TileCategory::Corridor: return IM_COL32(66, 140, 220, 255);
+        case TileCategory::Room:     return IM_COL32(52, 195, 118, 255);
+        case TileCategory::Junction: return IM_COL32(235, 175, 55, 255);
+        case TileCategory::Shaft:    return IM_COL32(185, 95, 225, 255);
+        case TileCategory::DeadEnd:  return IM_COL32(225, 85, 85, 255);
+        default:                     return IM_COL32(110, 195, 210, 255);
+    }
+}
+
+void drawSmallIcon(ImDrawList* dl, ImVec2 pos, ImU32 col, int shape) {
+    ImVec2 c{pos.x + 6.0f, pos.y + 7.0f};
+    if (shape == 0) { // Filled square (Room / Box)
+        dl->AddRectFilled({c.x - 4.5f, c.y - 4.5f}, {c.x + 4.5f, c.y + 4.5f}, col, 1.5f);
+        dl->AddRect({c.x - 4.5f, c.y - 4.5f}, {c.x + 4.5f, c.y + 4.5f}, IM_COL32(240, 245, 255, 160), 1.5f);
+    } else if (shape == 1) { // Diamond (Prop)
+        dl->AddQuadFilled({c.x, c.y - 5.0f}, {c.x + 5.0f, c.y}, {c.x, c.y + 5.0f}, {c.x - 5.0f, c.y}, col);
+    } else { // Circle (Port)
+        dl->AddCircleFilled(c, 4.2f, col, 10);
+    }
+}
+
 } // namespace
 
 bool OutlinerPanel::render(TileSetConfig& cfg, int& selectedTileIndex,
@@ -54,28 +79,29 @@ bool OutlinerPanel::render(TileSetConfig& cfg, int& selectedTileIndex,
                            EditorEventBus& bus) {
     bool mutated = false;
 
-    ImGui::TextUnformatted("OUTLINER");
+    ImGui::TextUnformatted("ROOMS & TILES");
     ImGui::SameLine();
-    if (ImGui::SmallButton("+ Tile")) {
+    if (ImGui::SmallButton("+ Room")) {
         TileSetConfig before = cfg;
         TileTypeDef nt;
-        nt.id = "custom_tile_" + std::to_string(cfg.tiles.size() + 1);
-        nt.name = "Custom Tile " + std::to_string(cfg.tiles.size() + 1);
-        nt.width = 6;
-        nt.depth = 6;
+        nt.id = "custom_room_" + std::to_string(cfg.tiles.size() + 1);
+        nt.name = "Custom Room " + std::to_string(cfg.tiles.size() + 1);
+        nt.category = TileCategory::Room;
+        nt.width = 8;
+        nt.depth = 8;
         nt.baseFloorY = 1;
         nt.baseCeilingY = 5;
         nt.variants.push_back(TileVariantDef{});
-        nt.ports.push_back(TilePort{PortSide::South, 2, 1, 0, 2, 3, "corridor_3m", false});
+        nt.ports.push_back(TilePort{PortSide::South, 3, 1, 0, 2, 3, "corridor_3m", false});
         cfg.tiles.push_back(nt);
         TileSetConfig after = cfg;
         int newIdx = static_cast<int>(cfg.tiles.size()) - 1;
         commands.pushApplied(std::make_unique<SnapshotCommand<TileSetConfig>>(
-            "Add Tile " + nt.id, &cfg, std::move(before), std::move(after),
+            "Add Room " + nt.id, &cfg, std::move(before), std::move(after),
             [&bus]() { bus.publish(TileMutatedEvent{true}); }));
         selectedTileIndex = newIdx;
         selection.clear();
-        bus.publish(ToastEvent{ToastKind::Success, "Added tile: " + nt.id, 2.0f});
+        bus.publish(ToastEvent{ToastKind::Success, "Added room: " + nt.id, 2.0f});
         mutated = true;
     }
     if (!cfg.tiles.empty()) {
@@ -85,79 +111,103 @@ bool OutlinerPanel::render(TileSetConfig& cfg, int& selectedTileIndex,
             TileSetConfig before = cfg;
             TileTypeDef copy = cfg.tiles[idx];
             copy.id += "_var";
-            copy.name += " (Variation)";
+            copy.name += " (Copy)";
             cfg.tiles.push_back(copy);
             int newIdx = static_cast<int>(cfg.tiles.size()) - 1;
             TileSetConfig after = cfg;
             commands.pushApplied(std::make_unique<SnapshotCommand<TileSetConfig>>(
-                "Duplicate Tile " + copy.id, &cfg, std::move(before), std::move(after),
+                "Duplicate Room " + copy.id, &cfg, std::move(before), std::move(after),
                 [&bus]() { bus.publish(TileMutatedEvent{true}); }));
             selectedTileIndex = newIdx;
             selection.clear();
-            bus.publish(ToastEvent{ToastKind::Success, "Duplicated tile as " + copy.id, 2.0f});
+            bus.publish(ToastEvent{ToastKind::Success, "Duplicated room as " + copy.id, 2.0f});
             mutated = true;
         }
     }
 
+    // Room/Tile search + category pills
     ImGui::SetNextItemWidth(-1.0f);
-    ImGui::InputTextWithHint("##OutlinerFilter", "Filter tiles / objects...", filterBuf_, sizeof(filterBuf_));
-    ImGui::Separator();
+    ImGui::InputTextWithHint("##TileFilter", "Search rooms / tiles...", tileFilterBuf_, sizeof(tileFilterBuf_));
+    const char* catNames[] = {"All", "Rooms", "Corr", "Other"};
+    for (int ci = 0; ci < 4; ++ci) {
+        if (ci > 0) ImGui::SameLine(0.0f, 3.0f);
+        bool on = (categoryFilter_ == ci);
+        if (on) ImGui::PushStyleColor(ImGuiCol_Button, ThemeColors::Accent);
+        if (ImGui::SmallButton(catNames[ci])) categoryFilter_ = ci;
+        if (on) ImGui::PopStyleColor();
+    }
 
-    // Tiles list
-    float tilesH = std::min(190.0f, ImGui::GetContentRegionAvail().y * 0.38f);
+    // Tiles list with color-coded category icons
+    float tilesH = std::min(195.0f, ImGui::GetContentRegionAvail().y * 0.40f);
     ImGui::BeginChild("OutlinerTiles", ImVec2(0.0f, tilesH), ImGuiChildFlags_None);
-    if (ImGui::TreeNodeEx("Tileset Tiles", ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth)) {
-        for (int i = 0; i < static_cast<int>(cfg.tiles.size()); ++i) {
-            const auto& t = cfg.tiles[i];
-            if (!matchesFilter(t.id + " " + t.name, filterBuf_)) continue;
-            bool isActive = (i == selectedTileIndex);
-            char label[160];
-            std::snprintf(label, sizeof(label), "%s  (%dx%d)##tile_%d", t.id.c_str(), t.width, t.depth, i);
-            if (ImGui::Selectable(label, isActive)) {
-                selectedTileIndex = i;
-                selection.clear();
-                bus.publish(SelectionChangedEvent{selection.active(), selection.size()});
-            }
-            if (ImGui::BeginPopupContextItem()) {
-                if (ImGui::MenuItem("Duplicate Tile")) {
-                    TileSetConfig before = cfg;
-                    TileTypeDef copy = cfg.tiles[i];
-                    copy.id += "_var";
-                    copy.name += " (Variation)";
-                    cfg.tiles.push_back(copy);
-                    int newIdx = static_cast<int>(cfg.tiles.size()) - 1;
-                    TileSetConfig after = cfg;
-                    commands.pushApplied(std::make_unique<SnapshotCommand<TileSetConfig>>(
-                        "Duplicate Tile " + copy.id, &cfg, std::move(before), std::move(after),
-                        [&bus]() { bus.publish(TileMutatedEvent{true}); }));
-                    selectedTileIndex = newIdx;
-                    selection.clear();
-                    mutated = true;
-                }
-                if (cfg.tiles.size() > 1 && ImGui::MenuItem("Delete Tile")) {
-                    TileSetConfig before = cfg;
-                    std::string delId = cfg.tiles[i].id;
-                    cfg.tiles.erase(cfg.tiles.begin() + i);
-                    TileSetConfig after = cfg;
-                    commands.pushApplied(std::make_unique<SnapshotCommand<TileSetConfig>>(
-                        "Delete Tile " + delId, &cfg, std::move(before), std::move(after),
-                        [&bus]() { bus.publish(TileMutatedEvent{true}); }));
-                    selectedTileIndex = std::clamp(selectedTileIndex, 0, static_cast<int>(cfg.tiles.size()) - 1);
-                    selection.clear();
-                    mutated = true;
-                    ImGui::EndPopup();
-                    break;
-                }
-                ImGui::EndPopup();
-            }
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    for (int i = 0; i < static_cast<int>(cfg.tiles.size()); ++i) {
+        const auto& t = cfg.tiles[i];
+        if (categoryFilter_ == 1 && t.category != TileCategory::Room) continue;
+        if (categoryFilter_ == 2 && t.category != TileCategory::Corridor) continue;
+        if (categoryFilter_ == 3 && (t.category == TileCategory::Room || t.category == TileCategory::Corridor)) continue;
+        if (!matchesFilter(t.id + " " + t.name, tileFilterBuf_)) continue;
+
+        bool isActive = (i == selectedTileIndex);
+        ImVec2 rowPos = ImGui::GetCursorScreenPos();
+        if (isActive) ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(45, 110, 195, 165));
+        char label[176];
+        std::snprintf(label, sizeof(label), "    %s  (%dx%d, H%d)##tile_%d",
+                      t.name.empty() ? t.id.c_str() : t.name.c_str(),
+                      t.width, t.depth, std::max(1, t.baseCeilingY - t.baseFloorY), i);
+        if (ImGui::Selectable(label, isActive)) {
+            selectedTileIndex = i;
+            selection.clear();
+            bus.publish(SelectionChangedEvent{selection.active(), selection.size()});
         }
-        ImGui::TreePop();
+        if (isActive) ImGui::PopStyleColor();
+        drawSmallIcon(dl, rowPos, tileCategoryBadgeColor(t.category), 0);
+
+        if (ImGui::BeginPopupContextItem()) {
+            if (ImGui::MenuItem("Duplicate Room")) {
+                TileSetConfig before = cfg;
+                TileTypeDef copy = cfg.tiles[i];
+                copy.id += "_var";
+                copy.name += " (Copy)";
+                cfg.tiles.push_back(copy);
+                int newIdx = static_cast<int>(cfg.tiles.size()) - 1;
+                TileSetConfig after = cfg;
+                commands.pushApplied(std::make_unique<SnapshotCommand<TileSetConfig>>(
+                    "Duplicate Room " + copy.id, &cfg, std::move(before), std::move(after),
+                    [&bus]() { bus.publish(TileMutatedEvent{true}); }));
+                selectedTileIndex = newIdx;
+                selection.clear();
+                mutated = true;
+            }
+            if (cfg.tiles.size() > 1 && ImGui::MenuItem("Delete Room")) {
+                TileSetConfig before = cfg;
+                std::string delId = cfg.tiles[i].id;
+                cfg.tiles.erase(cfg.tiles.begin() + i);
+                TileSetConfig after = cfg;
+                commands.pushApplied(std::make_unique<SnapshotCommand<TileSetConfig>>(
+                    "Delete Room " + delId, &cfg, std::move(before), std::move(after),
+                    [&bus]() { bus.publish(TileMutatedEvent{true}); }));
+                selectedTileIndex = std::clamp(selectedTileIndex, 0, static_cast<int>(cfg.tiles.size()) - 1);
+                selection.clear();
+                mutated = true;
+                ImGui::EndPopup();
+                break;
+            }
+            ImGui::EndPopup();
+        }
     }
     ImGui::EndChild();
 
     ImGui::Separator();
+    ImGui::TextUnformatted("SCENE OBJECTS");
+    if (!selection.empty()) {
+        ImGui::SameLine();
+        ImGui::TextColored(ImVec4(0.35f, 0.88f, 1.0f, 1.0f), "(%zu sel)", selection.size());
+    }
+    ImGui::SetNextItemWidth(-1.0f);
+    ImGui::InputTextWithHint("##ObjFilter", "Search objects (wall, crate, door)...", objFilterBuf_, sizeof(objFilterBuf_));
 
-    // Active tile hierarchy
+    // Active tile hierarchy with material & type icons
     ImGui::BeginChild("OutlinerSceneTree", ImVec2(0.0f, 0.0f), ImGuiChildFlags_None);
     if (cfg.tiles.empty()) {
         ImGui::TextDisabled("No tiles in tileset.");
@@ -168,6 +218,7 @@ bool OutlinerPanel::render(TileSetConfig& cfg, int& selectedTileIndex,
     selectedTileIndex = std::clamp(selectedTileIndex, 0, static_cast<int>(cfg.tiles.size()) - 1);
     TileTypeDef& tile = cfg.tiles[selectedTileIndex];
     ImGuiIO& io = ImGui::GetIO();
+    ImDrawList* treeDl = ImGui::GetWindowDrawList();
 
     auto handlePick = [&](ObjectRef ref, const AABB& bounds) {
         if (io.KeyCtrl) selection.toggle(ref);
@@ -178,68 +229,77 @@ bool OutlinerPanel::render(TileSetConfig& cfg, int& selectedTileIndex,
         }
     };
 
-    // Boxes
     char boxHeader[64];
-    std::snprintf(boxHeader, sizeof(boxHeader), "3D Boxes (%zu)", tile.customBoxes.size());
+    std::snprintf(boxHeader, sizeof(boxHeader), "3D Geometry (%zu)", tile.customBoxes.size());
     if (ImGui::TreeNodeEx(boxHeader, ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth)) {
         for (int i = 0; i < static_cast<int>(tile.customBoxes.size()); ++i) {
             const auto& bx = tile.customBoxes[i];
-            if (!matchesFilter(bx.name, filterBuf_)) continue;
+            if (!matchesFilter(bx.name + " " + bx.groupName, objFilterBuf_)) continue;
             ObjectRef ref{ObjectKind::TileBox, static_cast<uint64_t>(i), i};
-            char row[160];
-            std::snprintf(row, sizeof(row), "[Box] %s##obx_%d", bx.name.c_str(), i);
-            if (ImGui::Selectable(row, selection.isSelected(ref))) {
+            bool sel = selection.isSelected(ref);
+            ImVec2 rp = ImGui::GetCursorScreenPos();
+            if (sel) ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(215, 160, 28, 170));
+            char row[168];
+            std::snprintf(row, sizeof(row), "    %s##obx_%d", bx.name.c_str(), i);
+            if (ImGui::Selectable(row, sel)) {
                 AABB bb{{bx.pos.x, static_cast<float>(tile.baseFloorY) + bx.pos.y, bx.pos.z},
                         {bx.pos.x + bx.size.x, static_cast<float>(tile.baseFloorY) + bx.pos.y + bx.size.y, bx.pos.z + bx.size.z}};
                 handlePick(ref, bb);
             }
+            if (sel) ImGui::PopStyleColor();
+            drawSmallIcon(treeDl, rp, materialSwatchColor(bx.block), 0);
         }
         ImGui::TreePop();
     }
 
-    // Props
     char propHeader[64];
-    std::snprintf(propHeader, sizeof(propHeader), "Props (%zu)", tile.props.size());
+    std::snprintf(propHeader, sizeof(propHeader), "Props & Loot (%zu)", tile.props.size());
     if (ImGui::TreeNodeEx(propHeader, ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth)) {
         for (int i = 0; i < static_cast<int>(tile.props.size()); ++i) {
             const auto& pr = tile.props[i];
             std::string nm = std::string(propKindShort(pr.kind)) + " #" + std::to_string(i);
-            if (!matchesFilter(nm, filterBuf_)) continue;
+            if (!matchesFilter(nm, objFilterBuf_)) continue;
             ObjectRef ref{ObjectKind::TileProp, static_cast<uint64_t>(i), i};
-            char row[128];
-            std::snprintf(row, sizeof(row), "[Prop] %s##opr_%d", nm.c_str(), i);
-            if (ImGui::Selectable(row, selection.isSelected(ref))) {
+            bool sel = selection.isSelected(ref);
+            ImVec2 rp = ImGui::GetCursorScreenPos();
+            if (sel) ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(34, 168, 92, 175));
+            char row[140];
+            std::snprintf(row, sizeof(row), "    %s##opr_%d", nm.c_str(), i);
+            if (ImGui::Selectable(row, sel)) {
                 Vec3 p = pr.useExactPos
                     ? Vec3{pr.exactPos.x, static_cast<float>(tile.baseFloorY) + pr.exactPos.y, pr.exactPos.z}
                     : Vec3{tile.width * 0.5f, static_cast<float>(tile.baseFloorY), tile.depth * 0.5f};
                 AABB bb{{p.x - 0.5f, p.y, p.z - 0.5f}, {p.x + 0.5f, p.y + 1.2f, p.z + 0.5f}};
                 handlePick(ref, bb);
             }
+            if (sel) ImGui::PopStyleColor();
+            drawSmallIcon(treeDl, rp, IM_COL32(72, 215, 132, 255), 1);
         }
         ImGui::TreePop();
     }
 
-    // Ports
     char portHeader[64];
     std::snprintf(portHeader, sizeof(portHeader), "Ports (%zu)", tile.ports.size());
     if (ImGui::TreeNodeEx(portHeader, ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth)) {
         for (int i = 0; i < static_cast<int>(tile.ports.size()); ++i) {
             const auto& p = tile.ports[i];
             std::string nm = std::string(portSideShort(p.side)) + " (" + p.portTag + ")";
-            if (!matchesFilter(nm, filterBuf_)) continue;
+            if (!matchesFilter(nm, objFilterBuf_)) continue;
             ObjectRef ref{ObjectKind::TilePort, static_cast<uint64_t>(i), i};
-            char row[160];
-            std::snprintf(row, sizeof(row), "[Port] %s##opt_%d", nm.c_str(), i);
-            if (ImGui::Selectable(row, selection.isSelected(ref))) {
+            bool sel = selection.isSelected(ref);
+            ImVec2 rp = ImGui::GetCursorScreenPos();
+            char row[168];
+            std::snprintf(row, sizeof(row), "    %s##opt_%d", nm.c_str(), i);
+            if (ImGui::Selectable(row, sel)) {
                 AABB bb{{0.0f, static_cast<float>(tile.baseFloorY), 0.0f},
                         {static_cast<float>(tile.width), static_cast<float>(tile.baseCeilingY), static_cast<float>(tile.depth)}};
                 handlePick(ref, bb);
             }
+            drawSmallIcon(treeDl, rp, p.required ? IM_COL32(245, 175, 45, 255) : IM_COL32(56, 200, 240, 255), 2);
         }
         ImGui::TreePop();
     }
 
-    // Variant-specific objects
     for (size_t vi = 0; vi < tile.variants.size(); ++vi) {
         const auto& v = tile.variants[vi];
         if (v.extraBoxes.empty() && v.extraProps.empty()) continue;
@@ -249,23 +309,26 @@ bool OutlinerPanel::render(TileSetConfig& cfg, int& selectedTileIndex,
         if (ImGui::TreeNodeEx(varHdr, ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth)) {
             for (int bi = 0; bi < static_cast<int>(v.extraBoxes.size()); ++bi) {
                 const auto& bx = v.extraBoxes[bi];
-                if (!matchesFilter(bx.name, filterBuf_)) continue;
-                ObjectRef ref{ObjectKind::VariantBox, static_cast<uint64_t>(vi), bi};
-                char row[160];
-                std::snprintf(row, sizeof(row), "[VarBox] %s##ovbx_%zu_%d", bx.name.c_str(), vi, bi);
+                if (!matchesFilter(bx.name, objFilterBuf_)) continue;
+                ObjectRef ref{ObjectKind::VariantBox, vi, bi};
+                ImVec2 rp = ImGui::GetCursorScreenPos();
+                char row[168];
+                std::snprintf(row, sizeof(row), "    %s##ovbx_%zu_%d", bx.name.c_str(), vi, bi);
                 if (ImGui::Selectable(row, selection.isSelected(ref))) {
                     AABB bb{{bx.pos.x, static_cast<float>(tile.baseFloorY) + bx.pos.y, bx.pos.z},
                             {bx.pos.x + bx.size.x, static_cast<float>(tile.baseFloorY) + bx.pos.y + bx.size.y, bx.pos.z + bx.size.z}};
                     handlePick(ref, bb);
                 }
+                drawSmallIcon(treeDl, rp, materialSwatchColor(bx.block), 0);
             }
             for (int pi = 0; pi < static_cast<int>(v.extraProps.size()); ++pi) {
                 const auto& pr = v.extraProps[pi];
                 std::string nm = std::string(propKindShort(pr.kind)) + " #" + std::to_string(pi);
-                if (!matchesFilter(nm, filterBuf_)) continue;
-                ObjectRef ref{ObjectKind::VariantProp, static_cast<uint64_t>(vi), pi};
-                char row[160];
-                std::snprintf(row, sizeof(row), "[VarProp] %s##ovpr_%zu_%d", nm.c_str(), vi, pi);
+                if (!matchesFilter(nm, objFilterBuf_)) continue;
+                ObjectRef ref{ObjectKind::VariantProp, vi, pi};
+                ImVec2 rp = ImGui::GetCursorScreenPos();
+                char row[140];
+                std::snprintf(row, sizeof(row), "    %s##ovpr_%zu_%d", nm.c_str(), vi, pi);
                 if (ImGui::Selectable(row, selection.isSelected(ref))) {
                     Vec3 p = pr.useExactPos
                         ? Vec3{pr.exactPos.x, static_cast<float>(tile.baseFloorY) + pr.exactPos.y, pr.exactPos.z}
@@ -273,6 +336,7 @@ bool OutlinerPanel::render(TileSetConfig& cfg, int& selectedTileIndex,
                     AABB bb{{p.x - 0.5f, p.y, p.z - 0.5f}, {p.x + 0.5f, p.y + 1.2f, p.z + 0.5f}};
                     handlePick(ref, bb);
                 }
+                drawSmallIcon(treeDl, rp, IM_COL32(72, 215, 132, 255), 1);
             }
             ImGui::TreePop();
         }

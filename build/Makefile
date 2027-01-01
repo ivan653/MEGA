@@ -481,6 +481,30 @@ src/editor/core/GizmoMath.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.s
 .PHONY : src/editor/core/GizmoMath.cpp.s
 
+src/editor/core/RoomBrushTool.o: src/editor/core/RoomBrushTool.cpp.o
+.PHONY : src/editor/core/RoomBrushTool.o
+
+# target to build an object file
+src/editor/core/RoomBrushTool.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o
+.PHONY : src/editor/core/RoomBrushTool.cpp.o
+
+src/editor/core/RoomBrushTool.i: src/editor/core/RoomBrushTool.cpp.i
+.PHONY : src/editor/core/RoomBrushTool.i
+
+# target to preprocess a source file
+src/editor/core/RoomBrushTool.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.i
+.PHONY : src/editor/core/RoomBrushTool.cpp.i
+
+src/editor/core/RoomBrushTool.s: src/editor/core/RoomBrushTool.cpp.s
+.PHONY : src/editor/core/RoomBrushTool.s
+
+# target to generate assembly for a file
+src/editor/core/RoomBrushTool.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.s
+.PHONY : src/editor/core/RoomBrushTool.cpp.s
+
 src/editor/core/SelectionModel.o: src/editor/core/SelectionModel.cpp.o
 .PHONY : src/editor/core/SelectionModel.o
 
@@ -673,6 +697,30 @@ src/editor/panels/DiagnosticsPanel.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.s
 .PHONY : src/editor/panels/DiagnosticsPanel.cpp.s
 
+src/editor/panels/FlowGraphPanel.o: src/editor/panels/FlowGraphPanel.cpp.o
+.PHONY : src/editor/panels/FlowGraphPanel.o
+
+# target to build an object file
+src/editor/panels/FlowGraphPanel.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/FlowGraphPanel.cpp.o
+.PHONY : src/editor/panels/FlowGraphPanel.cpp.o
+
+src/editor/panels/FlowGraphPanel.i: src/editor/panels/FlowGraphPanel.cpp.i
+.PHONY : src/editor/panels/FlowGraphPanel.i
+
+# target to preprocess a source file
+src/editor/panels/FlowGraphPanel.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/FlowGraphPanel.cpp.i
+.PHONY : src/editor/panels/FlowGraphPanel.cpp.i
+
+src/editor/panels/FlowGraphPanel.s: src/editor/panels/FlowGraphPanel.cpp.s
+.PHONY : src/editor/panels/FlowGraphPanel.s
+
+# target to generate assembly for a file
+src/editor/panels/FlowGraphPanel.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/panels/FlowGraphPanel.cpp.s
+.PHONY : src/editor/panels/FlowGraphPanel.cpp.s
+
 src/editor/panels/InspectorPanel.o: src/editor/panels/InspectorPanel.cpp.o
 .PHONY : src/editor/panels/InspectorPanel.o
 
@@ -768,6 +816,30 @@ src/editor/render/DebugDraw3D.s: src/editor/render/DebugDraw3D.cpp.s
 src/editor/render/DebugDraw3D.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.s
 .PHONY : src/editor/render/DebugDraw3D.cpp.s
+
+src/editor/render/ThumbnailRenderer.o: src/editor/render/ThumbnailRenderer.cpp.o
+.PHONY : src/editor/render/ThumbnailRenderer.o
+
+# target to build an object file
+src/editor/render/ThumbnailRenderer.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/render/ThumbnailRenderer.cpp.o
+.PHONY : src/editor/render/ThumbnailRenderer.cpp.o
+
+src/editor/render/ThumbnailRenderer.i: src/editor/render/ThumbnailRenderer.cpp.i
+.PHONY : src/editor/render/ThumbnailRenderer.i
+
+# target to preprocess a source file
+src/editor/render/ThumbnailRenderer.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/render/ThumbnailRenderer.cpp.i
+.PHONY : src/editor/render/ThumbnailRenderer.cpp.i
+
+src/editor/render/ThumbnailRenderer.s: src/editor/render/ThumbnailRenderer.cpp.s
+.PHONY : src/editor/render/ThumbnailRenderer.s
+
+# target to generate assembly for a file
+src/editor/render/ThumbnailRenderer.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor.dir/build.make CMakeFiles/mega_editor.dir/src/editor/render/ThumbnailRenderer.cpp.s
+.PHONY : src/editor/render/ThumbnailRenderer.cpp.s
 
 src/editor/render/ViewportFbo.o: src/editor/render/ViewportFbo.cpp.o
 .PHONY : src/editor/render/ViewportFbo.o
@@ -961,6 +1033,30 @@ src/game/MossMinigame.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.s
 .PHONY : src/game/MossMinigame.cpp.s
 
+src/game/PipeHazards.o: src/game/PipeHazards.cpp.o
+.PHONY : src/game/PipeHazards.o
+
+# target to build an object file
+src/game/PipeHazards.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o
+.PHONY : src/game/PipeHazards.cpp.o
+
+src/game/PipeHazards.i: src/game/PipeHazards.cpp.i
+.PHONY : src/game/PipeHazards.i
+
+# target to preprocess a source file
+src/game/PipeHazards.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.i
+.PHONY : src/game/PipeHazards.cpp.i
+
+src/game/PipeHazards.s: src/game/PipeHazards.cpp.s
+.PHONY : src/game/PipeHazards.s
+
+# target to generate assembly for a file
+src/game/PipeHazards.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.s
+.PHONY : src/game/PipeHazards.cpp.s
+
 src/game/Player.o: src/game/Player.cpp.o
 .PHONY : src/game/Player.o
 
@@ -1056,6 +1152,30 @@ src/game/RatKinematics.s: src/game/RatKinematics.cpp.s
 src/game/RatKinematics.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.s
 .PHONY : src/game/RatKinematics.cpp.s
+
+src/game/RatStalker.o: src/game/RatStalker.cpp.o
+.PHONY : src/game/RatStalker.o
+
+# target to build an object file
+src/game/RatStalker.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o
+.PHONY : src/game/RatStalker.cpp.o
+
+src/game/RatStalker.i: src/game/RatStalker.cpp.i
+.PHONY : src/game/RatStalker.i
+
+# target to preprocess a source file
+src/game/RatStalker.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.i
+.PHONY : src/game/RatStalker.cpp.i
+
+src/game/RatStalker.s: src/game/RatStalker.cpp.s
+.PHONY : src/game/RatStalker.s
+
+# target to generate assembly for a file
+src/game/RatStalker.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.s
+.PHONY : src/game/RatStalker.cpp.s
 
 src/game/RobotAI.o: src/game/RobotAI.cpp.o
 .PHONY : src/game/RobotAI.o
@@ -1474,6 +1594,30 @@ src/world/WorldGrid.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.s
 .PHONY : src/world/WorldGrid.cpp.s
 
+src/world/gen/BiomeFlowGraph.o: src/world/gen/BiomeFlowGraph.cpp.o
+.PHONY : src/world/gen/BiomeFlowGraph.o
+
+# target to build an object file
+src/world/gen/BiomeFlowGraph.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o
+.PHONY : src/world/gen/BiomeFlowGraph.cpp.o
+
+src/world/gen/BiomeFlowGraph.i: src/world/gen/BiomeFlowGraph.cpp.i
+.PHONY : src/world/gen/BiomeFlowGraph.i
+
+# target to preprocess a source file
+src/world/gen/BiomeFlowGraph.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.i
+.PHONY : src/world/gen/BiomeFlowGraph.cpp.i
+
+src/world/gen/BiomeFlowGraph.s: src/world/gen/BiomeFlowGraph.cpp.s
+.PHONY : src/world/gen/BiomeFlowGraph.s
+
+# target to generate assembly for a file
+src/world/gen/BiomeFlowGraph.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.s
+.PHONY : src/world/gen/BiomeFlowGraph.cpp.s
+
 src/world/gen/DowntownGen.o: src/world/gen/DowntownGen.cpp.o
 .PHONY : src/world/gen/DowntownGen.o
 
@@ -1738,6 +1882,30 @@ src/world/gen/UtilityComplexGen.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.s
 .PHONY : src/world/gen/UtilityComplexGen.cpp.s
 
+src/world/gen/UtilityMacroPlan.o: src/world/gen/UtilityMacroPlan.cpp.o
+.PHONY : src/world/gen/UtilityMacroPlan.o
+
+# target to build an object file
+src/world/gen/UtilityMacroPlan.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o
+.PHONY : src/world/gen/UtilityMacroPlan.cpp.o
+
+src/world/gen/UtilityMacroPlan.i: src/world/gen/UtilityMacroPlan.cpp.i
+.PHONY : src/world/gen/UtilityMacroPlan.i
+
+# target to preprocess a source file
+src/world/gen/UtilityMacroPlan.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.i
+.PHONY : src/world/gen/UtilityMacroPlan.cpp.i
+
+src/world/gen/UtilityMacroPlan.s: src/world/gen/UtilityMacroPlan.cpp.s
+.PHONY : src/world/gen/UtilityMacroPlan.s
+
+# target to generate assembly for a file
+src/world/gen/UtilityMacroPlan.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.s
+.PHONY : src/world/gen/UtilityMacroPlan.cpp.s
+
 src/world/gen/UtilityProps.o: src/world/gen/UtilityProps.cpp.o
 .PHONY : src/world/gen/UtilityProps.o
 
@@ -1761,6 +1929,54 @@ src/world/gen/UtilityProps.s: src/world/gen/UtilityProps.cpp.s
 src/world/gen/UtilityProps.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.s
 .PHONY : src/world/gen/UtilityProps.cpp.s
+
+src/world/gen/UtilityRooms.o: src/world/gen/UtilityRooms.cpp.o
+.PHONY : src/world/gen/UtilityRooms.o
+
+# target to build an object file
+src/world/gen/UtilityRooms.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o
+.PHONY : src/world/gen/UtilityRooms.cpp.o
+
+src/world/gen/UtilityRooms.i: src/world/gen/UtilityRooms.cpp.i
+.PHONY : src/world/gen/UtilityRooms.i
+
+# target to preprocess a source file
+src/world/gen/UtilityRooms.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.i
+.PHONY : src/world/gen/UtilityRooms.cpp.i
+
+src/world/gen/UtilityRooms.s: src/world/gen/UtilityRooms.cpp.s
+.PHONY : src/world/gen/UtilityRooms.s
+
+# target to generate assembly for a file
+src/world/gen/UtilityRooms.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.s
+.PHONY : src/world/gen/UtilityRooms.cpp.s
+
+src/world/gen/UtilityTileSet.o: src/world/gen/UtilityTileSet.cpp.o
+.PHONY : src/world/gen/UtilityTileSet.o
+
+# target to build an object file
+src/world/gen/UtilityTileSet.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o
+.PHONY : src/world/gen/UtilityTileSet.cpp.o
+
+src/world/gen/UtilityTileSet.i: src/world/gen/UtilityTileSet.cpp.i
+.PHONY : src/world/gen/UtilityTileSet.i
+
+# target to preprocess a source file
+src/world/gen/UtilityTileSet.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.i
+.PHONY : src/world/gen/UtilityTileSet.cpp.i
+
+src/world/gen/UtilityTileSet.s: src/world/gen/UtilityTileSet.cpp.s
+.PHONY : src/world/gen/UtilityTileSet.s
+
+# target to generate assembly for a file
+src/world/gen/UtilityTileSet.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_sim.dir/build.make CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.s
+.PHONY : src/world/gen/UtilityTileSet.cpp.s
 
 tests/DowntownTests.o: tests/DowntownTests.cpp.o
 .PHONY : tests/DowntownTests.o
@@ -1978,6 +2194,30 @@ tests/SaberStagTests.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/SaberStagTests.cpp.s
 .PHONY : tests/SaberStagTests.cpp.s
 
+tests/UtilityGameplayTests.o: tests/UtilityGameplayTests.cpp.o
+.PHONY : tests/UtilityGameplayTests.o
+
+# target to build an object file
+tests/UtilityGameplayTests.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/UtilityGameplayTests.cpp.o
+.PHONY : tests/UtilityGameplayTests.cpp.o
+
+tests/UtilityGameplayTests.i: tests/UtilityGameplayTests.cpp.i
+.PHONY : tests/UtilityGameplayTests.i
+
+# target to preprocess a source file
+tests/UtilityGameplayTests.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/UtilityGameplayTests.cpp.i
+.PHONY : tests/UtilityGameplayTests.cpp.i
+
+tests/UtilityGameplayTests.s: tests/UtilityGameplayTests.cpp.s
+.PHONY : tests/UtilityGameplayTests.s
+
+# target to generate assembly for a file
+tests/UtilityGameplayTests.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_tests.dir/build.make CMakeFiles/mega_tests.dir/tests/UtilityGameplayTests.cpp.s
+.PHONY : tests/UtilityGameplayTests.cpp.s
+
 tests/WorldGenEditorTests.o: tests/WorldGenEditorTests.cpp.o
 .PHONY : tests/WorldGenEditorTests.o
 
@@ -2194,6 +2434,9 @@ help:
 	@echo "... src/editor/core/GizmoMath.o"
 	@echo "... src/editor/core/GizmoMath.i"
 	@echo "... src/editor/core/GizmoMath.s"
+	@echo "... src/editor/core/RoomBrushTool.o"
+	@echo "... src/editor/core/RoomBrushTool.i"
+	@echo "... src/editor/core/RoomBrushTool.s"
 	@echo "... src/editor/core/SelectionModel.o"
 	@echo "... src/editor/core/SelectionModel.i"
 	@echo "... src/editor/core/SelectionModel.s"
@@ -2218,6 +2461,9 @@ help:
 	@echo "... src/editor/panels/DiagnosticsPanel.o"
 	@echo "... src/editor/panels/DiagnosticsPanel.i"
 	@echo "... src/editor/panels/DiagnosticsPanel.s"
+	@echo "... src/editor/panels/FlowGraphPanel.o"
+	@echo "... src/editor/panels/FlowGraphPanel.i"
+	@echo "... src/editor/panels/FlowGraphPanel.s"
 	@echo "... src/editor/panels/InspectorPanel.o"
 	@echo "... src/editor/panels/InspectorPanel.i"
 	@echo "... src/editor/panels/InspectorPanel.s"
@@ -2230,6 +2476,9 @@ help:
 	@echo "... src/editor/render/DebugDraw3D.o"
 	@echo "... src/editor/render/DebugDraw3D.i"
 	@echo "... src/editor/render/DebugDraw3D.s"
+	@echo "... src/editor/render/ThumbnailRenderer.o"
+	@echo "... src/editor/render/ThumbnailRenderer.i"
+	@echo "... src/editor/render/ThumbnailRenderer.s"
 	@echo "... src/editor/render/ViewportFbo.o"
 	@echo "... src/editor/render/ViewportFbo.i"
 	@echo "... src/editor/render/ViewportFbo.s"
@@ -2254,6 +2503,9 @@ help:
 	@echo "... src/game/MossMinigame.o"
 	@echo "... src/game/MossMinigame.i"
 	@echo "... src/game/MossMinigame.s"
+	@echo "... src/game/PipeHazards.o"
+	@echo "... src/game/PipeHazards.i"
+	@echo "... src/game/PipeHazards.s"
 	@echo "... src/game/Player.o"
 	@echo "... src/game/Player.i"
 	@echo "... src/game/Player.s"
@@ -2266,6 +2518,9 @@ help:
 	@echo "... src/game/RatKinematics.o"
 	@echo "... src/game/RatKinematics.i"
 	@echo "... src/game/RatKinematics.s"
+	@echo "... src/game/RatStalker.o"
+	@echo "... src/game/RatStalker.i"
+	@echo "... src/game/RatStalker.s"
 	@echo "... src/game/RobotAI.o"
 	@echo "... src/game/RobotAI.i"
 	@echo "... src/game/RobotAI.s"
@@ -2317,6 +2572,9 @@ help:
 	@echo "... src/world/WorldGrid.o"
 	@echo "... src/world/WorldGrid.i"
 	@echo "... src/world/WorldGrid.s"
+	@echo "... src/world/gen/BiomeFlowGraph.o"
+	@echo "... src/world/gen/BiomeFlowGraph.i"
+	@echo "... src/world/gen/BiomeFlowGraph.s"
 	@echo "... src/world/gen/DowntownGen.o"
 	@echo "... src/world/gen/DowntownGen.i"
 	@echo "... src/world/gen/DowntownGen.s"
@@ -2350,9 +2608,18 @@ help:
 	@echo "... src/world/gen/UtilityComplexGen.o"
 	@echo "... src/world/gen/UtilityComplexGen.i"
 	@echo "... src/world/gen/UtilityComplexGen.s"
+	@echo "... src/world/gen/UtilityMacroPlan.o"
+	@echo "... src/world/gen/UtilityMacroPlan.i"
+	@echo "... src/world/gen/UtilityMacroPlan.s"
 	@echo "... src/world/gen/UtilityProps.o"
 	@echo "... src/world/gen/UtilityProps.i"
 	@echo "... src/world/gen/UtilityProps.s"
+	@echo "... src/world/gen/UtilityRooms.o"
+	@echo "... src/world/gen/UtilityRooms.i"
+	@echo "... src/world/gen/UtilityRooms.s"
+	@echo "... src/world/gen/UtilityTileSet.o"
+	@echo "... src/world/gen/UtilityTileSet.i"
+	@echo "... src/world/gen/UtilityTileSet.s"
 	@echo "... tests/DowntownTests.o"
 	@echo "... tests/DowntownTests.i"
 	@echo "... tests/DowntownTests.s"
@@ -2380,6 +2647,9 @@ help:
 	@echo "... tests/SaberStagTests.o"
 	@echo "... tests/SaberStagTests.i"
 	@echo "... tests/SaberStagTests.s"
+	@echo "... tests/UtilityGameplayTests.o"
+	@echo "... tests/UtilityGameplayTests.i"
+	@echo "... tests/UtilityGameplayTests.s"
 	@echo "... tests/WorldGenEditorTests.o"
 	@echo "... tests/WorldGenEditorTests.i"
 	@echo "... tests/WorldGenEditorTests.s"

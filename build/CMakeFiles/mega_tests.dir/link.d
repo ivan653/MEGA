@@ -8,6 +8,7 @@ mega_tests: \
   CMakeFiles/mega_tests.dir/tests/RobotTests.cpp.o \
   CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.o \
   CMakeFiles/mega_tests.dir/tests/SaberStagTests.cpp.o \
+  CMakeFiles/mega_tests.dir/tests/UtilityGameplayTests.cpp.o \
   CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o \
   CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.o \
   CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.o \
@@ -18,8 +19,11 @@ mega_tests: \
   CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o \
@@ -28,6 +32,7 @@ mega_tests: \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/Player.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o \
@@ -36,7 +41,9 @@ mega_tests: \
   CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o \
@@ -51,6 +58,7 @@ mega_tests: \
   CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o \
   /usr/lib/libgtest_main.so.1.18.0 \
   /usr/lib/libSDL3.so.0.4.22 \
   /usr/lib/libgtest.so.1.18.0 \
@@ -104,6 +112,8 @@ CMakeFiles/mega_tests.dir/tests/RatEcologyTests.cpp.o:
 
 CMakeFiles/mega_tests.dir/tests/SaberStagTests.cpp.o:
 
+CMakeFiles/mega_tests.dir/tests/UtilityGameplayTests.cpp.o:
+
 CMakeFiles/mega_tests.dir/tests/ModelAndAnimTests.cpp.o:
 
 CMakeFiles/mega_tests.dir/tests/DowntownTests.cpp.o:
@@ -124,9 +134,15 @@ CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o:
 
+CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o:
+
 CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o:
 
@@ -144,6 +160,8 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o:
 
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o:
+
 CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o:
@@ -160,7 +178,11 @@ CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o:
 
+CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o:
+
 CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o:
 
@@ -189,6 +211,8 @@ CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o:
 CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o:
 
 CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o:
 
 /usr/lib/libgtest_main.so.1.18.0:
 

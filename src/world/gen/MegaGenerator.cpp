@@ -89,6 +89,7 @@ bool MegaGenerator::updateInfiniteStream(MegaResult& state, const Vec3& playerPo
         eraseFarRegionEntries(state.lockers, rx, rz, keepRadius);
         eraseFarRegionEntries(state.cabinets, rx, rz, keepRadius);
         eraseFarRegionEntries(state.roomDoors, rx, rz, keepRadius);
+        eraseFarRegionEntries(state.poiRoomDoors, rx, rz, keepRadius);
         eraseFarRegionEntries(state.hatchRoomDoors, rx, rz, keepRadius);
         eraseFarRegionEntries(state.sewerDoors, rx, rz, keepRadius);
         eraseFarRegionEntries(state.hatches, rx, rz, keepRadius);
@@ -97,6 +98,8 @@ bool MegaGenerator::updateInfiniteStream(MegaResult& state, const Vec3& playerPo
         eraseFarRegionEntries(state.mossPatches, rx, rz, keepRadius);
         eraseFarRegionEntries(state.ratBurrows, rx, rz, keepRadius);
         eraseFarRegionEntries(state.lootSurfaces, rx, rz, keepRadius);
+        eraseFarRegionEntries(state.utilityPoiRooms, rx, rz, keepRadius);
+        eraseFarRegionEntries(state.pipeHazards, rx, rz, keepRadius);
         changed = true;
     }
 
@@ -127,13 +130,20 @@ MegaResult MegaGenerator::generateFromTileSet(const TileSetConfig& cfg,
                                               uint64_t seed,
                                               const GameSettings& settings,
                                               const HeightMapOverride* heightOverride) {
-    if (cfg.regionGeneratorId == "downtown_macro" && heightOverride == nullptr) {
-        // Keep full infinite region streaming active for Downtown macro tilesets,
-        // while preserving cfg so DowntownGen/DowntownInteriors apply user room edits.
+    if ((cfg.regionGeneratorId == "downtown_macro" ||
+         cfg.regionGeneratorId == "utility_macro" ||
+         cfg.regionGeneratorId == "sewer_macro") && heightOverride == nullptr) {
+        // Keep full infinite region streaming active for in-game macro biomes,
+        // while preserving cfg so room generators apply all user edits from mega_editor!
         auto t0 = std::chrono::steady_clock::now();
-        MegaResult res(BiomeType::Downtown);
+        BiomeType bType = (cfg.regionGeneratorId == "downtown_macro")
+                              ? BiomeType::Downtown
+                              : BiomeType::UtilityComplex;
+        MegaResult res(bType);
         res.seed = seed;
-        res.spawnPos = {45.0f, 1.0f, 65.0f};
+        res.spawnPos = (bType == BiomeType::Downtown)
+                           ? Vec3{45.0f, 1.0f, 65.0f}
+                           : Vec3{58.0f, static_cast<float>(gen_detail::FLOOR_Y), 58.2f};
         res.activeTileSet = std::make_shared<TileSetConfig>(cfg);
         updateInfiniteStream(res, res.spawnPos, settings);
         auto t1 = std::chrono::steady_clock::now();

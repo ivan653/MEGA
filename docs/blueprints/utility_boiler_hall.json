@@ -1,0 +1,312 @@
+{
+  "metadata": {
+    "name": "UtilityComplex_BoilerHall",
+    "target_mode": "world_generator",
+    "biome": "UtilityComplex",
+    "units": "meters",
+    "voxel_grid": 1.0,
+    "prop_snap": 0.05,
+    "coordinate_system": "opengl-yup-rh",
+    "player_metrics": {
+      "radius": 0.3,
+      "height": 1.75,
+      "crouch_height": 1.05,
+      "step_height": 0.52
+    }
+  },
+  "levels": [
+    {
+      "id": "L0_BoilerHall",
+      "base_floor_y": 1,
+      "ceiling_y": 7,
+      "tile_def": {
+        "id": "utility_boiler_hall",
+        "name": "Boiler & Pump Hall",
+        "category": "Room",
+        "width": 10,
+        "depth": 12,
+        "allow_rotation": true
+      },
+      "voxel_rooms": [
+        {
+          "id": "boiler_main",
+          "label": "Boiler / Pump Hall (8x10m, H=6m)",
+          "bounds": {
+            "x": 1,
+            "z": 1,
+            "width": 8,
+            "depth": 10
+          },
+          "floor_block": "TechPanel",
+          "wall_block": "Concrete",
+          "ceiling_block": "DarkSteel"
+        }
+      ],
+      "voxel_overrides": [],
+      "prop_boxes": [
+        {
+          "id": "boiler_north",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            1.2,
+            1.0,
+            1.6
+          ],
+          "size": [
+            1.6,
+            3.6,
+            2.2
+          ],
+          "block": "RustPlate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "boiler_south",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            1.2,
+            1.0,
+            7.2
+          ],
+          "size": [
+            1.6,
+            3.6,
+            2.2
+          ],
+          "block": "RustPlate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "pump_tank",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            7.2,
+            1.0,
+            1.5
+          ],
+          "size": [
+            1.6,
+            2.4,
+            2.0
+          ],
+          "block": "DarkSteel",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "catwalk_deck",
+          "kind": "FloorSlab",
+          "shape": "Box",
+          "pos": [
+            7.4,
+            2.5,
+            4.5
+          ],
+          "size": [
+            1.5,
+            0.15,
+            5.0
+          ],
+          "block": "Grate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "catwalk_post_n",
+          "kind": "Pillar",
+          "shape": "Box",
+          "pos": [
+            7.4,
+            1.0,
+            4.5
+          ],
+          "size": [
+            0.15,
+            1.5,
+            0.15
+          ],
+          "block": "DarkSteel",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "catwalk_post_s",
+          "kind": "Pillar",
+          "shape": "Box",
+          "pos": [
+            7.4,
+            1.0,
+            9.35
+          ],
+          "size": [
+            0.15,
+            1.5,
+            0.15
+          ],
+          "block": "DarkSteel",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "catwalk_rail",
+          "kind": "Wall",
+          "shape": "Box",
+          "pos": [
+            7.4,
+            2.65,
+            4.5
+          ],
+          "size": [
+            0.1,
+            0.9,
+            5.0
+          ],
+          "block": "Grate",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "pipe_main_n",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            1.8,
+            4.8,
+            2.5
+          ],
+          "size": [
+            7.0,
+            0.4,
+            0.4
+          ],
+          "block": "RustPlate",
+          "collidable": false,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "pipe_main_s",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            1.8,
+            4.8,
+            8.1
+          ],
+          "size": [
+            7.0,
+            0.4,
+            0.4
+          ],
+          "block": "RustPlate",
+          "collidable": false,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "pipe_spine",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            4.6,
+            5.2,
+            1.1
+          ],
+          "size": [
+            0.4,
+            0.4,
+            9.8
+          ],
+          "block": "DarkSteel",
+          "collidable": false,
+          "emissive": false,
+          "stretch_uv": false
+        },
+        {
+          "id": "boiler_crate",
+          "kind": "Furniture",
+          "shape": "Box",
+          "pos": [
+            4.2,
+            1.0,
+            9.8
+          ],
+          "size": [
+            0.9,
+            0.8,
+            0.9
+          ],
+          "block": "HazardStripe",
+          "collidable": true,
+          "emissive": false,
+          "stretch_uv": false
+        }
+      ],
+      "ports": [
+        {
+          "side": "North",
+          "offset_along": 4,
+          "width": 2,
+          "height": 3,
+          "port_tag": "corridor_main",
+          "required": true
+        },
+        {
+          "side": "South",
+          "offset_along": 4,
+          "width": 2,
+          "height": 3,
+          "port_tag": "corridor_service",
+          "required": false
+        }
+      ],
+      "vertical_connectors": [],
+      "lights": [
+        {
+          "id": "l_boiler_n",
+          "kind": "emissive_prop",
+          "position": [
+            5.0,
+            5.4,
+            3.0
+          ],
+          "block": "WarmBulb"
+        },
+        {
+          "id": "l_boiler_s",
+          "kind": "emissive_prop",
+          "position": [
+            5.0,
+            5.4,
+            8.5
+          ],
+          "block": "WarmBulb"
+        }
+      ],
+      "spawns": [
+        {
+          "id": "sp_crate",
+          "kind": "crate",
+          "position": [
+            4.65,
+            1.8,
+            10.25
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    }
+  ]
+}

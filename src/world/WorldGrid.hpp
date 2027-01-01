@@ -160,6 +160,7 @@ public:
     void clearProps();
     const std::vector<PropBox>& props() const { return props_; }
     const std::vector<AABB>& propColliders() const { return propColliders_; }
+    void queryPropCollidersNear(const AABB& query, std::vector<AABB>& out) const;
     bool propsDirty() const { return propsDirty_; }
     void clearPropsDirty() { propsDirty_ = false; }
 
@@ -189,7 +190,15 @@ private:
     std::unordered_map<ChunkCoord, Chunk, ChunkCoordHash> chunkMap_;
     std::vector<PropBox> props_;
     std::vector<AABB> propColliders_;
+    std::unordered_map<uint64_t, std::vector<size_t>> propColliderBuckets_;
     bool propsDirty_ = true;
+
+    static uint64_t bucketKey(int cx, int cz) {
+        return (static_cast<uint64_t>(static_cast<uint32_t>(cx)) << 32) |
+               static_cast<uint64_t>(static_cast<uint32_t>(cz));
+    }
+    void indexCollider(size_t idx, const AABB& box);
+    void rebuildPropColliderIndex();
 
     Chunk& getOrCreateChunk(int cx, int cy, int cz);
     void markNeighborDirty(int cx, int cy, int cz);

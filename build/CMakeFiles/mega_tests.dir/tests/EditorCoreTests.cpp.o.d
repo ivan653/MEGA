@@ -209,7 +209,7 @@ CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/SelectionModel.hpp \
  /usr/include/c++/16/typeindex \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GizmoMath.hpp \
- /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/TileValidator.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomBrushTool.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/LootTable.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Rng.hpp \
@@ -223,6 +223,8 @@ CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Config.hpp \
  /usr/include/c++/16/sstream /usr/include/c++/16/bits/sstream.tcc \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/TileValidator.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/ViewportCamera.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/ModularTileGenerator.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp \

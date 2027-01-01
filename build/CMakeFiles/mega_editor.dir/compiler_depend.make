@@ -17,6 +17,7 @@ CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o: /home/ivan/ImportantFiles
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorCommand.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorEventBus.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GizmoMath.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomBrushTool.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/SelectionModel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/TileValidator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/ViewportCamera.hpp \
@@ -24,11 +25,13 @@ CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o: /home/ivan/ImportantFiles
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/CommandPalette.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/ConsolePanel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/DiagnosticsPanel.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/FlowGraphPanel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/InspectorPanel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/OutlinerPanel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/PlacePalettePanel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/WorkspaceLayout.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/DebugDraw3D.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ThumbnailRenderer.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ViewportFbo.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/viewports/TileViewport.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.hpp \
@@ -36,6 +39,7 @@ CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o: /home/ivan/ImportantFiles
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/ModularTileGenerator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
@@ -305,6 +309,7 @@ CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o: /home/ivan/ImportantFiles
   /usr/include/c++/16/bits/uniform_int_dist.h \
   /usr/include/c++/16/bits/unique_ptr.h \
   /usr/include/c++/16/bits/unordered_map.h \
+  /usr/include/c++/16/bits/unordered_set.h \
   /usr/include/c++/16/bits/uses_allocator.h \
   /usr/include/c++/16/bits/uses_allocator_args.h \
   /usr/include/c++/16/bits/utility.h \
@@ -378,6 +383,7 @@ CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o: /home/ivan/ImportantFiles
   /usr/include/c++/16/typeindex \
   /usr/include/c++/16/typeinfo \
   /usr/include/c++/16/unordered_map \
+  /usr/include/c++/16/unordered_set \
   /usr/include/c++/16/utility \
   /usr/include/c++/16/vector \
   /usr/include/c++/16/x86_64-pc-linux-gnu/bits/atomic_word.h \
@@ -443,6 +449,7 @@ CMakeFiles/mega_editor.dir/src/editor/EditorPanels.cpp.o: /home/ivan/ImportantFi
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorPanels.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/MaterialPicker.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imconfig.h \
   /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imgui.h \
@@ -1021,14 +1028,80 @@ CMakeFiles/mega_editor.dir/src/editor/Preview2DView.cpp.o: /home/ivan/ImportantF
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/LootTable.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Math3D.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Rng.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorTheme.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/Preview2DView.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorCommand.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorEventBus.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/SelectionModel.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/MaterialPicker.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/ModularTileGenerator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imconfig.h \
   /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imgui.h \
+  /usr/include/SDL3/SDL.h \
+  /usr/include/SDL3/SDL_assert.h \
+  /usr/include/SDL3/SDL_asyncio.h \
+  /usr/include/SDL3/SDL_atomic.h \
+  /usr/include/SDL3/SDL_audio.h \
+  /usr/include/SDL3/SDL_begin_code.h \
+  /usr/include/SDL3/SDL_bits.h \
+  /usr/include/SDL3/SDL_blendmode.h \
+  /usr/include/SDL3/SDL_camera.h \
+  /usr/include/SDL3/SDL_clipboard.h \
+  /usr/include/SDL3/SDL_close_code.h \
+  /usr/include/SDL3/SDL_cpuinfo.h \
+  /usr/include/SDL3/SDL_dialog.h \
+  /usr/include/SDL3/SDL_dlopennote.h \
+  /usr/include/SDL3/SDL_endian.h \
+  /usr/include/SDL3/SDL_error.h \
+  /usr/include/SDL3/SDL_events.h \
+  /usr/include/SDL3/SDL_filesystem.h \
+  /usr/include/SDL3/SDL_gamepad.h \
+  /usr/include/SDL3/SDL_gpu.h \
+  /usr/include/SDL3/SDL_guid.h \
+  /usr/include/SDL3/SDL_haptic.h \
+  /usr/include/SDL3/SDL_hidapi.h \
+  /usr/include/SDL3/SDL_hints.h \
+  /usr/include/SDL3/SDL_init.h \
+  /usr/include/SDL3/SDL_iostream.h \
+  /usr/include/SDL3/SDL_joystick.h \
+  /usr/include/SDL3/SDL_keyboard.h \
+  /usr/include/SDL3/SDL_keycode.h \
+  /usr/include/SDL3/SDL_loadso.h \
+  /usr/include/SDL3/SDL_locale.h \
+  /usr/include/SDL3/SDL_log.h \
+  /usr/include/SDL3/SDL_messagebox.h \
+  /usr/include/SDL3/SDL_metal.h \
+  /usr/include/SDL3/SDL_misc.h \
+  /usr/include/SDL3/SDL_mouse.h \
+  /usr/include/SDL3/SDL_mutex.h \
+  /usr/include/SDL3/SDL_oldnames.h \
+  /usr/include/SDL3/SDL_pen.h \
+  /usr/include/SDL3/SDL_pixels.h \
+  /usr/include/SDL3/SDL_platform.h \
+  /usr/include/SDL3/SDL_platform_defines.h \
+  /usr/include/SDL3/SDL_power.h \
+  /usr/include/SDL3/SDL_process.h \
+  /usr/include/SDL3/SDL_properties.h \
+  /usr/include/SDL3/SDL_rect.h \
+  /usr/include/SDL3/SDL_render.h \
+  /usr/include/SDL3/SDL_scancode.h \
+  /usr/include/SDL3/SDL_sensor.h \
+  /usr/include/SDL3/SDL_stdinc.h \
+  /usr/include/SDL3/SDL_storage.h \
+  /usr/include/SDL3/SDL_surface.h \
+  /usr/include/SDL3/SDL_system.h \
+  /usr/include/SDL3/SDL_thread.h \
+  /usr/include/SDL3/SDL_time.h \
+  /usr/include/SDL3/SDL_timer.h \
+  /usr/include/SDL3/SDL_touch.h \
+  /usr/include/SDL3/SDL_tray.h \
+  /usr/include/SDL3/SDL_version.h \
+  /usr/include/SDL3/SDL_video.h \
   /usr/include/alloca.h \
   /usr/include/asm-generic/bitsperlong.h \
   /usr/include/asm-generic/errno-base.h \
@@ -1221,6 +1294,7 @@ CMakeFiles/mega_editor.dir/src/editor/Preview2DView.cpp.o: /home/ivan/ImportantF
   /usr/include/c++/16/bits/uniform_int_dist.h \
   /usr/include/c++/16/bits/unique_ptr.h \
   /usr/include/c++/16/bits/unordered_map.h \
+  /usr/include/c++/16/bits/unordered_set.h \
   /usr/include/c++/16/bits/uses_allocator.h \
   /usr/include/c++/16/bits/uses_allocator_args.h \
   /usr/include/c++/16/bits/utility.h \
@@ -1284,8 +1358,10 @@ CMakeFiles/mega_editor.dir/src/editor/Preview2DView.cpp.o: /home/ivan/ImportantF
   /usr/include/c++/16/tr1/special_function_util.h \
   /usr/include/c++/16/tuple \
   /usr/include/c++/16/type_traits \
+  /usr/include/c++/16/typeindex \
   /usr/include/c++/16/typeinfo \
   /usr/include/c++/16/unordered_map \
+  /usr/include/c++/16/unordered_set \
   /usr/include/c++/16/utility \
   /usr/include/c++/16/vector \
   /usr/include/c++/16/x86_64-pc-linux-gnu/bits/atomic_word.h \
@@ -1346,6 +1422,7 @@ CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.o: /home/ivan/ImportantF
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/ModularTileGenerator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
@@ -1678,6 +1755,7 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: /home/ivan/ImportantFil
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorCommand.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorEventBus.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GizmoMath.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomBrushTool.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/SelectionModel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/TileValidator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/ViewportCamera.hpp \
@@ -1685,11 +1763,13 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: /home/ivan/ImportantFil
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/CommandPalette.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/ConsolePanel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/DiagnosticsPanel.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/FlowGraphPanel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/InspectorPanel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/OutlinerPanel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/PlacePalettePanel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/WorkspaceLayout.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/DebugDraw3D.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ThumbnailRenderer.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ViewportFbo.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/viewports/TileViewport.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.hpp \
@@ -1697,6 +1777,7 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: /home/ivan/ImportantFil
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/ModularTileGenerator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
@@ -1954,6 +2035,7 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: /home/ivan/ImportantFil
   /usr/include/c++/16/bits/uniform_int_dist.h \
   /usr/include/c++/16/bits/unique_ptr.h \
   /usr/include/c++/16/bits/unordered_map.h \
+  /usr/include/c++/16/bits/unordered_set.h \
   /usr/include/c++/16/bits/uses_allocator.h \
   /usr/include/c++/16/bits/uses_allocator_args.h \
   /usr/include/c++/16/bits/utility.h \
@@ -2020,6 +2102,7 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: /home/ivan/ImportantFil
   /usr/include/c++/16/typeindex \
   /usr/include/c++/16/typeinfo \
   /usr/include/c++/16/unordered_map \
+  /usr/include/c++/16/unordered_set \
   /usr/include/c++/16/utility \
   /usr/include/c++/16/vector \
   /usr/include/c++/16/x86_64-pc-linux-gnu/bits/atomic_word.h \
@@ -2849,6 +2932,7 @@ CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o: /home/ivan/
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/TileValidator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/DiagnosticsPanel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imconfig.h \
   /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imgui.h \
@@ -3137,6 +3221,382 @@ CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o: /home/ivan/
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stddef.h \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdint.h
 
+CMakeFiles/mega_editor.dir/src/editor/panels/FlowGraphPanel.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/FlowGraphPanel.cpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Config.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/LootTable.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Math3D.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Rng.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorTheme.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorCommand.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorEventBus.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/SelectionModel.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/FlowGraphPanel.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imconfig.h \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imgui.h \
+  /usr/include/SDL3/SDL.h \
+  /usr/include/SDL3/SDL_assert.h \
+  /usr/include/SDL3/SDL_asyncio.h \
+  /usr/include/SDL3/SDL_atomic.h \
+  /usr/include/SDL3/SDL_audio.h \
+  /usr/include/SDL3/SDL_begin_code.h \
+  /usr/include/SDL3/SDL_bits.h \
+  /usr/include/SDL3/SDL_blendmode.h \
+  /usr/include/SDL3/SDL_camera.h \
+  /usr/include/SDL3/SDL_clipboard.h \
+  /usr/include/SDL3/SDL_close_code.h \
+  /usr/include/SDL3/SDL_cpuinfo.h \
+  /usr/include/SDL3/SDL_dialog.h \
+  /usr/include/SDL3/SDL_dlopennote.h \
+  /usr/include/SDL3/SDL_endian.h \
+  /usr/include/SDL3/SDL_error.h \
+  /usr/include/SDL3/SDL_events.h \
+  /usr/include/SDL3/SDL_filesystem.h \
+  /usr/include/SDL3/SDL_gamepad.h \
+  /usr/include/SDL3/SDL_gpu.h \
+  /usr/include/SDL3/SDL_guid.h \
+  /usr/include/SDL3/SDL_haptic.h \
+  /usr/include/SDL3/SDL_hidapi.h \
+  /usr/include/SDL3/SDL_hints.h \
+  /usr/include/SDL3/SDL_init.h \
+  /usr/include/SDL3/SDL_iostream.h \
+  /usr/include/SDL3/SDL_joystick.h \
+  /usr/include/SDL3/SDL_keyboard.h \
+  /usr/include/SDL3/SDL_keycode.h \
+  /usr/include/SDL3/SDL_loadso.h \
+  /usr/include/SDL3/SDL_locale.h \
+  /usr/include/SDL3/SDL_log.h \
+  /usr/include/SDL3/SDL_messagebox.h \
+  /usr/include/SDL3/SDL_metal.h \
+  /usr/include/SDL3/SDL_misc.h \
+  /usr/include/SDL3/SDL_mouse.h \
+  /usr/include/SDL3/SDL_mutex.h \
+  /usr/include/SDL3/SDL_oldnames.h \
+  /usr/include/SDL3/SDL_pen.h \
+  /usr/include/SDL3/SDL_pixels.h \
+  /usr/include/SDL3/SDL_platform.h \
+  /usr/include/SDL3/SDL_platform_defines.h \
+  /usr/include/SDL3/SDL_power.h \
+  /usr/include/SDL3/SDL_process.h \
+  /usr/include/SDL3/SDL_properties.h \
+  /usr/include/SDL3/SDL_rect.h \
+  /usr/include/SDL3/SDL_render.h \
+  /usr/include/SDL3/SDL_scancode.h \
+  /usr/include/SDL3/SDL_sensor.h \
+  /usr/include/SDL3/SDL_stdinc.h \
+  /usr/include/SDL3/SDL_storage.h \
+  /usr/include/SDL3/SDL_surface.h \
+  /usr/include/SDL3/SDL_system.h \
+  /usr/include/SDL3/SDL_thread.h \
+  /usr/include/SDL3/SDL_time.h \
+  /usr/include/SDL3/SDL_timer.h \
+  /usr/include/SDL3/SDL_touch.h \
+  /usr/include/SDL3/SDL_tray.h \
+  /usr/include/SDL3/SDL_version.h \
+  /usr/include/SDL3/SDL_video.h \
+  /usr/include/alloca.h \
+  /usr/include/asm-generic/bitsperlong.h \
+  /usr/include/asm-generic/errno-base.h \
+  /usr/include/asm-generic/errno.h \
+  /usr/include/asm-generic/int-ll64.h \
+  /usr/include/asm-generic/posix_types.h \
+  /usr/include/asm-generic/types.h \
+  /usr/include/asm/bitsperlong.h \
+  /usr/include/asm/errno.h \
+  /usr/include/asm/posix_types.h \
+  /usr/include/asm/posix_types_64.h \
+  /usr/include/asm/types.h \
+  /usr/include/assert.h \
+  /usr/include/bits/atomic_wide_counter.h \
+  /usr/include/bits/byteswap.h \
+  /usr/include/bits/cpu-set.h \
+  /usr/include/bits/endian.h \
+  /usr/include/bits/endianness.h \
+  /usr/include/bits/errno.h \
+  /usr/include/bits/floatn-common.h \
+  /usr/include/bits/floatn.h \
+  /usr/include/bits/flt-eval-method.h \
+  /usr/include/bits/fp-fast.h \
+  /usr/include/bits/fp-logb.h \
+  /usr/include/bits/iscanonical.h \
+  /usr/include/bits/libc-header-start.h \
+  /usr/include/bits/libm-simd-decl-stubs.h \
+  /usr/include/bits/locale.h \
+  /usr/include/bits/long-double.h \
+  /usr/include/bits/math-vector.h \
+  /usr/include/bits/mathcalls-helper-functions.h \
+  /usr/include/bits/mathcalls-macros.h \
+  /usr/include/bits/mathcalls-narrow.h \
+  /usr/include/bits/mathcalls.h \
+  /usr/include/bits/pthread_stack_min-dynamic.h \
+  /usr/include/bits/pthreadtypes-arch.h \
+  /usr/include/bits/pthreadtypes.h \
+  /usr/include/bits/sched.h \
+  /usr/include/bits/select.h \
+  /usr/include/bits/setjmp.h \
+  /usr/include/bits/stdint-intn.h \
+  /usr/include/bits/stdint-least.h \
+  /usr/include/bits/stdint-uintn.h \
+  /usr/include/bits/stdio.h \
+  /usr/include/bits/stdio_lim.h \
+  /usr/include/bits/stdlib-bsearch.h \
+  /usr/include/bits/stdlib-float.h \
+  /usr/include/bits/struct_mutex.h \
+  /usr/include/bits/struct_rwlock.h \
+  /usr/include/bits/thread-shared-types.h \
+  /usr/include/bits/time.h \
+  /usr/include/bits/time64.h \
+  /usr/include/bits/timesize.h \
+  /usr/include/bits/timex.h \
+  /usr/include/bits/types.h \
+  /usr/include/bits/types/FILE.h \
+  /usr/include/bits/types/__FILE.h \
+  /usr/include/bits/types/__fpos64_t.h \
+  /usr/include/bits/types/__fpos_t.h \
+  /usr/include/bits/types/__locale_t.h \
+  /usr/include/bits/types/__mbstate_t.h \
+  /usr/include/bits/types/__sigset_t.h \
+  /usr/include/bits/types/clock_t.h \
+  /usr/include/bits/types/clockid_t.h \
+  /usr/include/bits/types/cookie_io_functions_t.h \
+  /usr/include/bits/types/error_t.h \
+  /usr/include/bits/types/locale_t.h \
+  /usr/include/bits/types/mbstate_t.h \
+  /usr/include/bits/types/sigset_t.h \
+  /usr/include/bits/types/struct_FILE.h \
+  /usr/include/bits/types/struct___jmp_buf_tag.h \
+  /usr/include/bits/types/struct_itimerspec.h \
+  /usr/include/bits/types/struct_sched_param.h \
+  /usr/include/bits/types/struct_timespec.h \
+  /usr/include/bits/types/struct_timeval.h \
+  /usr/include/bits/types/struct_tm.h \
+  /usr/include/bits/types/time_t.h \
+  /usr/include/bits/types/timer_t.h \
+  /usr/include/bits/types/wint_t.h \
+  /usr/include/bits/typesizes.h \
+  /usr/include/bits/uintn-identity.h \
+  /usr/include/bits/waitflags.h \
+  /usr/include/bits/waitstatus.h \
+  /usr/include/bits/wchar.h \
+  /usr/include/bits/wctype-wchar.h \
+  /usr/include/bits/wordsize.h \
+  /usr/include/c++/16/algorithm \
+  /usr/include/c++/16/array \
+  /usr/include/c++/16/backward/auto_ptr.h \
+  /usr/include/c++/16/backward/binders.h \
+  /usr/include/c++/16/bit \
+  /usr/include/c++/16/bits/algorithmfwd.h \
+  /usr/include/c++/16/bits/align.h \
+  /usr/include/c++/16/bits/alloc_traits.h \
+  /usr/include/c++/16/bits/allocated_ptr.h \
+  /usr/include/c++/16/bits/allocator.h \
+  /usr/include/c++/16/bits/atomic_base.h \
+  /usr/include/c++/16/bits/atomic_lockfree_defines.h \
+  /usr/include/c++/16/bits/atomic_wait.h \
+  /usr/include/c++/16/bits/basic_ios.h \
+  /usr/include/c++/16/bits/basic_ios.tcc \
+  /usr/include/c++/16/bits/basic_string.h \
+  /usr/include/c++/16/bits/basic_string.tcc \
+  /usr/include/c++/16/bits/binders.h \
+  /usr/include/c++/16/bits/char_traits.h \
+  /usr/include/c++/16/bits/charconv.h \
+  /usr/include/c++/16/bits/codecvt.h \
+  /usr/include/c++/16/bits/concept_check.h \
+  /usr/include/c++/16/bits/cpp_type_traits.h \
+  /usr/include/c++/16/bits/cxxabi_forced.h \
+  /usr/include/c++/16/bits/cxxabi_init_exception.h \
+  /usr/include/c++/16/bits/enable_special_members.h \
+  /usr/include/c++/16/bits/erase_if.h \
+  /usr/include/c++/16/bits/exception.h \
+  /usr/include/c++/16/bits/exception_defines.h \
+  /usr/include/c++/16/bits/exception_ptr.h \
+  /usr/include/c++/16/bits/fstream.tcc \
+  /usr/include/c++/16/bits/functexcept.h \
+  /usr/include/c++/16/bits/functional_hash.h \
+  /usr/include/c++/16/bits/hash_bytes.h \
+  /usr/include/c++/16/bits/hashtable.h \
+  /usr/include/c++/16/bits/hashtable_policy.h \
+  /usr/include/c++/16/bits/invoke.h \
+  /usr/include/c++/16/bits/ios_base.h \
+  /usr/include/c++/16/bits/istream.tcc \
+  /usr/include/c++/16/bits/iterator_concepts.h \
+  /usr/include/c++/16/bits/locale_classes.h \
+  /usr/include/c++/16/bits/locale_classes.tcc \
+  /usr/include/c++/16/bits/locale_facets.h \
+  /usr/include/c++/16/bits/locale_facets.tcc \
+  /usr/include/c++/16/bits/localefwd.h \
+  /usr/include/c++/16/bits/max_size_type.h \
+  /usr/include/c++/16/bits/memory_resource.h \
+  /usr/include/c++/16/bits/memoryfwd.h \
+  /usr/include/c++/16/bits/move.h \
+  /usr/include/c++/16/bits/nested_exception.h \
+  /usr/include/c++/16/bits/new_allocator.h \
+  /usr/include/c++/16/bits/new_except.h \
+  /usr/include/c++/16/bits/new_throw.h \
+  /usr/include/c++/16/bits/node_handle.h \
+  /usr/include/c++/16/bits/ostream.h \
+  /usr/include/c++/16/bits/ostream.tcc \
+  /usr/include/c++/16/bits/ostream_insert.h \
+  /usr/include/c++/16/bits/ostream_print.h \
+  /usr/include/c++/16/bits/postypes.h \
+  /usr/include/c++/16/bits/predefined_ops.h \
+  /usr/include/c++/16/bits/ptr_traits.h \
+  /usr/include/c++/16/bits/range_access.h \
+  /usr/include/c++/16/bits/ranges_algo.h \
+  /usr/include/c++/16/bits/ranges_algobase.h \
+  /usr/include/c++/16/bits/ranges_base.h \
+  /usr/include/c++/16/bits/ranges_cmp.h \
+  /usr/include/c++/16/bits/ranges_uninitialized.h \
+  /usr/include/c++/16/bits/ranges_util.h \
+  /usr/include/c++/16/bits/refwrap.h \
+  /usr/include/c++/16/bits/requires_hosted.h \
+  /usr/include/c++/16/bits/shared_ptr.h \
+  /usr/include/c++/16/bits/shared_ptr_atomic.h \
+  /usr/include/c++/16/bits/shared_ptr_base.h \
+  /usr/include/c++/16/bits/specfun.h \
+  /usr/include/c++/16/bits/sstream.tcc \
+  /usr/include/c++/16/bits/std_abs.h \
+  /usr/include/c++/16/bits/std_function.h \
+  /usr/include/c++/16/bits/stdexcept_except.h \
+  /usr/include/c++/16/bits/stdexcept_throw.h \
+  /usr/include/c++/16/bits/stdexcept_throwfwd.h \
+  /usr/include/c++/16/bits/stl_algo.h \
+  /usr/include/c++/16/bits/stl_algobase.h \
+  /usr/include/c++/16/bits/stl_bvector.h \
+  /usr/include/c++/16/bits/stl_construct.h \
+  /usr/include/c++/16/bits/stl_function.h \
+  /usr/include/c++/16/bits/stl_heap.h \
+  /usr/include/c++/16/bits/stl_iterator.h \
+  /usr/include/c++/16/bits/stl_iterator_base_funcs.h \
+  /usr/include/c++/16/bits/stl_iterator_base_types.h \
+  /usr/include/c++/16/bits/stl_pair.h \
+  /usr/include/c++/16/bits/stl_raw_storage_iter.h \
+  /usr/include/c++/16/bits/stl_tempbuf.h \
+  /usr/include/c++/16/bits/stl_uninitialized.h \
+  /usr/include/c++/16/bits/stl_vector.h \
+  /usr/include/c++/16/bits/streambuf.tcc \
+  /usr/include/c++/16/bits/streambuf_iterator.h \
+  /usr/include/c++/16/bits/string_view.tcc \
+  /usr/include/c++/16/bits/stringfwd.h \
+  /usr/include/c++/16/bits/uniform_int_dist.h \
+  /usr/include/c++/16/bits/unique_ptr.h \
+  /usr/include/c++/16/bits/unordered_map.h \
+  /usr/include/c++/16/bits/uses_allocator.h \
+  /usr/include/c++/16/bits/uses_allocator_args.h \
+  /usr/include/c++/16/bits/utility.h \
+  /usr/include/c++/16/bits/vector.tcc \
+  /usr/include/c++/16/bits/version.h \
+  /usr/include/c++/16/cctype \
+  /usr/include/c++/16/cerrno \
+  /usr/include/c++/16/clocale \
+  /usr/include/c++/16/cmath \
+  /usr/include/c++/16/compare \
+  /usr/include/c++/16/concepts \
+  /usr/include/c++/16/cstddef \
+  /usr/include/c++/16/cstdint \
+  /usr/include/c++/16/cstdio \
+  /usr/include/c++/16/cstdlib \
+  /usr/include/c++/16/cstring \
+  /usr/include/c++/16/cwchar \
+  /usr/include/c++/16/cwctype \
+  /usr/include/c++/16/debug/assertions.h \
+  /usr/include/c++/16/debug/debug.h \
+  /usr/include/c++/16/exception \
+  /usr/include/c++/16/ext/aligned_buffer.h \
+  /usr/include/c++/16/ext/alloc_traits.h \
+  /usr/include/c++/16/ext/atomicity.h \
+  /usr/include/c++/16/ext/concurrence.h \
+  /usr/include/c++/16/ext/numeric_traits.h \
+  /usr/include/c++/16/ext/string_conversions.h \
+  /usr/include/c++/16/ext/type_traits.h \
+  /usr/include/c++/16/fstream \
+  /usr/include/c++/16/functional \
+  /usr/include/c++/16/initializer_list \
+  /usr/include/c++/16/ios \
+  /usr/include/c++/16/iosfwd \
+  /usr/include/c++/16/istream \
+  /usr/include/c++/16/limits \
+  /usr/include/c++/16/memory \
+  /usr/include/c++/16/new \
+  /usr/include/c++/16/numbers \
+  /usr/include/c++/16/ostream \
+  /usr/include/c++/16/pstl/execution_defs.h \
+  /usr/include/c++/16/pstl/glue_algorithm_defs.h \
+  /usr/include/c++/16/pstl/glue_memory_defs.h \
+  /usr/include/c++/16/pstl/pstl_config.h \
+  /usr/include/c++/16/sstream \
+  /usr/include/c++/16/stdexcept \
+  /usr/include/c++/16/streambuf \
+  /usr/include/c++/16/string \
+  /usr/include/c++/16/string_view \
+  /usr/include/c++/16/system_error \
+  /usr/include/c++/16/tr1/bessel_function.tcc \
+  /usr/include/c++/16/tr1/beta_function.tcc \
+  /usr/include/c++/16/tr1/ell_integral.tcc \
+  /usr/include/c++/16/tr1/exp_integral.tcc \
+  /usr/include/c++/16/tr1/gamma.tcc \
+  /usr/include/c++/16/tr1/hypergeometric.tcc \
+  /usr/include/c++/16/tr1/legendre_function.tcc \
+  /usr/include/c++/16/tr1/modified_bessel_func.tcc \
+  /usr/include/c++/16/tr1/poly_hermite.tcc \
+  /usr/include/c++/16/tr1/poly_laguerre.tcc \
+  /usr/include/c++/16/tr1/riemann_zeta.tcc \
+  /usr/include/c++/16/tr1/special_function_util.h \
+  /usr/include/c++/16/tuple \
+  /usr/include/c++/16/type_traits \
+  /usr/include/c++/16/typeindex \
+  /usr/include/c++/16/typeinfo \
+  /usr/include/c++/16/unordered_map \
+  /usr/include/c++/16/vector \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/atomic_word.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/basic_file.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/c++allocator.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/c++config.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/c++io.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/c++locale.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/cpu_defines.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/ctype_base.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/ctype_inline.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/error_constants.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/gthr-default.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/gthr.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/os_defines.h \
+  /usr/include/ctype.h \
+  /usr/include/endian.h \
+  /usr/include/errno.h \
+  /usr/include/features-time64.h \
+  /usr/include/features.h \
+  /usr/include/gnu/stubs-64.h \
+  /usr/include/gnu/stubs.h \
+  /usr/include/linux/errno.h \
+  /usr/include/linux/posix_types.h \
+  /usr/include/linux/sched/types.h \
+  /usr/include/linux/stddef.h \
+  /usr/include/linux/types.h \
+  /usr/include/locale.h \
+  /usr/include/math.h \
+  /usr/include/pthread.h \
+  /usr/include/sched.h \
+  /usr/include/stdc-predef.h \
+  /usr/include/stdint.h \
+  /usr/include/stdio.h \
+  /usr/include/stdlib.h \
+  /usr/include/string.h \
+  /usr/include/strings.h \
+  /usr/include/sys/cdefs.h \
+  /usr/include/sys/select.h \
+  /usr/include/sys/single_threaded.h \
+  /usr/include/sys/types.h \
+  /usr/include/time.h \
+  /usr/include/wchar.h \
+  /usr/include/wctype.h \
+  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/float.h \
+  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdarg.h \
+  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stddef.h \
+  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdint.h
+
 CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/InspectorPanel.cpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Config.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/LootTable.hpp \
@@ -3151,6 +3611,7 @@ CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o: /home/ivan/Im
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/InspectorPanel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/MaterialPicker.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imconfig.h \
   /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imgui.h \
@@ -3520,14 +3981,77 @@ CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o: /home/ivan/Imp
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/LootTable.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Math3D.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Rng.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorTheme.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorCommand.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorEventBus.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/SelectionModel.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/MaterialPicker.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/OutlinerPanel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imconfig.h \
   /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imgui.h \
+  /usr/include/SDL3/SDL.h \
+  /usr/include/SDL3/SDL_assert.h \
+  /usr/include/SDL3/SDL_asyncio.h \
+  /usr/include/SDL3/SDL_atomic.h \
+  /usr/include/SDL3/SDL_audio.h \
+  /usr/include/SDL3/SDL_begin_code.h \
+  /usr/include/SDL3/SDL_bits.h \
+  /usr/include/SDL3/SDL_blendmode.h \
+  /usr/include/SDL3/SDL_camera.h \
+  /usr/include/SDL3/SDL_clipboard.h \
+  /usr/include/SDL3/SDL_close_code.h \
+  /usr/include/SDL3/SDL_cpuinfo.h \
+  /usr/include/SDL3/SDL_dialog.h \
+  /usr/include/SDL3/SDL_dlopennote.h \
+  /usr/include/SDL3/SDL_endian.h \
+  /usr/include/SDL3/SDL_error.h \
+  /usr/include/SDL3/SDL_events.h \
+  /usr/include/SDL3/SDL_filesystem.h \
+  /usr/include/SDL3/SDL_gamepad.h \
+  /usr/include/SDL3/SDL_gpu.h \
+  /usr/include/SDL3/SDL_guid.h \
+  /usr/include/SDL3/SDL_haptic.h \
+  /usr/include/SDL3/SDL_hidapi.h \
+  /usr/include/SDL3/SDL_hints.h \
+  /usr/include/SDL3/SDL_init.h \
+  /usr/include/SDL3/SDL_iostream.h \
+  /usr/include/SDL3/SDL_joystick.h \
+  /usr/include/SDL3/SDL_keyboard.h \
+  /usr/include/SDL3/SDL_keycode.h \
+  /usr/include/SDL3/SDL_loadso.h \
+  /usr/include/SDL3/SDL_locale.h \
+  /usr/include/SDL3/SDL_log.h \
+  /usr/include/SDL3/SDL_messagebox.h \
+  /usr/include/SDL3/SDL_metal.h \
+  /usr/include/SDL3/SDL_misc.h \
+  /usr/include/SDL3/SDL_mouse.h \
+  /usr/include/SDL3/SDL_mutex.h \
+  /usr/include/SDL3/SDL_oldnames.h \
+  /usr/include/SDL3/SDL_pen.h \
+  /usr/include/SDL3/SDL_pixels.h \
+  /usr/include/SDL3/SDL_platform.h \
+  /usr/include/SDL3/SDL_platform_defines.h \
+  /usr/include/SDL3/SDL_power.h \
+  /usr/include/SDL3/SDL_process.h \
+  /usr/include/SDL3/SDL_properties.h \
+  /usr/include/SDL3/SDL_rect.h \
+  /usr/include/SDL3/SDL_render.h \
+  /usr/include/SDL3/SDL_scancode.h \
+  /usr/include/SDL3/SDL_sensor.h \
+  /usr/include/SDL3/SDL_stdinc.h \
+  /usr/include/SDL3/SDL_storage.h \
+  /usr/include/SDL3/SDL_surface.h \
+  /usr/include/SDL3/SDL_system.h \
+  /usr/include/SDL3/SDL_thread.h \
+  /usr/include/SDL3/SDL_time.h \
+  /usr/include/SDL3/SDL_timer.h \
+  /usr/include/SDL3/SDL_touch.h \
+  /usr/include/SDL3/SDL_tray.h \
+  /usr/include/SDL3/SDL_version.h \
+  /usr/include/SDL3/SDL_video.h \
   /usr/include/alloca.h \
   /usr/include/asm-generic/bitsperlong.h \
   /usr/include/asm-generic/errno-base.h \
@@ -3837,9 +4361,13 @@ CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o: /home/ivan
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/AssetDatabase.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorEventBus.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/SelectionModel.hpp \
-  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/MaterialPicker.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/PlacePalettePanel.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ThumbnailRenderer.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/TextureAtlas.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imconfig.h \
   /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imgui.h \
@@ -4180,11 +4708,15 @@ CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o: /home/ivan
   /usr/include/c++/16/x86_64-pc-linux-gnu/bits/time_members.h \
   /usr/include/ctype.h \
   /usr/include/endian.h \
+  /usr/include/epoxy/common.h \
+  /usr/include/epoxy/gl.h \
+  /usr/include/epoxy/gl_generated.h \
   /usr/include/errno.h \
   /usr/include/features-time64.h \
   /usr/include/features.h \
   /usr/include/gnu/stubs-64.h \
   /usr/include/gnu/stubs.h \
+  /usr/include/inttypes.h \
   /usr/include/libintl.h \
   /usr/include/linux/errno.h \
   /usr/include/linux/posix_types.h \
@@ -4210,6 +4742,7 @@ CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o: /home/ivan
   /usr/include/wctype.h \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/float.h \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdarg.h \
+  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdbool.h \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stddef.h \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdint.h
 
@@ -4436,6 +4969,308 @@ CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o: /home/ivan/Impor
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stddef.h \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdint.h
 
+CMakeFiles/mega_editor.dir/src/editor/render/ThumbnailRenderer.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ThumbnailRenderer.cpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Config.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/LootTable.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Math3D.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/ObjLoader.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Rng.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/AssetDatabase.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomBrushTool.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/SelectionModel.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/PlacePalettePanel.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ThumbnailRenderer.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/TextureAtlas.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
+  /usr/include/alloca.h \
+  /usr/include/asm-generic/bitsperlong.h \
+  /usr/include/asm-generic/errno-base.h \
+  /usr/include/asm-generic/errno.h \
+  /usr/include/asm-generic/int-ll64.h \
+  /usr/include/asm-generic/posix_types.h \
+  /usr/include/asm-generic/types.h \
+  /usr/include/asm/bitsperlong.h \
+  /usr/include/asm/errno.h \
+  /usr/include/asm/posix_types.h \
+  /usr/include/asm/posix_types_64.h \
+  /usr/include/asm/types.h \
+  /usr/include/bits/atomic_wide_counter.h \
+  /usr/include/bits/byteswap.h \
+  /usr/include/bits/cpu-set.h \
+  /usr/include/bits/endian.h \
+  /usr/include/bits/endianness.h \
+  /usr/include/bits/errno.h \
+  /usr/include/bits/floatn-common.h \
+  /usr/include/bits/floatn.h \
+  /usr/include/bits/flt-eval-method.h \
+  /usr/include/bits/fp-fast.h \
+  /usr/include/bits/fp-logb.h \
+  /usr/include/bits/iscanonical.h \
+  /usr/include/bits/libc-header-start.h \
+  /usr/include/bits/libm-simd-decl-stubs.h \
+  /usr/include/bits/locale.h \
+  /usr/include/bits/long-double.h \
+  /usr/include/bits/math-vector.h \
+  /usr/include/bits/mathcalls-helper-functions.h \
+  /usr/include/bits/mathcalls-macros.h \
+  /usr/include/bits/mathcalls-narrow.h \
+  /usr/include/bits/mathcalls.h \
+  /usr/include/bits/pthread_stack_min-dynamic.h \
+  /usr/include/bits/pthreadtypes-arch.h \
+  /usr/include/bits/pthreadtypes.h \
+  /usr/include/bits/sched.h \
+  /usr/include/bits/select.h \
+  /usr/include/bits/setjmp.h \
+  /usr/include/bits/stdint-intn.h \
+  /usr/include/bits/stdint-least.h \
+  /usr/include/bits/stdint-uintn.h \
+  /usr/include/bits/stdio.h \
+  /usr/include/bits/stdio_lim.h \
+  /usr/include/bits/stdlib-bsearch.h \
+  /usr/include/bits/stdlib-float.h \
+  /usr/include/bits/struct_mutex.h \
+  /usr/include/bits/struct_rwlock.h \
+  /usr/include/bits/thread-shared-types.h \
+  /usr/include/bits/time.h \
+  /usr/include/bits/time64.h \
+  /usr/include/bits/timesize.h \
+  /usr/include/bits/timex.h \
+  /usr/include/bits/types.h \
+  /usr/include/bits/types/FILE.h \
+  /usr/include/bits/types/__FILE.h \
+  /usr/include/bits/types/__fpos64_t.h \
+  /usr/include/bits/types/__fpos_t.h \
+  /usr/include/bits/types/__locale_t.h \
+  /usr/include/bits/types/__mbstate_t.h \
+  /usr/include/bits/types/__sigset_t.h \
+  /usr/include/bits/types/clock_t.h \
+  /usr/include/bits/types/clockid_t.h \
+  /usr/include/bits/types/cookie_io_functions_t.h \
+  /usr/include/bits/types/error_t.h \
+  /usr/include/bits/types/locale_t.h \
+  /usr/include/bits/types/mbstate_t.h \
+  /usr/include/bits/types/sigset_t.h \
+  /usr/include/bits/types/struct_FILE.h \
+  /usr/include/bits/types/struct___jmp_buf_tag.h \
+  /usr/include/bits/types/struct_itimerspec.h \
+  /usr/include/bits/types/struct_sched_param.h \
+  /usr/include/bits/types/struct_timespec.h \
+  /usr/include/bits/types/struct_timeval.h \
+  /usr/include/bits/types/struct_tm.h \
+  /usr/include/bits/types/time_t.h \
+  /usr/include/bits/types/timer_t.h \
+  /usr/include/bits/types/wint_t.h \
+  /usr/include/bits/typesizes.h \
+  /usr/include/bits/uintn-identity.h \
+  /usr/include/bits/waitflags.h \
+  /usr/include/bits/waitstatus.h \
+  /usr/include/bits/wchar.h \
+  /usr/include/bits/wctype-wchar.h \
+  /usr/include/bits/wordsize.h \
+  /usr/include/c++/16/algorithm \
+  /usr/include/c++/16/array \
+  /usr/include/c++/16/backward/binders.h \
+  /usr/include/c++/16/bit \
+  /usr/include/c++/16/bits/algorithmfwd.h \
+  /usr/include/c++/16/bits/alloc_traits.h \
+  /usr/include/c++/16/bits/allocator.h \
+  /usr/include/c++/16/bits/basic_ios.h \
+  /usr/include/c++/16/bits/basic_ios.tcc \
+  /usr/include/c++/16/bits/basic_string.h \
+  /usr/include/c++/16/bits/basic_string.tcc \
+  /usr/include/c++/16/bits/binders.h \
+  /usr/include/c++/16/bits/char_traits.h \
+  /usr/include/c++/16/bits/charconv.h \
+  /usr/include/c++/16/bits/codecvt.h \
+  /usr/include/c++/16/bits/concept_check.h \
+  /usr/include/c++/16/bits/cpp_type_traits.h \
+  /usr/include/c++/16/bits/cxxabi_forced.h \
+  /usr/include/c++/16/bits/cxxabi_init_exception.h \
+  /usr/include/c++/16/bits/enable_special_members.h \
+  /usr/include/c++/16/bits/erase_if.h \
+  /usr/include/c++/16/bits/exception.h \
+  /usr/include/c++/16/bits/exception_defines.h \
+  /usr/include/c++/16/bits/exception_ptr.h \
+  /usr/include/c++/16/bits/fstream.tcc \
+  /usr/include/c++/16/bits/functexcept.h \
+  /usr/include/c++/16/bits/functional_hash.h \
+  /usr/include/c++/16/bits/hash_bytes.h \
+  /usr/include/c++/16/bits/hashtable.h \
+  /usr/include/c++/16/bits/hashtable_policy.h \
+  /usr/include/c++/16/bits/invoke.h \
+  /usr/include/c++/16/bits/ios_base.h \
+  /usr/include/c++/16/bits/istream.tcc \
+  /usr/include/c++/16/bits/iterator_concepts.h \
+  /usr/include/c++/16/bits/locale_classes.h \
+  /usr/include/c++/16/bits/locale_classes.tcc \
+  /usr/include/c++/16/bits/locale_facets.h \
+  /usr/include/c++/16/bits/locale_facets.tcc \
+  /usr/include/c++/16/bits/localefwd.h \
+  /usr/include/c++/16/bits/max_size_type.h \
+  /usr/include/c++/16/bits/memory_resource.h \
+  /usr/include/c++/16/bits/memoryfwd.h \
+  /usr/include/c++/16/bits/move.h \
+  /usr/include/c++/16/bits/nested_exception.h \
+  /usr/include/c++/16/bits/new_allocator.h \
+  /usr/include/c++/16/bits/new_except.h \
+  /usr/include/c++/16/bits/new_throw.h \
+  /usr/include/c++/16/bits/node_handle.h \
+  /usr/include/c++/16/bits/ostream.h \
+  /usr/include/c++/16/bits/ostream.tcc \
+  /usr/include/c++/16/bits/ostream_insert.h \
+  /usr/include/c++/16/bits/ostream_print.h \
+  /usr/include/c++/16/bits/postypes.h \
+  /usr/include/c++/16/bits/predefined_ops.h \
+  /usr/include/c++/16/bits/ptr_traits.h \
+  /usr/include/c++/16/bits/range_access.h \
+  /usr/include/c++/16/bits/ranges_algo.h \
+  /usr/include/c++/16/bits/ranges_algobase.h \
+  /usr/include/c++/16/bits/ranges_base.h \
+  /usr/include/c++/16/bits/ranges_cmp.h \
+  /usr/include/c++/16/bits/ranges_util.h \
+  /usr/include/c++/16/bits/refwrap.h \
+  /usr/include/c++/16/bits/requires_hosted.h \
+  /usr/include/c++/16/bits/specfun.h \
+  /usr/include/c++/16/bits/sstream.tcc \
+  /usr/include/c++/16/bits/std_abs.h \
+  /usr/include/c++/16/bits/std_function.h \
+  /usr/include/c++/16/bits/stdexcept_except.h \
+  /usr/include/c++/16/bits/stdexcept_throw.h \
+  /usr/include/c++/16/bits/stdexcept_throwfwd.h \
+  /usr/include/c++/16/bits/stl_algo.h \
+  /usr/include/c++/16/bits/stl_algobase.h \
+  /usr/include/c++/16/bits/stl_bvector.h \
+  /usr/include/c++/16/bits/stl_construct.h \
+  /usr/include/c++/16/bits/stl_function.h \
+  /usr/include/c++/16/bits/stl_heap.h \
+  /usr/include/c++/16/bits/stl_iterator.h \
+  /usr/include/c++/16/bits/stl_iterator_base_funcs.h \
+  /usr/include/c++/16/bits/stl_iterator_base_types.h \
+  /usr/include/c++/16/bits/stl_pair.h \
+  /usr/include/c++/16/bits/stl_tempbuf.h \
+  /usr/include/c++/16/bits/stl_uninitialized.h \
+  /usr/include/c++/16/bits/stl_vector.h \
+  /usr/include/c++/16/bits/streambuf.tcc \
+  /usr/include/c++/16/bits/streambuf_iterator.h \
+  /usr/include/c++/16/bits/string_view.tcc \
+  /usr/include/c++/16/bits/stringfwd.h \
+  /usr/include/c++/16/bits/uniform_int_dist.h \
+  /usr/include/c++/16/bits/unordered_map.h \
+  /usr/include/c++/16/bits/uses_allocator.h \
+  /usr/include/c++/16/bits/uses_allocator_args.h \
+  /usr/include/c++/16/bits/utility.h \
+  /usr/include/c++/16/bits/vector.tcc \
+  /usr/include/c++/16/bits/version.h \
+  /usr/include/c++/16/cctype \
+  /usr/include/c++/16/cerrno \
+  /usr/include/c++/16/clocale \
+  /usr/include/c++/16/cmath \
+  /usr/include/c++/16/compare \
+  /usr/include/c++/16/concepts \
+  /usr/include/c++/16/cstddef \
+  /usr/include/c++/16/cstdint \
+  /usr/include/c++/16/cstdio \
+  /usr/include/c++/16/cstdlib \
+  /usr/include/c++/16/cwchar \
+  /usr/include/c++/16/cwctype \
+  /usr/include/c++/16/debug/assertions.h \
+  /usr/include/c++/16/debug/debug.h \
+  /usr/include/c++/16/exception \
+  /usr/include/c++/16/ext/aligned_buffer.h \
+  /usr/include/c++/16/ext/alloc_traits.h \
+  /usr/include/c++/16/ext/atomicity.h \
+  /usr/include/c++/16/ext/numeric_traits.h \
+  /usr/include/c++/16/ext/string_conversions.h \
+  /usr/include/c++/16/ext/type_traits.h \
+  /usr/include/c++/16/fstream \
+  /usr/include/c++/16/functional \
+  /usr/include/c++/16/initializer_list \
+  /usr/include/c++/16/ios \
+  /usr/include/c++/16/iosfwd \
+  /usr/include/c++/16/istream \
+  /usr/include/c++/16/limits \
+  /usr/include/c++/16/new \
+  /usr/include/c++/16/numbers \
+  /usr/include/c++/16/ostream \
+  /usr/include/c++/16/pstl/execution_defs.h \
+  /usr/include/c++/16/pstl/glue_algorithm_defs.h \
+  /usr/include/c++/16/pstl/pstl_config.h \
+  /usr/include/c++/16/sstream \
+  /usr/include/c++/16/stdexcept \
+  /usr/include/c++/16/streambuf \
+  /usr/include/c++/16/string \
+  /usr/include/c++/16/string_view \
+  /usr/include/c++/16/system_error \
+  /usr/include/c++/16/tr1/bessel_function.tcc \
+  /usr/include/c++/16/tr1/beta_function.tcc \
+  /usr/include/c++/16/tr1/ell_integral.tcc \
+  /usr/include/c++/16/tr1/exp_integral.tcc \
+  /usr/include/c++/16/tr1/gamma.tcc \
+  /usr/include/c++/16/tr1/hypergeometric.tcc \
+  /usr/include/c++/16/tr1/legendre_function.tcc \
+  /usr/include/c++/16/tr1/modified_bessel_func.tcc \
+  /usr/include/c++/16/tr1/poly_hermite.tcc \
+  /usr/include/c++/16/tr1/poly_laguerre.tcc \
+  /usr/include/c++/16/tr1/riemann_zeta.tcc \
+  /usr/include/c++/16/tr1/special_function_util.h \
+  /usr/include/c++/16/tuple \
+  /usr/include/c++/16/type_traits \
+  /usr/include/c++/16/typeinfo \
+  /usr/include/c++/16/unordered_map \
+  /usr/include/c++/16/vector \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/atomic_word.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/basic_file.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/c++allocator.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/c++config.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/c++io.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/c++locale.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/cpu_defines.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/ctype_base.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/ctype_inline.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/error_constants.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/gthr-default.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/gthr.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/os_defines.h \
+  /usr/include/ctype.h \
+  /usr/include/endian.h \
+  /usr/include/epoxy/common.h \
+  /usr/include/epoxy/gl.h \
+  /usr/include/epoxy/gl_generated.h \
+  /usr/include/errno.h \
+  /usr/include/features-time64.h \
+  /usr/include/features.h \
+  /usr/include/gnu/stubs-64.h \
+  /usr/include/gnu/stubs.h \
+  /usr/include/inttypes.h \
+  /usr/include/linux/errno.h \
+  /usr/include/linux/posix_types.h \
+  /usr/include/linux/sched/types.h \
+  /usr/include/linux/stddef.h \
+  /usr/include/linux/types.h \
+  /usr/include/locale.h \
+  /usr/include/math.h \
+  /usr/include/pthread.h \
+  /usr/include/sched.h \
+  /usr/include/stdc-predef.h \
+  /usr/include/stdint.h \
+  /usr/include/stdio.h \
+  /usr/include/stdlib.h \
+  /usr/include/sys/cdefs.h \
+  /usr/include/sys/select.h \
+  /usr/include/sys/single_threaded.h \
+  /usr/include/sys/types.h \
+  /usr/include/time.h \
+  /usr/include/wchar.h \
+  /usr/include/wctype.h \
+  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdarg.h \
+  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdbool.h \
+  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stddef.h \
+  /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdint.h
+
 CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ViewportFbo.cpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ViewportFbo.hpp \
   /usr/include/alloca.h \
@@ -4559,6 +5394,7 @@ CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o: /home/ivan/I
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorCommand.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorEventBus.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GizmoMath.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomBrushTool.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/SelectionModel.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/TileValidator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/ViewportCamera.hpp \
@@ -4572,6 +5408,7 @@ CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o: /home/ivan/I
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/WorldGrid.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/ModularTileGenerator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
@@ -5719,7 +6556,7 @@ mega_editor: /usr/lib/Scrt1.o \
   /usr/lib/libGLX.so \
   /usr/lib/libGLdispatch.so.0 \
   /usr/lib/libOpenGL.so \
-  /usr/lib/libSDL3.so.0.4.20 \
+  /usr/lib/libSDL3.so.0.4.22 \
   /usr/lib/libX11.so.6 \
   /usr/lib/libXau.so.6 \
   /usr/lib/libXdmcp.so.6 \
@@ -5744,10 +6581,12 @@ mega_editor: /usr/lib/Scrt1.o \
   CMakeFiles/mega_editor.dir/src/editor/panels/CommandPalette.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/panels/DiagnosticsPanel.cpp.o \
+  CMakeFiles/mega_editor.dir/src/editor/panels/FlowGraphPanel.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/panels/PlacePalettePanel.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o \
+  CMakeFiles/mega_editor.dir/src/editor/render/ThumbnailRenderer.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/render/ViewportFbo.cpp.o \
   CMakeFiles/mega_editor.dir/src/editor/viewports/TileViewport.cpp.o \
   CMakeFiles/mega_editor.dir/src/render/Shader.cpp.o \
@@ -5756,6 +6595,7 @@ mega_editor: /usr/lib/Scrt1.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.o \
@@ -5768,10 +6608,12 @@ mega_editor: /usr/lib/Scrt1.o \
   CMakeFiles/mega_sim.dir/src/game/Inventory3D.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/MossMinigame.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/Player.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/PlayerAnimation.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/RatEcology.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/RatKinematics.cpp.o \
+  CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o \
   CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o \
@@ -5780,6 +6622,7 @@ mega_editor: /usr/lib/Scrt1.o \
   CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o \
@@ -5791,7 +6634,10 @@ mega_editor: /usr/lib/Scrt1.o \
   CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o \
   CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o \
+  CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o \
   libimgui_editor.a
 
 
@@ -5799,13 +6645,27 @@ libimgui_editor.a:
 
 CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o:
 
-/usr/include/c++/16/bits/parse_numbers.h:
+CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o:
 
-/usr/include/c++/16/bits/ostream_print.h:
+CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o:
 
-/usr/include/c++/16/bits/hashtable_policy.h:
+CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o:
 
-/usr/include/c++/16/typeindex:
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/gen/BiomeFlowGraph.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o:
 
 /usr/include/c++/16/bits/node_handle.h:
 
@@ -5823,9 +6683,17 @@ CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o:
 
 /usr/include/c++/16/bits/move.h:
 
+/usr/include/c++/16/bits/hashtable_policy.h:
+
+/usr/include/c++/16/bits/ostream_print.h:
+
+/usr/include/c++/16/typeindex:
+
 /usr/include/c++/16/bits/functexcept.h:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/AssetDatabase.hpp:
+
+CMakeFiles/mega_editor.dir/src/editor/render/ThumbnailRenderer.cpp.o:
 
 /usr/include/c++/16/bits/exception_defines.h:
 
@@ -5989,6 +6857,8 @@ CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 
 /usr/include/bits/mathcalls.h:
 
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o:
+
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/CommandPalette.hpp:
 
 /usr/include/c++/16/x86_64-pc-linux-gnu/bits/gthr-default.h:
@@ -6005,6 +6875,16 @@ CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 
 /usr/include/bits/libc-header-start.h:
 
+/usr/include/wctype.h:
+
+/usr/include/bits/types/FILE.h:
+
+/usr/include/linux/posix_types.h:
+
+/usr/include/bits/flt-eval-method.h:
+
+/usr/include/c++/16/bits/unordered_set.h:
+
 /usr/include/SDL3/SDL_dialog.h:
 
 /usr/include/c++/16/bits/codecvt.h:
@@ -6013,27 +6893,9 @@ CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorPanels.hpp:
 
-/usr/include/SDL3/SDL_render.h:
-
-/usr/include/SDL3/SDL_error.h:
-
-/home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/backends/imgui_impl_opengl3.h:
-
-/usr/include/SDL3/SDL_haptic.h:
-
-/usr/include/bits/endian.h:
-
-/usr/lib/libxcb.so.1:
-
 /usr/include/bits/waitflags.h:
 
-/usr/include/SDL3/SDL_endian.h:
-
-/usr/include/SDL3/SDL_audio.h:
-
-/usr/include/c++/16/bits/atomic_lockfree_defines.h:
-
-/home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/ModularTileGenerator.hpp:
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomBrushTool.hpp:
 
 /usr/include/SDL3/SDL_rect.h:
 
@@ -6042,8 +6904,6 @@ CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 /usr/include/bits/errno.h:
 
 /usr/include/c++/16/cstdlib:
-
-/usr/include/c++/16/bits/postypes.h:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp:
 
@@ -6075,37 +6935,31 @@ CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 
 /usr/include/SDL3/SDL_cpuinfo.h:
 
+/usr/include/c++/16/bits/atomic_lockfree_defines.h:
+
+/usr/include/SDL3/SDL_audio.h:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/ModularTileGenerator.hpp:
+
 /usr/include/bits/cpu-set.h:
 
 /usr/include/SDL3/SDL_bits.h:
 
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp:
+
+/usr/include/c++/16/x86_64-pc-linux-gnu/bits/ctype_inline.h:
+
 /usr/include/bits/types/locale_t.h:
+
+/usr/lib/gcc/x86_64-pc-linux-gnu/16/libstdc++.so:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp:
 
 /usr/include/c++/16/bits/stdexcept_throwfwd.h:
 
 /usr/include/c++/16/sstream:
 
-/usr/include/bits/floatn.h:
-
-/usr/include/c++/16/bits/vector.tcc:
-
-/usr/include/c++/16/array:
-
-/home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.hpp:
-
-/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorEventBus.hpp:
-
-/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorTheme.hpp:
-
-/usr/include/bits/types/struct_FILE.h:
-
-/usr/include/c++/16/bits/stl_algobase.h:
-
-/usr/include/c++/16/bits/stl_iterator_base_funcs.h:
-
-/usr/include/SDL3/SDL_log.h:
-
-/usr/include/stdlib.h:
+/usr/include/c++/16/bits/stl_vector.h:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp:
 
@@ -6115,13 +6969,21 @@ CMakeFiles/mega_sim.dir/src/game/Player.cpp.o:
 
 CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.o:
 
+/usr/include/bits/floatn.h:
+
+/usr/include/c++/16/bits/vector.tcc:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/backends/imgui_impl_opengl3.h:
+
+/usr/include/SDL3/SDL_render.h:
+
+CMakeFiles/mega_editor.dir/src/editor/panels/FlowGraphPanel.cpp.o:
+
+/usr/include/SDL3/SDL_error.h:
+
 /usr/include/c++/16/bits/exception_ptr.h:
 
-/usr/include/SDL3/SDL_dlopennote.h:
-
-/usr/include/c++/16/cwchar:
-
-/usr/include/linux/sched/types.h:
+/usr/include/SDL3/SDL_endian.h:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/PlacePalettePanel.hpp:
 
@@ -6133,17 +6995,9 @@ CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.o:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/ConsolePanel.hpp:
 
-/usr/include/asm/errno.h:
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/viewports/TileViewport.cpp:
 
-/usr/include/bits/stdint-uintn.h:
-
-/usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stddef.h:
-
-CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o:
-
-/usr/include/bits/types/cookie_io_functions_t.h:
-
-/home/ivan/ImportantFiles/My\ Games/MEGA/src/core/LootTable.hpp:
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/DebugMetrics.hpp:
 
 /usr/lib/ld-linux-x86-64.so.2:
 
@@ -6151,13 +7005,13 @@ CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o:
 
 /usr/include/bits/time.h:
 
-/usr/include/c++/16/x86_64-pc-linux-gnu/bits/atomic_word.h:
-
-CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o:
-
 /usr/include/SDL3/SDL_misc.h:
 
 /usr/include/asm/bitsperlong.h:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorEventBus.hpp:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.hpp:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/Preview2DView.hpp:
 
@@ -6165,17 +7019,21 @@ CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o:
 
 /usr/include/c++/16/clocale:
 
-CMakeFiles/mega_sim.dir/src/game/WorldStreaming.cpp.o:
-
 /usr/include/c++/16/bits/ostream.h:
 
 /usr/include/c++/16/bits/intcmp.h:
 
 /usr/include/c++/16/bits/max_size_type.h:
 
+CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o:
+
+/usr/include/c++/16/bits/new_throw.h:
+
 /usr/include/c++/16/bits/locale_classes.h:
 
 /usr/include/c++/16/bits/ranges_util.h:
+
+CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o:
 
 /usr/include/c++/16/concepts:
 
@@ -6211,6 +7069,24 @@ CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/DiagnosticsPanel.cpp:
 
+/usr/include/c++/16/array:
+
+CMakeFiles/mega_sim.dir/src/world/gen/DowntownGen.cpp.o:
+
+/usr/include/c++/16/x86_64-pc-linux-gnu/bits/atomic_word.h:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorTheme.hpp:
+
+/usr/include/bits/types/struct_FILE.h:
+
+/usr/include/c++/16/bits/stl_algobase.h:
+
+/usr/include/c++/16/bits/stl_iterator_base_funcs.h:
+
+/usr/include/SDL3/SDL_log.h:
+
+/usr/include/stdlib.h:
+
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ViewportFbo.hpp:
 
 /usr/include/c++/16/bits/uses_allocator.h:
@@ -6218,8 +7094,6 @@ CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o:
 /usr/include/SDL3/SDL_system.h:
 
 CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.o:
-
-/usr/include/c++/16/bits/atomic_base.h:
 
 /usr/include/c++/16/bit:
 
@@ -6237,6 +7111,40 @@ CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.o:
 
 /usr/include/c++/16/algorithm:
 
+/usr/include/SDL3/SDL_dlopennote.h:
+
+/usr/include/c++/16/cwchar:
+
+/usr/include/linux/sched/types.h:
+
+/usr/include/SDL3/SDL_haptic.h:
+
+/usr/include/c++/16/bits/atomic_base.h:
+
+/usr/include/bits/stdint-uintn.h:
+
+/usr/include/asm/errno.h:
+
+/usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stddef.h:
+
+CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o:
+
+/usr/include/bits/types/cookie_io_functions_t.h:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/core/LootTable.hpp:
+
+/usr/include/bits/endian.h:
+
+/usr/lib/libxcb.so.1:
+
+/usr/include/c++/16/bits/ios_base.h:
+
+/usr/include/SDL3/SDL_version.h:
+
+/usr/include/bits/iscanonical.h:
+
+/usr/include/c++/16/unordered_set:
+
 /usr/include/bits/endianness.h:
 
 /usr/include/libintl.h:
@@ -6248,8 +7156,6 @@ CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.o:
 /usr/include/bits/stdio_lim.h:
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtendS.o:
-
-CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o:
 
 /usr/include/SDL3/SDL_guid.h:
 
@@ -6309,12 +7215,6 @@ CMakeFiles/mega_sim.dir/src/world/WorldGrid.cpp.o:
 
 /usr/include/c++/16/bits/string_view.tcc:
 
-CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o:
-
-/usr/include/SDL3/SDL_video.h:
-
-CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.o:
-
 /usr/include/SDL3/SDL_metal.h:
 
 /usr/include/bits/mathcalls-helper-functions.h:
@@ -6327,15 +7227,9 @@ CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.o:
 
 /usr/include/c++/16/bits/requires_hosted.h:
 
-/usr/include/c++/16/bits/ios_base.h:
-
-CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o:
-
-/usr/include/SDL3/SDL_version.h:
-
-/usr/include/bits/iscanonical.h:
-
 /usr/include/SDL3/SDL_platform.h:
+
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o:
 
 /usr/include/c++/16/memory:
 
@@ -6359,11 +7253,25 @@ CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o:
 
 /usr/include/c++/16/cstdio:
 
+CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o:
+
+/usr/include/SDL3/SDL_hints.h:
+
 /usr/include/SDL3/SDL_thread.h:
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdint.h:
 
 /usr/include/c++/16/bits/basic_string.h:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/FlowGraphPanel.hpp:
+
+/usr/include/c++/16/initializer_list:
+
+/usr/include/bits/types/timer_t.h:
+
+/usr/include/c++/16/tr1/riemann_zeta.tcc:
 
 /usr/include/SDL3/SDL_time.h:
 
@@ -6371,7 +7279,17 @@ CMakeFiles/mega_sim.dir/src/world/LightBaker.cpp.o:
 
 /usr/include/SDL3/SDL_tray.h:
 
+/usr/include/SDL3/SDL_video.h:
+
+CMakeFiles/mega_editor.dir/src/editor/Preview3DView.cpp.o:
+
+/usr/include/sched.h:
+
+/usr/include/c++/16/bits/hashtable.h:
+
 /usr/include/alloca.h:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ThumbnailRenderer.hpp:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/imconfig.h:
 
@@ -6387,35 +7305,17 @@ CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o:
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/libatomic.so:
 
+/usr/include/c++/16/tr1/hypergeometric.tcc:
+
+/usr/include/asm-generic/int-ll64.h:
+
 /usr/include/asm/types.h:
 
 /usr/include/assert.h:
 
-/usr/include/bits/types/FILE.h:
+/usr/include/c++/16/bits/parse_numbers.h:
 
-/usr/include/linux/posix_types.h:
-
-/usr/include/bits/flt-eval-method.h:
-
-/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/DebugMetrics.hpp:
-
-/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/viewports/TileViewport.cpp:
-
-/home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp:
-
-/usr/lib/gcc/x86_64-pc-linux-gnu/16/libstdc++.so:
-
-/usr/include/asm-generic/int-ll64.h:
-
-/usr/include/c++/16/tr1/hypergeometric.tcc:
-
-/usr/include/c++/16/bits/hashtable.h:
-
-/usr/include/sched.h:
-
-/usr/include/wctype.h:
-
-/usr/include/c++/16/bits/stl_vector.h:
+/usr/include/c++/16/bits/postypes.h:
 
 /usr/include/c++/16/bits/predefined_ops.h:
 
@@ -6503,8 +7403,6 @@ CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o:
 
 /usr/include/c++/16/bits/uniform_int_dist.h:
 
-/usr/lib/libSDL3.so.0.4.20:
-
 /usr/include/c++/16/bits/unique_ptr.h:
 
 /usr/include/c++/16/bits/uses_allocator_args.h:
@@ -6569,12 +7467,6 @@ CMakeFiles/mega_sim.dir/src/game/GameWorld.cpp.o:
 
 /usr/include/c++/16/functional:
 
-/usr/include/c++/16/initializer_list:
-
-/usr/include/bits/types/timer_t.h:
-
-/usr/include/c++/16/tr1/riemann_zeta.tcc:
-
 /usr/include/c++/16/ios:
 
 /usr/include/c++/16/istream:
@@ -6625,6 +7517,8 @@ CMakeFiles/mega_sim.dir/src/game/RobotAI.cpp.o:
 
 /usr/include/c++/16/tr1/poly_laguerre.tcc:
 
+CMakeFiles/mega_sim.dir/src/world/gen/UtilityTileSet.cpp.o:
+
 CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o:
 
 /usr/include/c++/16/tr1/special_function_util.h:
@@ -6642,6 +7536,8 @@ CMakeFiles/mega_sim.dir/src/game/SaberStagKinematics.cpp.o:
 /usr/include/c++/16/bits/shared_ptr.h:
 
 /usr/include/c++/16/type_traits:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/FlowGraphPanel.cpp:
 
 /usr/include/c++/16/bits/locale_conv.h:
 
@@ -6665,13 +7561,9 @@ CMakeFiles/mega_sim.dir/src/game/LockpickMinigame.cpp.o:
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/include/stdarg.h:
 
-CMakeFiles/mega_sim.dir/src/world/gen/DowntownResidential.cpp.o:
-
 /usr/include/SDL3/SDL_mouse.h:
 
 /usr/include/c++/16/x86_64-pc-linux-gnu/bits/cpu_defines.h:
-
-/usr/include/c++/16/x86_64-pc-linux-gnu/bits/ctype_inline.h:
 
 /usr/include/c++/16/x86_64-pc-linux-gnu/bits/error_constants.h:
 
@@ -6751,6 +7643,8 @@ CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/DebugDraw3D.cpp:
 
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ThumbnailRenderer.cpp:
+
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/Shader.cpp:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/TextureAtlas.cpp:
@@ -6771,6 +7665,8 @@ CMakeFiles/mega_editor.dir/src/editor/panels/AssetBrowserPanel.cpp.o:
 
 /usr/lib/libOpenGL.so:
 
+/usr/lib/libSDL3.so.0.4.22:
+
 /usr/lib/libX11.so.6:
 
 /usr/include/c++/16/bits/nested_exception.h:
@@ -6787,9 +7683,9 @@ CMakeFiles/mega_sim.dir/src/core/ObjLoader.cpp.o:
 
 CMakeFiles/mega_editor.dir/src/editor/panels/InspectorPanel.cpp.o:
 
-/usr/include/linux/stddef.h:
-
 /usr/include/bits/fp-logb.h:
+
+/usr/include/linux/stddef.h:
 
 /usr/include/c++/16/vector:
 
@@ -6855,6 +7751,10 @@ CMakeFiles/mega_sim.dir/src/game/BackpackAndCrafting.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o:
 
+CMakeFiles/mega_editor.dir/src/editor/panels/ConsolePanel.cpp.o:
+
+CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o:
+
 /usr/include/c++/16/x86_64-pc-linux-gnu/bits/c++config.h:
 
 CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o:
@@ -6862,23 +7762,3 @@ CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o:
 /usr/include/bits/uintn-identity.h:
 
 CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o:
-
-CMakeFiles/mega_sim.dir/src/world/gen/DowntownInteriors.cpp.o:
-
-CMakeFiles/mega_sim.dir/src/world/gen/DowntownProps.cpp.o:
-
-CMakeFiles/mega_sim.dir/src/world/gen/DowntownTileSet.cpp.o:
-
-CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o:
-
-CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o:
-
-CMakeFiles/mega_sim.dir/src/world/gen/SewerBiomeGen.cpp.o:
-
-/usr/include/c++/16/bits/new_throw.h:
-
-CMakeFiles/mega_sim.dir/src/world/gen/SewerProps.cpp.o:
-
-/usr/include/SDL3/SDL_hints.h:
-
-CMakeFiles/mega_sim.dir/src/world/gen/TileSetConfig.cpp.o:

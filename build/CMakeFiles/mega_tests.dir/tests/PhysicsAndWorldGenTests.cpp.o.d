@@ -324,8 +324,10 @@ CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/Player.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RenderStates.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/SaberStag.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/game/RatStalker.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/Biome.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/UtilityMacroPlan.hpp \
  /usr/include/c++/16/queue /usr/include/c++/16/deque \
  /usr/include/c++/16/bits/stl_deque.h /usr/include/c++/16/bits/deque.tcc \
  /usr/include/c++/16/bits/stl_queue.h

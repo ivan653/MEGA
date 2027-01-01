@@ -1,0 +1,343 @@
+{
+  "defaultSeed": 404,
+  "flowGraph": {
+    "branchRules": [
+      {
+        "chance": 0.5,
+        "enabled": true,
+        "maxInstances": 4,
+        "minSpacing": 2,
+        "name": "Side Cistern Branch",
+        "side": 0,
+        "subTunnelLength": 8,
+        "subTunnelWidth": 4,
+        "targetClusterId": "sewer_cistern_wing",
+        "targetTileId": "",
+        "viaSubTunnel": true
+      }
+    ],
+    "clusters": [
+      {
+        "chaos": 0.3499999940395355,
+        "color": [
+          0.30000001192092896,
+          0.75,
+          0.6499999761581421
+        ],
+        "id": "sewer_cistern_wing",
+        "mode": 1,
+        "name": "Cistern & Drain Wing",
+        "organicRoomBudget": 6,
+        "organicRoomPool": [],
+        "prefabRooms": [],
+        "stages": [
+          {
+            "allowedTileIds": [
+              "sewer_junction"
+            ],
+            "maxCount": 1,
+            "minCount": 1,
+            "name": "1. Drain Junction",
+            "sideBranchChance": 0.44999998807907104,
+            "sideTileIds": [
+              "sewer_drain_tunnel"
+            ]
+          },
+          {
+            "allowedTileIds": [
+              "sewer_cistern"
+            ],
+            "maxCount": 1,
+            "minCount": 1,
+            "name": "2. Cistern Hall",
+            "sideBranchChance": 0.0,
+            "sideTileIds": []
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "spineHeight": 4,
+    "spineLength": 10,
+    "spineSegmentMeters": 10,
+    "spineTurnChance": 0.25,
+    "spineWidth": 5
+  },
+  "interactions": [
+    {
+      "allowed": true,
+      "doorSpawnChance": 0.10000000149011612,
+      "lockedDoorChance": 0.0,
+      "minDistanceBetween": 0,
+      "portTagA": "sewer_drain",
+      "portTagB": "sewer_drain",
+      "tileTypeA": "*",
+      "tileTypeB": "*",
+      "weightMultiplier": 1.0
+    }
+  ],
+  "lootTables": [
+    {
+      "id": "crate_default",
+      "maxItems": 2,
+      "name": "Wooden Crate",
+      "spawnChance": 0.5,
+      "weights": [
+        0.019999999552965164,
+        0.2199999988079071,
+        0.30000001192092896,
+        0.23999999463558197,
+        0.10999999940395355,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.05999999865889549,
+        0.029999999329447746,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "cabinet_standard",
+      "maxItems": 2,
+      "name": "Metal Cabinet",
+      "spawnChance": 0.6800000071525574,
+      "weights": [
+        0.07999999821186066,
+        0.25999999046325684,
+        0.18000000715255737,
+        0.18000000715255737,
+        0.15000000596046448,
+        0.019999999552965164,
+        0.019999999552965164,
+        0.05999999865889549,
+        0.05000000074505806,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "rare_cabinet",
+      "maxItems": 3,
+      "name": "Rare Supply Cabinet",
+      "spawnChance": 0.8799999952316284,
+      "weights": [
+        0.05999999865889549,
+        0.14000000059604645,
+        0.10000000149011612,
+        0.10000000149011612,
+        0.11999999731779099,
+        0.11999999731779099,
+        0.11999999731779099,
+        0.11999999731779099,
+        0.11999999731779099,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "locker_corridor",
+      "maxItems": 1,
+      "name": "Corridor Locker",
+      "spawnChance": 0.30000001192092896,
+      "weights": [
+        0.019999999552965164,
+        0.18000000715255737,
+        0.14000000059604645,
+        0.1599999964237213,
+        0.36000001430511475,
+        0.029999999329447746,
+        0.029999999329447746,
+        0.05000000074505806,
+        0.029999999329447746,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "name": "MEGA Corrosion Sewers (Flow Graph)",
+  "pinnedTiles": [],
+  "regionGeneratorId": "",
+  "rootTileId": "sewer_drain_tunnel",
+  "targetTileCount": 36,
+  "tiles": [
+    {
+      "allowRotation": true,
+      "baseCeilingY": -1,
+      "baseFloorY": -5,
+      "carverId": "sewer_drain_tunnel",
+      "category": 0,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 10,
+      "id": "sewer_drain_tunnel",
+      "name": "Sewer Drain Tunnel",
+      "ports": [
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 2,
+          "offsetDepth": 0,
+          "portTag": "sewer_drain",
+          "required": false,
+          "side": 0,
+          "width": 2
+        },
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 2,
+          "offsetDepth": 0,
+          "portTag": "sewer_drain",
+          "required": false,
+          "side": 2,
+          "width": 2
+        }
+      ],
+      "props": [],
+      "spawnWeight": 2.5,
+      "variants": [
+        {
+          "ceilingBlock": 1,
+          "floorBlock": 14,
+          "hasDrainageChannel": true,
+          "hasPillars": false,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "wet_brick",
+          "name": "Damp Sewer Brick",
+          "trimBlock": 2,
+          "wallBlock": 13,
+          "weight": 1.0
+        }
+      ],
+      "width": 6
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": -1,
+      "baseFloorY": -5,
+      "carverId": "sewer_drain_tunnel",
+      "category": 2,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 7,
+      "id": "sewer_junction",
+      "name": "Sewer T-Junction",
+      "ports": [
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 2,
+          "offsetDepth": 0,
+          "portTag": "sewer_drain",
+          "required": false,
+          "side": 0,
+          "width": 2
+        },
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 2,
+          "offsetDepth": 0,
+          "portTag": "sewer_drain",
+          "required": false,
+          "side": 2,
+          "width": 2
+        },
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 2,
+          "offsetDepth": 0,
+          "portTag": "sewer_drain",
+          "required": false,
+          "side": 1,
+          "width": 2
+        },
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 2,
+          "offsetDepth": 0,
+          "portTag": "sewer_drain",
+          "required": false,
+          "side": 3,
+          "width": 2
+        }
+      ],
+      "props": [],
+      "spawnWeight": 1.399999976158142,
+      "variants": [
+        {
+          "ceilingBlock": 1,
+          "floorBlock": 14,
+          "hasDrainageChannel": true,
+          "hasPillars": false,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "wet_brick",
+          "name": "Damp Sewer Junction",
+          "trimBlock": 2,
+          "wallBlock": 13,
+          "weight": 1.0
+        }
+      ],
+      "width": 7
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 0,
+      "baseFloorY": -5,
+      "carverId": "sewer_drain_tunnel",
+      "category": 1,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 10,
+      "id": "sewer_cistern",
+      "name": "Sewer Cistern Hall",
+      "ports": [
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 4,
+          "offsetDepth": 0,
+          "portTag": "sewer_drain",
+          "required": false,
+          "side": 2,
+          "width": 2
+        }
+      ],
+      "props": [],
+      "spawnWeight": 0.800000011920929,
+      "variants": [
+        {
+          "ceilingBlock": 1,
+          "floorBlock": 14,
+          "hasDrainageChannel": true,
+          "hasPillars": false,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "cistern",
+          "name": "Flooded Cistern",
+          "trimBlock": 2,
+          "wallBlock": 13,
+          "weight": 1.0
+        }
+      ],
+      "width": 10
+    }
+  ],
+  "version": 1
+}

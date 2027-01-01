@@ -1,0 +1,1193 @@
+{
+  "defaultSeed": 404,
+  "flowGraph": {
+    "branchRules": [
+      {
+        "chance": 0.550000011920929,
+        "enabled": true,
+        "maxInstances": 3,
+        "minSpacing": 2,
+        "name": "Right: Staff & Workshop",
+        "side": 2,
+        "subTunnelLength": 8,
+        "subTunnelWidth": 4,
+        "targetClusterId": "staff_workshop_wing",
+        "targetTileId": "",
+        "viaSubTunnel": true
+      },
+      {
+        "chance": 0.44999998807907104,
+        "enabled": true,
+        "maxInstances": 2,
+        "minSpacing": 3,
+        "name": "Left: Thermal Boilers",
+        "side": 1,
+        "subTunnelLength": 10,
+        "subTunnelWidth": 4,
+        "targetClusterId": "thermal_boiler_core",
+        "targetTileId": "",
+        "viaSubTunnel": true
+      },
+      {
+        "chance": 0.44999998807907104,
+        "enabled": true,
+        "maxInstances": 3,
+        "minSpacing": 2,
+        "name": "Side: Cargo Storage",
+        "side": 0,
+        "subTunnelLength": 6,
+        "subTunnelWidth": 4,
+        "targetClusterId": "cargo_storage_bays",
+        "targetTileId": "",
+        "viaSubTunnel": false
+      },
+      {
+        "chance": 0.3499999940395355,
+        "enabled": true,
+        "maxInstances": 3,
+        "minSpacing": 2,
+        "name": "Quick Security Post",
+        "side": 0,
+        "subTunnelLength": 4,
+        "subTunnelWidth": 3,
+        "targetClusterId": "",
+        "targetTileId": "utility_control_room",
+        "viaSubTunnel": false
+      }
+    ],
+    "clusters": [
+      {
+        "chaos": 0.15000000596046448,
+        "color": [
+          0.25,
+          0.7799999713897705,
+          0.5199999809265137
+        ],
+        "id": "staff_workshop_wing",
+        "mode": 0,
+        "name": "Staff & Workshop Wing",
+        "organicRoomBudget": 6,
+        "organicRoomPool": [],
+        "prefabRooms": [],
+        "stages": [
+          {
+            "allowedTileIds": [
+              "utility_break_room"
+            ],
+            "maxCount": 1,
+            "minCount": 1,
+            "name": "1. Staff Locker / Break",
+            "sideBranchChance": 0.0,
+            "sideTileIds": []
+          },
+          {
+            "allowedTileIds": [
+              "utility_control_room"
+            ],
+            "maxCount": 1,
+            "minCount": 1,
+            "name": "2. Security Control",
+            "sideBranchChance": 0.0,
+            "sideTileIds": []
+          },
+          {
+            "allowedTileIds": [
+              "utility_workshop"
+            ],
+            "maxCount": 2,
+            "minCount": 1,
+            "name": "3. Machine Workshop",
+            "sideBranchChance": 0.0,
+            "sideTileIds": []
+          }
+        ]
+      },
+      {
+        "chaos": 0.30000001192092896,
+        "color": [
+          0.8999999761581421,
+          0.5199999809265137,
+          0.2199999988079071
+        ],
+        "id": "thermal_boiler_core",
+        "mode": 1,
+        "name": "Thermal Boiler Core",
+        "organicRoomBudget": 6,
+        "organicRoomPool": [],
+        "prefabRooms": [],
+        "stages": [
+          {
+            "allowedTileIds": [
+              "utility_boiler_hall"
+            ],
+            "maxCount": 1,
+            "minCount": 1,
+            "name": "1. Main Boiler Hall",
+            "sideBranchChance": 0.550000011920929,
+            "sideTileIds": [
+              "utility_control_room"
+            ]
+          },
+          {
+            "allowedTileIds": [
+              "utility_transformer"
+            ],
+            "maxCount": 1,
+            "minCount": 1,
+            "name": "2. Substation",
+            "sideBranchChance": 0.4000000059604645,
+            "sideTileIds": [
+              "utility_workshop"
+            ]
+          }
+        ]
+      },
+      {
+        "chaos": 0.6499999761581421,
+        "color": [
+          0.3499999940395355,
+          0.6200000047683716,
+          0.9200000166893005
+        ],
+        "id": "cargo_storage_bays",
+        "mode": 2,
+        "name": "Cargo Storage Bays",
+        "organicRoomBudget": 4,
+        "organicRoomPool": [
+          "utility_rack_warehouse",
+          "utility_workshop",
+          "utility_break_room"
+        ],
+        "prefabRooms": [],
+        "stages": []
+      }
+    ],
+    "enabled": false,
+    "spineHeight": 4,
+    "spineLength": 10,
+    "spineSegmentMeters": 10,
+    "spineTurnChance": 0.20000000298023224,
+    "spineWidth": 5
+  },
+  "interactions": [
+    {
+      "allowed": true,
+      "doorSpawnChance": 0.11999999731779099,
+      "lockedDoorChance": 0.03999999910593033,
+      "minDistanceBetween": 0,
+      "portTagA": "corridor_3m",
+      "portTagB": "corridor_3m",
+      "tileTypeA": "*",
+      "tileTypeB": "*",
+      "weightMultiplier": 1.0
+    },
+    {
+      "allowed": true,
+      "doorSpawnChance": 0.8999999761581421,
+      "lockedDoorChance": 0.3499999940395355,
+      "minDistanceBetween": 2,
+      "portTagA": "corridor_3m",
+      "portTagB": "corridor_3m",
+      "tileTypeA": "*",
+      "tileTypeB": "utility_control_room",
+      "weightMultiplier": 1.0
+    },
+    {
+      "allowed": true,
+      "doorSpawnChance": 0.8500000238418579,
+      "lockedDoorChance": 0.20000000298023224,
+      "minDistanceBetween": 2,
+      "portTagA": "corridor_3m",
+      "portTagB": "corridor_3m",
+      "tileTypeA": "*",
+      "tileTypeB": "utility_break_room",
+      "weightMultiplier": 1.0
+    },
+    {
+      "allowed": false,
+      "doorSpawnChance": 0.0,
+      "lockedDoorChance": 0.0,
+      "minDistanceBetween": 3,
+      "portTagA": "*",
+      "portTagB": "*",
+      "tileTypeA": "utility_boiler_hall",
+      "tileTypeB": "utility_boiler_hall",
+      "weightMultiplier": 0.0
+    }
+  ],
+  "lootTables": [
+    {
+      "id": "crate_default",
+      "maxItems": 2,
+      "name": "Wooden Crate",
+      "spawnChance": 0.5,
+      "weights": [
+        0.019999999552965164,
+        0.2199999988079071,
+        0.30000001192092896,
+        0.23999999463558197,
+        0.10999999940395355,
+        0.009999999776482582,
+        0.009999999776482582,
+        0.05999999865889549,
+        0.029999999329447746,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "cabinet_standard",
+      "maxItems": 2,
+      "name": "Metal Cabinet",
+      "spawnChance": 0.6800000071525574,
+      "weights": [
+        0.07999999821186066,
+        0.25999999046325684,
+        0.18000000715255737,
+        0.18000000715255737,
+        0.15000000596046448,
+        0.019999999552965164,
+        0.019999999552965164,
+        0.05999999865889549,
+        0.05000000074505806,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "rare_cabinet",
+      "maxItems": 3,
+      "name": "Rare Supply Cabinet",
+      "spawnChance": 0.8799999952316284,
+      "weights": [
+        0.05999999865889549,
+        0.14000000059604645,
+        0.10000000149011612,
+        0.10000000149011612,
+        0.11999999731779099,
+        0.11999999731779099,
+        0.11999999731779099,
+        0.11999999731779099,
+        0.11999999731779099,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "locker_corridor",
+      "maxItems": 1,
+      "name": "Corridor Locker",
+      "spawnChance": 0.30000001192092896,
+      "weights": [
+        0.019999999552965164,
+        0.18000000715255737,
+        0.14000000059604645,
+        0.1599999964237213,
+        0.36000001430511475,
+        0.029999999329447746,
+        0.029999999329447746,
+        0.05000000074505806,
+        0.029999999329447746,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "name": "MEGA Utility Complex (In-Game Generator)",
+  "pinnedTiles": [],
+  "regionGeneratorId": "utility_macro",
+  "rootTileId": "utility_starter",
+  "targetTileCount": 48,
+  "tiles": [
+    {
+      "allowRotation": false,
+      "baseCeilingY": 5,
+      "baseFloorY": 1,
+      "carverId": "utility_starter",
+      "category": 2,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 8,
+      "id": "utility_starter",
+      "name": "Starter Room",
+      "ports": [
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 3,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 1,
+          "width": 2
+        }
+      ],
+      "props": [],
+      "spawnWeight": 0.0,
+      "variants": [
+        {
+          "ceilingBlock": 7,
+          "floorBlock": 5,
+          "hasDrainageChannel": false,
+          "hasPillars": false,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "cold_concrete",
+          "name": "Cold Utility",
+          "trimBlock": 2,
+          "wallBlock": 1,
+          "weight": 1.0
+        }
+      ],
+      "width": 8
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 7,
+      "baseFloorY": 1,
+      "carverId": "utility_boiler_hall",
+      "category": 1,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 14,
+      "id": "utility_boiler_hall",
+      "name": "Boiler & Pump Hall",
+      "ports": [
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 5,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 2,
+          "width": 2
+        },
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 5,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 0,
+          "width": 2
+        }
+      ],
+      "props": [],
+      "spawnWeight": 1.0,
+      "variants": [
+        {
+          "ceilingBlock": 7,
+          "floorBlock": 5,
+          "hasDrainageChannel": false,
+          "hasPillars": false,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "boiler",
+          "name": "Thermal Core",
+          "trimBlock": 2,
+          "wallBlock": 1,
+          "weight": 1.0
+        }
+      ],
+      "width": 12
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 6,
+      "baseFloorY": 1,
+      "carverId": "utility_rack_warehouse",
+      "category": 1,
+      "customBoxes": [
+        {
+          "block": 4,
+          "collidable": true,
+          "emissive": false,
+          "groupName": "",
+          "kind": 0,
+          "name": "Grate_Prop",
+          "pos": [
+            4.75,
+            2.0,
+            4.650000095367432
+          ],
+          "shape": 0,
+          "size": [
+            0.6000000238418579,
+            0.05000000074505806,
+            2.200000047683716
+          ],
+          "yawDeg": 0.0
+        },
+        {
+          "block": 4,
+          "collidable": true,
+          "emissive": false,
+          "groupName": "",
+          "kind": 0,
+          "name": "Grate_Prop",
+          "pos": [
+            4.75,
+            1.399999976158142,
+            4.650000095367432
+          ],
+          "shape": 0,
+          "size": [
+            0.6000000238418579,
+            0.05000000074505806,
+            2.200000047683716
+          ],
+          "yawDeg": 0.0
+        },
+        {
+          "block": 4,
+          "collidable": true,
+          "emissive": false,
+          "groupName": "",
+          "kind": 0,
+          "name": "Grate_Prop",
+          "pos": [
+            6.150000095367432,
+            0.800000011920929,
+            4.650000095367432
+          ],
+          "shape": 0,
+          "size": [
+            0.6000000238418579,
+            0.05000000074505806,
+            2.200000047683716
+          ],
+          "yawDeg": 0.0
+        },
+        {
+          "block": 4,
+          "collidable": false,
+          "emissive": false,
+          "groupName": "",
+          "kind": 0,
+          "name": "Grate_Prop",
+          "pos": [
+            6.150000095367432,
+            0.0,
+            3.450000047683716
+          ],
+          "shape": 0,
+          "size": [
+            0.05000000074505806,
+            2.1500000953674316,
+            0.05000000074505806
+          ],
+          "yawDeg": 0.0
+        },
+        {
+          "block": 0,
+          "collidable": false,
+          "emissive": false,
+          "groupName": "",
+          "kind": 4,
+          "name": "Cutout",
+          "pos": [
+            6.550000190734863,
+            0.0,
+            2.549999952316284
+          ],
+          "shape": 0,
+          "size": [
+            1.2000000476837158,
+            2.4000000953674316,
+            0.6000000238418579
+          ],
+          "yawDeg": 0.0
+        },
+        {
+          "block": 0,
+          "collidable": false,
+          "emissive": false,
+          "groupName": "",
+          "kind": 4,
+          "name": "Cutout",
+          "pos": [
+            3.950000047683716,
+            0.0,
+            2.6000001430511475
+          ],
+          "shape": 0,
+          "size": [
+            1.2000000476837158,
+            2.4000000953674316,
+            0.6000000238418579
+          ],
+          "yawDeg": 0.0
+        },
+        {
+          "block": 1,
+          "collidable": true,
+          "emissive": false,
+          "groupName": "",
+          "kind": 0,
+          "name": "Archway",
+          "pos": [
+            6.849999904632568,
+            0.0,
+            1.850000023841858
+          ],
+          "shape": 1,
+          "size": [
+            2.4000000953674316,
+            3.200000047683716,
+            0.4000000059604645
+          ],
+          "yawDeg": 0.0
+        },
+        {
+          "block": 1,
+          "collidable": true,
+          "emissive": false,
+          "groupName": "ind_boiler_8",
+          "kind": 0,
+          "name": "Boiler_Plinth",
+          "pos": [
+            4.849999904632568,
+            0.0,
+            1.5499999523162842
+          ],
+          "shape": 0,
+          "size": [
+            1.600000023841858,
+            0.30000001192092896,
+            1.600000023841858
+          ],
+          "yawDeg": 0.0
+        },
+        {
+          "block": 2,
+          "collidable": true,
+          "emissive": false,
+          "groupName": "ind_boiler_8",
+          "kind": 0,
+          "name": "Boiler_Drum",
+          "pos": [
+            4.949999809265137,
+            0.30000001192092896,
+            1.649999976158142
+          ],
+          "shape": 0,
+          "size": [
+            1.399999976158142,
+            2.5999999046325684,
+            1.399999976158142
+          ],
+          "yawDeg": 0.0
+        },
+        {
+          "block": 7,
+          "collidable": true,
+          "emissive": false,
+          "groupName": "ind_boiler_8",
+          "kind": 0,
+          "name": "Boiler_Cap",
+          "pos": [
+            5.199999809265137,
+            2.9000000953674316,
+            1.899999976158142
+          ],
+          "shape": 0,
+          "size": [
+            0.8999999761581421,
+            0.44999998807907104,
+            0.8999999761581421
+          ],
+          "yawDeg": 0.0
+        },
+        {
+          "block": 6,
+          "collidable": false,
+          "emissive": true,
+          "groupName": "ind_boiler_8",
+          "kind": 0,
+          "name": "Boiler_Gauge",
+          "pos": [
+            5.5,
+            1.4500000476837158,
+            3.049999952316284
+          ],
+          "shape": 0,
+          "size": [
+            0.30000001192092896,
+            0.30000001192092896,
+            0.10000000149011612
+          ],
+          "yawDeg": 0.0
+        }
+      ],
+      "customCells": [],
+      "depth": 13,
+      "id": "utility_rack_warehouse",
+      "name": "Rack Warehouse",
+      "ports": [
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 4,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 2,
+          "width": 2
+        },
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 5,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 1,
+          "width": 2
+        }
+      ],
+      "props": [],
+      "spawnWeight": 1.100000023841858,
+      "suppressedCarverCenters": [
+        [
+          6.449999809265137,
+          2.0250000953674316,
+          5.75
+        ],
+        [
+          6.449999809265137,
+          1.4249999523162842,
+          5.75
+        ],
+        [
+          6.449999809265137,
+          0.8250000476837158,
+          5.75
+        ],
+        [
+          6.175000190734863,
+          1.0750000476837158,
+          4.674999713897705
+        ]
+      ],
+      "variants": [
+        {
+          "ceilingBlock": 7,
+          "floorBlock": 5,
+          "hasDrainageChannel": false,
+          "hasPillars": false,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "warehouse",
+          "name": "Cargo Bays",
+          "trimBlock": 3,
+          "wallBlock": 1,
+          "weight": 1.0
+        }
+      ],
+      "width": 11
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 4,
+      "baseFloorY": 1,
+      "carverId": "utility_control_room",
+      "category": 1,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 8,
+      "id": "utility_control_room",
+      "name": "Security Control Room",
+      "ports": [
+        {
+          "height": 2,
+          "localY": 0,
+          "offsetAlong": 3,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 2,
+          "width": 1
+        }
+      ],
+      "props": [],
+      "spawnWeight": 0.8999999761581421,
+      "variants": [
+        {
+          "ceilingBlock": 7,
+          "floorBlock": 18,
+          "hasDrainageChannel": false,
+          "hasPillars": false,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "control",
+          "name": "Security Post",
+          "trimBlock": 5,
+          "wallBlock": 1,
+          "weight": 1.0
+        }
+      ],
+      "width": 8
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 4,
+      "baseFloorY": 1,
+      "carverId": "utility_break_room",
+      "category": 1,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 9,
+      "id": "utility_break_room",
+      "name": "Staff Break Room",
+      "ports": [
+        {
+          "height": 2,
+          "localY": 0,
+          "offsetAlong": 3,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 2,
+          "width": 1
+        }
+      ],
+      "props": [],
+      "spawnWeight": 0.949999988079071,
+      "variants": [
+        {
+          "ceilingBlock": 7,
+          "floorBlock": 18,
+          "hasDrainageChannel": false,
+          "hasPillars": false,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "breakroom",
+          "name": "Staff Quarters",
+          "trimBlock": 25,
+          "wallBlock": 1,
+          "weight": 1.0
+        }
+      ],
+      "width": 8
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 6,
+      "baseFloorY": 1,
+      "carverId": "utility_transformer",
+      "category": 1,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 11,
+      "id": "utility_transformer",
+      "name": "Transformer Substation",
+      "ports": [
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 4,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 2,
+          "width": 2
+        }
+      ],
+      "props": [],
+      "spawnWeight": 0.8500000238418579,
+      "variants": [
+        {
+          "ceilingBlock": 7,
+          "floorBlock": 5,
+          "hasDrainageChannel": false,
+          "hasPillars": false,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "transformer",
+          "name": "High Voltage",
+          "trimBlock": 3,
+          "wallBlock": 1,
+          "weight": 1.0
+        }
+      ],
+      "width": 10
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 5,
+      "baseFloorY": 1,
+      "carverId": "utility_workshop",
+      "category": 1,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 11,
+      "id": "utility_workshop",
+      "name": "Maintenance Workshop",
+      "ports": [
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 4,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 2,
+          "width": 2
+        },
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 4,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 3,
+          "width": 2
+        }
+      ],
+      "props": [],
+      "spawnWeight": 1.0,
+      "variants": [
+        {
+          "ceilingBlock": 7,
+          "floorBlock": 5,
+          "hasDrainageChannel": false,
+          "hasPillars": false,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "workshop",
+          "name": "Tool Bay",
+          "trimBlock": 2,
+          "wallBlock": 1,
+          "weight": 1.0
+        }
+      ],
+      "width": 10
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 5,
+      "baseFloorY": 1,
+      "carverId": "utility_corridor_3m",
+      "category": 0,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 12,
+      "id": "utility_corridor_3m",
+      "name": "Utility Corridor (3m)",
+      "ports": [
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 1,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 0,
+          "width": 3
+        },
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 1,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 2,
+          "width": 3
+        },
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 5,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 1,
+          "width": 2
+        }
+      ],
+      "props": [],
+      "spawnWeight": 2.799999952316284,
+      "variants": [
+        {
+          "ceilingBlock": 7,
+          "floorBlock": 5,
+          "hasDrainageChannel": false,
+          "hasPillars": false,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "concrete",
+          "name": "Concrete Hall",
+          "trimBlock": 2,
+          "wallBlock": 1,
+          "weight": 1.0
+        }
+      ],
+      "width": 5
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 6,
+      "baseFloorY": 1,
+      "carverId": "utility_collector_5m",
+      "category": 0,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 12,
+      "id": "utility_collector_5m",
+      "name": "Industrial Collector (5m)",
+      "ports": [
+        {
+          "height": 4,
+          "localY": 0,
+          "offsetAlong": 1,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 0,
+          "width": 5
+        },
+        {
+          "height": 4,
+          "localY": 0,
+          "offsetAlong": 1,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 2,
+          "width": 5
+        },
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 5,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 1,
+          "width": 2
+        },
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 5,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 3,
+          "width": 2
+        }
+      ],
+      "props": [],
+      "spawnWeight": 1.600000023841858,
+      "variants": [
+        {
+          "ceilingBlock": 7,
+          "floorBlock": 5,
+          "hasDrainageChannel": false,
+          "hasPillars": true,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "collector",
+          "name": "Wide Ring Collector",
+          "trimBlock": 2,
+          "wallBlock": 1,
+          "weight": 1.0
+        }
+      ],
+      "width": 7
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 4,
+      "baseFloorY": 1,
+      "carverId": "utility_service_bypass",
+      "category": 0,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 10,
+      "id": "utility_service_bypass",
+      "name": "Service Bypass (2m)",
+      "ports": [
+        {
+          "height": 2,
+          "localY": 0,
+          "offsetAlong": 1,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 0,
+          "width": 2
+        },
+        {
+          "height": 2,
+          "localY": 0,
+          "offsetAlong": 1,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 2,
+          "width": 2
+        }
+      ],
+      "props": [],
+      "spawnWeight": 1.100000023841858,
+      "variants": [
+        {
+          "ceilingBlock": 7,
+          "floorBlock": 5,
+          "hasDrainageChannel": false,
+          "hasPillars": false,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "service",
+          "name": "Pipe Service Tunnel",
+          "trimBlock": 2,
+          "wallBlock": 1,
+          "weight": 1.0
+        }
+      ],
+      "width": 4
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 6,
+      "baseFloorY": 1,
+      "carverId": "utility_pipe_junction",
+      "category": 2,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 7,
+      "id": "utility_pipe_junction",
+      "name": "Pipe Junction Hub",
+      "ports": [
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 2,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 0,
+          "width": 3
+        },
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 2,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 2,
+          "width": 3
+        },
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 2,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 1,
+          "width": 3
+        },
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 2,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 3,
+          "width": 3
+        }
+      ],
+      "props": [],
+      "spawnWeight": 0.699999988079071,
+      "variants": [
+        {
+          "ceilingBlock": 7,
+          "floorBlock": 5,
+          "hasDrainageChannel": false,
+          "hasPillars": false,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "pipe_hub",
+          "name": "Valve & Riser Hub",
+          "trimBlock": 2,
+          "wallBlock": 1,
+          "weight": 1.0
+        }
+      ],
+      "width": 7
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 5,
+      "baseFloorY": 1,
+      "carverId": "utility_hatch_room",
+      "category": 3,
+      "customBoxes": [],
+      "customCells": [],
+      "depth": 5,
+      "id": "utility_hatch_room",
+      "name": "Sewer Hatch Room",
+      "ports": [
+        {
+          "height": 2,
+          "localY": 0,
+          "offsetAlong": 2,
+          "offsetDepth": 0,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 2,
+          "width": 1
+        },
+        {
+          "height": 1,
+          "localY": 0,
+          "offsetAlong": 2,
+          "offsetDepth": 2,
+          "portTag": "hatch_shaft",
+          "required": false,
+          "side": 5,
+          "width": 1
+        }
+      ],
+      "props": [],
+      "spawnWeight": 0.5,
+      "variants": [
+        {
+          "ceilingBlock": 7,
+          "floorBlock": 4,
+          "hasDrainageChannel": false,
+          "hasPillars": false,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "hatch",
+          "name": "Steel Hatch Shaft",
+          "trimBlock": 3,
+          "wallBlock": 1,
+          "weight": 1.0
+        }
+      ],
+      "width": 5
+    }
+  ],
+  "version": 1
+}

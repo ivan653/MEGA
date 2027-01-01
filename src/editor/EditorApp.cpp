@@ -196,6 +196,7 @@ bool EditorApp::init(const std::string& initialJsonPath) {
         std::fprintf(stderr, "3D Viewport init failed\n");
         return false;
     }
+    thumbnails_.init();
 
     assetDb_.setRoots({"assets", "docs/blueprints"});
     assetDb_.scan();
@@ -209,10 +210,20 @@ bool EditorApp::init(const std::string& initialJsonPath) {
 
     std::error_code ec;
     std::filesystem::create_directories(tilesetDir_, ec);
+    // Create starter presets ONLY if they don't already exist on disk (never overwrite user files!)
+    std::string utilStarterPath = tilesetDir_ + "/utility_complex_tileset.json";
+    if (!std::filesystem::exists(utilStarterPath, ec)) {
+        saveTileSetToJson(utilStarterPath, createUtilityComplexTileSetConfig());
+    }
+    std::string sewerPath = tilesetDir_ + "/sewer_tileset.json";
+    if (!std::filesystem::exists(sewerPath, ec)) {
+        saveTileSetToJson(sewerPath, createSewerTileSetConfig());
+    }
+    assetDb_.scan();
     if (std::filesystem::exists(configPath_, ec)) {
         loadTileset(configPath_);
     } else {
-        cfg_ = createDefaultTileSetConfig();
+        cfg_ = createUtilityComplexTileSetConfig();
         seed_ = cfg_.defaultSeed;
         saveCurrentTileset(configPath_);
         regenerate();
@@ -307,33 +318,80 @@ void EditorApp::handleGlobalShortcuts(bool& needRegen) {
         needRegen = true;
     }
     if (ImGui::IsKeyPressed(ImGuiKey_F1)) layout_.mode = WorkspaceMode::TileEditor;
-    if (ImGui::IsKeyPressed(ImGuiKey_F2)) layout_.mode = WorkspaceMode::Map2D;
-    if (ImGui::IsKeyPressed(ImGuiKey_F3)) layout_.mode = WorkspaceMode::World3D;
-    if (ImGui::IsKeyPressed(ImGuiKey_F4)) layout_.mode = WorkspaceMode::Split2D3D;
+    if (ImGui::IsKeyPressed(ImGuiKey_F2)) layout_.mode = WorkspaceMode::Biome;
+    if (ImGui::IsKeyPressed(ImGuiKey_F3)) layout_.mode = WorkspaceMode::Map2D;
+    if (ImGui::IsKeyPressed(ImGuiKey_F4)) layout_.mode = WorkspaceMode::World3D;
+    if (ImGui::IsKeyPressed(ImGuiKey_F5)) layout_.mode = WorkspaceMode::Split2D3D;
 }
 
 void EditorApp::renderMenuBar(bool& needRegen) {
     if (!ImGui::BeginMenuBar()) return;
 
     if (ImGui::BeginMenu("File")) {
-        if (ImGui::MenuItem("New Utility & Sewer Preset")) {
+        if (ImGui::MenuItem("Edit In-Game UtilityComplex (utility_macro)")) {
             TileSetConfig before = cfg_;
-            cfg_ = createDefaultTileSetConfig();
+            cfg_ = createUtilityComplexTileSetConfig();
+            cfg_.name = "MEGA Utility Complex (In-Game Generator)";
+            cfg_.regionGeneratorId = "utility_macro";
+            cfg_.flowGraph.enabled = false;
+            configPath_ = tilesetDir_ + "/utility_complex_macro.json";
             seed_ = cfg_.defaultSeed;
             commands_.pushApplied(std::make_unique<SnapshotCommand<TileSetConfig>>(
-                "Load Utility Preset", &cfg_, std::move(before), cfg_,
+                "Edit In-Game UtilityComplex", &cfg_, std::move(before), cfg_,
                 [this]() { bus_.publish(TileMutatedEvent{true}); }));
             selectedTileIndex_ = 0;
             selection_.clear();
             tileViewport_.markTileDirty();
             needRegen = true;
+            bus_.publish(ToastEvent{ToastKind::Success, "Attached to In-Game UtilityComplex (edits apply to real rooms!).", 2.6f});
         }
-        if (ImGui::MenuItem("Load Downtown Biome Preset")) {
+        ImGui::Separator();
+        if (ImGui::MenuItem("New Utility Complex (Flow Graph)")) {
             TileSetConfig before = cfg_;
-            cfg_ = createDowntownTileSetConfig();
+            cfg_ = createUtilityComplexTileSetConfig();
+            configPath_ = tilesetDir_ + "/utility_complex_tileset.json";
             seed_ = cfg_.defaultSeed;
             commands_.pushApplied(std::make_unique<SnapshotCommand<TileSetConfig>>(
-                "Load Downtown Preset", &cfg_, std::move(before), cfg_,
+                "Load UtilityComplex FlowGraph", &cfg_, std::move(before), cfg_,
+                [this]() { bus_.publish(TileMutatedEvent{true}); }));
+            selectedTileIndex_ = 0;
+            selection_.clear();
+            tileViewport_.markTileDirty();
+            needRegen = true;
+            bus_.publish(ToastEvent{ToastKind::Success, "Loaded UtilityComplex Flow Graph.", 2.2f});
+        }
+        if (ImGui::MenuItem("New Corrosion Sewers (Flow Graph)")) {
+            TileSetConfig before = cfg_;
+            cfg_ = createSewerTileSetConfig();
+            configPath_ = tilesetDir_ + "/sewer_tileset.json";
+            seed_ = cfg_.defaultSeed;
+            commands_.pushApplied(std::make_unique<SnapshotCommand<TileSetConfig>>(
+                "Load CorrosionSewers FlowGraph", &cfg_, std::move(before), cfg_,
+                [this]() { bus_.publish(TileMutatedEvent{true}); }));
+            selectedTileIndex_ = 0;
+            selection_.clear();
+            tileViewport_.markTileDirty();
+            needRegen = true;
+            bus_.publish(ToastEvent{ToastKind::Success, "Loaded CorrosionSewers Flow Graph.", 2.2f});
+        }
+        if (ImGui::MenuItem("New Blank Flow Graph Biome")) {
+            TileSetConfig before = cfg_;
+            cfg_ = TileSetConfig{};
+            cfg_.name = "Custom Biome";
+            cfg_.flowGraph.enabled = true;
+            cfg_.flowGraph.spineLength = 8;
+            TileTypeDef starter;
+            starter.id = "starter_room"; starter.name = "Starter Room";
+            starter.category = TileCategory::Junction;
+            starter.width = 6; starter.depth = 6;
+            starter.baseFloorY = 1; starter.baseCeilingY = 5;
+            starter.ports.push_back({PortSide::East, 2, 0, 0, 2, 3, "corridor_3m", false});
+            starter.variants.push_back(TileVariantDef{});
+            cfg_.tiles.push_back(std::move(starter));
+            cfg_.rootTileId = "starter_room";
+            configPath_ = tilesetDir_ + "/custom_biome.json";
+            commands_.pushApplied(std::make_unique<SnapshotCommand<TileSetConfig>>(
+                "New Blank Biome", &cfg_, std::move(before), cfg_,
                 [this]() { bus_.publish(TileMutatedEvent{true}); }));
             selectedTileIndex_ = 0;
             selection_.clear();
@@ -448,13 +506,15 @@ void EditorApp::renderToolbar(bool& needRegen) {
         if (ImGui::Button(label)) layout_.mode = m;
         if (active) ImGui::PopStyleColor();
     };
-    modeBtn("Tile (F1)", WorkspaceMode::TileEditor);
+    modeBtn("1. Rooms (F1)", WorkspaceMode::TileEditor);
     ImGui::SameLine(0.0f, 3.0f);
-    modeBtn("2D Map (F2)", WorkspaceMode::Map2D);
+    modeBtn("2. Flow Graph (F2)", WorkspaceMode::Biome);
     ImGui::SameLine(0.0f, 3.0f);
-    modeBtn("3D World (F3)", WorkspaceMode::World3D);
+    modeBtn("3. 2D Map (F3)", WorkspaceMode::Map2D);
     ImGui::SameLine(0.0f, 3.0f);
-    modeBtn("Split (F4)", WorkspaceMode::Split2D3D);
+    modeBtn("4. 3D World (F4)", WorkspaceMode::World3D);
+    ImGui::SameLine(0.0f, 3.0f);
+    modeBtn("Split", WorkspaceMode::Split2D3D);
 
     ImGui::SameLine(0.0f, 14.0f);
     ImGui::BeginDisabled(!commands_.canUndo());
@@ -470,6 +530,21 @@ void EditorApp::renderToolbar(bool& needRegen) {
     ImGui::SameLine(0.0f, 12.0f);
     if (ImGui::Button(commands_.isDirty() ? "Save *" : "Save")) saveCurrentTileset(configPath_);
     ImGui::SameLine(0.0f, 3.0f);
+    ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(22, 145, 72, 235));
+    if (ImGui::Button("Apply to Game")) {
+        if (saveCurrentTileset(configPath_)) {
+            std::string cfgFile = std::filesystem::exists("build/mega.cfg") ? "build/mega.cfg" : "mega.cfg";
+            GameSettings gs = GameSettings::loadOrCreate(cfgFile);
+            gs.worldGenConfigPath = std::filesystem::absolute(configPath_).string();
+            gs.saveUserPreferences(cfgFile);
+            bus_.publish(ToastEvent{ToastKind::Success, "Applied to game (" + cfgFile + ")!", 2.5f});
+        }
+    }
+    ImGui::PopStyleColor();
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("Saves current tileset & updates world_gen_config in build/mega.cfg so the game uses it immediately.");
+    }
+    ImGui::SameLine(0.0f, 3.0f);
     if (ImGui::Button("Palette (Ctrl+P)")) commandPalette_.open();
 
     ImGui::SameLine(0.0f, 14.0f);
@@ -480,10 +555,12 @@ void EditorApp::renderToolbar(bool& needRegen) {
         seed_ = seed_ * 6364136223846793005ULL + 1442695040888963407ULL;
         needRegen = true;
     }
-    ImGui::SameLine(0.0f, 6.0f);
-    ImGui::SetNextItemWidth(85.0f);
-    if (ImGui::SliderInt("Tiles", &cfg_.targetTileCount, 4, 128)) {
-        if (autoRegenerate_) needRegen = true;
+    if (!cfg_.flowGraph.enabled) {
+        ImGui::SameLine(0.0f, 6.0f);
+        ImGui::SetNextItemWidth(85.0f);
+        if (ImGui::SliderInt("Tiles", &cfg_.targetTileCount, 4, 128)) {
+            if (autoRegenerate_) needRegen = true;
+        }
     }
     ImGui::SameLine(0.0f, 4.0f);
     if (ImGui::Button("Regen")) needRegen = true;
@@ -493,19 +570,38 @@ void EditorApp::renderToolbar(bool& needRegen) {
                         genOutput_.result.roomDoors.size(),
                         genOutput_.generationMs);
 
-    if (!cfg_.regionGeneratorId.empty()) {
-        ImGui::SameLine(0.0f, 10.0f);
-        ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(180, 110, 24, 230));
-        if (ImGui::SmallButton("Macro Mode: ON (Click for Modular)")) {
+    ImGui::SameLine(0.0f, 10.0f);
+    bool isUtilityMacro = (cfg_.regionGeneratorId == "utility_macro");
+    if (isUtilityMacro) {
+        ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(34, 120, 196, 235));
+        if (ImGui::SmallButton("Gen: In-Game UtilityComplex")) {
+            TileSetConfig before = cfg_;
             cfg_.regionGeneratorId.clear();
+            cfg_.flowGraph.enabled = true;
+            commands_.pushApplied(std::make_unique<SnapshotCommand<TileSetConfig>>(
+                "Switch to Flow Graph", &cfg_, std::move(before), cfg_,
+                [this]() { bus_.publish(TileMutatedEvent{true}); }));
             needRegen = true;
-            bus_.publish(ToastEvent{ToastKind::Info, "Switched to Modular Graph Generator (custom tiles active).", 2.5f});
-        }
-        if (ImGui::IsItemHovered()) {
-            ImGui::SetTooltip("regionGeneratorId='%s' uses macro C++ city layout.\nClick to switch to pure Modular Graph so custom tiles spawn directly.",
-                              cfg_.regionGeneratorId.c_str());
+            bus_.publish(ToastEvent{ToastKind::Info, "Switched to Flow Graph generator.", 2.0f});
         }
         ImGui::PopStyleColor();
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("Editing rooms directly on top of the in-game UtilityComplex generator\n(ring + spokes + checkpoints + 9 clusters + pipes).\nClick to switch to Flow Graph.");
+        }
+    } else {
+        if (ImGui::SmallButton("Gen: Flow Graph (Attach UtilityComplex)")) {
+            TileSetConfig before = cfg_;
+            cfg_.regionGeneratorId = "utility_macro";
+            cfg_.flowGraph.enabled = false;
+            commands_.pushApplied(std::make_unique<SnapshotCommand<TileSetConfig>>(
+                "Attach In-Game UtilityComplex", &cfg_, std::move(before), cfg_,
+                [this]() { bus_.publish(TileMutatedEvent{true}); }));
+            needRegen = true;
+            bus_.publish(ToastEvent{ToastKind::Success, "Attached to In-Game UtilityComplex (utility_macro).", 2.2f});
+        }
+        if (ImGui::IsItemHovered()) {
+            ImGui::SetTooltip("Click to apply your room edits directly onto the real in-game UtilityComplex generator.");
+        }
     }
 }
 
@@ -614,6 +710,7 @@ void EditorApp::renderStatusBar() {
 
 void EditorApp::renderFrame(float dt) {
     // Push frame telemetry
+    thumbnails_.beginFrame();
     FrameMetrics fm;
     fm.frameMs = dt * 1000.0f;
     fm.fps = (dt > 1e-5f) ? (1.0f / dt) : 0.0f;
@@ -680,7 +777,7 @@ void EditorApp::renderFrame(float dt) {
                 ImGui::EndTabItem();
             }
             if (ImGui::BeginTabItem("Place Objects")) {
-                placePalette_.render();
+                placePalette_.render(&thumbnails_);
                 ImGui::EndTabItem();
             }
             ImGui::EndTabBar();
@@ -701,14 +798,28 @@ void EditorApp::renderFrame(float dt) {
         } else {
             ImGui::TextDisabled("No tiles in tileset. Use '+ Tile' in the Outliner.");
         }
+    } else if (layout_.mode == WorkspaceMode::Biome) {
+        // Side-by-side Visual Flow Graph + Live 2D World Map Preview!
+        float graphW = std::max(320.0f, ImGui::GetContentRegionAvail().x * 0.58f);
+        ImGui::BeginChild("FlowGraphPane", ImVec2(graphW, 0.0f), ImGuiChildFlags_None);
+        if (flowGraphPanel_.render(cfg_, commands_, bus_)) {
+            if (autoRegenerate_) needRegen = true;
+        }
+        ImGui::EndChild();
+        ImGui::SameLine();
+        ImGui::BeginChild("FlowLiveMap", ImVec2(0.0f, 0.0f), ImGuiChildFlags_Borders);
+        if (view2D_.render(genOutput_, cfg_, heightMap_, selectedTileInstance_, selectedTileIndex_, commands_, bus_)) {
+            needRegen = true;
+        }
+        ImGui::EndChild();
     } else if (layout_.mode == WorkspaceMode::Map2D) {
-        if (view2D_.render(genOutput_, heightMap_, selectedTileInstance_)) needRegen = true;
+        if (view2D_.render(genOutput_, cfg_, heightMap_, selectedTileInstance_, selectedTileIndex_, commands_, bus_)) needRegen = true;
     } else if (layout_.mode == WorkspaceMode::World3D) {
         view3D_.render(genOutput_, dt);
     } else {
         float halfH = std::max(80.0f, ImGui::GetContentRegionAvail().y * 0.5f - 4.0f);
         ImGui::BeginChild("Split2D", ImVec2(0.0f, halfH), ImGuiChildFlags_None);
-        if (view2D_.render(genOutput_, heightMap_, selectedTileInstance_)) needRegen = true;
+        if (view2D_.render(genOutput_, cfg_, heightMap_, selectedTileInstance_, selectedTileIndex_, commands_, bus_)) needRegen = true;
         ImGui::EndChild();
         ImGui::Separator();
         ImGui::BeginChild("Split3D", ImVec2(0.0f, 0.0f), ImGuiChildFlags_None);

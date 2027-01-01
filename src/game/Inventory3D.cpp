@@ -21,6 +21,7 @@ Int3 itemBaseGridSize(ItemType type) {
         case ItemType::Moss:       return {2, 1, 2};  // 2 x 1 x 2 (damp sewer moss clump)
         case ItemType::RatCarcass: return {4, 20, 2}; // 4 x 20 x 2 (attaches to rear 2x30x6 backpack strap slot!)
         case ItemType::RatMeat:    return {3, 2, 2};  // 3 x 2 x 2 (3 cuts from butchering a rat)
+        case ItemType::Bandage:    return {2, 1, 2};  // 2 x 1 x 2 (sterile medical bandage)
     }
     return {1, 1, 1};
 }
@@ -41,6 +42,7 @@ const char* itemDisplayName(ItemType type) {
         case ItemType::Moss:       return "MOSS";
         case ItemType::RatCarcass: return "RAT CARCASS";
         case ItemType::RatMeat:    return "RAT MEAT";
+        case ItemType::Bandage:    return "BANDAGE";
     }
     return "ITEM";
 }

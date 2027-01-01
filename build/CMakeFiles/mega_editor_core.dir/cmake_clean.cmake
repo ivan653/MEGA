@@ -5,6 +5,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o.d"
   "CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o"
   "CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o.d"
+  "CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o"
+  "CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o.d"
   "CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o"
   "CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o.d"
   "CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o"

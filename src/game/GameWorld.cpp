@@ -82,8 +82,19 @@ void GameWorld::generateLevel(uint64_t seed) {
     doors.clear();
     worldItems.clear();
     mossPatches.clear();
+    pipeHazards.clear();
+    acousticStimuli.clear();
     creatures.clear();
+    hoveredValveIdx = -1;
+    playerInGasCloud = false;
+    playerInSteamMaskZone = false;
+    playerBleeding = false;
+    playerBleedFlashTimer = 0.0f;
+    playerCoughTimer = 0.0f;
+    playerSteamBurnTimer = 0.0f;
+    oxygen = 100.0f;
     saberStags.clear();
+    ratStalkers.clear();
     spawnedStagRegions.clear();
     nextStagEntityId = 1;
     burrowRespawns.clear();
@@ -98,6 +109,7 @@ void GameWorld::generateLevel(uint64_t seed) {
             starterRat.yaw = 2.35f;
             starterRat.floorY = 1.0f;
             starterRat.state = RatState::Roaming;
+            starterRat.initMarkersFromPose();
             creatures.push_back(starterRat);
         }
     projectiles.clear();
@@ -164,6 +176,7 @@ void GameWorld::generateLevel(uint64_t seed) {
     syncLockersFromMap();
     spawnRobotsInLoadedRegions();
     spawnSaberStagsInLoadedRegions();
+    spawnRatStalkersInLoadedRegions();
     playerAnim = PlayerAnimState{};
     updatePlayerAnimation(0.0f, player.position, false);
 }
@@ -198,6 +211,7 @@ void GameWorld::fireWeapon(AudioEngine& audio) {
         Enemy* hitEnemy = nullptr;
         WorldCreature* hitRat = nullptr;
         SaberStag* hitStag = nullptr;
+        RatStalker* hitStalker = nullptr;
         float bestT = wallDist;
 
         for (auto& e : enemies) {
@@ -236,6 +250,19 @@ void GameWorld::fireWeapon(AudioEngine& audio) {
                 hitEnemy = nullptr;
                 hitRat = nullptr;
                 hitStag = &st;
+                hitStalker = nullptr;
+            }
+        }
+
+        for (auto& rs : ratStalkers) {
+            if (rs.state == RatStalkerState::Dead) continue;
+            float tHit = 0.0f;
+            if (rayIntersectAABB(origin, dir, rs.worldBounds(), bestT, tHit)) {
+                bestT = tHit;
+                hitEnemy = nullptr;
+                hitRat = nullptr;
+                hitStag = nullptr;
+                hitStalker = &rs;
             }
         }
 
@@ -245,7 +272,7 @@ void GameWorld::fireWeapon(AudioEngine& audio) {
                 hitPos,
                 {(rng.nextFloat() - 0.5f) * 4.0f, rng.nextFloat() * 3.0f, (rng.nextFloat() - 0.5f) * 4.0f},
                 0.22f,
-                (hitEnemy || hitRat || hitStag) ? Vec3{1.0f, 0.25f, 0.2f} : Vec3{1.0f, 0.85f, 0.3f}
+                (hitEnemy || hitRat || hitStag || hitStalker) ? Vec3{1.0f, 0.25f, 0.2f} : Vec3{1.0f, 0.85f, 0.3f}
             });
         }
 
@@ -287,6 +314,9 @@ void GameWorld::fireWeapon(AudioEngine& audio) {
                 audio.play(SoundId::HitEnemy);
                 damageSaberStag(*hitStag, damage, dir, player.position, audio);
             }
+        } else if (hitStalker) {
+            audio.play(SoundId::HitEnemy);
+            damageRatStalker(*hitStalker, damage, dir, player.position, audio);
         }
     }
 }
@@ -399,17 +429,22 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
             audio.play(SoundId::PlayerStep, landVol, 0.25f, 0.9f);
             playerStepDist = 0.0f;
             if (!player.crouched) {
+                float mask = querySteamAcousticMasking(player.position);
                 playerNoisePos = player.position;
-                playerNoiseRadius = 15.0f;
+                playerNoiseRadius = 15.0f * (1.0f - mask);
                 playerNoiseTimer = 0.45f;
+                emitAcousticStimulus(player.position, 15.0f, 0.80f, AcousticStimulusKind::Footstep);
             }
         } else {
             float stepDelta = std::hypot(player.position.x - prevPlayerPos.x,
                                          player.position.z - prevPlayerPos.z);
-            // Uncrouched walking/sprinting produces audible sound for rats; crouching is silent!
+            // Uncrouched walking/sprinting produces audible sound for fauna; crouching is silent,
+            // and nearby active steam leaks mask footsteps!
             if (stepDelta > 0.004f && !player.crouched) {
+                float mask = querySteamAcousticMasking(player.position);
+                float baseR = tryingSprint ? 20.0f : 13.0f;
                 playerNoisePos = player.position;
-                playerNoiseRadius = std::max(playerNoiseRadius, tryingSprint ? 20.0f : 13.0f);
+                playerNoiseRadius = std::max(playerNoiseRadius, baseR * (1.0f - mask));
                 playerNoiseTimer = 0.35f;
             }
             playerStepDist += stepDelta;
@@ -419,6 +454,10 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
                 float jitter = std::fmod(std::abs(player.position.x * 13.7f + player.position.z * 7.3f), 1.0f);
                 float stepVol = tryingSprint ? 0.95f : (player.crouched ? 0.30f : 0.65f);
                 audio.play(SoundId::PlayerStep, stepVol, jitter, tryingSprint ? 1.0f : 0.25f);
+                if (!player.crouched) {
+                    emitAcousticStimulus(player.position, tryingSprint ? 20.0f : 13.0f,
+                                         tryingSprint ? 0.95f : 0.60f, AcousticStimulusKind::Footstep);
+                }
             }
         }
     }
@@ -431,6 +470,7 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
         hunger = settings.maxHunger;
         thirst = settings.maxThirst;
         energy = settings.maxEnergy;
+        playerBleeding = false;
         inventory.hasFlashlight = true;
         inventory.flashlightBattery = settings.maxBattery;
     } else {
@@ -450,6 +490,14 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
 
         if (hunger <= 0.0f) health -= settings.starvationDamageRate * dt;
         if (thirst <= 0.0f) health -= settings.dehydrationDamageRate * dt;
+        if (playerBleeding) {
+            health -= settings.playerBleedDamageRate * dt;
+            playerBleedFlashTimer -= dt;
+            if (playerBleedFlashTimer <= 0.0f) {
+                playerBleedFlashTimer = 1.6f;
+                damageFlash = std::max(damageFlash, 0.25f);
+            }
+        }
 
         if (flashlightOn) {
             if (!inventory.hasFlashlight || inventory.flashlightBattery <= 0.0f) {
@@ -463,6 +511,9 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
 
     // Hinged doors, lockpicking, sewer moss scraping & rat butchering minigames
     updateDoorsAndMinigames(dt, audio);
+
+    // Steam & gas pipe hazards, valve shutoffs & systemic acoustic stimulus bus
+    updatePipeHazards(dt, audio);
 
     // Update hovered interactable object & realistic held food/water consumption
     updateHover();
@@ -482,6 +533,7 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
             syncLockersFromMap();
             spawnRobotsInLoadedRegions();
             spawnSaberStagsInLoadedRegions();
+            spawnRatStalkersInLoadedRegions();
         }
     }
 
@@ -555,6 +607,9 @@ void GameWorld::update(const PlayerInput& input, bool firePressed, float dt, Aud
 
     // Saber Stag sewer predator ecology, dominance, hunting, sleep/stealth & 4-leg IK
     updateSaberStags(dt, audio);
+
+    // UtilityComplex solitary blind RatStalker predator ecology & 4-paw IK
+    updateRatStalkers(dt, audio);
 
     // Procedural 13-bone player locomotion & hand IK
     updatePlayerAnimation(dt, prevPlayerPos, playerLandedHard);

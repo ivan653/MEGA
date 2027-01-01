@@ -60,13 +60,18 @@ struct SewerBorderPortal {
 };
 
 // Utility Complex props, carving & starter room (UtilityProps.cpp)
+UtilityZone pickUtilityZone(uint64_t baseSeed, int regX, int regZ, int worldX, int worldZ);
 bool canPlaceProp(const WorldGrid& w, const AABB& box, const Vec3& spawnPos, float clearanceMargin = 0.15f);
 void placeWallLamp(WorldGrid& w, std::vector<PointLight3D>& lights,
                    float wallX, float wallZ, int normalX, int normalZ,
-                   int regX, int regZ, const GameSettings& settings);
+                   int regX, int regZ, const GameSettings& settings,
+                   UtilityZone zone = UtilityZone::EmergencyAmber,
+                   int ceilH = CEIL_H,
+                   bool ignoreLightDedupe = false);
 void placeWoodenCrates(WorldGrid& w, std::vector<LootSurface>& lootSurfaces,
                        float wallX, float wallZ, int normalX, int normalZ,
-                       int regX, int regZ, const Vec3& spawnPos, Rng& rng);
+                       int regX, int regZ, const Vec3& spawnPos, Rng& rng,
+                       int ceilH = CEIL_H);
 void placeMetalCabinet(WorldGrid& w, std::vector<DoubleCabinetPlacement>& cabinets,
                        std::vector<LootSurface>& lootSurfaces,
                        float wallX, float wallZ, int normalX, int normalZ,
@@ -80,7 +85,8 @@ void carveCorridor(WorldGrid& w, const CorridorSegment& seg);
 void placeHideableLocker(WorldGrid& w, std::vector<LockerPlacement>& lockers,
                          std::vector<LootSurface>& lootSurfaces,
                          float wallX, float wallZ, int normalX, int normalZ,
-                         int regX, int regZ, const Vec3& spawnPos);
+                         int regX, int regZ, const Vec3& spawnPos,
+                         float clearanceMargin = 0.25f);
 void placeRatBurrow(WorldGrid& w, std::vector<RatBurrowPlacement>& burrows,
                     float wallX, float wallZ, int normalX, int normalZ,
                     float floorY, int regX, int regZ, const Vec3& spawnPos, Rng& rng);
@@ -90,8 +96,37 @@ void populateCorridor(WorldGrid& w, const CorridorSegment& seg,
                       std::vector<DoubleCabinetPlacement>& cabinets,
                       std::vector<LootSurface>& lootSurfaces,
                       std::vector<RatBurrowPlacement>& ratBurrows,
+                      std::vector<PipeHazardPlacement>& pipeHazards,
+                      int& steamLeaksCreated, int& gasLeaksCreated,
                       const Vec3& spawnPos, const GameSettings& settings, Rng& rng);
 void buildStarterRoom(MegaResult& state, const GameSettings& settings);
+
+// Utility Complex functional POI rooms (UtilityRooms.cpp)
+struct PoiRoomPlan {
+    UtilityPoiType type = UtilityPoiType::BoilerHall;
+    UtilityZone zone = UtilityZone::EmergencyAmber;
+    UtilityCluster cluster = UtilityCluster::Neutral;
+    int x0 = 0, z0 = 0, x1 = 0, z1 = 0; // Interior bounds (inclusive)
+    int ceilingHeight = 4;
+    int entrySide = 0; // 0=North(-Z), 1=South(+Z), 2=West(-X), 3=East(+X)
+    int entryX0 = 0, entryZ0 = 0, entryX1 = 0, entryZ1 = 0; // Primary doorway/archway voxel span
+    bool hasSecondEntry = false;
+    int entry2X0 = 0, entry2Z0 = 0, entry2X1 = 0, entry2Z1 = 0; // Optional 2nd through-pass archway
+    bool hasThirdEntry = false;
+    int entry3X0 = 0, entry3Z0 = 0, entry3X1 = 0, entry3Z1 = 0; // Optional 3rd archway (BoilerHall deep vault spur)
+    bool hasDoor = false;
+    bool hasViewingWindow = false;
+    int winX0 = 0, winZ0 = 0, winX1 = 0, winZ1 = 0;
+    RoomDoorPlacement door{};
+    uint64_t steamCircuitId = 0;
+    uint64_t gasCircuitId = 0;
+    int regX = 0, regZ = 0;
+};
+
+void fillPoiRoomShell(WorldGrid& w, const PoiRoomPlan& plan);
+void carvePoiRoom(MegaResult& state, const PoiRoomPlan& plan);
+void furnishPoiRoom(MegaResult& state, const PoiRoomPlan& plan,
+                    const GameSettings& settings, Rng& rng);
 
 // Sewer props, drainage carving & 6m vertical ladders (SewerProps.cpp)
 void sewerBounds(const SewerSegment& s, int& minX, int& maxX, int& minZ, int& maxZ);

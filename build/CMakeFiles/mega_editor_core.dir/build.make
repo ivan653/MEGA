@@ -156,12 +156,27 @@ CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/TileValidator.cpp" -o CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.s
 
+CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o: CMakeFiles/mega_editor_core.dir/flags.make
+CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o: /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomBrushTool.cpp
+CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o: CMakeFiles/mega_editor_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o -MF CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o.d -o CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o -c "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/RoomBrushTool.cpp"
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/RoomBrushTool.cpp" > CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.i
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/RoomBrushTool.cpp" -o CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.s
+
 mega_editor_core: CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o
 mega_editor_core: CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o
 mega_editor_core: CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.o
 mega_editor_core: CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o
 mega_editor_core: CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o
 mega_editor_core: CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o
+mega_editor_core: CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o
 mega_editor_core: CMakeFiles/mega_editor_core.dir/build.make
 .PHONY : mega_editor_core
 

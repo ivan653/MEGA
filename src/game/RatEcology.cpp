@@ -64,10 +64,7 @@ void GameWorld::updateRatEcology(float dt, AudioEngine& audio) {
         outObs.clear();
         AABB query{{center.x - range, floorY + 0.02f, center.z - range},
                    {center.x + range, floorY + 0.42f, center.z + range}};
-        for (const auto& prop : map.world.props()) {
-            if (!prop.collidable) continue;
-            if (query.intersects(prop.box)) outObs.push_back(prop.box);
-        }
+        map.world.queryPropCollidersNear(query, outObs);
         for (const auto& d : doors) {
             if (d.isHatch) continue;
             if (std::abs(d.hingePos.x - center.x) > range + 1.5f ||
@@ -394,7 +391,7 @@ void GameWorld::updateRatEcology(float dt, AudioEngine& audio) {
                     float distSq = lengthSq(toP);
                     if (distSq < RAT_SIGHT_DIST_SQ && distSq > 0.0025f) {
                         float dist = std::sqrt(distSq);
-                        float wallT = raycastWorld(ratEye, toP / dist, dist);
+                        float wallT = raycastWorld(ratEye, toP / dist, dist, nullptr, true);
                         if (wallT >= dist - 0.18f) {
                             alertedByPlayer = true;
                         }
@@ -407,6 +404,21 @@ void GameWorld::updateRatEcology(float dt, AudioEngine& audio) {
                 float sz = playerNoisePos.z - cr.pos.z;
                 if (sx * sx + sz * sz <= playerNoiseRadius * playerNoiseRadius) {
                     alertedByPlayer = true;
+                }
+            }
+            // Also react to systemic acoustic stimuli (coughing in gas, valve/door creaks), masked by active steam!
+            if (!alertedByPlayer && !acousticStimuli.empty()) {
+                for (const auto& ev : acousticStimuli) {
+                    if (ev.age > 0.35f) continue;
+                    if (std::abs(ev.pos.y - cr.floorY) > 3.0f) continue;
+                    float effR = effectiveAcousticRadius(ev, cr.pos);
+                    if (effR <= 0.5f) continue;
+                    float sx = ev.pos.x - cr.pos.x;
+                    float sz = ev.pos.z - cr.pos.z;
+                    if (sx * sx + sz * sz <= effR * effR) {
+                        alertedByPlayer = true;
+                        break;
+                    }
                 }
             }
         }

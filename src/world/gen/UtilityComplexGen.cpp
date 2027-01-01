@@ -1,524 +1,806 @@
 #include "world/gen/GeneratorInternal.hpp"
+#include "world/gen/UtilityMacroPlan.hpp"
 #include <algorithm>
 #include <cmath>
 
 namespace mega::gen_detail {
+
+namespace {
+
+// Helper to mirror local [0..127] interior coordinates around (64, 64) for non-(0,0) regions.
+// Border spines are NEVER mirrored so [0..127] portals always match 1:1 across regions!
+struct SectorTransform {
+    int baseX = 0;
+    int baseZ = 0;
+    bool flipX = false;
+    bool flipZ = false;
+
+    void boxX(int lx0, int lx1, int& outX0, int& outX1) const {
+        if (flipX) {
+            outX0 = baseX + (128 - lx1);
+            outX1 = baseX + (128 - lx0);
+        } else {
+            outX0 = baseX + lx0;
+            outX1 = baseX + lx1;
+        }
+    }
+
+    void boxZ(int lz0, int lz1, int& outZ0, int& outZ1) const {
+        if (flipZ) {
+            outZ0 = baseZ + (128 - lz1);
+            outZ1 = baseZ + (128 - lz0);
+        } else {
+            outZ0 = baseZ + lz0;
+            outZ1 = baseZ + lz1;
+        }
+    }
+
+    int side(int s) const {
+        if (s == 0 || s == 1) return flipZ ? (1 - s) : s;
+        return flipX ? (5 - s) : s;
+    }
+};
+
+RoomDoorPlacement makeDoorOnWall(int wallX, int wallZ, int entrySide, int regX, int regZ) {
+    RoomDoorPlacement d;
+    d.width = 1.0f;
+    d.height = 2.0f;
+    d.regX = regX;
+    d.regZ = regZ;
+    if (entrySide == 0) {
+        d.hingePos = {static_cast<float>(wallX), static_cast<float>(FLOOR_Y), static_cast<float>(wallZ) + 0.92f};
+        d.closedYaw = 0.0f;
+        d.openSign = -1.0f;
+    } else if (entrySide == 1) {
+        d.hingePos = {static_cast<float>(wallX + 1), static_cast<float>(FLOOR_Y), static_cast<float>(wallZ) + 0.08f};
+        d.closedYaw = PI;
+        d.openSign = -1.0f;
+    } else if (entrySide == 2) {
+        d.hingePos = {static_cast<float>(wallX) + 0.92f, static_cast<float>(FLOOR_Y), static_cast<float>(wallZ)};
+        d.closedYaw = -PI * 0.5f;
+        d.openSign = 1.0f;
+    } else {
+        d.hingePos = {static_cast<float>(wallX) + 0.08f, static_cast<float>(FLOOR_Y), static_cast<float>(wallZ + 1)};
+        d.closedYaw = PI * 0.5f;
+        d.openSign = 1.0f;
+    }
+    return d;
+}
+
+// Recessed industrial pipe wall-entry flange/sleeve so pipes organically enter concrete walls
+void addPipeWallSleeve(WorldGrid& w, float px, float py, float pz,
+                       int normalX, int normalZ, int regX, int regZ) {
+    constexpr float COLLAR = 0.24f;
+    constexpr float HOLE = 0.14f;
+    if (normalX != 0) {
+        float x0 = px, x1 = px + normalX * 0.10f;
+        float xMin = std::min(x0, x1), xMax = std::max(x0, x1);
+        float xPort = px + normalX * 0.12f;
+        w.addProp({{xMin, py - COLLAR, pz - COLLAR}, {xMax, py + COLLAR, pz + COLLAR}},
+                  BlockType::Grate, false, false, true, regX, regZ);
+        w.addProp({{std::min(x0, xPort), py - HOLE, pz - HOLE}, {std::max(x0, xPort), py + HOLE, pz + HOLE}},
+                  BlockType::DarkSteel, false, false, true, regX, regZ);
+    } else {
+        float z0 = pz, z1 = pz + normalZ * 0.10f;
+        float zMin = std::min(z0, z1), zMax = std::max(z0, z1);
+        float zPort = pz + normalZ * 0.12f;
+        w.addProp({{px - COLLAR, py - COLLAR, zMin}, {px + COLLAR, py + COLLAR, zMax}},
+                  BlockType::Grate, false, false, true, regX, regZ);
+        w.addProp({{px - HOLE, py - HOLE, std::min(z0, zPort)}, {px + HOLE, py + HOLE, std::max(z0, zPort)}},
+                  BlockType::DarkSteel, false, false, true, regX, regZ);
+    }
+}
+
+struct InternalHall {
+    int x0 = 0, z0 = 0, x1 = 0, z1 = 0;
+    int height = 3;
+    BlockType floorMat = BlockType::TechPanel;
+    UtilityZone zone = UtilityZone::BlackoutDark;
+    bool addLights = true;
+};
+
+} // namespace
 
 std::vector<HatchRoom> generateUtilityComplexRegion(MegaResult& state, int regX, int regZ,
                                                     const GameSettings& settings) {
     Rng rng(regionSeed(state.seed, regX, regZ));
     const int baseX = regX * cfg::REGION_SIZE;
     const int baseZ = regZ * cfg::REGION_SIZE;
+    const int regMaxX = baseX + cfg::REGION_SIZE - 1;
+    const int regMaxZ = baseZ + cfg::REGION_SIZE - 1;
+
+    // Lazily build the biome-wide Variant B Macro-Plan (1408x1408m Asymmetric Industrial Ring +
+    // Off-Center Spokes + 8 Checkpoints + 9 Massive 200-270m Organic Districts) once per seed!
+    if (!state.utilityMacroPlan || state.utilityMacroPlan->seed != state.seed) {
+        auto plan = std::make_shared<UtilityMacroPlan>(buildUtilityMacroPlan(state.seed, settings));
+        state.utilityMacroDistrictsCreated = plan->districtsCreated;
+        state.utilityMacroCheckpointsCreated = plan->checkpointsCreated;
+        state.utilityMacroPlan = std::move(plan);
+    }
+
+    // Lazily extend the infinite blueprint macro-cell grid around any outer region!
+    if (regX < -2 || regX > 2 || regZ < -2 || regZ > 2) {
+        auto mutablePlan = std::const_pointer_cast<UtilityMacroPlan>(state.utilityMacroPlan);
+        ensureUtilityMacroCellsForRegion(*mutablePlan, regX, regZ, settings);
+    }
+
+    // For all outer regions (regX != 0 || regZ != 0), materialize the clipped portion of the
+    // biome-wide UtilityMacroPlan so massive 200-270m organic districts span seamlessly across chunks!
+    if (regX != 0 || regZ != 0) {
+        const auto& plan = *state.utilityMacroPlan;
+        std::vector<HatchRoom> hatchRooms;
+        std::vector<CorridorSegment> localCorridors;
+        std::vector<PoiRoomPlan> ownedRooms;
+
+        auto inReg = [&](int wx, int wz) {
+            return wx >= baseX && wx <= regMaxX && wz >= baseZ && wz <= regMaxZ;
+        };
+
+        // 1) Collect overlapping MacroCorridors clipped strictly to [baseX..regMaxX] x [baseZ..regMaxZ]
+        for (const auto& mc : plan.corridors) {
+            int cMinX = mc.x0;
+            int cMaxX = mc.alongX ? mc.x1 : (mc.x0 + mc.width - 1);
+            int cMinZ = mc.z0;
+            int cMaxZ = mc.alongX ? (mc.z0 + mc.width - 1) : mc.z1;
+            if (cMaxX < baseX || cMinX > regMaxX || cMaxZ < baseZ || cMinZ > regMaxZ) continue;
+
+            CorridorSegment seg;
+            seg.width = mc.width;
+            seg.height = mc.height;
+            seg.alongX = mc.alongX;
+            seg.kind = mc.kind;
+            seg.zone = mc.zone;
+            seg.isLoopReturn = mc.isLoopReturn;
+            seg.connections = 2;
+            seg.targetConnections = 3;
+            seg.regX = regX;
+            seg.regZ = regZ;
+            if (mc.alongX) {
+                seg.x0 = std::max(baseX, mc.x0);
+                seg.x1 = std::min(regMaxX, mc.x1);
+                seg.z0 = seg.z1 = mc.z0;
+            } else {
+                seg.x0 = seg.x1 = mc.x0;
+                seg.z0 = std::max(baseZ, mc.z0);
+                seg.z1 = std::min(regMaxZ, mc.z1);
+            }
+            localCorridors.push_back(seg);
+        }
+
+        // 2) Pass 1: Place outer Concrete shells for clipped corridors & overlapping MacroRooms
+        for (const auto& seg : localCorridors) {
+            fillCorridorShell(state.world, seg);
+        }
+        for (const auto& mr : plan.rooms) {
+            if (mr.x1 + 1 < baseX || mr.x0 - 1 > regMaxX ||
+                mr.z1 + 1 < baseZ || mr.z0 - 1 > regMaxZ) continue;
+            int sx0 = std::max(baseX, mr.x0 - 1);
+            int sx1 = std::min(regMaxX, mr.x1 + 1);
+            int sz0 = std::max(baseZ, mr.z0 - 1);
+            int sz1 = std::min(regMaxZ, mr.z1 + 1);
+            int h = std::clamp(mr.ceilingHeight, 3, 6);
+            state.world.fillBox(sx0, FLOOR_Y - 1, sz0, sx1, FLOOR_Y + h, sz1, BlockType::Concrete);
+        }
+
+        // 3) Pass 2: Carve clipped corridors, overlapping MacroRooms, and all room-to-room openings!
+        for (const auto& seg : localCorridors) {
+            carveCorridor(state.world, seg);
+        }
+        for (const auto& mr : plan.rooms) {
+            if (mr.x1 + 1 < baseX || mr.x0 - 1 > regMaxX ||
+                mr.z1 + 1 < baseZ || mr.z0 - 1 > regMaxZ) continue;
+            int ix0 = std::max(baseX, mr.x0);
+            int ix1 = std::min(regMaxX, mr.x1);
+            int iz0 = std::max(baseZ, mr.z0);
+            int iz1 = std::min(regMaxZ, mr.z1);
+            int h = std::clamp(mr.ceilingHeight, 3, 6);
+            BlockType floorMat = (mr.poiType == UtilityPoiType::BreakRoom) ? BlockType::GreyTile : BlockType::TechPanel;
+            if (ix0 <= ix1 && iz0 <= iz1) {
+                state.world.fillBox(ix0, FLOOR_Y, iz0, ix1, FLOOR_Y + h - 1, iz1, BlockType::Air);
+                state.world.fillBox(ix0, FLOOR_Y - 1, iz0, ix1, FLOOR_Y - 1, iz1, floorMat);
+                for (int z = iz0; z <= iz1; ++z) {
+                    for (int x = ix0; x <= ix1; ++x) {
+                        if (state.world.getBlock(x, FLOOR_Y + h, z) != BlockType::Air) {
+                            state.world.setBlock(x, FLOOR_Y + h, z, BlockType::DarkSteel);
+                        }
+                    }
+                }
+                // 3x3 Bay Pillared Hall: place solid central Concrete column + perimeter bay ribs
+                if (mr.hasCenterPillar && (mr.x1 - mr.x0) >= 8 && (mr.z1 - mr.z0) >= 8) {
+                    int pmx = (mr.x0 + mr.x1) / 2;
+                    int pmz = (mr.z0 + mr.z1) / 2;
+                    int px0 = std::max(baseX, pmx - 1);
+                    int px1 = std::min(regMaxX, pmx + 1);
+                    int pz0 = std::max(baseZ, pmz - 1);
+                    int pz1 = std::min(regMaxZ, pmz + 1);
+                    if (px0 <= px1 && pz0 <= pz1) {
+                        state.world.fillBox(px0, FLOOR_Y, pz0, px1, FLOOR_Y + h - 1, pz1, BlockType::Concrete);
+                    }
+                }
+            }
+            for (const auto& op : mr.openings) {
+                int ox0 = std::max(baseX, op.x0);
+                int ox1 = std::min(regMaxX, op.x1);
+                int oz0 = std::max(baseZ, op.z0);
+                int oz1 = std::min(regMaxZ, op.z1);
+                if (ox0 > ox1 || oz0 > oz1) continue;
+                if (op.isGlassWindow) {
+                    state.world.fillBox(ox0, FLOOR_Y + 1, oz0, ox1, FLOOR_Y + 1, oz1, BlockType::Glass);
+                } else {
+                    state.world.fillBox(ox0, FLOOR_Y, oz0, ox1, FLOOR_Y + op.height - 1, oz1, BlockType::Air);
+                    state.world.fillBox(ox0, FLOOR_Y - 1, oz0, ox1, FLOOR_Y - 1, oz1, floorMat);
+                }
+            }
+
+            // Furnish each MacroRoom ONCE in the region that owns its center (prevents duplicate props/lights!)
+            int cx = (mr.x0 + mr.x1) / 2;
+            int cz = (mr.z0 + mr.z1) / 2;
+            if (inReg(cx, cz)) {
+                PoiRoomPlan pr;
+                pr.type = mr.poiType;
+                pr.zone = mr.zone;
+                pr.cluster = mr.cluster;
+                pr.x0 = mr.x0; pr.z0 = mr.z0; pr.x1 = mr.x1; pr.z1 = mr.z1;
+                pr.ceilingHeight = h;
+                pr.entrySide = mr.entrySide;
+                if (!mr.openings.empty()) {
+                    pr.entryX0 = mr.openings[0].x0; pr.entryZ0 = mr.openings[0].z0;
+                    pr.entryX1 = mr.openings[0].x1; pr.entryZ1 = mr.openings[0].z1;
+                }
+                pr.steamCircuitId = mr.steamCircuitId;
+                pr.gasCircuitId = mr.gasCircuitId;
+                pr.regX = regX; pr.regZ = regZ;
+                ownedRooms.push_back(pr);
+
+                UtilityPoiRoom rec;
+                rec.type = pr.type; rec.zone = pr.zone;
+                rec.x0 = pr.x0; rec.z0 = pr.z0; rec.x1 = pr.x1; rec.z1 = pr.z1;
+                rec.ceilingHeight = h;
+                rec.isShelterCandidate = (pr.type == UtilityPoiType::ControlRoom);
+                rec.regX = regX; rec.regZ = regZ;
+                state.utilityPoiRooms.push_back(rec);
+                switch (pr.type) {
+                    case UtilityPoiType::BoilerHall:          state.utilityBoilerHallsCreated++; break;
+                    case UtilityPoiType::RackWarehouse:       state.utilityRackWarehousesCreated++; break;
+                    case UtilityPoiType::ControlRoom:         state.utilityControlRoomsCreated++; break;
+                    case UtilityPoiType::BreakRoom:           state.utilityBreakRoomsCreated++; break;
+                    case UtilityPoiType::TransformerRoom:     state.utilityTransformerRoomsCreated++; break;
+                    case UtilityPoiType::MaintenanceWorkshop: state.utilityWorkshopsCreated++; break;
+                    default: break;
+                }
+            }
+        }
+
+        // Re-carve neighbor corridors so cross-region portals stay 100% open
+        for (const auto& existing : state.corridors) {
+            if (std::abs(existing.regX - regX) <= 1 && std::abs(existing.regZ - regZ) <= 1) {
+                carveCorridor(state.world, existing);
+            }
+        }
+
+        // Pass 2.5: Spawn hinged doors ONLY AFTER all rooms and neighbor corridors have carved,
+        // verifying solid Concrete jambs on BOTH sides at both floor and head height (no floating doors!)
+        for (const auto& mr : plan.rooms) {
+            if (mr.x1 + 1 < baseX || mr.x0 - 1 > regMaxX ||
+                mr.z1 + 1 < baseZ || mr.z0 - 1 > regMaxZ) continue;
+            for (const auto& op : mr.openings) {
+                if (op.isGlassWindow || !op.hasDoor || !inReg(op.x0, op.z0)) continue;
+                if (state.world.getBlock(op.x0, FLOOR_Y, op.z0) != BlockType::Air) continue;
+                bool jambsSolid = false;
+                if (op.entrySide == 0 || op.entrySide == 1) {
+                    jambsSolid = (state.world.getBlock(op.x0 - 1, FLOOR_Y,     op.z0) != BlockType::Air &&
+                                  state.world.getBlock(op.x0 + 1, FLOOR_Y,     op.z0) != BlockType::Air &&
+                                  state.world.getBlock(op.x0 - 1, FLOOR_Y + 1, op.z0) != BlockType::Air &&
+                                  state.world.getBlock(op.x0 + 1, FLOOR_Y + 1, op.z0) != BlockType::Air);
+                } else {
+                    jambsSolid = (state.world.getBlock(op.x0, FLOOR_Y,     op.z0 - 1) != BlockType::Air &&
+                                  state.world.getBlock(op.x0, FLOOR_Y,     op.z0 + 1) != BlockType::Air &&
+                                  state.world.getBlock(op.x0, FLOOR_Y + 1, op.z0 - 1) != BlockType::Air &&
+                                  state.world.getBlock(op.x0, FLOOR_Y + 1, op.z0 + 1) != BlockType::Air);
+                }
+                if (jambsSolid) {
+                    state.poiRoomDoors.push_back(makeDoorOnWall(op.x0, op.z0, op.entrySide, regX, regZ));
+                }
+            }
+        }
+
+        // 4) Emit MacroPipeRuns clipped to this region — ONLY along wall-backed cells (never floating across open halls!)
+        for (const auto& pr : plan.pipeRuns) {
+            if (pr.x1 < baseX || pr.x0 > regMaxX || pr.z1 < baseZ || pr.z0 > regMaxZ) continue;
+            int px0 = std::max(baseX, pr.x0);
+            int px1 = std::min(regMaxX, pr.x1);
+            int pz = pr.z0;
+            int pyCell = static_cast<int>(std::floor(pr.yPipe));
+            BlockType pMat = (pr.kind == PipeHazardKind::GasLeak) ? BlockType::RustPlate : BlockType::DarkSteel;
+
+            int runStart = -1;
+            int runWallSign = 0;
+            for (int x = px0; x <= px1 + 1; ++x) {
+                bool supported = false;
+                int wallSign = 0;
+                if (x <= px1 && state.world.getBlock(x, pyCell, pz) == BlockType::Air) {
+                    if (state.world.getBlock(x, pyCell, pz - 1) != BlockType::Air) { supported = true; wallSign = -1; }
+                    else if (state.world.getBlock(x, pyCell, pz + 1) != BlockType::Air) { supported = true; wallSign = 1; }
+                }
+                if (supported && runStart < 0) {
+                    runStart = x;
+                    runWallSign = wallSign;
+                } else if ((!supported || wallSign != runWallSign) && runStart >= 0) {
+                    int runEnd = x - 1;
+                    if (runEnd - runStart >= 2) {
+                        float zOff = (runWallSign < 0) ? (static_cast<float>(pz) + 0.04f) : (static_cast<float>(pz + 1) - 0.26f);
+                        float wallFaceZ = (runWallSign < 0) ? static_cast<float>(pz) : static_cast<float>(pz + 1);
+                        state.world.addProp({{static_cast<float>(runStart), pr.yPipe, zOff},
+                                             {static_cast<float>(runEnd + 1), pr.yPipe + 0.22f, zOff + 0.22f}},
+                                            pMat, false, false, true, regX, regZ);
+                        addPipeWallSleeve(state.world, static_cast<float>(runStart) + 0.14f, pr.yPipe + 0.11f, wallFaceZ,
+                                          0, -runWallSign, regX, regZ);
+                        addPipeWallSleeve(state.world, static_cast<float>(runEnd + 1) - 0.14f, pr.yPipe + 0.11f, wallFaceZ,
+                                          0, -runWallSign, regX, regZ);
+                    }
+                    runStart = supported ? x : -1;
+                    runWallSign = wallSign;
+                }
+            }
+            if (pr.hasLeak && inReg(pr.leakX, pr.leakZ) &&
+                state.world.getBlock(pr.leakX, pyCell, pr.leakZ) == BlockType::Air) {
+                PipeHazardPlacement ph;
+                ph.kind = pr.kind;
+                ph.circuitId = pr.circuitId;
+                ph.isMasterValve = false;
+                ph.leakPos = {static_cast<float>(pr.leakX) + 0.5f, pr.yPipe - 0.05f, static_cast<float>(pr.leakZ) + 0.30f};
+                ph.leakDir = pr.leakDir;
+                ph.hazardRadius = (pr.kind == PipeHazardKind::GasLeak) ? 2.6f : 2.2f;
+                ph.soundMaskRadius = (pr.kind == PipeHazardKind::SteamLeak) ? 10.5f : 0.0f;
+                ph.hasValve = false;
+                ph.regX = regX;
+                ph.regZ = regZ;
+                state.pipeHazards.push_back(ph);
+                if (pr.kind == PipeHazardKind::SteamLeak) state.utilitySteamLeaksCreated++;
+                else state.utilityGasLeaksCreated++;
+            }
+        }
+
+        // 5) Populate clipped corridors & furnish all owned MacroRooms
+        for (const auto& seg : localCorridors) {
+            populateCorridor(state.world, seg, state.pointLights, state.lockers,
+                             state.cabinets, state.lootSurfaces, state.ratBurrows,
+                             state.pipeHazards, state.utilitySteamLeaksCreated, state.utilityGasLeaksCreated,
+                             state.spawnPos, settings, rng);
+            // Only record segments meeting minimum length in state.corridors for tests/streaming
+            int len = seg.alongX ? std::abs(seg.x1 - seg.x0) : std::abs(seg.z1 - seg.z0);
+            if (len >= (seg.isLoopReturn ? 12 : settings.corridorMinLen) && len <= settings.corridorMaxLen) {
+                state.corridors.push_back(seg);
+            }
+        }
+        for (const auto& pr : ownedRooms) {
+            furnishPoiRoom(state, pr, settings, rng);
+        }
+
+        // 6) Materialize Checkpoint Outgoing Tunnel Gates (GasBlocked barrier vs Solitary RatStalker patrol)
+        for (const auto& gate : plan.checkpointGates) {
+            if (!inReg(gate.x, gate.z)) continue;
+            if (gate.kind == CheckpointGateKind::GasBlocked && gate.gasCircuitId != 0) {
+                // Overhead rusted gas header pipe spanning wall-to-wall across the full tunnel
+                const float yPipe = static_cast<float>(FLOOR_Y) + 2.70f;
+                int halfSpan = gate.tunnelWidth / 2;
+                if (gate.alongX) {
+                    state.world.addProp({{static_cast<float>(gate.x) + 0.35f, yPipe, static_cast<float>(gate.z - halfSpan)},
+                                         {static_cast<float>(gate.x) + 0.65f, yPipe + 0.24f, static_cast<float>(gate.z + halfSpan + 1)}},
+                                        BlockType::RustPlate, false, false, true, regX, regZ);
+                    // Dense wall-to-wall gas curtain covering every meter of tunnel width (zero gaps!)
+                    for (int off = -halfSpan; off <= halfSpan; ++off) {
+                        PipeHazardPlacement ph;
+                        ph.kind = PipeHazardKind::GasLeak;
+                        ph.circuitId = gate.gasCircuitId;
+                        ph.isMasterValve = false;
+                        ph.leakPos = {static_cast<float>(gate.x) + 0.5f, yPipe - 0.06f, static_cast<float>(gate.z + off) + 0.5f};
+                        ph.leakDir = {0.0f, -1.0f, 0.0f};
+                        ph.hazardRadius = 2.9f;
+                        ph.soundMaskRadius = 0.0f;
+                        ph.hasValve = false;
+                        ph.regX = regX;
+                        ph.regZ = regZ;
+                        state.pipeHazards.push_back(ph);
+                        state.utilityGasLeaksCreated++;
+                    }
+                } else {
+                    state.world.addProp({{static_cast<float>(gate.x - halfSpan), yPipe, static_cast<float>(gate.z) + 0.35f},
+                                         {static_cast<float>(gate.x + halfSpan + 1), yPipe + 0.24f, static_cast<float>(gate.z) + 0.65f}},
+                                        BlockType::RustPlate, false, false, true, regX, regZ);
+                    // Dense wall-to-wall gas curtain covering every meter of tunnel width (zero gaps!)
+                    for (int off = -halfSpan; off <= halfSpan; ++off) {
+                        PipeHazardPlacement ph;
+                        ph.kind = PipeHazardKind::GasLeak;
+                        ph.circuitId = gate.gasCircuitId;
+                        ph.isMasterValve = false;
+                        ph.leakPos = {static_cast<float>(gate.x + off) + 0.5f, yPipe - 0.06f, static_cast<float>(gate.z) + 0.5f};
+                        ph.leakDir = {0.0f, -1.0f, 0.0f};
+                        ph.hazardRadius = 2.9f;
+                        ph.soundMaskRadius = 0.0f;
+                        ph.hasValve = false;
+                        ph.regX = regX;
+                        ph.regZ = regZ;
+                        state.pipeHazards.push_back(ph);
+                        state.utilityGasLeaksCreated++;
+                    }
+                }
+            } else if (gate.kind == CheckpointGateKind::StalkerPatrol) {
+                StalkerSpawnPlacement sp;
+                sp.pos = {static_cast<float>(gate.x) + 0.5f, static_cast<float>(FLOOR_Y), static_cast<float>(gate.z) + 0.5f};
+                sp.patrolDir = gate.alongX ? Vec3{1.0f, 0.0f, 0.0f} : Vec3{0.0f, 0.0f, 1.0f};
+                sp.patrolSpan = 22.0f;
+                sp.checkpointIdx = gate.checkpointIdx;
+                sp.seed = state.seed ^ (static_cast<uint64_t>(gate.checkpointIdx + 1) * 0x57A1CE4ULL);
+                sp.regX = regX;
+                sp.regZ = regZ;
+                state.stalkerSpawns.push_back(sp);
+            }
+        }
+
+        return hatchRooms;
+    }
+
+    SectorTransform tf;
+    tf.baseX = baseX;
+    tf.baseZ = baseZ;
+    if (!(regX == 0 && regZ == 0)) {
+        tf.flipX = rng.chance(0.5f);
+        tf.flipZ = rng.chance(0.5f);
+    }
+
+    const uint64_t steamCircuitId = regionSeed(state.seed ^ 0x57EA11ULL, regX, regZ) | 1ULL;
+    const uint64_t gasCircuitId   = regionSeed(state.seed ^ 0x6A5C12ULL, regX, regZ) | 1ULL;
 
     std::vector<CorridorSegment> regCorridors;
-
-    // 1. Primary North-South transit corridor at local X = 63
-    CorridorSegment spineNS1;
-    spineNS1.x0 = baseX + 63;
-    spineNS1.z0 = baseZ + 0;
-    spineNS1.x1 = baseX + 63;
-    spineNS1.z1 = baseZ + 68;
-    spineNS1.width = 3;
-    spineNS1.alongX = false;
-    spineNS1.connections = 2;
-    spineNS1.targetConnections = rng.rangeInt(settings.minConnections, settings.maxConnections);
-    spineNS1.regX = regX;
-    spineNS1.regZ = regZ;
-    regCorridors.push_back(spineNS1);
-
-    CorridorSegment spineNS2;
-    spineNS2.x0 = baseX + 63;
-    spineNS2.z0 = baseZ + 65;
-    spineNS2.x1 = baseX + 63;
-    spineNS2.z1 = baseZ + cfg::REGION_SIZE;
-    spineNS2.width = 3;
-    spineNS2.alongX = false;
-    spineNS2.connections = 2;
-    spineNS2.targetConnections = rng.rangeInt(settings.minConnections, settings.maxConnections);
-    spineNS2.regX = regX;
-    spineNS2.regZ = regZ;
-    regCorridors.push_back(spineNS2);
-
-    // 2. Primary West-East transit corridors connecting West border (X=0) and East border (X=128)
-    CorridorSegment spineWE1;
-    spineWE1.x0 = baseX + 0;
-    spineWE1.z0 = baseZ + 63;
-    spineWE1.x1 = baseX + 66;
-    spineWE1.z1 = baseZ + 63;
-    spineWE1.width = 3;
-    spineWE1.alongX = true;
-    spineWE1.connections = 2;
-    spineWE1.targetConnections = rng.rangeInt(settings.minConnections, settings.maxConnections);
-    spineWE1.regX = regX;
-    spineWE1.regZ = regZ;
-    regCorridors.push_back(spineWE1);
-
-    CorridorSegment spineWE2;
-    spineWE2.x0 = baseX + 63;
-    spineWE2.z0 = baseZ + 63;
-    spineWE2.x1 = baseX + cfg::REGION_SIZE;
-    spineWE2.z1 = baseZ + 63;
-    spineWE2.width = 3;
-    spineWE2.alongX = true;
-    spineWE2.connections = 2;
-    spineWE2.targetConnections = rng.rangeInt(settings.minConnections, settings.maxConnections);
-    spineWE2.regX = regX;
-    spineWE2.regZ = regZ;
-    regCorridors.push_back(spineWE2);
-
-    struct BranchInfo {
-        int parentIdx = -1;
-        int tipX = 0;
-        int tipZ = 0;
-        int dir = 1; // +1 or -1 along branch axis
-    };
-    std::vector<BranchInfo> branchMeta(regCorridors.size());
-
-    // 3. Grow sparse branching corridors where each corridor connects to ONLY 2..3 others
-    for (int attempt = 0; attempt < 48 && regCorridors.size() < 10; ++attempt) {
-        int pIdx = rng.rangeInt(0, static_cast<int>(regCorridors.size()) - 1);
-        auto& parent = regCorridors[pIdx];
-        if (parent.connections >= parent.targetConnections) continue;
-
-        bool childAlongX = !parent.alongX;
-        int w = rng.rangeInt(settings.corridorMinWidth, settings.corridorMaxWidth);
-        int len = rng.rangeInt(settings.corridorMinLen, settings.corridorMaxLen);
-        int dir = rng.chance(0.5f) ? 1 : -1;
-
-        CorridorSegment cand;
-        cand.width = w;
-        cand.alongX = childAlongX;
-        cand.connections = 1;
-        cand.targetConnections = rng.rangeInt(settings.minConnections, settings.maxConnections);
-        cand.regX = regX;
-        cand.regZ = regZ;
-
-        BranchInfo meta;
-        meta.parentIdx = pIdx;
-        meta.dir = dir;
-
-        if (childAlongX) {
-            int pMinZ = std::min(parent.z0, parent.z1) + 6;
-            int pMaxZ = std::max(parent.z0, parent.z1) - 6;
-            if (pMaxZ <= pMinZ) continue;
-            int branchZ = rng.rangeInt(pMinZ, pMaxZ);
-            int startX = parent.x0;
-            int endX = std::clamp(startX + dir * len, baseX + 10, baseX + cfg::REGION_SIZE - 10);
-            if (std::abs(endX - startX) < settings.corridorMinLen) continue;
-            cand.x0 = std::min(startX, endX);
-            cand.x1 = std::max(startX, endX);
-            cand.z0 = cand.z1 = branchZ;
-            meta.tipX = endX;
-            meta.tipZ = branchZ;
-        } else {
-            int pMinX = std::min(parent.x0, parent.x1) + 6;
-            int pMaxX = std::max(parent.x0, parent.x1) - 6;
-            if (pMaxX <= pMinX) continue;
-            int branchX = rng.rangeInt(pMinX, pMaxX);
-            int startZ = parent.z0;
-            int endZ = std::clamp(startZ + dir * len, baseZ + 10, baseZ + cfg::REGION_SIZE - 10);
-            if (std::abs(endZ - startZ) < settings.corridorMinLen) continue;
-            cand.x0 = cand.x1 = branchX;
-            cand.z0 = std::min(startZ, endZ);
-            cand.z1 = std::max(startZ, endZ);
-            meta.tipX = branchX;
-            meta.tipZ = endZ;
-        }
-
-        if (regX == 0 && regZ == 0 &&
-            intervalsOverlap(cand.x0, cand.x1, 53, 62, 2) &&
-            intervalsOverlap(cand.z0, cand.z1, 53, 62, 2)) {
-            continue;
-        }
-        bool valid = true;
-        for (size_t j = 0; j < regCorridors.size(); ++j) {
-            if (static_cast<int>(j) == pIdx) continue;
-            const auto& other = regCorridors[j];
-            if (other.alongX == cand.alongX) {
-                if (cand.alongX) {
-                    if (std::abs(cand.z0 - other.z0) < settings.minParallelSpacing &&
-                        intervalsOverlap(cand.x0, cand.x1, other.x0, other.x1, 4)) {
-                        valid = false;
-                        break;
-                    }
-                } else {
-                    if (std::abs(cand.x0 - other.x0) < settings.minParallelSpacing &&
-                        intervalsOverlap(cand.z0, cand.z1, other.z0, other.z1, 4)) {
-                        valid = false;
-                        break;
-                    }
-                }
-            } else {
-                bool crossX = cand.alongX
-                                  ? intervalsOverlap(cand.x0, cand.x1, other.x0, other.x0 + other.width, 2)
-                                  : intervalsOverlap(other.x0, other.x1, cand.x0, cand.x0 + cand.width, 2);
-                bool crossZ = cand.alongX
-                                  ? intervalsOverlap(other.z0, other.z1, cand.z0, cand.z0 + cand.width, 2)
-                                  : intervalsOverlap(cand.z0, cand.z1, other.z0, other.z0 + other.width, 2);
-                if (crossX && crossZ) {
-                    valid = false;
-                    break;
-                }
-            }
-        }
-
-        if (!valid) continue;
-
-        parent.connections++;
-        regCorridors.push_back(cand);
-        branchMeta.push_back(meta);
-    }
-
-    // 4. Dead-end reduction:
-    //    - 1/3 -> flush L-shaped return corridor loop ("donut/ring") back to parent corridor
-    //    - 1/3 -> walled 3x4 room with 1x2m doorway + hinged metal door + Rare Reinforced Cabinet
-    //    - 1/3 -> walled 3x3 room with 1x2m doorway + openable floor hatch at far middle + 6m ladder into Sewer biome
+    std::vector<InternalHall> internalHalls;
+    std::vector<PoiRoomPlan> poiRooms;
     std::vector<DeadEndRoom> deadEndRooms;
     std::vector<HatchRoom> hatchRooms;
-    std::vector<CorridorSegment> loopCorridors;
 
-    int deadEndOrdinal = 0;
-    size_t origCount = regCorridors.size();
-    for (size_t i = 4; i < origCount; ++i) {
-        if (regCorridors[i].connections != 1) continue;
-        int pIdx = branchMeta[i].parentIdx;
-        if (pIdx < 0 || pIdx >= static_cast<int>(origCount)) continue;
+    auto addRawSpine = [&](int x0, int z0, int x1, int z1, int w, int h,
+                           bool alongX, UtilityZone zone) {
+        CorridorSegment seg;
+        seg.x0 = x0; seg.z0 = z0; seg.x1 = x1; seg.z1 = z1;
+        seg.width = w; seg.height = h; seg.alongX = alongX;
+        seg.kind = CorridorKind::MainTransit;
+        seg.zone = zone;
+        seg.isLoopReturn = false;
+        seg.connections = 2;
+        seg.targetConnections = 3;
+        seg.regX = regX;
+        seg.regZ = regZ;
+        regCorridors.push_back(seg);
+    };
 
-        const auto& seg = regCorridors[i];
-        const auto& par = regCorridors[pIdx];
-        int d = branchMeta[i].dir;
-        int mode = deadEndOrdinal % 3;
-        deadEndOrdinal++;
-
-        auto hitsStarter = [&](int ax0, int ax1, int az0, int az1) {
-            return (regX == 0 && regZ == 0 &&
-                    intervalsOverlap(ax0, ax1, 52, 63, 2) &&
-                    intervalsOverlap(az0, az1, 52, 63, 2));
-        };
-
-        auto segBox = [](const CorridorSegment& c, int& minX, int& maxX, int& minZ, int& maxZ) {
-            if (c.alongX) {
-                minX = std::min(c.x0, c.x1);
-                maxX = std::max(c.x0, c.x1);
-                minZ = c.z0;
-                maxZ = c.z0 + c.width - 1;
-            } else {
-                minX = c.x0;
-                maxX = c.x0 + c.width - 1;
-                minZ = std::min(c.z0, c.z1);
-                maxZ = std::max(c.z0, c.z1);
-            }
-        };
-        auto roomAreaClear = [&](int rx0, int rx1, int rz0, int rz1, size_t skipCorridorIdx) -> bool {
-            if (rx0 < baseX + 3 || rx1 > baseX + cfg::REGION_SIZE - 4 ||
-                rz0 < baseZ + 3 || rz1 > baseZ + cfg::REGION_SIZE - 4) {
-                return false;
-            }
-            if (hitsStarter(rx0, rx1, rz0, rz1)) return false;
-
-            for (size_t j = 0; j < regCorridors.size(); ++j) {
-                if (j == skipCorridorIdx) continue;
-                int cMinX, cMaxX, cMinZ, cMaxZ;
-                segBox(regCorridors[j], cMinX, cMaxX, cMinZ, cMaxZ);
-                if (intervalsOverlap(rx0, rx1, cMinX, cMaxX, 1) &&
-                    intervalsOverlap(rz0, rz1, cMinZ, cMaxZ, 1)) {
-                    return false;
-                }
-            }
-            for (const auto& lc : loopCorridors) {
-                int cMinX, cMaxX, cMinZ, cMaxZ;
-                segBox(lc, cMinX, cMaxX, cMinZ, cMaxZ);
-                if (intervalsOverlap(rx0, rx1, cMinX, cMaxX, 1) &&
-                    intervalsOverlap(rz0, rz1, cMinZ, cMaxZ, 1)) {
-                    return false;
-                }
-            }
-            for (const auto& existing : state.corridors) {
-                if (std::abs(existing.regX - regX) > 1 || std::abs(existing.regZ - regZ) > 1) continue;
-                int cMinX, cMaxX, cMinZ, cMaxZ;
-                segBox(existing, cMinX, cMaxX, cMinZ, cMaxZ);
-                if (intervalsOverlap(rx0, rx1, cMinX, cMaxX, 1) &&
-                    intervalsOverlap(rz0, rz1, cMinZ, cMaxZ, 1)) {
-                    return false;
-                }
-            }
-            for (const auto& otherRm : deadEndRooms) {
-                if (intervalsOverlap(rx0, rx1, otherRm.x0 - 1, otherRm.x1 + 1, 1) &&
-                    intervalsOverlap(rz0, rz1, otherRm.z0 - 1, otherRm.z1 + 1, 1)) {
-                    return false;
-                }
-            }
-            for (const auto& otherHr : hatchRooms) {
-                if (intervalsOverlap(rx0, rx1, otherHr.x0 - 1, otherHr.x1 + 1, 1) &&
-                    intervalsOverlap(rz0, rz1, otherHr.z0 - 1, otherHr.z1 + 1, 1)) {
-                    return false;
-                }
-            }
-            return true;
-        };
-
-        auto hitsAnyRoom = [&](int ax0, int ax1, int az0, int az1) {
-            for (const auto& rm : deadEndRooms) {
-                if (intervalsOverlap(ax0, ax1, rm.x0 - 1, rm.x1 + 1, 1) &&
-                    intervalsOverlap(az0, az1, rm.z0 - 1, rm.z1 + 1, 1)) return true;
-            }
-            for (const auto& hr : hatchRooms) {
-                if (intervalsOverlap(ax0, ax1, hr.x0 - 1, hr.x1 + 1, 1) &&
-                    intervalsOverlap(az0, az1, hr.z0 - 1, hr.z1 + 1, 1)) return true;
-            }
-            return false;
-        };
-
-        if (mode == 0) {
-            int w = seg.width;
-            int loopOffset = rng.rangeInt(14, 22);
-            CorridorSegment leg1, leg2;
-            leg1.width = w; leg1.regX = regX; leg1.regZ = regZ; leg1.connections = 2; leg1.isLoopReturn = true;
-            leg2.width = w; leg2.regX = regX; leg2.regZ = regZ; leg2.connections = 2; leg2.isLoopReturn = true;
-
-            bool built = false;
-            if (seg.alongX) {
-                int pMinZ = std::min(par.z0, par.z1) + 4;
-                int pMaxZ = std::max(par.z0, par.z1) - w - 3;
-                for (int sign : {1, -1}) {
-                    int retZ = seg.z0 + sign * loopOffset;
-                    if (retZ < pMinZ || retZ > pMaxZ) continue;
-                    int leg1X = (d > 0) ? (seg.x1 - (w - 1)) : seg.x0;
-                    int envMinX = std::min(leg1X, par.x0);
-                    int envMaxX = std::max(leg1X + w - 1, par.x0 + par.width - 1);
-                    int envMinZ = std::min(seg.z0, retZ);
-                    int envMaxZ = std::max(seg.z0, retZ) + w - 1;
-                    if (hitsStarter(envMinX, envMaxX, envMinZ, envMaxZ) ||
-                        hitsAnyRoom(envMinX, envMaxX, envMinZ, envMaxZ)) continue;
-
-                    leg1.alongX = false;
-                    leg1.x0 = leg1.x1 = leg1X;
-                    leg1.z0 = envMinZ;
-                    leg1.z1 = envMaxZ;
-
-                    leg2.alongX = true;
-                    leg2.z0 = leg2.z1 = retZ;
-                    leg2.x0 = envMinX;
-                    leg2.x1 = envMaxX;
-                    built = true;
-                    break;
-                }
-            } else {
-                int pMinX = std::min(par.x0, par.x1) + 4;
-                int pMaxX = std::max(par.x0, par.x1) - w - 3;
-                for (int sign : {1, -1}) {
-                    int retX = seg.x0 + sign * loopOffset;
-                    if (retX < pMinX || retX > pMaxX) continue;
-                    int leg1Z = (d > 0) ? (seg.z1 - (w - 1)) : seg.z0;
-                    int envMinX = std::min(seg.x0, retX);
-                    int envMaxX = std::max(seg.x0, retX) + w - 1;
-                    int envMinZ = std::min(leg1Z, par.z0);
-                    int envMaxZ = std::max(leg1Z + w - 1, par.z0 + par.width - 1);
-                    if (hitsStarter(envMinX, envMaxX, envMinZ, envMaxZ) ||
-                        hitsAnyRoom(envMinX, envMaxX, envMinZ, envMaxZ)) continue;
-
-                    leg1.alongX = true;
-                    leg1.z0 = leg1.z1 = leg1Z;
-                    leg1.x0 = envMinX;
-                    leg1.x1 = envMaxX;
-
-                    leg2.alongX = false;
-                    leg2.x0 = leg2.x1 = retX;
-                    leg2.z0 = envMinZ;
-                    leg2.z1 = envMaxZ;
-                    built = true;
-                    break;
-                }
-            }
-
-            if (built) {
-                regCorridors[i].connections++;
-                regCorridors[pIdx].connections++;
-                loopCorridors.push_back(leg1);
-                loopCorridors.push_back(leg2);
-                state.ringLoopsCreated++;
-            }
-        } else if (mode == 1) {
-            DeadEndRoom rm{};
-            rm.door.width = 1.0f;
-            rm.door.height = 2.0f;
-            rm.door.regX = regX;
-            rm.door.regZ = regZ;
-            if (seg.alongX) {
-                int midZ = seg.z0 + seg.width / 2;
-                rm.z0 = midZ - 2;
-                rm.z1 = rm.z0 + 3;
-                rm.doorZ = midZ;
-                if (d > 0) {
-                    rm.doorX = seg.x1 + 1;
-                    rm.x0 = seg.x1 + 2;
-                    rm.x1 = rm.x0 + 2;
-                    rm.door.hingePos = {static_cast<float>(rm.doorX) + 0.92f, static_cast<float>(FLOOR_Y), static_cast<float>(midZ)};
-                    rm.door.closedYaw = -PI * 0.5f;
-                    rm.door.openSign = 1.0f;
-                    rm.cabWallX = static_cast<float>(rm.x1 + 1);
-                    rm.cabWallZ = 0.5f * (rm.z0 + rm.z1 + 1);
-                    rm.cabNormalX = -1;
-                    rm.cabNormalZ = 0;
-                } else {
-                    rm.doorX = seg.x0 - 1;
-                    rm.x1 = seg.x0 - 2;
-                    rm.x0 = rm.x1 - 2;
-                    rm.door.hingePos = {static_cast<float>(rm.doorX) + 0.08f, static_cast<float>(FLOOR_Y), static_cast<float>(midZ + 1)};
-                    rm.door.closedYaw = PI * 0.5f;
-                    rm.door.openSign = 1.0f;
-                    rm.cabWallX = static_cast<float>(rm.x0);
-                    rm.cabWallZ = 0.5f * (rm.z0 + rm.z1 + 1);
-                    rm.cabNormalX = 1;
-                    rm.cabNormalZ = 0;
-                }
-            } else {
-                int midX = seg.x0 + seg.width / 2;
-                rm.x0 = midX - 2;
-                rm.x1 = rm.x0 + 3;
-                rm.doorX = midX;
-                if (d > 0) {
-                    rm.doorZ = seg.z1 + 1;
-                    rm.z0 = seg.z1 + 2;
-                    rm.z1 = rm.z0 + 2;
-                    rm.door.hingePos = {static_cast<float>(midX), static_cast<float>(FLOOR_Y), static_cast<float>(rm.doorZ) + 0.92f};
-                    rm.door.closedYaw = 0.0f;
-                    rm.door.openSign = -1.0f;
-                    rm.cabWallX = 0.5f * (rm.x0 + rm.x1 + 1);
-                    rm.cabWallZ = static_cast<float>(rm.z1 + 1);
-                    rm.cabNormalX = 0;
-                    rm.cabNormalZ = -1;
-                } else {
-                    rm.doorZ = seg.z0 - 1;
-                    rm.z1 = seg.z0 - 2;
-                    rm.z0 = rm.z1 - 2;
-                    rm.door.hingePos = {static_cast<float>(midX + 1), static_cast<float>(FLOOR_Y), static_cast<float>(rm.doorZ) + 0.08f};
-                    rm.door.closedYaw = PI;
-                    rm.door.openSign = -1.0f;
-                    rm.cabWallX = 0.5f * (rm.x0 + rm.x1 + 1);
-                    rm.cabWallZ = static_cast<float>(rm.z0);
-                    rm.cabNormalX = 0;
-                    rm.cabNormalZ = 1;
-                }
-            }
-
-            if (roomAreaClear(rm.x0 - 1, rm.x1 + 1, rm.z0 - 1, rm.z1 + 1, i)) {
-                deadEndRooms.push_back(rm);
-                state.deadEndRoomsCreated++;
-            }
+    auto addCorridor = [&](int lx0, int lz0, int lx1, int lz1, int w, int h,
+                           bool alongX, CorridorKind kind, UtilityZone zone, bool isLoop) {
+        CorridorSegment seg;
+        seg.width = w;
+        seg.height = h;
+        seg.alongX = alongX;
+        seg.kind = kind;
+        seg.zone = zone;
+        seg.isLoopReturn = isLoop;
+        seg.connections = 2;
+        seg.targetConnections = 3;
+        seg.regX = regX;
+        seg.regZ = regZ;
+        if (alongX) {
+            int wx0, wx1, wz0, wz1;
+            tf.boxX(lx0, lx1, wx0, wx1);
+            tf.boxZ(lz0, lz0 + w - 1, wz0, wz1);
+            seg.x0 = wx0; seg.x1 = wx1;
+            seg.z0 = seg.z1 = wz0;
         } else {
-            HatchRoom hr{};
-            hr.door.width = 1.0f;
-            hr.door.height = 2.0f;
-            hr.door.regX = regX;
-            hr.door.regZ = regZ;
-            hr.hatch.width = 1.0f;
-            hr.hatch.length = 0.96f;
-            hr.hatch.regX = regX;
-            hr.hatch.regZ = regZ;
-            hr.ladder.bottomY = static_cast<float>(SEWER_FLOOR_Y);
-            hr.ladder.topY = static_cast<float>(FLOOR_Y);
-            hr.ladder.regX = regX;
-            hr.ladder.regZ = regZ;
-
-            if (seg.alongX) {
-                int midZ = seg.z0 + seg.width / 2;
-                hr.z0 = midZ - 1;
-                hr.z1 = midZ + 1;
-                hr.doorZ = midZ;
-                hr.hatchZ = midZ;
-                if (d > 0) {
-                    hr.doorX = seg.x1 + 1;
-                    hr.x0 = seg.x1 + 2;
-                    hr.x1 = hr.x0 + 2;
-                    hr.hatchX = hr.x1;
-                    hr.backNormalX = -1;
-                    hr.backNormalZ = 0;
-                    hr.door.hingePos = {static_cast<float>(hr.doorX) + 0.92f, static_cast<float>(FLOOR_Y), static_cast<float>(midZ)};
-                    hr.door.closedYaw = -PI * 0.5f;
-                    hr.door.openSign = 1.0f;
-                    hr.hatch.hingePos = {static_cast<float>(hr.hatchX) + 0.96f, static_cast<float>(FLOOR_Y), static_cast<float>(midZ)};
-                    hr.hatch.closedYaw = -PI * 0.5f;
-                } else {
-                    hr.doorX = seg.x0 - 1;
-                    hr.x1 = seg.x0 - 2;
-                    hr.x0 = hr.x1 - 2;
-                    hr.hatchX = hr.x0;
-                    hr.backNormalX = 1;
-                    hr.backNormalZ = 0;
-                    hr.door.hingePos = {static_cast<float>(hr.doorX) + 0.08f, static_cast<float>(FLOOR_Y), static_cast<float>(midZ + 1)};
-                    hr.door.closedYaw = PI * 0.5f;
-                    hr.door.openSign = 1.0f;
-                    hr.hatch.hingePos = {static_cast<float>(hr.hatchX) + 0.04f, static_cast<float>(FLOOR_Y), static_cast<float>(midZ + 1)};
-                    hr.hatch.closedYaw = PI * 0.5f;
-                }
-            } else {
-                int midX = seg.x0 + seg.width / 2;
-                hr.x0 = midX - 1;
-                hr.x1 = midX + 1;
-                hr.doorX = midX;
-                hr.hatchX = midX;
-                if (d > 0) {
-                    hr.doorZ = seg.z1 + 1;
-                    hr.z0 = seg.z1 + 2;
-                    hr.z1 = hr.z0 + 2;
-                    hr.hatchZ = hr.z1;
-                    hr.backNormalX = 0;
-                    hr.backNormalZ = -1;
-                    hr.door.hingePos = {static_cast<float>(midX), static_cast<float>(FLOOR_Y), static_cast<float>(hr.doorZ) + 0.92f};
-                    hr.door.closedYaw = 0.0f;
-                    hr.door.openSign = -1.0f;
-                    hr.hatch.hingePos = {static_cast<float>(midX + 1), static_cast<float>(FLOOR_Y), static_cast<float>(hr.hatchZ) + 0.96f};
-                    hr.hatch.closedYaw = PI;
-                } else {
-                    hr.doorZ = seg.z0 - 1;
-                    hr.z1 = seg.z0 - 2;
-                    hr.z0 = hr.z1 - 2;
-                    hr.hatchZ = hr.z0;
-                    hr.backNormalX = 0;
-                    hr.backNormalZ = 1;
-                    hr.door.hingePos = {static_cast<float>(midX + 1), static_cast<float>(FLOOR_Y), static_cast<float>(hr.doorZ) + 0.08f};
-                    hr.door.closedYaw = PI;
-                    hr.door.openSign = -1.0f;
-                    hr.hatch.hingePos = {static_cast<float>(midX), static_cast<float>(FLOOR_Y), static_cast<float>(hr.hatchZ) + 0.04f};
-                    hr.hatch.closedYaw = 0.0f;
-                }
-            }
-            hr.hatch.cellX = hr.hatchX;
-            hr.hatch.cellZ = hr.hatchZ;
-            hr.ladder.wallNormal = {static_cast<float>(hr.backNormalX), 0.0f, static_cast<float>(hr.backNormalZ)};
-            hr.ladder.climbBox = {
-                {static_cast<float>(hr.hatchX) + 0.08f, static_cast<float>(SEWER_FLOOR_Y), static_cast<float>(hr.hatchZ) + 0.08f},
-                {static_cast<float>(hr.hatchX) + 0.92f, static_cast<float>(FLOOR_Y) + 0.22f, static_cast<float>(hr.hatchZ) + 0.92f}
-            };
-
-            bool inRegBounds = (hr.hatchX >= baseX + 5 && hr.hatchX <= baseX + cfg::REGION_SIZE - 6 &&
-                                hr.hatchZ >= baseZ + 5 && hr.hatchZ <= baseZ + cfg::REGION_SIZE - 6);
-            if (inRegBounds && roomAreaClear(hr.x0 - 1, hr.x1 + 1, hr.z0 - 1, hr.z1 + 1, i)) {
-                hatchRooms.push_back(hr);
-                state.hatchRoomsCreated++;
-            }
+            int wx0, wx1, wz0, wz1;
+            tf.boxX(lx0, lx0 + w - 1, wx0, wx1);
+            tf.boxZ(lz0, lz1, wz0, wz1);
+            seg.x0 = seg.x1 = wx0;
+            seg.z0 = wz0; seg.z1 = wz1;
         }
+        regCorridors.push_back(seg);
+    };
+
+    auto addInternalHall = [&](int lx0, int lz0, int lx1, int lz1, int h,
+                               BlockType floorMat, UtilityZone zone, bool addLights = true) {
+        InternalHall ih;
+        tf.boxX(lx0, lx1, ih.x0, ih.x1);
+        tf.boxZ(lz0, lz1, ih.z0, ih.z1);
+        ih.height = h;
+        ih.floorMat = floorMat;
+        ih.zone = zone;
+        ih.addLights = addLights;
+        internalHalls.push_back(ih);
+    };
+
+    // =========================================================================
+    // 1. PRIMARY REGION-BORDER TRANSIT SPINES (ALWAYS exact 0..127 -> ZERO border gaps!)
+    // =========================================================================
+    addRawSpine(baseX + 63, baseZ +  0, baseX + 63,  baseZ +  68, 3, 4, false, UtilityZone::EmergencyAmber);   // spineNS1
+    addRawSpine(baseX + 63, baseZ + 65, baseX + 63,  baseZ + 127, 3, 4, false, UtilityZone::ClutteredBurrows); // spineNS2
+    addRawSpine(baseX +  0, baseZ + 63, baseX + 66,  baseZ +  63, 3, 4, true,  UtilityZone::BlackoutDark);     // spineWE1
+    addRawSpine(baseX + 63, baseZ + 63, baseX + 127, baseZ +  63, 3, 4, true,  UtilityZone::EmergencyAmber);   // spineWE2
+
+    int boilerApproachW = (regX == 0 && regZ == 0) ? 5 : rng.rangeInt(4, 6);
+    int boilerApproachH = (boilerApproachW >= 5) ? 5 : 4;
+    int nwLoopW = (regX == 0 && regZ == 0) ? 3 : rng.rangeInt(2, 4);
+    int nwLoopH = (nwLoopW <= 2) ? 3 : 4;
+
+    // =========================================================================
+    // 2. NE SUB-LOCATION — THERMAL / BOILER BLOCK (Deep Energy Core + Vault Spur)
+    // =========================================================================
+    // Wide TechHall branching deep East to BoilerHall
+    addCorridor(65, 28, 96, 28, boilerApproachW, boilerApproachH, true,
+                CorridorKind::TechHall, UtilityZone::EmergencyAmber, false);
+    // North Maintenance Bypass flanking Boiler Access Hall into BoilerHall's 2nd entrance
+    addCorridor( 64, 12, 102, 12, 2, 3, true,  CorridorKind::LoopReturn, UtilityZone::BlackoutDark, true);
+    addCorridor(101, 12, 101, 24, 2, 3, false, CorridorKind::LoopReturn, UtilityZone::BlackoutDark, true);
+    state.ringLoopsCreated++;
+
+    // BoilerHall (8x10m, H=6m) with 3 entrances: West main hall, North bypass, South internal vault spur!
+    {
+        PoiRoomPlan bh;
+        bh.type = UtilityPoiType::BoilerHall;
+        bh.zone = UtilityZone::EmergencyAmber;
+        bh.cluster = UtilityCluster::ThermalCore;
+        tf.boxX(98, 105, bh.x0, bh.x1);
+        tf.boxZ(25,  34, bh.z0, bh.z1);
+        bh.ceilingHeight = 6;
+        bh.entrySide = tf.side(2); // West archway from Boiler Access Hall
+        tf.boxX(97, 97, bh.entryX0, bh.entryX1);
+        tf.boxZ(29, 30, bh.entryZ0, bh.entryZ1);
+        bh.hasSecondEntry = true;  // North service bypass archway
+        tf.boxX(101, 102, bh.entry2X0, bh.entry2X1);
+        tf.boxZ( 24,  24, bh.entry2Z0, bh.entry2Z1);
+        bh.hasThirdEntry = true;   // South internal spur to locked RareCabinet Thermal Vault
+        tf.boxX(101, 102, bh.entry3X0, bh.entry3X1);
+        tf.boxZ( 35,  35, bh.entry3Z0, bh.entry3Z1);
+        bh.steamCircuitId = steamCircuitId;
+        bh.gasCircuitId = gasCircuitId;
+        bh.regX = regX; bh.regZ = regZ;
+        poiRooms.push_back(bh);
+    }
+    // Deep internal service corridor South of BoilerHall leading to the Rare Reinforced Cabinet Vault
+    addInternalHall(101, 35, 102, 44, 3, BlockType::TechPanel, UtilityZone::BlackoutDark);
+    {
+        DeadEndRoom rm{};
+        tf.boxX(100, 102, rm.x0, rm.x1);
+        tf.boxZ( 46,  49, rm.z0, rm.z1);
+        int dwX0, dwX1, dwZ0, dwZ1;
+        tf.boxX(101, 101, dwX0, dwX1);
+        tf.boxZ( 45,  45, dwZ0, dwZ1);
+        rm.doorX = dwX0;
+        rm.doorZ = dwZ0;
+        int entrySide = tf.side(0);
+        rm.door = makeDoorOnWall(rm.doorX, rm.doorZ, entrySide, regX, regZ);
+        rm.cabWallX = 0.5f * (rm.x0 + rm.x1 + 1);
+        rm.cabWallZ = tf.flipZ ? static_cast<float>(rm.z0) : static_cast<float>(rm.z1 + 1);
+        rm.cabNormalX = 0;
+        rm.cabNormalZ = tf.flipZ ? 1 : -1;
+        deadEndRooms.push_back(rm);
+        state.deadEndRoomsCreated++;
     }
 
-    for (const auto& lc : loopCorridors) {
-        regCorridors.push_back(lc);
+    // =========================================================================
+    // 3. SE SUB-LOCATION — RECREATION & STAFF WING (Underrail-Style Deep Compound!)
+    //    ControlRoom checkpoint -> Internal Staff Hallway -> 2 Locker/Break Rooms -> Rear Service Exit
+    // =========================================================================
+    {
+        PoiRoomPlan ctrl;
+        ctrl.type = UtilityPoiType::ControlRoom;
+        ctrl.zone = UtilityZone::EmergencyAmber;
+        ctrl.cluster = UtilityCluster::RecreationStaff;
+        tf.boxX(68, 72, ctrl.x0, ctrl.x1);
+        tf.boxZ(67, 72, ctrl.z0, ctrl.z1);
+        ctrl.ceilingHeight = 3;
+        ctrl.entrySide = tf.side(0); // North wall overlooks spineWE2 via Glass viewing window
+        ctrl.hasDoor = true;
+        ctrl.hasViewingWindow = true;
+        tf.boxX(71, 71, ctrl.entryX0, ctrl.entryX1);
+        tf.boxZ(66, 66, ctrl.entryZ0, ctrl.entryZ1);
+        tf.boxX(69, 70, ctrl.winX0, ctrl.winX1);
+        tf.boxZ(66, 66, ctrl.winZ0, ctrl.winZ1);
+        ctrl.door = makeDoorOnWall(ctrl.entryX0, ctrl.entryZ0, ctrl.entrySide, regX, regZ);
+        // Walk-through rear doorway into the deep Staff Wing Inner Hallway!
+        ctrl.hasSecondEntry = true;
+        tf.boxX(70, 71, ctrl.entry2X0, ctrl.entry2X1);
+        tf.boxZ(73, 73, ctrl.entry2Z0, ctrl.entry2Z1);
+        ctrl.regX = regX; ctrl.regZ = regZ;
+        poiRooms.push_back(ctrl);
+    }
+    // Staff Wing Main Entry Vestibule (from spineWE2) + Deep Inner Hallway (separated from main highway!)
+    addInternalHall(78, 66, 80, 76, 3, BlockType::GreyTile, UtilityZone::ClutteredBurrows);
+    addInternalHall(70, 74, 93, 76, 3, BlockType::GreyTile, UtilityZone::ClutteredBurrows);
+
+    // Deep BreakRoom #1 (Staff Lockers & Table) off Inner Hallway
+    {
+        PoiRoomPlan brk1;
+        brk1.type = UtilityPoiType::BreakRoom;
+        brk1.zone = UtilityZone::ClutteredBurrows;
+        brk1.cluster = UtilityCluster::RecreationStaff;
+        tf.boxX(74, 78, brk1.x0, brk1.x1);
+        tf.boxZ(78, 84, brk1.z0, brk1.z1);
+        brk1.ceilingHeight = 3;
+        brk1.entrySide = tf.side(0); // Door North into Staff Inner Hallway
+        brk1.hasDoor = true;
+        tf.boxX(76, 76, brk1.entryX0, brk1.entryX1);
+        tf.boxZ(77, 77, brk1.entryZ0, brk1.entryZ1);
+        brk1.door = makeDoorOnWall(brk1.entryX0, brk1.entryZ0, brk1.entrySide, regX, regZ);
+        brk1.regX = regX; brk1.regZ = regZ;
+        poiRooms.push_back(brk1);
+    }
+    // Deep BreakRoom #2 (Staff Lounge / Rest Annex) further down Inner Hallway
+    {
+        PoiRoomPlan brk2;
+        brk2.type = UtilityPoiType::BreakRoom;
+        brk2.zone = UtilityZone::ClutteredBurrows;
+        brk2.cluster = UtilityCluster::RecreationStaff;
+        tf.boxX(84, 88, brk2.x0, brk2.x1);
+        tf.boxZ(78, 83, brk2.z0, brk2.z1);
+        brk2.ceilingHeight = 3;
+        brk2.entrySide = tf.side(0);
+        brk2.hasDoor = true;
+        tf.boxX(86, 86, brk2.entryX0, brk2.entryX1);
+        tf.boxZ(77, 77, brk2.entryZ0, brk2.entryZ1);
+        brk2.door = makeDoorOnWall(brk2.entryX0, brk2.entryZ0, brk2.entrySide, regX, regZ);
+        brk2.regX = regX; brk2.regZ = regZ;
+        poiRooms.push_back(brk2);
+    }
+    // Rear Staff Service Loop exiting East end of Inner Hallway back to spineNS2!
+    addCorridor(92, 76, 92, 92, 2, 3, false, CorridorKind::LoopReturn, UtilityZone::BlackoutDark, true);
+    addCorridor(65, 91, 93, 91, 2, 3, true,  CorridorKind::LoopReturn, UtilityZone::BlackoutDark, true);
+    state.ringLoopsCreated++;
+
+    // =========================================================================
+    // 4. SW SUB-LOCATION — INDUSTRIAL WORKSHOP, SUBSTATION & THROUGH-PASS WAREHOUSE
+    //    Deep internal industrial cross-corridor linking Workshop, TransformerRoom & RackWarehouse!
+    // =========================================================================
+    // Workshop Access Spur from spineWE1 + Deep Industrial Cross-Corridor
+    addInternalHall(34, 66, 36, 81, 4, BlockType::TechPanel, UtilityZone::ClutteredBurrows);
+    addInternalHall(20, 79, 52, 81, 4, BlockType::TechPanel, UtilityZone::ClutteredBurrows);
+
+    // Through-pass RackWarehouse (7x9m, H=4m): bridges spineWE1 directly into the Workshop Cross-Corridor!
+    {
+        PoiRoomPlan wh;
+        wh.type = UtilityPoiType::RackWarehouse;
+        wh.zone = UtilityZone::ClutteredBurrows;
+        wh.cluster = UtilityCluster::IndustrialWorkshop;
+        tf.boxX(46, 52, wh.x0, wh.x1);
+        tf.boxZ(68, 76, wh.z0, wh.z1);
+        wh.ceilingHeight = 4;
+        wh.entrySide = tf.side(0); // North archway onto spineWE1
+        tf.boxX(48, 49, wh.entryX0, wh.entryX1);
+        tf.boxZ(66, 67, wh.entryZ0, wh.entryZ1);
+        wh.hasSecondEntry = true;  // South archway directly into Workshop Cross-Corridor!
+        tf.boxX(48, 49, wh.entry2X0, wh.entry2X1);
+        tf.boxZ(77, 78, wh.entry2Z0, wh.entry2Z1);
+        wh.regX = regX; wh.regZ = regZ;
+        poiRooms.push_back(wh);
+    }
+    // Deep MaintenanceWorkshop (6x8m, H=4m) off Workshop Cross-Corridor
+    {
+        PoiRoomPlan ws;
+        ws.type = UtilityPoiType::MaintenanceWorkshop;
+        ws.zone = UtilityZone::ClutteredBurrows;
+        ws.cluster = UtilityCluster::IndustrialWorkshop;
+        tf.boxX(22, 27, ws.x0, ws.x1);
+        tf.boxZ(83, 90, ws.z0, ws.z1);
+        ws.ceilingHeight = 4;
+        ws.entrySide = tf.side(0); // North archway into Workshop Cross-Corridor
+        tf.boxX(24, 25, ws.entryX0, ws.entryX1);
+        tf.boxZ(82, 82, ws.entryZ0, ws.entryZ1);
+        ws.regX = regX; ws.regZ = regZ;
+        poiRooms.push_back(ws);
+    }
+    // Deep Electrical Substation / TransformerRoom (6x7m, H=4m) off Workshop Cross-Corridor
+    {
+        PoiRoomPlan tr;
+        tr.type = UtilityPoiType::TransformerRoom;
+        tr.zone = UtilityZone::BlackoutDark;
+        tr.cluster = UtilityCluster::IndustrialWorkshop;
+        tf.boxX(36, 41, tr.x0, tr.x1);
+        tf.boxZ(83, 89, tr.z0, tr.z1);
+        tr.ceilingHeight = 4;
+        tr.entrySide = tf.side(0); // North archway into Workshop Cross-Corridor
+        tf.boxX(38, 39, tr.entryX0, tr.entryX1);
+        tf.boxZ(82, 82, tr.entryZ0, tr.entryZ1);
+        tr.regX = regX; tr.regZ = regZ;
+        poiRooms.push_back(tr);
+    }
+    // South Industrial Return Loop from East end of Workshop Cross-Corridor back to spineNS2
+    addCorridor(50, 81, 50, 94, 2, 3, false, CorridorKind::LoopReturn, UtilityZone::BlackoutDark, true);
+    addCorridor(50, 93, 63, 93, 2, 3, true,  CorridorKind::LoopReturn, UtilityZone::BlackoutDark, true);
+    state.ringLoopsCreated++;
+
+    // =========================================================================
+    // 5. NW SUB-LOCATION — STORAGE, GRATE SERVICE GALLERY & SEWER HATCH ACCESS
+    // =========================================================================
+    // Deep NW Ring Loop connecting spineWE1 back to spineNS1 (well clear of Starter Room 55..60!)
+    addCorridor(36, 34, 36, 63, nwLoopW, nwLoopH, false, CorridorKind::LoopReturn, UtilityZone::ClutteredBurrows, true);
+    addCorridor(36, 34, 63, 34, nwLoopW, nwLoopH, true,  CorridorKind::LoopReturn, UtilityZone::ClutteredBurrows, true);
+    state.ringLoopsCreated++;
+
+    // Guaranteed Sewer Hatch Room (3x3m) tucked off the NW Ring Loop
+    {
+        HatchRoom hr{};
+        tf.boxX(32, 34, hr.x0, hr.x1);
+        tf.boxZ(46, 48, hr.z0, hr.z1);
+        int doorWallX0, doorWallX1, doorWallZ0, doorWallZ1;
+        tf.boxX(35, 35, doorWallX0, doorWallX1);
+        tf.boxZ(47, 47, doorWallZ0, doorWallZ1);
+        hr.doorX = doorWallX0;
+        hr.doorZ = doorWallZ0;
+        int entrySide = tf.side(3);
+        hr.door = makeDoorOnWall(hr.doorX, hr.doorZ, entrySide, regX, regZ);
+
+        int hx0, hx1, hz0, hz1;
+        tf.boxX(32, 32, hx0, hx1);
+        tf.boxZ(47, 47, hz0, hz1);
+        hr.hatchX = hx0;
+        hr.hatchZ = hz0;
+        hr.backNormalX = tf.flipX ? -1 : 1;
+        hr.backNormalZ = 0;
+
+        hr.hatch.width = 1.0f;
+        hr.hatch.length = 0.96f;
+        hr.hatch.cellX = hr.hatchX;
+        hr.hatch.cellZ = hr.hatchZ;
+        hr.hatch.regX = regX;
+        hr.hatch.regZ = regZ;
+        if (hr.backNormalX > 0) {
+            hr.hatch.hingePos = {static_cast<float>(hr.hatchX) + 0.04f, static_cast<float>(FLOOR_Y), static_cast<float>(hr.hatchZ + 1)};
+            hr.hatch.closedYaw = PI * 0.5f;
+        } else {
+            hr.hatch.hingePos = {static_cast<float>(hr.hatchX) + 0.96f, static_cast<float>(FLOOR_Y), static_cast<float>(hr.hatchZ)};
+            hr.hatch.closedYaw = -PI * 0.5f;
+        }
+        hr.ladder.bottomY = static_cast<float>(SEWER_FLOOR_Y);
+        hr.ladder.topY = static_cast<float>(FLOOR_Y);
+        hr.ladder.wallNormal = {static_cast<float>(hr.backNormalX), 0.0f, 0.0f};
+        hr.ladder.climbBox = {
+            {static_cast<float>(hr.hatchX) + 0.08f, static_cast<float>(SEWER_FLOOR_Y), static_cast<float>(hr.hatchZ) + 0.08f},
+            {static_cast<float>(hr.hatchX) + 0.92f, static_cast<float>(FLOOR_Y) + 0.22f, static_cast<float>(hr.hatchZ) + 0.92f}
+        };
+        hr.ladder.regX = regX;
+        hr.ladder.regZ = regZ;
+        hatchRooms.push_back(hr);
+        state.hatchRoomsCreated++;
     }
 
-    // Pass 1: Place outer concrete shells for all corridors, 3x4 dead-end rooms & 3x3 sewer-hatch rooms
-    for (const auto& seg : regCorridors) {
-        fillCorridorShell(state.world, seg);
+    // =========================================================================
+    // 6. PASS 1 (SHELLS) & PASS 2 (CARVING)
+    // =========================================================================
+    int galX0, galX1, galZ0, galZ1;
+    tf.boxX(16, 30, galX0, galX1);
+    tf.boxZ(59, 60, galZ0, galZ1);
+
+    for (const auto& seg : regCorridors) fillCorridorShell(state.world, seg);
+    for (const auto& ih : internalHalls) {
+        state.world.fillBox(ih.x0 - 1, FLOOR_Y - 1, ih.z0 - 1, ih.x1 + 1, FLOOR_Y + ih.height, ih.z1 + 1, BlockType::Concrete);
     }
+    for (const auto& pr : poiRooms) fillPoiRoomShell(state.world, pr);
     for (const auto& rm : deadEndRooms) {
         state.world.fillBox(rm.x0 - 1, FLOOR_Y - 1, rm.z0 - 1, rm.x1 + 1, FLOOR_Y + CEIL_H, rm.z1 + 1, BlockType::Concrete);
     }
     for (const auto& hr : hatchRooms) {
         state.world.fillBox(hr.x0 - 1, FLOOR_Y - 1, hr.z0 - 1, hr.x1 + 1, FLOOR_Y + CEIL_H, hr.z1 + 1, BlockType::Concrete);
     }
-    // Pass 2: Carve air/floor/ceiling for all corridors, 3x4 rooms, 3x3 hatch rooms & their 1x2m doorways
-    for (const auto& seg : regCorridors) {
-        carveCorridor(state.world, seg);
+    state.world.fillBox(galX0 - 1, FLOOR_Y - 1, galZ0 - 1, galX1 + 1, FLOOR_Y + 3, galZ1 + 1, BlockType::Concrete);
+
+    for (const auto& seg : regCorridors) carveCorridor(state.world, seg);
+    for (const auto& ih : internalHalls) {
+        state.world.fillBox(ih.x0, FLOOR_Y, ih.z0, ih.x1, FLOOR_Y + ih.height - 1, ih.z1, BlockType::Air);
+        state.world.fillBox(ih.x0, FLOOR_Y - 1, ih.z0, ih.x1, FLOOR_Y - 1, ih.z1, ih.floorMat);
+        for (int z = ih.z0; z <= ih.z1; ++z) {
+            for (int x = ih.x0; x <= ih.x1; ++x) {
+                if (state.world.getBlock(x, FLOOR_Y + ih.height, z) != BlockType::Air) {
+                    state.world.setBlock(x, FLOOR_Y + ih.height, z, BlockType::DarkSteel);
+                }
+            }
+        }
     }
+    for (const auto& pr : poiRooms) carvePoiRoom(state, pr);
     for (const auto& rm : deadEndRooms) {
         state.world.fillBox(rm.x0, FLOOR_Y, rm.z0, rm.x1, FLOOR_Y + CEIL_H - 1, rm.z1, BlockType::Air);
         state.world.fillBox(rm.x0, FLOOR_Y - 1, rm.z0, rm.x1, FLOOR_Y - 1, rm.z1, BlockType::TechPanel);
@@ -537,30 +819,197 @@ std::vector<HatchRoom> generateUtilityComplexRegion(MegaResult& state, int regX,
         state.hatches.push_back(hr.hatch);
         state.ladders.push_back(hr.ladder);
     }
+
+    // Carve Parallel Grate Service Gallery + its 2 end openings into spineWE1 + Glass observation wall
+    {
+        state.world.fillBox(galX0, FLOOR_Y, galZ0, galX1, FLOOR_Y + 2, galZ1, BlockType::Air);
+        state.world.fillBox(galX0, FLOOR_Y - 1, galZ0, galX1, FLOOR_Y - 1, galZ1, BlockType::Grate);
+        state.world.fillBox(galX0, FLOOR_Y + 3, galZ0, galX1, FLOOR_Y + 3, galZ1, BlockType::DarkSteel);
+
+        int connZ0, connZ1;
+        tf.boxZ(61, 62, connZ0, connZ1);
+        for (int endLocalX : {16, 29}) {
+            int ex0, ex1;
+            tf.boxX(endLocalX, endLocalX + 1, ex0, ex1);
+            state.world.fillBox(ex0, FLOOR_Y, connZ0, ex1, FLOOR_Y + 2, connZ1, BlockType::Air);
+            state.world.fillBox(ex0, FLOOR_Y - 1, connZ0, ex1, FLOOR_Y - 1, connZ1, BlockType::Grate);
+            state.world.fillBox(ex0, FLOOR_Y + 3, connZ0, ex1, FLOOR_Y + 3, connZ1, BlockType::DarkSteel);
+        }
+        int winX0, winX1;
+        tf.boxX(20, 26, winX0, winX1);
+        state.world.fillBox(winX0, FLOOR_Y + 1, connZ0, winX1, FLOOR_Y + 1, connZ1, BlockType::Glass);
+    }
+
+    // Re-carve neighbor corridors so cross-region portals are ALWAYS 100% open Air
     for (const auto& existing : state.corridors) {
         if (std::abs(existing.regX - regX) <= 1 && std::abs(existing.regZ - regZ) <= 1) {
             carveCorridor(state.world, existing);
         }
     }
 
-    // Populate lamps, lockers, double-door metal cabinets, wall burrows and 3D furniture
+    // =========================================================================
+    // 7. CONTINUOUS PHYSICAL PIPE CIRCUITS WITH RECESSED WALL-ENTRY SLEEVES
+    //    Pipes terminate cleanly at x=96 (flush on BoilerHall outer wall x=97 -> ZERO stub inside BoilerHall!)
+    // =========================================================================
+    {
+        const float yPipeGas   = static_cast<float>(FLOOR_Y) + 2.60f;
+        const float yPipeSteam = static_cast<float>(FLOOR_Y) + 2.95f;
+        const int gasWallLocalZ = 28 + boilerApproachW - 1;
+
+        // A) GAS MAIN pipe: BoilerHall outer wall (x=96) -> West along Boiler Access Hall -> spineNS1 West wall (x=63)
+        int gx0, gx1, gz0, gz1;
+        tf.boxX(63, 96, gx0, gx1);
+        tf.boxZ(gasWallLocalZ, gasWallLocalZ, gz0, gz1);
+        float gasZ = tf.flipZ ? (static_cast<float>(gz0) + 0.04f) : (static_cast<float>(gz1 + 1) - 0.26f);
+        state.world.addProp({{static_cast<float>(gx0), yPipeGas, gasZ},
+                             {static_cast<float>(gx1 + 1), yPipeGas + 0.22f, gasZ + 0.22f}},
+                            BlockType::RustPlate, false, false, true, regX, regZ);
+        addPipeWallSleeve(state.world, static_cast<float>(tf.flipX ? gx1 + 1 : gx0), yPipeGas + 0.11f, gasZ + 0.11f,
+                          tf.flipX ? -1 : 1, 0, regX, regZ);
+        addPipeWallSleeve(state.world, static_cast<float>(tf.flipX ? gx0 : gx1 + 1), yPipeGas + 0.11f, gasZ + 0.11f,
+                          tf.flipX ? 1 : -1, 0, regX, regZ);
+
+        // B) GAS BRANCH pipe along spineNS1 (z=gasWallLocalZ..50) -> enters concrete wall via sleeve at z=50
+        int nx0, nx1, nz0, nz1;
+        tf.boxX(63, 63, nx0, nx1);
+        tf.boxZ(gasWallLocalZ, 50, nz0, nz1);
+        float nsWallX = tf.flipX ? (static_cast<float>(nx1 + 1) - 0.24f) : (static_cast<float>(nx0) + 0.04f);
+        state.world.addProp({{nsWallX, yPipeGas, static_cast<float>(nz0)},
+                             {nsWallX + 0.20f, yPipeGas + 0.22f, static_cast<float>(nz1 + 1)}},
+                            BlockType::RustPlate, false, false, true, regX, regZ);
+        float endZ = tf.flipZ ? (static_cast<float>(nz0) + 0.12f) : (static_cast<float>(nz1 + 1) - 0.12f);
+        addPipeWallSleeve(state.world, tf.flipX ? static_cast<float>(nx1 + 1) : static_cast<float>(nx0),
+                          yPipeGas + 0.11f, endZ, tf.flipX ? -1 : 1, 0, regX, regZ);
+
+        int l2z0, l2z1;
+        tf.boxZ(44, 44, l2z0, l2z1);
+        {
+            PipeHazardPlacement ph;
+            ph.kind = PipeHazardKind::GasLeak;
+            ph.circuitId = gasCircuitId;
+            ph.isMasterValve = false;
+            ph.leakPos = {nsWallX + (tf.flipX ? -0.10f : 0.30f), yPipeGas - 0.05f, static_cast<float>(l2z0) + 0.5f};
+            ph.leakDir = {tf.flipX ? -0.85f : 0.85f, -0.50f, 0.0f};
+            ph.hazardRadius = 2.6f;
+            ph.soundMaskRadius = 0.0f;
+            ph.hasValve = false;
+            ph.regX = regX;
+            ph.regZ = regZ;
+            state.pipeHazards.push_back(ph);
+            state.utilityGasLeaksCreated++;
+        }
+
+        // C) Gas Branch pipe on spineWE1 right outside Grate Service Gallery (x=20..32) with wall sleeves at BOTH ends
+        int wx0, wx1, wz0, wz1;
+        tf.boxX(20, 32, wx0, wx1);
+        tf.boxZ(63, 63, wz0, wz1);
+        float weWallZ = tf.flipZ ? (static_cast<float>(wz1 + 1) - 0.24f) : (static_cast<float>(wz0) + 0.04f);
+        float weWallFaceZ = tf.flipZ ? static_cast<float>(wz1 + 1) : static_cast<float>(wz0);
+        state.world.addProp({{static_cast<float>(wx0), yPipeGas, weWallZ},
+                             {static_cast<float>(wx1 + 1), yPipeGas + 0.22f, weWallZ + 0.20f}},
+                            BlockType::RustPlate, false, false, true, regX, regZ);
+        addPipeWallSleeve(state.world, static_cast<float>(wx0) + 0.14f, yPipeGas + 0.11f, weWallFaceZ,
+                          0, tf.flipZ ? -1 : 1, regX, regZ);
+        addPipeWallSleeve(state.world, static_cast<float>(wx1 + 1) - 0.14f, yPipeGas + 0.11f, weWallFaceZ,
+                          0, tf.flipZ ? -1 : 1, regX, regZ);
+
+        int l3x0, l3x1;
+        tf.boxX(23, 23, l3x0, l3x1);
+        {
+            PipeHazardPlacement ph;
+            ph.kind = PipeHazardKind::GasLeak;
+            ph.circuitId = gasCircuitId;
+            ph.isMasterValve = false;
+            ph.leakPos = {static_cast<float>(l3x0) + 0.5f, yPipeGas - 0.05f, weWallZ + (tf.flipZ ? -0.10f : 0.30f)};
+            ph.leakDir = {0.0f, -0.50f, tf.flipZ ? -0.85f : 0.85f};
+            ph.hazardRadius = 2.8f;
+            ph.soundMaskRadius = 0.0f;
+            ph.hasValve = false;
+            ph.regX = regX;
+            ph.regZ = regZ;
+            state.pipeHazards.push_back(ph);
+            state.utilityGasLeaksCreated++;
+        }
+
+        // D) STEAM MAIN pipe: BoilerHall outer wall (x=96) -> West along Boiler Access Hall -> spineNS1 West wall (x=63)
+        int sx0, sx1, sz0, sz1;
+        tf.boxX(63, 96, sx0, sx1);
+        tf.boxZ(28, 28, sz0, sz1);
+        float stWallZ = tf.flipZ ? (static_cast<float>(sz1 + 1) - 0.24f) : (static_cast<float>(sz0) + 0.04f);
+        state.world.addProp({{static_cast<float>(sx0), yPipeSteam, stWallZ},
+                             {static_cast<float>(sx1 + 1), yPipeSteam + 0.22f, stWallZ + 0.20f}},
+                            BlockType::DarkSteel, false, false, true, regX, regZ);
+        addPipeWallSleeve(state.world, static_cast<float>(tf.flipX ? sx1 + 1 : sx0), yPipeSteam + 0.11f, stWallZ + 0.10f,
+                          tf.flipX ? -1 : 1, 0, regX, regZ);
+        addPipeWallSleeve(state.world, static_cast<float>(tf.flipX ? sx0 : sx1 + 1), yPipeSteam + 0.11f, stWallZ + 0.10f,
+                          tf.flipX ? 1 : -1, 0, regX, regZ);
+
+        int slx0, slx1;
+        tf.boxX(82, 82, slx0, slx1);
+        {
+            PipeHazardPlacement ph;
+            ph.kind = PipeHazardKind::SteamLeak;
+            ph.circuitId = steamCircuitId;
+            ph.isMasterValve = false;
+            ph.leakPos = {static_cast<float>(slx0) + 0.5f, yPipeSteam - 0.05f, stWallZ + (tf.flipZ ? -0.10f : 0.30f)};
+            ph.leakDir = {0.0f, -0.58f, tf.flipZ ? -0.82f : 0.82f};
+            ph.hazardRadius = 2.2f;
+            ph.soundMaskRadius = 10.5f;
+            ph.hasValve = false;
+            ph.regX = regX;
+            ph.regZ = regZ;
+            state.pipeHazards.push_back(ph);
+            state.utilitySteamLeaksCreated++;
+        }
+    }
+
+    // =========================================================================
+    // 8. POPULATE CORRIDORS, INTERNAL SUB-LOCATION HALLWAYS, POI ROOMS & VAULT/HATCH
+    // =========================================================================
     for (const auto& seg : regCorridors) {
         populateCorridor(state.world, seg, state.pointLights, state.lockers,
                          state.cabinets, state.lootSurfaces, state.ratBurrows,
+                         state.pipeHazards, state.utilitySteamLeaksCreated, state.utilityGasLeaksCreated,
                          state.spawnPos, settings, rng);
         state.corridors.push_back(seg);
     }
 
-    // Furnish each 3x4 dead-end room with a warm wall lamp & a Rare Reinforced Cabinet
+    // Cold ceiling lights inside deep sub-location internal hallways
+    for (const auto& ih : internalHalls) {
+        if (!ih.addLights) continue;
+        float cx = 0.5f * (ih.x0 + ih.x1 + 1);
+        float cz = 0.5f * (ih.z0 + ih.z1 + 1);
+        float cy = static_cast<float>(FLOOR_Y + ih.height) - 0.16f;
+        state.world.addProp({{cx - 0.30f, cy - 0.06f, cz - 0.15f}, {cx + 0.30f, cy + 0.04f, cz + 0.15f}},
+                            BlockType::ReactorGlow, false, true, true, regX, regZ);
+        PointLight3D pl;
+        pl.pos = {cx, cy - 0.22f, cz};
+        pl.color = {settings.lampColorR, settings.lampColorG, settings.lampColorB};
+        pl.radius = settings.lampRadius * 0.90f;
+        pl.intensity = (ih.zone == UtilityZone::BlackoutDark) ? settings.lampIntensity * 0.55f : settings.lampIntensity * 0.90f;
+        pl.flickers = (ih.zone == UtilityZone::BlackoutDark);
+        pl.flickerPhase = std::fmod(std::abs(cx * 0.31f + cz * 0.47f), 6.28f);
+        pl.regX = regX; pl.regZ = regZ;
+        state.pointLights.push_back(pl);
+    }
+
+    for (const auto& pr : poiRooms) {
+        furnishPoiRoom(state, pr, settings, rng);
+    }
+
     for (const auto& rm : deadEndRooms) {
         placeWallLamp(state.world, state.pointLights, rm.cabWallX, rm.cabWallZ,
-                      rm.cabNormalX, rm.cabNormalZ, regX, regZ, settings);
+                      rm.cabNormalX, rm.cabNormalZ, regX, regZ, settings,
+                      UtilityZone::EmergencyAmber, CEIL_H, true);
+        size_t beforeLoot = state.lootSurfaces.size();
         placeMetalCabinet(state.world, state.cabinets, state.lootSurfaces,
                           rm.cabWallX, rm.cabWallZ, rm.cabNormalX, rm.cabNormalZ,
                           regX, regZ, state.spawnPos, rng, true);
+        for (size_t i = beforeLoot; i < state.lootSurfaces.size(); ++i) {
+            state.lootSurfaces[i].cluster = UtilityCluster::ThermalCore;
+        }
     }
 
-    // Furnish each 3x3 sewer-hatch room with a wall lamp & hazard rim around the openable floor hatch
     for (const auto& hr : hatchRooms) {
         float lampWallX = (hr.backNormalX < 0) ? static_cast<float>(hr.x1 + 1)
                         : (hr.backNormalX > 0) ? static_cast<float>(hr.x0)
@@ -569,7 +1018,8 @@ std::vector<HatchRoom> generateUtilityComplexRegion(MegaResult& state, int regX,
                         : (hr.backNormalZ > 0) ? static_cast<float>(hr.z0)
                                                : (static_cast<float>(hr.hatchZ) + 0.5f);
         placeWallLamp(state.world, state.pointLights, lampWallX, lampWallZ,
-                      hr.backNormalX, hr.backNormalZ, regX, regZ, settings);
+                      hr.backNormalX, hr.backNormalZ, regX, regZ, settings,
+                      UtilityZone::EmergencyAmber, CEIL_H, true);
         float fx = static_cast<float>(hr.hatchX);
         float fz = static_cast<float>(hr.hatchZ);
         float fy = static_cast<float>(FLOOR_Y);
