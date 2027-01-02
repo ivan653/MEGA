@@ -114,6 +114,8 @@ add_library(mega_editor_core OBJECT
     src/editor/core/AssetDatabase.cpp
     src/editor/core/TileValidator.cpp
     src/editor/core/RoomBrushTool.cpp
+    src/editor/core/RoomAuthoringOps.cpp
+    src/editor/core/GameSyncService.cpp
 )
 target_include_directories(mega_editor_core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(mega_editor_core PRIVATE SDL3::SDL3)

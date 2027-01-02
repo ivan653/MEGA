@@ -59,6 +59,8 @@ mega_tests: \
   CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/RoomAuthoringOps.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o \
   /usr/lib/libgtest_main.so.1.18.0 \
   /usr/lib/libSDL3.so.0.4.22 \
   /usr/lib/libgtest.so.1.18.0 \
@@ -213,6 +215,10 @@ CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o:
 CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o:
 
 CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/RoomAuthoringOps.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o:
 
 /usr/lib/libgtest_main.so.1.18.0:
 

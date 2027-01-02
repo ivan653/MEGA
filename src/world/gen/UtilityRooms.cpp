@@ -250,6 +250,198 @@ void furnishPoiRoom(MegaResult& state, const PoiRoomPlan& plan,
     const int rx = plan.regX;
     const int rz = plan.regZ;
 
+    // Helper lambdas for orientation-aware custom tile overrides & prop spawning
+    auto computeRotationForEntrySide = [](const TileTypeDef& def, int entrySide) -> int {
+        if (!def.allowRotation) return 0;
+        PortSide target = PortSide::South;
+        switch (entrySide) {
+            case 0: target = PortSide::North; break;
+            case 1: target = PortSide::South; break;
+            case 2: target = PortSide::West;  break;
+            default: target = PortSide::East; break;
+        }
+        PortSide primaryPort = PortSide::South;
+        for (const auto& p : def.ports) {
+            if (p.side != PortSide::Up && p.side != PortSide::Down) {
+                primaryPort = p.side;
+                break;
+            }
+        }
+        for (int rot = 0; rot < 4; ++rot) {
+            if (rotatePortSideCW(primaryPort, rot) == target) return rot;
+        }
+        return 0;
+    };
+
+    auto rotateLocalPointCW = [](Vec3 local, int tileW, int tileD, int rot90) -> Vec3 {
+        float x = local.x;
+        float z = local.z;
+        float curW = static_cast<float>(tileW);
+        float curD = static_cast<float>(tileD);
+        for (int r = 0; r < (rot90 & 3); ++r) {
+            float nx = curD - z;
+            float nz = x;
+            x = nx;
+            z = nz;
+            std::swap(curW, curD);
+        }
+        return {x, local.y, z};
+    };
+
+    auto ensureOpeningsClear = [&](BlockType floorMat) {
+        auto clearSpan = [&](int ax0, int az0, int ax1, int az1, int clearH) {
+            if (ax0 == 0 && ax1 == 0 && az0 == 0 && az1 == 0) return;
+            int xMin = std::min(ax0, ax1), xMax = std::max(ax0, ax1);
+            int zMin = std::min(az0, az1), zMax = std::max(az0, az1);
+            w.fillBox(xMin, FLOOR_Y, zMin, xMax, FLOOR_Y + clearH - 1, zMax, BlockType::Air);
+            w.fillBox(xMin, FLOOR_Y - 1, zMin, xMax, FLOOR_Y - 1, zMax, floorMat);
+        };
+        clearSpan(plan.entryX0, plan.entryZ0, plan.entryX1, plan.entryZ1, plan.hasDoor ? 2 : 3);
+        if (plan.hasSecondEntry) clearSpan(plan.entry2X0, plan.entry2Z0, plan.entry2X1, plan.entry2Z1, 3);
+        if (plan.hasThirdEntry)  clearSpan(plan.entry3X0, plan.entry3Z0, plan.entry3X1, plan.entry3Z1, 3);
+    };
+
+    auto spawnTileProps = [&](const TileTypeDef& def, const TileVariantDef& var,
+                              int originX, int originZ, int floorY, int rot90,
+                              int effW, int effD, bool spawnAnchorProps) -> int {
+        int lampsSpawned = 0;
+        auto emitOne = [&](const TilePropSpawnDef& pr) {
+            Vec3 localP{0.0f, 0.0f, 0.0f};
+            if (pr.useExactPos) {
+                localP = rotateLocalPointCW(pr.exactPos, def.width, def.depth, rot90);
+            } else {
+                if (!spawnAnchorProps) return;
+                if (!rng.chance(std::clamp(pr.spawnChance, 0.0f, 1.0f))) return;
+                float cx = static_cast<float>(def.width) * 0.5f;
+                float cz = static_cast<float>(def.depth) * 0.5f;
+                switch (pr.anchor) {
+                    case PropAnchor::Center:    localP = {cx, 0.0f, cz}; break;
+                    case PropAnchor::WallNorth: localP = {cx, 0.0f, 1.6f}; break;
+                    case PropAnchor::WallSouth: localP = {cx, 0.0f, static_cast<float>(def.depth) - 1.6f}; break;
+                    case PropAnchor::WallWest:  localP = {1.6f, 0.0f, cz}; break;
+                    case PropAnchor::WallEast:  localP = {static_cast<float>(def.width) - 1.6f, 0.0f, cz}; break;
+                    case PropAnchor::CornerNW:  localP = {1.6f, 0.0f, 1.6f}; break;
+                    case PropAnchor::CornerNE:  localP = {static_cast<float>(def.width) - 1.6f, 0.0f, 1.6f}; break;
+                    case PropAnchor::CornerSW:  localP = {1.6f, 0.0f, static_cast<float>(def.depth) - 1.6f}; break;
+                    case PropAnchor::CornerSE:  localP = {static_cast<float>(def.width) - 1.6f, 0.0f, static_cast<float>(def.depth) - 1.6f}; break;
+                }
+                localP = localP + pr.localOffset;
+                localP = rotateLocalPointCW(localP, def.width, def.depth, rot90);
+            }
+
+            // Clamp inside room interior so props never poke into adjacent corridors
+            localP.x = std::clamp(localP.x, 1.25f, std::max(1.25f, static_cast<float>(effW) - 1.25f));
+            localP.z = std::clamp(localP.z, 1.25f, std::max(1.25f, static_cast<float>(effD) - 1.25f));
+
+            Vec3 p{static_cast<float>(originX) + localP.x,
+                   static_cast<float>(floorY) + localP.y,
+                   static_cast<float>(originZ) + localP.z};
+            float sx = std::clamp(pr.scale.x, 0.2f, 6.0f);
+            float sy = std::clamp(pr.scale.y, 0.2f, 6.0f);
+            float sz = std::clamp(pr.scale.z, 0.2f, 6.0f);
+
+            if (pr.kind == TilePropKind::Crate) {
+                AABB box{{p.x - 0.42f * sx, p.y, p.z - 0.42f * sz},
+                         {p.x + 0.42f * sx, p.y + 0.85f * sy, p.z + 0.42f * sz}};
+                w.addProp(box, BlockType::HazardStripe, true, false, true, rx, rz);
+                state.lootSurfaces.push_back({LootSource::Crate,
+                    {{box.min.x + 0.05f, box.max.y, box.min.z + 0.05f},
+                     {box.max.x - 0.05f, box.max.y + 0.9f, box.max.z - 0.05f}},
+                    false, {}, rx, rz, plan.cluster});
+            } else if (pr.kind == TilePropKind::Lamp) {
+                addCeilLight(w, state.pointLights, p.x, p.y, p.z,
+                             BlockType::ReactorGlow,
+                             {settings.lampColorR, settings.lampColorG, settings.lampColorB},
+                             settings.lampRadius, settings.lampIntensity, false, rx, rz);
+                lampsSpawned++;
+            } else if (pr.kind == TilePropKind::Locker) {
+                AABB box{{p.x - 0.45f * sx, p.y, p.z - 0.45f * sz},
+                         {p.x + 0.45f * sx, p.y + 2.05f * sy, p.z + 0.45f * sz}};
+                w.addProp(box, BlockType::RustPlate, true, false, true, rx, rz);
+            } else if (pr.kind == TilePropKind::Cabinet || pr.kind == TilePropKind::RareCabinet) {
+                AABB box{{p.x - 0.58f * sx, p.y, p.z - 0.28f * sz},
+                         {p.x + 0.58f * sx, p.y + 1.96f * sy, p.z + 0.28f * sz}};
+                w.addProp(box, BlockType::DarkSteel, true, false, true, rx, rz);
+                state.lootSurfaces.push_back({
+                    pr.kind == TilePropKind::RareCabinet ? LootSource::RareCabinet : LootSource::CabinetShelf,
+                    {{box.min.x + 0.06f, p.y + 0.55f, box.min.z + 0.05f},
+                     {box.max.x - 0.06f, p.y + 1.35f, box.max.z - 0.05f}},
+                    false, {}, rx, rz, plan.cluster});
+            } else if (pr.kind == TilePropKind::ShelvingRack) {
+                AABB box{{p.x - 0.55f * sx, p.y, p.z - 0.30f * sz},
+                         {p.x + 0.55f * sx, p.y + 1.85f * sy, p.z + 0.30f * sz}};
+                w.addProp(box, BlockType::DarkSteel, true, false, true, rx, rz);
+                state.lootSurfaces.push_back({LootSource::ShelvingRack,
+                    {{box.min.x + 0.05f, p.y + 0.72f, box.min.z + 0.05f},
+                     {box.max.x - 0.05f, p.y + 1.28f, box.max.z - 0.05f}},
+                    false, {}, rx, rz, plan.cluster});
+            }
+        };
+
+        for (const auto& pr : def.props) emitOne(pr);
+        for (const auto& pr : var.extraProps) emitOne(pr);
+        return lampsSpawned;
+    };
+
+    // Custom user-authored room from mega_editor injected into a real UtilityComplex slot!
+    if (!plan.customTileId.empty() && state.activeTileSet) {
+        if (const TileTypeDef* def = state.activeTileSet->findTile(plan.customTileId)) {
+            int roomW = plan.x1 - plan.x0 + 1;
+            int roomD = plan.z1 - plan.z0 + 1;
+            int rot90 = computeRotationForEntrySide(*def, plan.entrySide);
+            int effW = ((rot90 & 1) == 0) ? def->width : def->depth;
+            int effD = ((rot90 & 1) == 0) ? def->depth : def->width;
+
+            TileVariantDef var = def->variants.empty() ? TileVariantDef{} : def->variants.front();
+            if (def->variants.size() > 1) {
+                float totalW = 0.0f;
+                for (const auto& v : def->variants) totalW += std::max(0.01f, v.weight);
+                float pick = rng.nextFloat() * totalW;
+                float acc = 0.0f;
+                for (const auto& v : def->variants) {
+                    acc += std::max(0.01f, v.weight);
+                    if (pick <= acc) { var = v; break; }
+                }
+            }
+
+            // Paint variant floor & ceiling materials inside the real room footprint
+            w.fillBox(plan.x0, FLOOR_Y - 1, plan.z0, plan.x1, FLOOR_Y - 1, plan.z1, var.floorBlock);
+            int ceilBlockY = FLOOR_Y + static_cast<int>(ceilH);
+            for (int z = plan.z0; z <= plan.z1; ++z) {
+                for (int x = plan.x0; x <= plan.x1; ++x) {
+                    if (w.getBlock(x, ceilBlockY, z) != BlockType::Air) {
+                        w.setBlock(x, ceilBlockY, z, var.ceilingBlock);
+                    }
+                }
+            }
+
+            // Center the tile shell within the room bounds (clamped to never punch outside shell)
+            int shellW = roomW + 2;
+            int shellD = roomD + 2;
+            int originX = (plan.x0 - 1) + (shellW - effW) / 2;
+            int originZ = (plan.z0 - 1) + (shellD - effD) / 2;
+            int ceilInt = FLOOR_Y + static_cast<int>(ceilH);
+
+            TileCarveContext ctx{*def, var, originX, originZ, effW, effD, FLOOR_Y, ceilInt, rot90, rx, rz};
+            applyTileOverrides(w, ctx, /*carvePorts=*/false);
+
+            int lamps = spawnTileProps(*def, var, originX, originZ, FLOOR_Y, rot90, effW, effD, /*spawnAnchorProps=*/true);
+            if (lamps == 0) {
+                Vec3 lc = rf.pt(W * 0.5f, ceilH - 0.18f, D * 0.5f);
+                addCeilLight(w, state.pointLights, lc.x, lc.y, lc.z,
+                             BlockType::ReactorGlow,
+                             {settings.lampColorR, settings.lampColorG, settings.lampColorB},
+                             settings.lampRadius, settings.lampIntensity * 0.90f, false, rx, rz);
+            }
+
+            ensureOpeningsClear(var.floorBlock);
+            for (size_t i = lootStartIdx; i < state.lootSurfaces.size(); ++i) {
+                state.lootSurfaces[i].cluster = plan.cluster;
+            }
+            return;
+        }
+    }
+
     switch (plan.type) {
         case UtilityPoiType::BoilerHall: {
             // Orientation-agnostic Boiler/Pump Hall:
@@ -274,10 +466,10 @@ void furnishPoiRoom(MegaResult& state, const PoiRoomPlan& plan,
             if (rf.hasSolidWallBehind(w, W, D - 2.60f, W, D - 0.60f, 1.0f, 0.0f)) {
                 w.addProp(rf.box(W - 1.80f, 0.0f, D - 2.60f, W - 0.20f, 2.40f, D - 0.60f), BlockType::DarkSteel, true, false, true, rx, rz);
             }
-            // Overhead steam manifolds spanning Left boilers -> Right wall + spine to back wall
-            w.addProp(rf.box(0.80f, 3.80f, b1V0 + 0.80f, W - 0.05f, 4.20f, b1V0 + 1.20f), BlockType::RustPlate, false, false, true, rx, rz);
-            w.addProp(rf.box(0.80f, 3.80f, b2V0 + 0.80f, W - 0.05f, 4.20f, b2V0 + 1.20f), BlockType::RustPlate, false, false, true, rx, rz);
-            w.addProp(rf.box(W * 0.5f - 0.20f, 4.20f, 0.05f, W * 0.5f + 0.20f, 4.60f, D - 0.05f), BlockType::DarkSteel, false, false, true, rx, rz);
+            // Overhead steam manifolds routed cleanly ALONG perimeter boiler walls (never clipping the 3x3 central pillar!)
+            w.addProp(rf.box(0.85f, 3.85f, b1V0, 1.25f, 4.15f, b2V1), BlockType::RustPlate, false, false, true, rx, rz);
+            w.addProp(rf.box(0.85f, 4.20f, b2V0 + 0.80f, W - 0.15f, 4.50f, b2V0 + 1.15f), BlockType::RustPlate, false, false, true, rx, rz);
+            w.addProp(rf.box(W - 1.20f, 4.55f, 0.15f, W - 0.85f, 4.85f, D - 0.15f), BlockType::DarkSteel, false, false, true, rx, rz);
 
             // Supply crate on Right-Mid wall (only if Right wall is solid)
             if (rf.hasSolidWallBehind(w, W, 2.60f, W, 3.50f, 1.0f, 0.0f)) {
@@ -669,51 +861,183 @@ void furnishPoiRoom(MegaResult& state, const PoiRoomPlan& plan,
             if (const TileTypeDef* def = state.activeTileSet->findTile(tileId)) {
                 int roomW = plan.x1 - plan.x0 + 1;
                 int roomD = plan.z1 - plan.z0 + 1;
+                int rot90 = computeRotationForEntrySide(*def, plan.entrySide);
                 for (const auto& sc : def->suppressedCarverCenters) {
-                    Vec3 wc{static_cast<float>(plan.x0 - 1) + sc.x,
-                            static_cast<float>(FLOOR_Y) + sc.y,
-                            static_cast<float>(plan.z0 - 1) + sc.z};
+                    Vec3 rsc = rotateLocalPointCW(sc, def->width, def->depth, rot90);
+                    Vec3 wc{static_cast<float>(plan.x0 - 1) + rsc.x,
+                            static_cast<float>(FLOOR_Y) + rsc.y,
+                            static_cast<float>(plan.z0 - 1) + rsc.z};
                     w.removePropsNear(wc, 0.25f);
                 }
                 TileVariantDef var = def->variants.empty() ? TileVariantDef{} : def->variants.front();
                 TileCarveContext ctx{*def, var, plan.x0 - 1, plan.z0 - 1, roomW + 2, roomD + 2,
-                                     FLOOR_Y, static_cast<int>(FLOOR_Y) + static_cast<int>(ceilH), 0};
+                                     FLOOR_Y, static_cast<int>(FLOOR_Y) + static_cast<int>(ceilH), rot90, rx, rz};
                 applyTileOverrides(w, ctx, /*carvePorts=*/false);
-                // Also spawn user-placed exact props (crates, lockers, cabinets, lamps) from TileViewport!
-                for (const auto& pr : def->props) {
-                    if (!pr.useExactPos) continue;
-                    Vec3 p{static_cast<float>(plan.x0 - 1) + pr.exactPos.x,
-                           static_cast<float>(FLOOR_Y) + pr.exactPos.y,
-                           static_cast<float>(plan.z0 - 1) + pr.exactPos.z};
-                    float sx = std::clamp(pr.scale.x, 0.2f, 6.0f);
-                    float sy = std::clamp(pr.scale.y, 0.2f, 6.0f);
-                    float sz = std::clamp(pr.scale.z, 0.2f, 6.0f);
-                    if (pr.kind == TilePropKind::Crate) {
-                        AABB box{{p.x - 0.42f * sx, p.y, p.z - 0.42f * sz},
-                                 {p.x + 0.42f * sx, p.y + 0.85f * sy, p.z + 0.42f * sz}};
-                        w.addProp(box, BlockType::HazardStripe, true, false, true, rx, rz);
-                        state.lootSurfaces.push_back({LootSource::Crate,
-                            {{box.min.x + 0.05f, box.max.y, box.min.z + 0.05f},
-                             {box.max.x - 0.05f, box.max.y + 0.9f, box.max.z - 0.05f}},
-                            false, {}, rx, rz, plan.cluster});
-                    } else if (pr.kind == TilePropKind::Lamp) {
-                        addCeilLight(w, state.pointLights, p.x, p.y, p.z,
-                                     BlockType::ReactorGlow,
-                                     {settings.lampColorR, settings.lampColorG, settings.lampColorB},
-                                     settings.lampRadius, settings.lampIntensity, false, rx, rz);
-                    } else if (pr.kind == TilePropKind::Locker) {
-                        AABB box{{p.x - 0.45f * sx, p.y, p.z - 0.45f * sz},
-                                 {p.x + 0.45f * sx, p.y + 2.05f * sy, p.z + 0.45f * sz}};
-                        w.addProp(box, BlockType::RustPlate, true, false, true, rx, rz);
-                    } else if (pr.kind == TilePropKind::Cabinet || pr.kind == TilePropKind::RareCabinet) {
-                        AABB box{{p.x - 0.58f * sx, p.y, p.z - 0.28f * sz},
-                                 {p.x + 0.58f * sx, p.y + 1.96f * sy, p.z + 0.28f * sz}};
-                        w.addProp(box, BlockType::DarkSteel, true, false, true, rx, rz);
-                    }
-                }
+                spawnTileProps(*def, var, plan.x0 - 1, plan.z0 - 1, FLOOR_Y, rot90,
+                               roomW + 2, roomD + 2, /*spawnAnchorProps=*/false);
+                ensureOpeningsClear(var.floorBlock);
             }
         }
     }
+}
+
+namespace {
+
+bool isReservedBuiltInUtilityTileId(const std::string& id) {
+    return id == "utility_starter" ||
+           id == "utility_boiler_hall" ||
+           id == "utility_rack_warehouse" ||
+           id == "utility_control_room" ||
+           id == "utility_break_room" ||
+           id == "utility_transformer" ||
+           id == "utility_workshop" ||
+           id == "utility_corridor_3m" ||
+           id == "utility_collector_5m" ||
+           id == "sewer_drain_tunnel";
+}
+
+} // namespace
+
+const TileTypeDef* selectCustomUtilityRoom(const TileSetConfig& cfg, uint64_t seed,
+                                           int regX, int regZ,
+                                           int roomX0, int roomZ0,
+                                           int roomW, int roomD) {
+    std::vector<const TileTypeDef*> candidates;
+    float totalWeight = 0.0f;
+    for (const auto& t : cfg.tiles) {
+        if (t.spawnWeight <= 0.0f) continue;
+        if (t.category != TileCategory::Room && t.category != TileCategory::Custom) continue;
+        if (isReservedBuiltInUtilityTileId(t.id)) continue;
+        // Require the room slot to have enough interior space for at least a modest room
+        int minDim = std::min(roomW, roomD);
+        if (minDim < 4) continue;
+        candidates.push_back(&t);
+        totalWeight += t.spawnWeight;
+    }
+    if (candidates.empty() || totalWeight <= 0.0f) return nullptr;
+
+    uint64_t h = seed ^ 0xC05704A1ULL;
+    h ^= static_cast<uint64_t>(static_cast<uint32_t>(regX)) * 0x9E3779B97F4A7C15ULL;
+    h ^= static_cast<uint64_t>(static_cast<uint32_t>(regZ)) * 0xBF58476D1CE4E5B9ULL;
+    h ^= static_cast<uint64_t>(static_cast<uint32_t>(roomX0)) * 0x94D049BB133111EBULL;
+    h ^= static_cast<uint64_t>(static_cast<uint32_t>(roomZ0)) * 0xD6E8FEB86659FD93ULL;
+    Rng slotRng(h);
+
+    // Probability scales smoothly with total custom room weight vs built-in baseline (2.0):
+    // 1 custom room with weight=1.0 -> ~33% of non-critical slots; higher weights -> more frequent.
+    float customChance = totalWeight / (totalWeight + 2.0f);
+    if (!slotRng.chance(customChance)) return nullptr;
+
+    float pick = slotRng.nextFloat() * totalWeight;
+    float acc = 0.0f;
+    for (const TileTypeDef* c : candidates) {
+        acc += c->spawnWeight;
+        if (pick <= acc) return c;
+    }
+    return candidates.back();
+}
+
+bool carvePinnedTilesForRegion(MegaResult& state, int regX, int regZ,
+                               const GameSettings& settings, Rng& rng) {
+    if (!state.activeTileSet || state.activeTileSet->pinnedTiles.empty()) return false;
+
+    const int baseX = regX * cfg::REGION_SIZE;
+    const int baseZ = regZ * cfg::REGION_SIZE;
+    const int regMaxX = baseX + cfg::REGION_SIZE - 1;
+    const int regMaxZ = baseZ + cfg::REGION_SIZE - 1;
+
+    bool carvedAny = false;
+    for (const auto& pin : state.activeTileSet->pinnedTiles) {
+        const TileTypeDef* def = state.activeTileSet->findTile(pin.tileTypeId);
+        if (!def) continue;
+        int rot = pin.rotation90 & 3;
+        int sx = ((rot & 1) == 0) ? def->width : def->depth;
+        int sz = ((rot & 1) == 0) ? def->depth : def->width;
+        int x1 = pin.worldX + sx - 1;
+        int z1 = pin.worldZ + sz - 1;
+
+        if (x1 < baseX || pin.worldX > regMaxX || z1 < baseZ || pin.worldZ > regMaxZ) continue;
+
+        TileVariantDef var = def->variants.empty() ? TileVariantDef{} : def->variants.front();
+        int fy = pin.floorY;
+        int cy = (pin.ceilingY > fy) ? pin.ceilingY : (fy + std::max(2, def->baseCeilingY - def->baseFloorY));
+
+        int cx = pin.worldX + sx / 2;
+        int cz = pin.worldZ + sz / 2;
+        bool ownsCenter = (cx >= baseX && cx <= regMaxX && cz >= baseZ && cz <= regMaxZ);
+
+        TileCarveContext ctx{*def, var, pin.worldX, pin.worldZ, sx, sz, fy, cy, rot, regX, regZ};
+        const TileCarverFn* fn = TileCarverRegistry::instance().find(def->carverId);
+        if (!fn) fn = TileCarverRegistry::instance().find("box_room");
+        if (fn) (*fn)(state.world, ctx, rng);
+        applyTileOverrides(state.world, ctx, /*carvePorts=*/true);
+        carvedAny = true;
+
+        if (ownsCenter) {
+            // Spawn exact-placed props & lamps for pinned tiles with proper streaming region tags
+            auto rotPt = [&](Vec3 local) -> Vec3 {
+                float x = local.x, z = local.z;
+                float curW = static_cast<float>(def->width);
+                float curD = static_cast<float>(def->depth);
+                for (int r = 0; r < rot; ++r) {
+                    float nx = curD - z;
+                    float nz = x;
+                    x = nx; z = nz;
+                    std::swap(curW, curD);
+                }
+                return {x, local.y, z};
+            };
+            auto emitPinnedProp = [&](const TilePropSpawnDef& pr) {
+                if (!pr.useExactPos) return;
+                Vec3 lp = rotPt(pr.exactPos);
+                Vec3 p{static_cast<float>(pin.worldX) + lp.x,
+                       static_cast<float>(fy) + lp.y,
+                       static_cast<float>(pin.worldZ) + lp.z};
+                float scx = std::clamp(pr.scale.x, 0.2f, 6.0f);
+                float scy = std::clamp(pr.scale.y, 0.2f, 6.0f);
+                float scz = std::clamp(pr.scale.z, 0.2f, 6.0f);
+                if (pr.kind == TilePropKind::Crate) {
+                    AABB box{{p.x - 0.42f * scx, p.y, p.z - 0.42f * scz},
+                             {p.x + 0.42f * scx, p.y + 0.85f * scy, p.z + 0.42f * scz}};
+                    state.world.addProp(box, BlockType::HazardStripe, true, false, true, regX, regZ);
+                    state.lootSurfaces.push_back({LootSource::Crate,
+                        {{box.min.x + 0.05f, box.max.y, box.min.z + 0.05f},
+                         {box.max.x - 0.05f, box.max.y + 0.9f, box.max.z - 0.05f}},
+                        false, {}, regX, regZ, UtilityCluster::Neutral});
+                } else if (pr.kind == TilePropKind::Lamp) {
+                    addCeilLight(state.world, state.pointLights, p.x, p.y, p.z,
+                                 BlockType::ReactorGlow,
+                                 {settings.lampColorR, settings.lampColorG, settings.lampColorB},
+                                 settings.lampRadius, settings.lampIntensity, false, regX, regZ);
+                } else if (pr.kind == TilePropKind::Locker) {
+                    AABB box{{p.x - 0.45f * scx, p.y, p.z - 0.45f * scz},
+                             {p.x + 0.45f * scx, p.y + 2.05f * scy, p.z + 0.45f * scz}};
+                    state.world.addProp(box, BlockType::RustPlate, true, false, true, regX, regZ);
+                } else if (pr.kind == TilePropKind::Cabinet || pr.kind == TilePropKind::RareCabinet) {
+                    AABB box{{p.x - 0.58f * scx, p.y, p.z - 0.28f * scz},
+                             {p.x + 0.58f * scx, p.y + 1.96f * scy, p.z + 0.28f * scz}};
+                    state.world.addProp(box, BlockType::DarkSteel, true, false, true, regX, regZ);
+                }
+            };
+            for (const auto& pr : def->props) emitPinnedProp(pr);
+            for (const auto& pr : var.extraProps) emitPinnedProp(pr);
+
+            UtilityPoiRoom rec;
+            rec.type = UtilityPoiType::MaintenanceWorkshop;
+            rec.zone = UtilityZone::EmergencyAmber;
+            rec.x0 = pin.worldX + 1;
+            rec.z0 = pin.worldZ + 1;
+            rec.x1 = std::max(rec.x0, x1 - 1);
+            rec.z1 = std::max(rec.z0, z1 - 1);
+            rec.ceilingHeight = std::max(2, cy - fy);
+            rec.regX = regX;
+            rec.regZ = regZ;
+            rec.customTileId = pin.tileTypeId;
+            state.utilityPoiRooms.push_back(std::move(rec));
+            state.utilityCustomRoomsCreated++;
+        }
+    }
+    return carvedAny;
 }
 
 } // namespace mega::gen_detail

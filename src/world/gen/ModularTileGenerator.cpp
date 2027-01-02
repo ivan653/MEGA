@@ -1,5 +1,6 @@
 #include "world/gen/ModularTileGenerator.hpp"
 #include "world/gen/DowntownInternal.hpp"
+#include "world/gen/UtilityMacroPlan.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -857,34 +858,23 @@ ModularGenOutput ModularTileGenerator::generate(const TileSetConfig& cfg,
     // Code-first macro-region biome hook for REAL in-game UtilityComplex (Ring + Spokes + Checkpoints + 9 Districts!)
     if (cfg.regionGeneratorId == "utility_macro") {
         out.result.activeBiome = BiomeType::UtilityComplex;
+        out.result.seed = seed;
         out.result.isCustomTileSet = true;
-        out.result.spawnPos = {58.0f, 1.0f, 58.2f};
+        auto plan = std::make_shared<UtilityMacroPlan>(buildUtilityMacroPlan(seed, settings));
+        out.result.utilityMacroDistrictsCreated = plan->districtsCreated;
+        out.result.utilityMacroCheckpointsCreated = plan->checkpointsCreated;
+        out.result.spawnPos = plan->starterRoom.spawnPos;
+        out.result.utilityMacroPlan = std::move(plan);
         out.result.activeTileSet = std::make_shared<TileSetConfig>(cfg);
 
         // Generate central 5-region cross (Starter Region + N/S/E/W Spokes, Checkpoints & inner Districts)
+        // UtilityComplexGen handles both custom POI rooms AND region-overlapping pinnedTiles!
         const int previewRegs[][2] = {{0, 0}, {1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (const auto& rg : previewRegs) {
             MegaGenerator::generateRegion(out.result, rg[0], rg[1], settings);
         }
 
-        // Carve any user hand-painted / stamped pinnedTiles directly on top of the real UtilityComplex!
-        Rng pinRng(seed ^ 0x50114EDULL);
-        for (const auto& pin : cfg.pinnedTiles) {
-            const TileTypeDef* def = cfg.findTile(pin.tileTypeId);
-            if (!def) continue;
-            const TileVariantDef& var = pickVariant(*def, pinRng);
-            int sx = 0, sz = 0;
-            rotatedSize(*def, pin.rotation90 & 3, sx, sz);
-            int fy = pin.floorY;
-            int cy = (pin.ceilingY > fy) ? pin.ceilingY : (fy + std::max(2, def->baseCeilingY - def->baseFloorY));
-            TileCarveContext ctx{*def, var, pin.worldX, pin.worldZ, sx, sz, fy, cy, pin.rotation90 & 3};
-            const TileCarverFn* fn = TileCarverRegistry::instance().find(def->carverId);
-            if (!fn) fn = TileCarverRegistry::instance().find("box_room");
-            if (fn) (*fn)(out.result.world, ctx, pinRng);
-            applyTileOverrides(out.result.world, ctx);
-        }
-
-        // Populate 2D Map placedTiles from real UtilityComplex corridors, POI rooms, Starter Room & pinnedTiles
+        // Populate 2D Map placedTiles from real UtilityComplex corridors, POI/custom rooms & Starter Room
         auto pushRec = [&](const std::string& id, TileCategory cat, int wx, int wz, int sx, int sz, int fy, int cy) {
             PlacedTileRecord r;
             r.instanceId = static_cast<int>(out.placedTiles.size());
@@ -907,27 +897,25 @@ ModularGenOutput ModularTileGenerator::generate(const TileSetConfig& cfg,
                     cx0, cz0, std::max(1, sx), std::max(1, sz), 1, 1 + c.height);
         }
         for (const auto& rm : out.result.utilityPoiRooms) {
-            const char* nm = "poi_room";
-            switch (rm.type) {
-                case UtilityPoiType::BoilerHall:          nm = "boiler_hall"; break;
-                case UtilityPoiType::RackWarehouse:       nm = "warehouse"; break;
-                case UtilityPoiType::ControlRoom:         nm = "control_room"; break;
-                case UtilityPoiType::BreakRoom:           nm = "break_room"; break;
-                case UtilityPoiType::TransformerRoom:     nm = "transformer"; break;
-                case UtilityPoiType::MaintenanceWorkshop: nm = "workshop"; break;
-                default: break;
+            std::string nm = "poi_room";
+            TileCategory cat = TileCategory::Room;
+            if (!rm.customTileId.empty()) {
+                nm = rm.customTileId;
+                cat = TileCategory::Custom;
+            } else {
+                switch (rm.type) {
+                    case UtilityPoiType::BoilerHall:          nm = "boiler_hall"; break;
+                    case UtilityPoiType::RackWarehouse:       nm = "warehouse"; break;
+                    case UtilityPoiType::ControlRoom:         nm = "control_room"; break;
+                    case UtilityPoiType::BreakRoom:           nm = "break_room"; break;
+                    case UtilityPoiType::TransformerRoom:     nm = "transformer"; break;
+                    case UtilityPoiType::MaintenanceWorkshop: nm = "workshop"; break;
+                    default: break;
+                }
             }
-            pushRec(nm, TileCategory::Room, rm.x0, rm.z0,
+            pushRec(nm, cat, rm.x0, rm.z0,
                     std::max(1, rm.x1 - rm.x0 + 1), std::max(1, rm.z1 - rm.z0 + 1),
                     1, 1 + rm.ceilingHeight);
-        }
-        for (const auto& pin : cfg.pinnedTiles) {
-            const TileTypeDef* def = cfg.findTile(pin.tileTypeId);
-            if (!def) continue;
-            int sx = 0, sz = 0;
-            rotatedSize(*def, pin.rotation90 & 3, sx, sz);
-            pushRec(pin.tileTypeId, TileCategory::Custom, pin.worldX, pin.worldZ, sx, sz,
-                    pin.floorY, (pin.ceilingY > pin.floorY) ? pin.ceilingY : (pin.floorY + 4));
         }
 
         auto t1 = std::chrono::steady_clock::now();

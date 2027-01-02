@@ -8,6 +8,10 @@
 #include <utility>
 #include <vector>
 
+namespace mega {
+struct TileTypeDef;
+} // namespace mega
+
 namespace mega::gen_detail {
 
 inline constexpr int FLOOR_Y = 1;
@@ -121,12 +125,19 @@ struct PoiRoomPlan {
     uint64_t steamCircuitId = 0;
     uint64_t gasCircuitId = 0;
     int regX = 0, regZ = 0;
+    std::string customTileId; // Non-empty when this slot is populated by a custom room from activeTileSet
 };
 
 void fillPoiRoomShell(WorldGrid& w, const PoiRoomPlan& plan);
 void carvePoiRoom(MegaResult& state, const PoiRoomPlan& plan);
 void furnishPoiRoom(MegaResult& state, const PoiRoomPlan& plan,
                     const GameSettings& settings, Rng& rng);
+const TileTypeDef* selectCustomUtilityRoom(const TileSetConfig& cfg, uint64_t seed,
+                                           int regX, int regZ,
+                                           int roomX0, int roomZ0,
+                                           int roomW, int roomD);
+bool carvePinnedTilesForRegion(MegaResult& state, int regX, int regZ,
+                               const GameSettings& settings, Rng& rng);
 
 // Sewer props, drainage carving & 6m vertical ladders (SewerProps.cpp)
 void sewerBounds(const SewerSegment& s, int& minX, int& maxX, int& minZ, int& maxZ);

@@ -3,9 +3,11 @@
 #include "world/gen/GeneratorInternal.hpp"
 #include "world/gen/ModularTileGenerator.hpp"
 #include "world/gen/TileSetConfig.hpp"
+#include "world/gen/UtilityMacroPlan.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <iostream>
 #include <utility>
 #include <vector>
 
@@ -35,14 +37,18 @@ void MegaGenerator::generateRegion(MegaResult& state, int regX, int regZ,
         return;
     }
 
-    if (!isInsideUtilityBiome(regX, regZ)) return;
+    if (!isInsideUtilityBiome(regX, regZ)) {
+        // Infinite outer UtilityComplex streaming: no hard cap at 1.4km!
+    }
     if (state.loadedRegions.count({regX, regZ}) > 0) return;
     state.loadedRegions.insert({regX, regZ});
 
     auto hatchRooms = gen_detail::generateUtilityComplexRegion(state, regX, regZ, settings);
     gen_detail::generateSewerBiomeRegion(state, regX, regZ, hatchRooms, settings);
 
-    if (regX == 0 && regZ == 0) {
+    if (state.utilityMacroPlan &&
+        regX == state.utilityMacroPlan->starterRoom.regX &&
+        regZ == state.utilityMacroPlan->starterRoom.regZ) {
         gen_detail::buildStarterRoom(state, settings);
     }
 }
@@ -114,8 +120,11 @@ MegaResult MegaGenerator::generateBiome(BiomeType biome, uint64_t seed, const Ga
         // Spawn player on the 10m sidewalk of Street 0 looking down the 30m roadway
         res.spawnPos = {45.0f, 1.0f, 65.0f};
     } else {
-        // Spawn player inside the central starter room (x=[55..60], z=[55..60])
-        res.spawnPos = {58.0f, static_cast<float>(gen_detail::FLOOR_Y), 58.2f};
+        auto plan = std::make_shared<UtilityMacroPlan>(buildUtilityMacroPlan(seed, settings));
+        res.utilityMacroDistrictsCreated = plan->districtsCreated;
+        res.utilityMacroCheckpointsCreated = plan->checkpointsCreated;
+        res.spawnPos = plan->starterRoom.spawnPos;
+        res.utilityMacroPlan = std::move(plan);
     }
 
     // Generate initial active region window around spawn
@@ -144,6 +153,13 @@ MegaResult MegaGenerator::generateFromTileSet(const TileSetConfig& cfg,
         res.spawnPos = (bType == BiomeType::Downtown)
                            ? Vec3{45.0f, 1.0f, 65.0f}
                            : Vec3{58.0f, static_cast<float>(gen_detail::FLOOR_Y), 58.2f};
+        if (bType != BiomeType::Downtown) {
+            auto plan = std::make_shared<UtilityMacroPlan>(buildUtilityMacroPlan(seed, settings));
+            res.utilityMacroDistrictsCreated = plan->districtsCreated;
+            res.utilityMacroCheckpointsCreated = plan->checkpointsCreated;
+            res.spawnPos = plan->starterRoom.spawnPos;
+            res.utilityMacroPlan = std::move(plan);
+        }
         res.activeTileSet = std::make_shared<TileSetConfig>(cfg);
         updateInfiniteStream(res, res.spawnPos, settings);
         auto t1 = std::chrono::steady_clock::now();
@@ -158,10 +174,21 @@ MegaResult MegaGenerator::generateFromTileSet(const TileSetConfig& cfg,
 MegaResult MegaGenerator::generate(uint64_t seed, const GameSettings& settings) {
     if (!settings.worldGenConfigPath.empty()) {
         TileSetConfig customCfg;
-        if (loadTileSetFromJson(settings.worldGenConfigPath, customCfg) ||
-            loadTileSetFromJson("../" + settings.worldGenConfigPath, customCfg)) {
+        std::string loadedPath;
+        if (loadTileSetFromJson(settings.worldGenConfigPath, customCfg)) {
+            loadedPath = settings.worldGenConfigPath;
+        } else if (loadTileSetFromJson("../" + settings.worldGenConfigPath, customCfg)) {
+            loadedPath = "../" + settings.worldGenConfigPath;
+        }
+        if (!loadedPath.empty()) {
+            std::cout << "[WorldGen] Loaded world_gen_config: " << loadedPath
+                      << " (regionGeneratorId=" << (customCfg.regionGeneratorId.empty() ? "flow_graph" : customCfg.regionGeneratorId)
+                      << ", tiles=" << customCfg.tiles.size()
+                      << ", pinned=" << customCfg.pinnedTiles.size() << ")\n";
             return generateFromTileSet(customCfg, seed, settings);
         }
+        std::cerr << "[WorldGen] Warning: failed to load world_gen_config '"
+                  << settings.worldGenConfigPath << "', falling back to built-in biome.\n";
     }
     BiomeType biome = (settings.startBiome == "downtown")
                           ? BiomeType::Downtown

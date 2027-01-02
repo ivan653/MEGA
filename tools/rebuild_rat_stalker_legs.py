@@ -11,35 +11,35 @@ from pathlib import Path
 
 OBJ_PATH = Path("assets/models/rat_stalker.obj")
 
-# Exact 1:1 rest-pose pivots calibrated to rat_stalker.obj torso bounds
+# Humanized quadruped proportions: broad shoulders (like a human on all fours) + pronounced pelvis!
+OLD_CLAW_X = {"F": 0.275, "H": 0.200}
 SHOULDER = {
-    "FL": ( 0.275, 0.720,  0.240),
-    "FR": (-0.275, 0.720,  0.240),
-    "HL": ( 0.200, 0.680, -0.360),
-    "HR": (-0.200, 0.680, -0.360),
+    "FL": ( 0.355, 0.720,  0.240),
+    "FR": (-0.355, 0.720,  0.240),
+    "HL": ( 0.255, 0.680, -0.360),
+    "HR": (-0.255, 0.680, -0.360),
 }
 MID = {
-    "FL": ( 0.275, 0.370,  0.160),  # elbow bends BACK (-Z)
-    "FR": (-0.275, 0.370,  0.160),
-    "HL": ( 0.200, 0.360, -0.220),  # knee bends FORWARD (+Z)
-    "HR": (-0.200, 0.360, -0.220),
+    "FL": ( 0.350, 0.370,  0.160),  # elbow bends BACK (-Z)
+    "FR": (-0.350, 0.370,  0.160),
+    "HL": ( 0.250, 0.360, -0.220),  # knee bends FORWARD (+Z)
+    "HR": (-0.250, 0.360, -0.220),
 }
 PAW = {
-    "FL": ( 0.275, 0.025,  0.360),
-    "FR": (-0.275, 0.025,  0.360),
-    "HL": ( 0.200, 0.025, -0.360),
-    "HR": (-0.200, 0.025, -0.360),
+    "FL": ( 0.340, 0.025,  0.360),
+    "FR": (-0.340, 0.025,  0.360),
+    "HL": ( 0.245, 0.025, -0.360),
+    "HR": (-0.245, 0.025, -0.360),
 }
 
-# Anatomical oval radii (lat_x, sag_z) — deeper front-to-back like real quadruped muscle!
-# Stations for upper arm/thigh (shoulder->mid) and forearm/shin (mid->paw)
+# Anatomical oval radii (lat_x, sag_z) — strong deltoid shoulders, pronounced hips, crisp forearm/shin!
 UPPER_PROFILE = {
-    "F": [(0.00, 0.068, 0.092), (0.30, 0.062, 0.084), (0.68, 0.050, 0.064), (1.00, 0.044, 0.054)],
-    "H": [(0.00, 0.078, 0.112), (0.30, 0.072, 0.104), (0.68, 0.056, 0.074), (1.00, 0.048, 0.058)],
+    "F": [(0.00, 0.088, 0.112), (0.28, 0.076, 0.098), (0.68, 0.056, 0.070), (1.00, 0.048, 0.058)],
+    "H": [(0.00, 0.094, 0.126), (0.28, 0.082, 0.112), (0.68, 0.060, 0.078), (1.00, 0.050, 0.062)],
 }
 LOWER_PROFILE = {
-    "F": [(0.00, 0.044, 0.054), (0.28, 0.046, 0.056), (0.68, 0.036, 0.042), (1.00, 0.034, 0.040)],
-    "H": [(0.00, 0.048, 0.058), (0.28, 0.050, 0.062), (0.68, 0.038, 0.044), (1.00, 0.036, 0.042)],
+    "F": [(0.00, 0.048, 0.058), (0.26, 0.052, 0.064), (0.68, 0.038, 0.045), (1.00, 0.036, 0.042)],
+    "H": [(0.00, 0.050, 0.062), (0.26, 0.055, 0.068), (0.68, 0.040, 0.046), (1.00, 0.037, 0.043)],
 }
 
 
@@ -169,15 +169,15 @@ def make_organic_paw(anchor, is_front=True):
         b1 = (r + 1) * sides
         for k in range(sides):
             kn = (k + 1) % sides
-            faces.append((b0 + k, b1 + kn, b0 + kn))
-            faces.append((b0 + k, b1 + k, b1 + kn))
+            faces.append((b0 + k, b0 + kn, b1 + kn))
+            faces.append((b0 + k, b1 + kn, b1 + k))
     for k in range(sides):
         kn = (k + 1) % sides
-        faces.append((heel_idx, k, kn))
+        faces.append((heel_idx, kn, k))
     top_ring = (len(sections) - 1) * sides
     for k in range(sides):
         kn = (k + 1) % sides
-        faces.append((toe_idx, top_ring + kn, top_ring + k))
+        faces.append((toe_idx, top_ring + k, top_ring + kn))
 
     return verts, uvs, norms, faces
 
@@ -245,8 +245,11 @@ def main():
                 island_bounds[r][1][c] = max(island_bounds[r][1][c], v[c])
             island_bounds[r][2] += 1
 
-    # Drop old leg shafts (cnt >= 50) AND old boxy paw pads (mx.y < 0.080 and cnt > 10), KEEP all 16 claws (cnt == 6)!
+    # Drop old leg shafts (cnt >= 40) AND old paw pads (mx.y < 0.080 and cnt >= 10),
+    # shift existing 16 claws laterally to match widened PAW anchors,
+    # and gently sculpt wider humanoid shoulders + waist taper + pronounced pelvis on torso!
     drop_roots = set()
+    claw_shift = {}
     for r, (mn, mx, cnt) in island_bounds.items():
         midX = 0.5 * (mn[0] + mx[0])
         midZ = 0.5 * (mn[2] + mx[2])
@@ -255,8 +258,28 @@ def main():
                 drop_roots.add(r)
             elif mx[1] < 0.080 and cnt >= 10:
                 drop_roots.add(r)
+            elif mx[1] < 0.040 and cnt == 6:
+                side = 1.0 if midX > 0.0 else -1.0
+                kind = "F" if midZ > 0.0 else "H"
+                target_x = abs(PAW[kind + "L"][0])
+                claw_shift[r] = side * (target_x - OLD_CLAW_X[kind])
 
-    print(f"Dropping {len(drop_roots)} leg shaft + boxy paw islands (expected 8)")
+    # Apply lateral shift to claws + humanized shoulder/waist/pelvis sculpting on torso
+    for i, v in enumerate(verts):
+        r = find(i)
+        if r in claw_shift:
+            v[0] += claw_shift[r]
+        elif r not in drop_roots:
+            # Exclude head (z > 0.56 & y > 0.72) and tail (z < -0.58)
+            vx, vy, vz = v[0], v[1], v[2]
+            if -0.56 <= vz <= 0.54 and 0.34 <= vy <= 1.24:
+                w_sh = math.exp(-((vz - 0.24) / 0.22) ** 2)
+                w_pel = math.exp(-((vz + 0.34) / 0.19) ** 2)
+                w_waist = math.exp(-((vz + 0.06) / 0.14) ** 2)
+                sx = 1.0 + 0.24 * w_sh + 0.18 * w_pel - 0.06 * w_waist
+                v[0] = vx * sx
+
+    print(f"Dropping {len(drop_roots)} leg shaft + paw islands (expected 8), shifting {len(claw_shift)} claws")
     assert len(drop_roots) == 8, f"Expected 8 islands (4 shafts + 4 paws), got {len(drop_roots)}"
 
     kept_faces = [(m, toks) for (m, toks) in face_records if find(toks[0][0]) not in drop_roots]

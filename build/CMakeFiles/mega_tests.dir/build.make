@@ -287,7 +287,9 @@ mega_tests_EXTERNAL_OBJECTS = \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o" \
-"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o"
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/RoomAuthoringOps.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o"
 
 mega_tests: CMakeFiles/mega_tests.dir/tests/PhysicsAndWorldGenTests.cpp.o
 mega_tests: CMakeFiles/mega_tests.dir/tests/InteractionAndMinigameTests.cpp.o
@@ -346,6 +348,8 @@ mega_tests: CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o
 mega_tests: CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o
 mega_tests: CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o
 mega_tests: CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o
+mega_tests: CMakeFiles/mega_editor_core.dir/src/editor/core/RoomAuthoringOps.cpp.o
+mega_tests: CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o
 mega_tests: CMakeFiles/mega_tests.dir/build.make
 mega_tests: CMakeFiles/mega_tests.dir/compiler_depend.ts
 mega_tests: /usr/lib/libgtest_main.so.1.18.0

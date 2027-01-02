@@ -426,6 +426,7 @@ CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o: /home/ivan/ImportantFiles
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/DebugMetrics.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorCommand.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorEventBus.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GameSyncService.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GizmoMath.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomBrushTool.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/SelectionModel.hpp \
@@ -4750,6 +4751,7 @@ CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.o: /home/ivan/ImportantF
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/ModularTileGenerator.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/UtilityMacroPlan.hpp \
   /usr/include/alloca.h \
   /usr/include/asm-generic/bitsperlong.h \
   /usr/include/asm-generic/errno-base.h \
@@ -5188,6 +5190,7 @@ mega_tests: /usr/lib/Scrt1.o \
   /usr/lib/libmvec.so.1 \
   CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o \
@@ -5332,6 +5335,8 @@ CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o:
 /usr/lib/libm.so.6:
 
 /usr/lib/libgtest_main.so.1.18.0:
+
+/usr/lib/libgtest.so.1.18.0:
 
 /usr/include/c++/16/bits/unique_ptr.h:
 
@@ -5753,6 +5758,8 @@ CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o:
 
 /usr/include/c++/16/bits/stl_multiset.h:
 
+CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o:
+
 /usr/include/asm-generic/errno-base.h:
 
 /usr/include/asm/posix_types.h:
@@ -5788,10 +5795,6 @@ CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o:
 /usr/include/bits/posix_opt.h:
 
 /usr/include/c++/16/bits/unordered_map.h:
-
-/usr/include/c++/16/bits/stl_heap.h:
-
-/usr/include/bits/types/clockid_t.h:
 
 /usr/include/bits/stat.h:
 
@@ -5968,8 +5971,6 @@ CMakeFiles/mega_sim.dir/src/game/WorldInteraction.cpp.o:
 /usr/include/bits/types/struct_itimerspec.h:
 
 /usr/include/SDL3/SDL_scancode.h:
-
-/usr/lib/libgtest.so.1.18.0:
 
 /usr/include/c++/16/bits/cxxabi_forced.h:
 
@@ -6306,6 +6307,12 @@ CMakeFiles/mega_sim.dir/src/game/HeldItemsAndCombat.cpp.o:
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/DebugMetrics.hpp:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorEventBus.hpp:
+
+/usr/include/c++/16/bits/stl_heap.h:
+
+/usr/include/bits/types/clockid_t.h:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GameSyncService.hpp:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/ViewportCamera.hpp:
 

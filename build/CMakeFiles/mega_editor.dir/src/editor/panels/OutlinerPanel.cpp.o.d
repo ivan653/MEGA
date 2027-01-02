@@ -207,6 +207,7 @@ CMakeFiles/mega_editor.dir/src/editor/panels/OutlinerPanel.cpp.o: \
  /usr/include/c++/16/tr1/riemann_zeta.tcc \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/SelectionModel.hpp \
  /usr/include/c++/16/typeindex \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomAuthoringOps.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/LootTable.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Rng.hpp \

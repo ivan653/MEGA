@@ -41,15 +41,37 @@ struct MacroRoom {
     std::vector<MacroDoorway> openings;
 };
 
+struct MacroPipeLeak {
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    Vec3 dir{0.0f, -0.55f, 0.85f};
+    PipeHazardKind kind = PipeHazardKind::GasLeak;
+    float hazardRadius = 2.4f;
+    float soundMaskRadius = 0.0f;
+};
+
 struct MacroPipeRun {
     int x0 = 0, z0 = 0, x1 = 0, z1 = 0;
     float yPipe = 3.6f;
+    float pipeRadius = 0.11f;
+    int wallSide = -1;           // -1 = North(-Z)/West(-X), +1 = South(+Z)/East(+X), 0 = ceiling center
     bool alongX = true;
+    bool mountOnCeiling = false; // Bolted to ceiling with brackets when crossing rooms/archways
     PipeHazardKind kind = PipeHazardKind::GasLeak;
     uint64_t circuitId = 0;
     bool hasLeak = false;
     int leakX = 0, leakZ = 0;
     Vec3 leakDir{0.0f, -0.55f, 0.85f};
+    std::vector<MacroPipeLeak> leaks;
+};
+
+struct StarterRoomSpec {
+    int x0 = 55, z0 = 55;     // 6x6 walkable interior bounds (inclusive)
+    int x1 = 60, z1 = 60;
+    int regX = 0, regZ = 0;   // Streaming region owning starter room
+    int doorWallX = 61;       // East wall doorway X (x0..x0+5, wall at x0+6..x0+7 -> artery at x0+8)
+    int doorWallZ = 58;
+    int arteryX = 63;         // Vertical main artery X adjacent to starter room doorway
+    Vec3 spawnPos{58.0f, 1.0f, 58.2f};
 };
 
 enum class CheckpointGateKind : uint8_t {
@@ -71,6 +93,7 @@ struct CheckpointGate {
 
 struct UtilityMacroPlan {
     uint64_t seed = 0;
+    StarterRoomSpec starterRoom;
     std::vector<MacroCorridor> corridors;
     std::vector<MacroRoom> rooms;
     std::vector<MacroPipeRun> pipeRuns;

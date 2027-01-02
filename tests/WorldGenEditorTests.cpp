@@ -1,6 +1,7 @@
 #include "world/gen/MegaGenerator.hpp"
 #include "world/gen/ModularTileGenerator.hpp"
 #include "world/gen/TileSetConfig.hpp"
+#include "world/gen/UtilityMacroPlan.hpp"
 #include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
@@ -337,6 +338,125 @@ TEST(WorldGenEditorTests, DowntownRoomPresetEditsApplyInGameGeneration) {
         }
     }
     EXPECT_TRUE(foundCafeDivider);
+
+    std::filesystem::remove(jsonPath);
+}
+
+TEST(WorldGenEditorTests, CustomEditorRoomSpawnsInInfiniteUtilityComplexAndStreamsCleanly) {
+    TileSetConfig cfg = createUtilityComplexTileSetConfig();
+    cfg.regionGeneratorId = "utility_macro";
+    cfg.flowGraph.enabled = false;
+
+    // Author a distinct custom room as a user would in mega_editor (+ Room -> add wall box + crate + lamp)
+    TileTypeDef medbay;
+    medbay.id = "custom_medbay";
+    medbay.name = "Custom Medbay";
+    medbay.category = TileCategory::Room;
+    medbay.width = 8;
+    medbay.depth = 8;
+    medbay.baseFloorY = 1;
+    medbay.baseCeilingY = 5;
+    medbay.spawnWeight = 4.0f;
+    medbay.allowRotation = true;
+    medbay.ports.push_back({PortSide::South, 3, 0, 0, 2, 3, "corridor_3m", false});
+    TileVariantDef var;
+    var.id = "medbay_std";
+    var.floorBlock = BlockType::GreyTile;
+    medbay.variants.push_back(var);
+    medbay.customBoxes.push_back({"MedbayPartition", TileBoxKind::Wall, TileBoxShape::Box,
+                                  {2.5f, 0.0f, 3.0f}, {2.0f, 2.2f, 0.35f},
+                                  BlockType::RedLeather, true, false});
+    TilePropSpawnDef crate;
+    crate.kind = TilePropKind::Crate;
+    crate.useExactPos = true;
+    crate.exactPos = {4.0f, 0.0f, 4.5f};
+    crate.spawnChance = 1.0f;
+    medbay.props.push_back(crate);
+    TilePropSpawnDef lamp;
+    lamp.kind = TilePropKind::Lamp;
+    lamp.useExactPos = true;
+    lamp.exactPos = {4.0f, 3.7f, 4.0f};
+    lamp.spawnChance = 1.0f;
+    medbay.props.push_back(lamp);
+    cfg.tiles.push_back(medbay);
+
+    // Also stamp a pinned custom room in region (0, 0) to verify WYSIWYG parity
+    PinnedTilePlacement pin;
+    pin.tileTypeId = "custom_medbay";
+    pin.worldX = 16;
+    pin.worldZ = 16;
+    pin.floorY = 1;
+    pin.ceilingY = 5;
+    pin.rotation90 = 0;
+    cfg.pinnedTiles.push_back(pin);
+
+    const std::string jsonPath = "/tmp/mega_custom_utility_room_test.json";
+    std::string ioErr;
+    ASSERT_TRUE(saveTileSetToJson(jsonPath, cfg, &ioErr)) << ioErr;
+
+    GameSettings s;
+    s.streamRadius = 1;
+    s.worldGenConfigPath = jsonPath;
+    constexpr uint64_t kSeed = 0x55AA11223344ULL;
+    MegaResult gameRes = MegaGenerator::generate(kSeed, s);
+
+    // Must remain infinite UtilityComplex (NOT finite FlowGraph!)
+    EXPECT_EQ(gameRes.activeBiome, BiomeType::UtilityComplex);
+    EXPECT_FALSE(gameRes.isCustomTileSet);
+    ASSERT_NE(gameRes.utilityMacroPlan, nullptr);
+    EXPECT_TRUE(verifyMacroPlanMasterValveReachability(*gameRes.utilityMacroPlan));
+
+    // Custom room must spawn in real UtilityComplex POI slots AND pinnedTiles
+    EXPECT_GT(gameRes.utilityCustomRoomsCreated, 0);
+    int customPoiCount = 0;
+    bool foundPinnedRecord = false;
+    for (const auto& rm : gameRes.utilityPoiRooms) {
+        if (rm.customTileId == "custom_medbay") {
+            customPoiCount++;
+            if (rm.x0 == 17 && rm.z0 == 17) foundPinnedRecord = true;
+        }
+    }
+    EXPECT_GE(customPoiCount, 2);
+    EXPECT_TRUE(foundPinnedRecord);
+
+    // Distinctive RedLeather partition box must exist in world props
+    int redLeatherPropsNearOrigin = 0;
+    for (const auto& pb : gameRes.world.props()) {
+        if (pb.material == BlockType::RedLeather) redLeatherPropsNearOrigin++;
+    }
+    EXPECT_GT(redLeatherPropsNearOrigin, 0);
+
+    // Stream far into outer UtilityComplex (region (4, 4)): custom rooms must spawn there with proper regX/regZ
+    // and old (0, 0) custom props must unload cleanly!
+    EXPECT_TRUE(MegaGenerator::updateInfiniteStream(gameRes, {576.0f, 1.0f, 576.0f}, s));
+    bool foundOuterCustomRoom = false;
+    bool foundOuterTaggedProp = false;
+    bool leakedOriginProp = false;
+    for (const auto& rm : gameRes.utilityPoiRooms) {
+        if (rm.customTileId == "custom_medbay" && rm.regX >= 3 && rm.regZ >= 3) {
+            foundOuterCustomRoom = true;
+        }
+    }
+    for (const auto& pb : gameRes.world.props()) {
+        if (pb.material == BlockType::RedLeather) {
+            if (pb.regX >= 3 && pb.regZ >= 3) foundOuterTaggedProp = true;
+            if (pb.regX == 0 && pb.regZ == 0) leakedOriginProp = true;
+        }
+    }
+    EXPECT_TRUE(foundOuterCustomRoom);
+    EXPECT_TRUE(foundOuterTaggedProp);
+    EXPECT_FALSE(leakedOriginProp);
+
+    // Editor preview in utility_macro mode must also surface custom_medbay in placedTiles
+    ModularGenOutput preview = ModularTileGenerator::generate(cfg, kSeed, s);
+    bool previewHasCustom = false;
+    for (const auto& pt : preview.placedTiles) {
+        if (pt.tileTypeId == "custom_medbay") {
+            previewHasCustom = true;
+            break;
+        }
+    }
+    EXPECT_TRUE(previewHasCustom);
 
     std::filesystem::remove(jsonPath);
 }

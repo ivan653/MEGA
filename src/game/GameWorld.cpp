@@ -100,12 +100,14 @@ void GameWorld::generateLevel(uint64_t seed) {
     burrowRespawns.clear();
     pickups.clear();
 
-    // Starter Room hardcoded specimen/doors apply only to built-in UtilityComplex biome
+    // Starter Room specimen/doors apply only to built-in UtilityComplex biome
     if (!map.isCustomTileSet && map.activeBiome != BiomeType::Downtown) {
+        const float dx = map.spawnPos.x - 58.0f;
+        const float dz = map.spawnPos.z - 58.2f;
         // Starter Room specimen of the 3D Horned Rat (1 grid square = 5cm scale!) in SW corner for immediate inspection!
         {
             WorldCreature starterRat;
-            starterRat.pos = {56.45f, 1.0f, 59.55f};
+            starterRat.pos = {56.45f + dx, 1.0f, 59.55f + dz};
             starterRat.yaw = 2.35f;
             starterRat.floorY = 1.0f;
             starterRat.state = RatState::Roaming;
@@ -115,14 +117,14 @@ void GameWorld::generateLevel(uint64_t seed) {
     projectiles.clear();
     particles.clear();
 
-    // 1) 2-meter Metal Exit Door leading East out of starter room (x=61.0, z=58..59) into spineNS1
+    // 1) 2-meter Metal Exit Door leading East out of starter room into adjacent vertical artery
     // Locked with a 0%-break-chance lockpick cylinder
     HingeDoor exitDoor;
-    exitDoor.hingePos = {61.05f, 1.0f, 58.0f};
+    exitDoor.hingePos = {61.05f + dx, 1.0f, 58.0f + dz};
     exitDoor.width = 1.0f;
     exitDoor.height = 2.0f;
     exitDoor.thickness = 0.09f;
-    exitDoor.closedYaw = -PI * 0.5f; // +X rotated by -PI/2 lies along +Z (58.0 .. 59.0)
+    exitDoor.closedYaw = -PI * 0.5f; // +X rotated by -PI/2 lies along +Z
     exitDoor.openSign = 1.0f;        // Swings outward into corridor (+X)
     exitDoor.maxAngle = 1.85f;
     exitDoor.isCabinet = false;
@@ -131,13 +133,13 @@ void GameWorld::generateLevel(uint64_t seed) {
     exitDoor.lockSeed = seed ^ 0xE17D00BULL;
     doors.push_back(exitDoor);
 
-    // 2) Double Hinged Cabinet Doors on the Food/Water cabinet against the North wall (x=57.36..58.64, z=56.05)
+    // 2) Double Hinged Cabinet Doors on the Food/Water cabinet against the North wall
     HingeDoor cabLeft;
-    cabLeft.hingePos = {57.36f, 1.04f, 56.05f};
+    cabLeft.hingePos = {57.36f + dx, 1.04f, 56.05f + dz};
     cabLeft.width = 0.635f;
     cabLeft.height = 1.76f;
     cabLeft.thickness = 0.05f;
-    cabLeft.closedYaw = 0.0f;        // Extends along +X (57.36 .. 58.00)
+    cabLeft.closedYaw = 0.0f;        // Extends along +X
     cabLeft.openSign = -1.0f;        // Swings open into room (+Z)
     cabLeft.maxAngle = 1.85f;
     cabLeft.isCabinet = true;
@@ -145,11 +147,11 @@ void GameWorld::generateLevel(uint64_t seed) {
     doors.push_back(cabLeft);
 
     HingeDoor cabRight;
-    cabRight.hingePos = {58.64f, 1.04f, 56.05f};
+    cabRight.hingePos = {58.64f + dx, 1.04f, 56.05f + dz};
     cabRight.width = 0.635f;
     cabRight.height = 1.76f;
     cabRight.thickness = 0.05f;
-    cabRight.closedYaw = PI;         // Extends along -X (58.64 .. 58.00)
+    cabRight.closedYaw = PI;         // Extends along -X
     cabRight.openSign = 1.0f;        // Swings open into room (+Z)
     cabRight.maxAngle = 1.85f;
     cabRight.isCabinet = true;
@@ -158,19 +160,19 @@ void GameWorld::generateLevel(uint64_t seed) {
     doors[cabLeftIdx].linkedDoorIdx = cabRightIdx;
     doors.push_back(cabRight);
 
-    // 3) Starter Room Items on West Table (x=55.15..56.15, z=57.0..58.8, y=1.84)
-    worldItems.push_back({{55.65f, 1.84f, 58.38f}, ItemType::Flashlight, false, 0, 0, {}});
-    worldItems.push_back({{55.55f, 1.84f, 57.35f}, ItemType::Battery, false, 0, 0, {}});
-    worldItems.push_back({{55.78f, 1.84f, 57.50f}, ItemType::Battery, false, 0, 0, {}});
-    worldItems.push_back({{55.56f, 1.84f, 57.82f}, ItemType::Lockpick, false, 0, 0, {}});
-    worldItems.push_back({{55.76f, 1.84f, 57.94f}, ItemType::Lockpick, false, 0, 0, {}});
-    worldItems.push_back({{55.58f, 1.84f, 58.08f}, ItemType::Lockpick, false, 0, 0, {}});
+    // 3) Starter Room Items on West Table
+    worldItems.push_back({{55.65f + dx, 1.84f, 58.38f + dz}, ItemType::Flashlight, false, 0, 0, {}});
+    worldItems.push_back({{55.55f + dx, 1.84f, 57.35f + dz}, ItemType::Battery, false, 0, 0, {}});
+    worldItems.push_back({{55.78f + dx, 1.84f, 57.50f + dz}, ItemType::Battery, false, 0, 0, {}});
+    worldItems.push_back({{55.56f + dx, 1.84f, 57.82f + dz}, ItemType::Lockpick, false, 0, 0, {}});
+    worldItems.push_back({{55.76f + dx, 1.84f, 57.94f + dz}, ItemType::Lockpick, false, 0, 0, {}});
+    worldItems.push_back({{55.58f + dx, 1.84f, 58.08f + dz}, ItemType::Lockpick, false, 0, 0, {}});
 
     // 4) Starter Room Items inside North Cabinet (Food on y=2.16, Water on y=1.64, full 100% remaining!)
-    worldItems.push_back({{57.78f, 2.16f, 55.55f}, ItemType::Food, false, 0, 0, {}, 100});
-    worldItems.push_back({{58.22f, 2.16f, 55.55f}, ItemType::Food, false, 0, 0, {}, 100});
-    worldItems.push_back({{57.78f, 1.64f, 55.55f}, ItemType::Water, false, 0, 0, {}, 100});
-    worldItems.push_back({{58.22f, 1.64f, 55.55f}, ItemType::Water, false, 0, 0, {}, 100});
+    worldItems.push_back({{57.78f + dx, 2.16f, 55.55f + dz}, ItemType::Food, false, 0, 0, {}, 100});
+    worldItems.push_back({{58.22f + dx, 2.16f, 55.55f + dz}, ItemType::Food, false, 0, 0, {}, 100});
+    worldItems.push_back({{57.78f + dx, 1.64f, 55.55f + dz}, ItemType::Water, false, 0, 0, {}, 100});
+    worldItems.push_back({{58.22f + dx, 1.64f, 55.55f + dz}, ItemType::Water, false, 0, 0, {}, 100});
     } // end if (!map.isCustomTileSet && map.activeBiome != BiomeType::Downtown)
 
     syncLockersFromMap();

@@ -710,7 +710,56 @@ bool TileViewport::deleteSelection(TileTypeDef& tile, SelectionModel& selection,
     return true;
 }
 
-bool TileViewport::renderViewportToolbar(TileTypeDef& tile, SelectionModel& /*selection*/,
+bool TileViewport::mirrorSelected(TileTypeDef& tile, SelectionModel& selection, MirrorAxis axis,
+                                  CommandStack& commands, EditorEventBus& bus) {
+    if (selection.empty()) return false;
+    TileTypeDef before = tile;
+    int changed = mirrorSelection(tile, selection, axis, true);
+    if (changed <= 0) return false;
+    const char* axisName = (axis == MirrorAxis::X) ? "Mirror X" : "Mirror Z";
+    commands.pushApplied(std::make_unique<SnapshotCommand<TileTypeDef>>(
+        axisName, &tile, std::move(before), tile,
+        [this, &bus]() { tileMeshDirty_ = true; bus.publish(TileMutatedEvent{true}); }));
+    tileMeshDirty_ = true;
+    bus.publish(TileMutatedEvent{true});
+    bus.publish(ToastEvent{ToastKind::Info, std::string(axisName) + " (" + std::to_string(changed) + " obj)", 1.5f});
+    return true;
+}
+
+bool TileViewport::dropSelectedToSupport(TileTypeDef& tile, SelectionModel& selection,
+                                         CommandStack& commands, EditorEventBus& bus) {
+    if (selection.empty()) return false;
+    TileTypeDef before = tile;
+    int moved = dropSelectionToSupport(tile, selection);
+    if (moved <= 0) {
+        bus.publish(ToastEvent{ToastKind::Info, "Selection already resting on support.", 1.3f});
+        return false;
+    }
+    commands.pushApplied(std::make_unique<SnapshotCommand<TileTypeDef>>(
+        "Drop to Support", &tile, std::move(before), tile,
+        [this, &bus]() { tileMeshDirty_ = true; bus.publish(TileMutatedEvent{true}); }));
+    tileMeshDirty_ = true;
+    bus.publish(TileMutatedEvent{true});
+    bus.publish(ToastEvent{ToastKind::Info, "Dropped " + std::to_string(moved) + " object(s) to support.", 1.5f});
+    return true;
+}
+
+bool TileViewport::alignSelectedToNearestWall(TileTypeDef& tile, SelectionModel& selection,
+                                              CommandStack& commands, EditorEventBus& bus) {
+    if (selection.empty()) return false;
+    TileTypeDef before = tile;
+    int moved = alignSelectionToNearestWall(tile, selection);
+    if (moved <= 0) return false;
+    commands.pushApplied(std::make_unique<SnapshotCommand<TileTypeDef>>(
+        "Snap to Nearest Wall", &tile, std::move(before), tile,
+        [this, &bus]() { tileMeshDirty_ = true; bus.publish(TileMutatedEvent{true}); }));
+    tileMeshDirty_ = true;
+    bus.publish(TileMutatedEvent{true});
+    bus.publish(ToastEvent{ToastKind::Info, "Snapped " + std::to_string(moved) + " object(s) to nearest wall.", 1.5f});
+    return true;
+}
+
+bool TileViewport::renderViewportToolbar(TileTypeDef& tile, SelectionModel& selection,
                                          CommandStack& commands, EditorEventBus& bus, PlacePalettePanel& placePalette) {
     bool dirty = false;
 
@@ -798,6 +847,11 @@ bool TileViewport::renderViewportToolbar(TileTypeDef& tile, SelectionModel& /*se
     ImGui::SameLine();
     ImGui::Checkbox("Ports", &showPorts3D_);
     ImGui::SameLine();
+    ImGui::Checkbox("Clearance & Scale", &showClearanceAndScale_);
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("Show 3D port clearance zones (green/red) and a 0.60x1.75m player scale silhouette.");
+    }
+    ImGui::SameLine();
     ImGui::Checkbox("Wire", &wireframe_);
 
     ImGui::SameLine(0.0f, 8.0f);
@@ -820,6 +874,38 @@ bool TileViewport::renderViewportToolbar(TileTypeDef& tile, SelectionModel& /*se
     if (ImGui::IsItemHovered()) {
         ImGui::SetTooltip("Escapists 2 / RimWorld Room Brush: Click-drag on floor to draw a room with walls, floor & doorway.");
     }
+
+    // Quick selection authoring actions (Mirror X/Z, Drop to Support, Wall Snap)
+    ImGui::SameLine(0.0f, 8.0f);
+    ImGui::BeginDisabled(selection.empty());
+    if (ImGui::SmallButton("Mirror X")) {
+        dirty |= mirrorSelected(tile, selection, MirrorAxis::X, commands, bus);
+    }
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+        ImGui::SetTooltip("Mirror selection across room X center (Shift+X)");
+    }
+    ImGui::SameLine(0.0f, 3.0f);
+    if (ImGui::SmallButton("Mirror Z")) {
+        dirty |= mirrorSelected(tile, selection, MirrorAxis::Z, commands, bus);
+    }
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+        ImGui::SetTooltip("Mirror selection across room Z center (Shift+Z)");
+    }
+    ImGui::SameLine(0.0f, 3.0f);
+    if (ImGui::SmallButton("Drop")) {
+        dirty |= dropSelectedToSupport(tile, selection, commands, bus);
+    }
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+        ImGui::SetTooltip("Drop selection onto floor or support beneath (End)");
+    }
+    ImGui::SameLine(0.0f, 3.0f);
+    if (ImGui::SmallButton("Wall Snap")) {
+        dirty |= alignSelectedToNearestWall(tile, selection, commands, bus);
+    }
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+        ImGui::SetTooltip("Snap selection flush to nearest wall facing room center (Shift+W)");
+    }
+    ImGui::EndDisabled();
 
     if (roomOn) {
         ImGui::SetNextItemWidth(68.0f);
@@ -955,13 +1041,27 @@ bool TileViewport::render(TileTypeDef& tile, const TileSetConfig& cfg,
             bus.publish(ToastEvent{ToastKind::Info, "Paste Ghost ON: Click to stamp, R to rotate 90 deg, Esc to cancel.", 2.0f});
         }
         if (!io.KeyCtrl) {
+            if (!selection.empty() && !ImGui::IsMouseDown(ImGuiMouseButton_Right)) {
+                if (ImGui::IsKeyPressed(ImGuiKey_End)) {
+                    dirty |= dropSelectedToSupport(tile, selection, commands, bus);
+                }
+                if (io.KeyShift && ImGui::IsKeyPressed(ImGuiKey_X)) {
+                    dirty |= mirrorSelected(tile, selection, MirrorAxis::X, commands, bus);
+                }
+                if (io.KeyShift && ImGui::IsKeyPressed(ImGuiKey_Z)) {
+                    dirty |= mirrorSelected(tile, selection, MirrorAxis::Z, commands, bus);
+                }
+                if (io.KeyShift && ImGui::IsKeyPressed(ImGuiKey_W)) {
+                    dirty |= alignSelectedToNearestWall(tile, selection, commands, bus);
+                }
+            }
             if (ImGui::IsKeyPressed(ImGuiKey_R) && pasteGhostMode_) {
                 clipboard_.rotateCW();
             } else if (ImGui::IsKeyPressed(ImGuiKey_R)) {
                 paintMode_ = PaintToolMode::Off; placePalette.clearArmedItem(); gizmoMode_ = GizmoMode::Scale;
             }
             if (ImGui::IsKeyPressed(ImGuiKey_Q)) { paintMode_ = PaintToolMode::Off; placePalette.clearArmedItem(); pasteGhostMode_ = false; gizmoMode_ = GizmoMode::Select; }
-            if (ImGui::IsKeyPressed(ImGuiKey_W) && !ImGui::IsMouseDown(ImGuiMouseButton_Right)) { paintMode_ = PaintToolMode::Off; placePalette.clearArmedItem(); pasteGhostMode_ = false; gizmoMode_ = GizmoMode::Translate; }
+            if (ImGui::IsKeyPressed(ImGuiKey_W) && !io.KeyShift && !ImGui::IsMouseDown(ImGuiMouseButton_Right)) { paintMode_ = PaintToolMode::Off; placePalette.clearArmedItem(); pasteGhostMode_ = false; gizmoMode_ = GizmoMode::Translate; }
             if (ImGui::IsKeyPressed(ImGuiKey_E) && !ImGui::IsMouseDown(ImGuiMouseButton_Right)) { paintMode_ = PaintToolMode::Off; placePalette.clearArmedItem(); pasteGhostMode_ = false; gizmoMode_ = GizmoMode::Rotate; }
             if (ImGui::IsKeyPressed(ImGuiKey_N)) {
                 placePalette.clearArmedItem();
@@ -1322,6 +1422,37 @@ bool TileViewport::render(TileTypeDef& tile, const TileSetConfig& cfg,
         for (const auto& p : tile.ports) {
             debugDraw_.aabb(portWorldAABB(tile, p), p.required ? Vec3{0.96f, 0.68f, 0.16f} : Vec3{0.25f, 0.85f, 0.96f}, false);
         }
+    }
+    if (showClearanceAndScale_) {
+        int activeVar = tile.variants.empty() ? -1 : previewVariantIdx_;
+        auto zones = computePortClearanceZones(tile, activeVar);
+        for (const auto& z : zones) {
+            Vec3 col = z.blocked ? Vec3{0.96f, 0.22f, 0.22f} : Vec3{0.20f, 0.92f, 0.45f};
+            debugDraw_.aabb(z.worldBounds, col, z.blocked);
+            if (z.blocked) {
+                float yMid = z.worldBounds.min.y + 0.04f;
+                debugDraw_.line({z.worldBounds.min.x, yMid, z.worldBounds.min.z},
+                                {z.worldBounds.max.x, yMid, z.worldBounds.max.z}, col, true);
+                debugDraw_.line({z.worldBounds.max.x, yMid, z.worldBounds.min.z},
+                                {z.worldBounds.min.x, yMid, z.worldBounds.max.z}, col, true);
+            }
+        }
+
+        // Player scale silhouette (0.60m wide x 1.75m tall) at room center for spatial reference
+        float px = static_cast<float>(tile.width) * 0.5f;
+        float pz = static_cast<float>(tile.depth) * 0.5f;
+        Vec3 boxCol{0.35f, 0.82f, 1.0f};
+        Vec3 figCol{0.95f, 0.96f, 0.98f};
+        debugDraw_.aabb({{px - 0.30f, fy, pz - 0.30f}, {px + 0.30f, fy + 1.75f, pz + 0.30f}}, boxCol, false);
+        // Legs (0.0 .. 0.85 m)
+        debugDraw_.line({px - 0.12f, fy, pz}, {px - 0.10f, fy + 0.85f, pz}, figCol, false);
+        debugDraw_.line({px + 0.12f, fy, pz}, {px + 0.10f, fy + 0.85f, pz}, figCol, false);
+        // Torso box (0.44 x 0.58 x 0.22 m)
+        debugDraw_.aabb({{px - 0.22f, fy + 0.85f, pz - 0.11f}, {px + 0.22f, fy + 1.43f, pz + 0.11f}}, figCol, false);
+        // Head sphere (top at 1.75 m, radius 0.14 m)
+        debugDraw_.sphere({px, fy + 1.61f, pz}, 0.14f, figCol, 14, false);
+        // Eye-level cross at 1.62 m
+        debugDraw_.line({px - 0.24f, fy + 1.62f, pz}, {px + 0.24f, fy + 1.62f, pz}, boxCol, false);
     }
 
     for (const auto& diag : diagnostics) {

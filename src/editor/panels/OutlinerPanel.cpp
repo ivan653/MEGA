@@ -82,17 +82,28 @@ bool OutlinerPanel::render(TileSetConfig& cfg, int& selectedTileIndex,
     ImGui::TextUnformatted("ROOMS & TILES");
     ImGui::SameLine();
     if (ImGui::SmallButton("+ Room")) {
+        const auto& preset = getRoomTemplatePreset(newRoomPreset_);
+        std::snprintf(newRoomName_, sizeof(newRoomName_), "%s", preset.name);
+        newRoomW_ = preset.defaultWidth;
+        newRoomD_ = preset.defaultDepth;
+        newRoomH_ = preset.defaultHeight;
+        ImGui::OpenPopup("##NewRoomTemplatePopup");
+    }
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("Create a new room from an architectural preset template");
+    }
+
+    auto createRoomNow = [&](RoomTemplateKind kind, const std::string& displayName, int w, int d, int h) {
+        const auto& preset = getRoomTemplatePreset(kind);
         TileSetConfig before = cfg;
-        TileTypeDef nt;
-        nt.id = "custom_room_" + std::to_string(cfg.tiles.size() + 1);
-        nt.name = "Custom Room " + std::to_string(cfg.tiles.size() + 1);
-        nt.category = TileCategory::Room;
-        nt.width = 8;
-        nt.depth = 8;
-        nt.baseFloorY = 1;
-        nt.baseCeilingY = 5;
-        nt.variants.push_back(TileVariantDef{});
-        nt.ports.push_back(TilePort{PortSide::South, 3, 1, 0, 2, 3, "corridor_3m", false});
+        RoomTemplateParams params;
+        params.kind = kind;
+        params.id = makeUniqueTileId(cfg, preset.idPrefix);
+        params.name = displayName.empty() ? std::string(preset.name) : displayName;
+        params.width = w;
+        params.depth = d;
+        params.height = h;
+        TileTypeDef nt = createRoomFromTemplate(params);
         cfg.tiles.push_back(nt);
         TileSetConfig after = cfg;
         int newIdx = static_cast<int>(cfg.tiles.size()) - 1;
@@ -101,8 +112,62 @@ bool OutlinerPanel::render(TileSetConfig& cfg, int& selectedTileIndex,
             [&bus]() { bus.publish(TileMutatedEvent{true}); }));
         selectedTileIndex = newIdx;
         selection.clear();
-        bus.publish(ToastEvent{ToastKind::Success, "Added room: " + nt.id, 2.0f});
+        bus.publish(TileMutatedEvent{true});
+        bus.publish(ToastEvent{ToastKind::Success, "Created room: " + nt.name + " (" + nt.id + ")", 2.2f});
         mutated = true;
+    };
+
+    if (ImGui::BeginPopup("##NewRoomTemplatePopup")) {
+        ImGui::TextUnformatted("New Room Template");
+        ImGui::Separator();
+
+        const auto& presets = roomTemplatePresets();
+        for (const auto& info : presets) {
+            bool isSel = (newRoomPreset_ == info.kind);
+            if (ImGui::Selectable(info.name, isSel, ImGuiSelectableFlags_DontClosePopups)) {
+                newRoomPreset_ = info.kind;
+                std::snprintf(newRoomName_, sizeof(newRoomName_), "%s", info.name);
+                newRoomW_ = info.defaultWidth;
+                newRoomD_ = info.defaultDepth;
+                newRoomH_ = info.defaultHeight;
+            }
+            if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+                createRoomNow(info.kind, info.name, info.defaultWidth, info.defaultDepth, info.defaultHeight);
+                ImGui::CloseCurrentPopup();
+            }
+        }
+
+        const auto& activePreset = getRoomTemplatePreset(newRoomPreset_);
+        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.68f, 0.74f, 0.82f, 1.0f));
+        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 250.0f);
+        ImGui::TextUnformatted(activePreset.description);
+        ImGui::PopTextWrapPos();
+        ImGui::PopStyleColor();
+
+        ImGui::Separator();
+        ImGui::SetNextItemWidth(220.0f);
+        ImGui::InputText("Name", newRoomName_, sizeof(newRoomName_));
+        ImGui::SetNextItemWidth(64.0f);
+        ImGui::DragInt("W##RoomW", &newRoomW_, 0.2f, 4, 32, "%dm");
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(64.0f);
+        ImGui::DragInt("D##RoomD", &newRoomD_, 0.2f, 4, 32, "%dm");
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(64.0f);
+        ImGui::DragInt("H##RoomH", &newRoomH_, 0.2f, 3, 12, "%dm");
+
+        ImGui::Spacing();
+        ImGui::PushStyleColor(ImGuiCol_Button, ThemeColors::Accent);
+        if (ImGui::Button("Create Room", ImVec2(120.0f, 0.0f))) {
+            createRoomNow(newRoomPreset_, newRoomName_, newRoomW_, newRoomD_, newRoomH_);
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::PopStyleColor();
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel", ImVec2(76.0f, 0.0f))) {
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::EndPopup();
     }
     if (!cfg.tiles.empty()) {
         ImGui::SameLine(0.0f, 3.0f);

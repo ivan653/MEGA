@@ -428,6 +428,7 @@ CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o
  /home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/DebugMetrics.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/EditorCommand.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/EditorEventBus.hpp
+ /home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/GameSyncService.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/GizmoMath.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/RoomBrushTool.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/SelectionModel.hpp
@@ -4761,6 +4762,7 @@ CMakeFiles/mega_tests.dir/tests/WorldGenEditorTests.cpp.o
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/MegaGenerator.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/ModularTileGenerator.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/TileSetConfig.hpp
+ /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityMacroPlan.hpp
  /usr/include/alloca.h
  /usr/include/asm-generic/bitsperlong.h
  /usr/include/asm-generic/errno-base.h
@@ -5200,6 +5202,7 @@ mega_tests
  /usr/lib/libmvec.so.1
  /home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o
  /home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o
+ /home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o
  /home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o
  /home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o
  /home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o

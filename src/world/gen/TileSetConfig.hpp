@@ -254,6 +254,8 @@ struct TileCarveContext {
     int floorY = 1;
     int ceilingY = 5;
     int rotation90 = 0; // 0, 1, 2, 3 (CW)
+    int regX = 0;       // Streaming region X owner for emitted props
+    int regZ = 0;       // Streaming region Z owner for emitted props
 };
 
 using TileCarverFn = std::function<void(WorldGrid&, const TileCarveContext&, Rng&)>;

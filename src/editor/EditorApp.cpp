@@ -91,12 +91,8 @@ void EditorApp::handleConsoleCommand(const std::string& cmdLine) {
 bool EditorApp::saveCurrentTileset(const std::string& path) {
     cfg_.defaultSeed = seed_;
     std::filesystem::path p(path);
-    if (p.has_parent_path()) {
-        std::error_code ec;
-        std::filesystem::create_directories(p.parent_path(), ec);
-    }
     std::string err;
-    if (saveTileSetToJson(path, cfg_, &err)) {
+    if (saveTileSetAtomically(path, cfg_, &err)) {
         configPath_ = path;
         commands_.markSaved();
         assetDb_.scan();
@@ -107,6 +103,47 @@ bool EditorApp::saveCurrentTileset(const std::string& path) {
     bus_.publish(ToastEvent{ToastKind::Error, "Save failed: " + err, 3.0f});
     bus_.publish(LogMessageEvent{LogSeverity::Error, "IO", "Save failed: " + err});
     return false;
+}
+
+bool EditorApp::applyCurrentTilesetToGame() {
+    cfg_.defaultSeed = seed_;
+    auto cfgPaths = discoverGameConfigPaths(projectRoot_);
+    auto res = applyTilesetToGame(cfg_, configPath_, cfgPaths);
+    if (!res.ok) {
+        bus_.publish(ToastEvent{ToastKind::Error, "Apply failed: " + res.error, 3.5f});
+        bus_.publish(LogMessageEvent{LogSeverity::Error, "GameSync", "Apply to Game failed: " + res.error});
+        return false;
+    }
+    configPath_ = res.canonicalTilesetPath;
+    commands_.markSaved();
+    assetDb_.scan();
+
+    std::string modeLabel = res.isInfiniteMacro
+        ? ("Infinite " + cfg_.regionGeneratorId)
+        : "Finite FlowGraph";
+    std::string msg = "Applied (" + modeLabel + ") -> " +
+                      std::to_string(res.updatedConfigs.size()) + " mega.cfg";
+    bus_.publish(ToastEvent{ToastKind::Success, msg, 2.8f});
+    for (const auto& c : res.updatedConfigs) {
+        bus_.publish(LogMessageEvent{LogSeverity::Info, "GameSync",
+            "Synced world_gen_config = " + res.canonicalTilesetPath + " in " + c + " [" + modeLabel + "]"});
+    }
+    return true;
+}
+
+void EditorApp::resetGameToBuiltIn() {
+    auto cfgPaths = discoverGameConfigPaths(projectRoot_);
+    auto res = resetGameToBuiltInBiomes(cfgPaths);
+    if (res.ok) {
+        bus_.publish(ToastEvent{ToastKind::Info,
+            "Reset " + std::to_string(res.updatedConfigs.size()) + " mega.cfg to built-in biomes.", 2.4f});
+        for (const auto& c : res.updatedConfigs) {
+            bus_.publish(LogMessageEvent{LogSeverity::Info, "GameSync",
+                "Cleared world_gen_config in " + c});
+        }
+    } else {
+        bus_.publish(ToastEvent{ToastKind::Error, "Reset failed: " + res.error, 3.0f});
+    }
 }
 
 bool EditorApp::loadTileset(const std::string& path) {
@@ -198,32 +235,59 @@ bool EditorApp::init(const std::string& initialJsonPath) {
     }
     thumbnails_.init();
 
-    assetDb_.setRoots({"assets", "docs/blueprints"});
+    projectRoot_ = resolveProjectRoot();
+    tilesetDir_ = resolveCanonicalTilesetDir(projectRoot_);
+    cppExportPath_ = (projectRoot_ / "assets" / "world_gen" / "exported_tileset.cpp").lexically_normal().string();
+
+    assetDb_.setRoots({
+        (projectRoot_ / "assets").lexically_normal().string(),
+        (projectRoot_ / "docs" / "blueprints").lexically_normal().string()
+    });
     assetDb_.scan();
     placePalette_.syncModels(assetDb_);
     console_.addLog(LogSeverity::Info, "Editor",
-                    "Initialized MEGA Editor (" + std::to_string(assetDb_.entries().size()) + " indexed assets).");
-
-    if (!initialJsonPath.empty()) {
-        configPath_ = initialJsonPath;
-    }
+                    "Initialized MEGA Editor (" + std::to_string(assetDb_.entries().size()) +
+                    " indexed assets, root=" + projectRoot_.string() + ").");
 
     std::error_code ec;
     std::filesystem::create_directories(tilesetDir_, ec);
+
     // Create starter presets ONLY if they don't already exist on disk (never overwrite user files!)
+    std::string utilMacroPath = tilesetDir_ + "/utility_complex_macro.json";
+    if (!std::filesystem::exists(utilMacroPath, ec)) {
+        TileSetConfig macroCfg = createUtilityComplexTileSetConfig();
+        macroCfg.name = "MEGA Utility Complex (Infinite In-Game)";
+        macroCfg.regionGeneratorId = "utility_macro";
+        macroCfg.flowGraph.enabled = false;
+        saveTileSetAtomically(utilMacroPath, macroCfg);
+    }
     std::string utilStarterPath = tilesetDir_ + "/utility_complex_tileset.json";
     if (!std::filesystem::exists(utilStarterPath, ec)) {
-        saveTileSetToJson(utilStarterPath, createUtilityComplexTileSetConfig());
+        saveTileSetAtomically(utilStarterPath, createUtilityComplexTileSetConfig());
     }
     std::string sewerPath = tilesetDir_ + "/sewer_tileset.json";
     if (!std::filesystem::exists(sewerPath, ec)) {
-        saveTileSetToJson(sewerPath, createSewerTileSetConfig());
+        saveTileSetAtomically(sewerPath, createSewerTileSetConfig());
     }
     assetDb_.scan();
+
+    if (!initialJsonPath.empty()) {
+        configPath_ = initialJsonPath;
+    } else if (std::string activeGameCfg = findActiveWorldGenConfig(projectRoot_); !activeGameCfg.empty()) {
+        configPath_ = activeGameCfg;
+        console_.addLog(LogSeverity::Info, "GameSync",
+                        "Loaded active world_gen_config from mega.cfg: " + configPath_);
+    } else {
+        configPath_ = utilMacroPath;
+    }
+
     if (std::filesystem::exists(configPath_, ec)) {
         loadTileset(configPath_);
     } else {
         cfg_ = createUtilityComplexTileSetConfig();
+        cfg_.name = "MEGA Utility Complex (Infinite In-Game)";
+        cfg_.regionGeneratorId = "utility_macro";
+        cfg_.flowGraph.enabled = false;
         seed_ = cfg_.defaultSeed;
         saveCurrentTileset(configPath_);
         regenerate();
@@ -253,12 +317,51 @@ void EditorApp::refreshDiagnostics() {
 std::vector<PaletteCommand> EditorApp::buildPaletteCommands() {
     std::vector<PaletteCommand> cmds;
     cmds.push_back({"Save Tileset", "File", "Ctrl+S", [this]() { saveCurrentTileset(configPath_); }});
+    cmds.push_back({"Apply Tileset to Game (mega.cfg)", "File", "", [this]() { applyCurrentTilesetToGame(); }});
+    cmds.push_back({"Reset Game to Built-in Biomes", "File", "", [this]() { resetGameToBuiltIn(); }});
     cmds.push_back({"Save Tileset As...", "File", "", [this]() {
         saveAsName_ = std::filesystem::path(configPath_).filename().string();
         showSaveAsModal_ = true;
     }});
     cmds.push_back({"Undo", "Edit", "Ctrl+Z", [this]() { commands_.undo(); }});
     cmds.push_back({"Redo", "Edit", "Ctrl+Shift+Z", [this]() { commands_.redo(); }});
+    cmds.push_back({"Mirror Selection X", "Tile", "Shift+X", [this]() {
+        if (cfg_.tiles.empty() || selection_.empty()) return;
+        int idx = std::clamp(selectedTileIndex_, 0, static_cast<int>(cfg_.tiles.size()) - 1);
+        if (tileViewport_.mirrorSelected(cfg_.tiles[idx], selection_, editor::MirrorAxis::X, commands_, bus_)) {
+            refreshDiagnostics();
+            if (autoRegenerate_) pendingRegen_ = true;
+        }
+    }});
+    cmds.push_back({"Mirror Selection Z", "Tile", "Shift+Z", [this]() {
+        if (cfg_.tiles.empty() || selection_.empty()) return;
+        int idx = std::clamp(selectedTileIndex_, 0, static_cast<int>(cfg_.tiles.size()) - 1);
+        if (tileViewport_.mirrorSelected(cfg_.tiles[idx], selection_, editor::MirrorAxis::Z, commands_, bus_)) {
+            refreshDiagnostics();
+            if (autoRegenerate_) pendingRegen_ = true;
+        }
+    }});
+    cmds.push_back({"Drop Selection to Support", "Tile", "End", [this]() {
+        if (cfg_.tiles.empty() || selection_.empty()) return;
+        int idx = std::clamp(selectedTileIndex_, 0, static_cast<int>(cfg_.tiles.size()) - 1);
+        if (tileViewport_.dropSelectedToSupport(cfg_.tiles[idx], selection_, commands_, bus_)) {
+            refreshDiagnostics();
+            if (autoRegenerate_) pendingRegen_ = true;
+        }
+    }});
+    cmds.push_back({"Snap Selection to Nearest Wall", "Tile", "Shift+W", [this]() {
+        if (cfg_.tiles.empty() || selection_.empty()) return;
+        int idx = std::clamp(selectedTileIndex_, 0, static_cast<int>(cfg_.tiles.size()) - 1);
+        if (tileViewport_.alignSelectedToNearestWall(cfg_.tiles[idx], selection_, commands_, bus_)) {
+            refreshDiagnostics();
+            if (autoRegenerate_) pendingRegen_ = true;
+        }
+    }});
+    cmds.push_back({"Toggle Clearance & Scale Overlay", "View", "", [this]() {
+        tileViewport_.toggleClearanceAndScale();
+        bus_.publish(editor::ToastEvent{editor::ToastKind::Info,
+            tileViewport_.showClearanceAndScale() ? "Clearance & Scale Overlay: ON" : "Clearance & Scale Overlay: OFF", 1.5f});
+    }});
     cmds.push_back({"Regenerate World Preview", "Generate", "Ctrl+R", [this]() { regenerate(); }});
     cmds.push_back({"Workspace: Tile Editor", "Workspace", "F1", [this]() { layout_.applyPreset(WorkspaceMode::TileEditor); }});
     cmds.push_back({"Workspace: 2D Map + Height", "Workspace", "F2", [this]() { layout_.applyPreset(WorkspaceMode::Map2D); }});
@@ -417,20 +520,10 @@ void EditorApp::renderMenuBar(bool& needRegen) {
             }
         }
         if (ImGui::MenuItem("Apply Tileset to Game (mega.cfg)")) {
-            if (saveCurrentTileset(configPath_)) {
-                std::string cfgFile = std::filesystem::exists("build/mega.cfg") ? "build/mega.cfg" : "mega.cfg";
-                GameSettings gs = GameSettings::loadOrCreate(cfgFile);
-                gs.worldGenConfigPath = std::filesystem::absolute(configPath_).string();
-                gs.saveUserPreferences(cfgFile);
-                bus_.publish(ToastEvent{ToastKind::Success, "Synced to " + cfgFile, 2.5f});
-            }
+            applyCurrentTilesetToGame();
         }
         if (ImGui::MenuItem("Reset Game to Built-in Biomes")) {
-            std::string cfgFile = std::filesystem::exists("build/mega.cfg") ? "build/mega.cfg" : "mega.cfg";
-            GameSettings gs = GameSettings::loadOrCreate(cfgFile);
-            gs.worldGenConfigPath = "";
-            gs.saveUserPreferences(cfgFile);
-            bus_.publish(ToastEvent{ToastKind::Info, "Reset " + cfgFile + " to built-in biomes.", 2.2f});
+            resetGameToBuiltIn();
         }
         ImGui::Separator();
         if (ImGui::MenuItem("Quit", "Alt+F4")) {
@@ -532,17 +625,15 @@ void EditorApp::renderToolbar(bool& needRegen) {
     ImGui::SameLine(0.0f, 3.0f);
     ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(22, 145, 72, 235));
     if (ImGui::Button("Apply to Game")) {
-        if (saveCurrentTileset(configPath_)) {
-            std::string cfgFile = std::filesystem::exists("build/mega.cfg") ? "build/mega.cfg" : "mega.cfg";
-            GameSettings gs = GameSettings::loadOrCreate(cfgFile);
-            gs.worldGenConfigPath = std::filesystem::absolute(configPath_).string();
-            gs.saveUserPreferences(cfgFile);
-            bus_.publish(ToastEvent{ToastKind::Success, "Applied to game (" + cfgFile + ")!", 2.5f});
-        }
+        applyCurrentTilesetToGame();
     }
     ImGui::PopStyleColor();
     if (ImGui::IsItemHovered()) {
-        ImGui::SetTooltip("Saves current tileset & updates world_gen_config in build/mega.cfg so the game uses it immediately.");
+        bool isMacro = (cfg_.regionGeneratorId == "utility_macro" ||
+                        cfg_.regionGeneratorId == "downtown_macro" ||
+                        cfg_.regionGeneratorId == "sewer_macro");
+        ImGui::SetTooltip("Validates, atomically saves current tileset & syncs world_gen_config in all mega.cfg files.\nActive mode: %s",
+                          isMacro ? ("Infinite " + cfg_.regionGeneratorId).c_str() : "Finite FlowGraph (click 'Attach UtilityComplex' for infinite world)");
     }
     ImGui::SameLine(0.0f, 3.0f);
     if (ImGui::Button("Palette (Ctrl+P)")) commandPalette_.open();

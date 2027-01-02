@@ -2,7 +2,9 @@
 #include "editor/core/DebugMetrics.hpp"
 #include "editor/core/EditorCommand.hpp"
 #include "editor/core/EditorEventBus.hpp"
+#include "editor/core/GameSyncService.hpp"
 #include "editor/core/GizmoMath.hpp"
+#include "editor/core/RoomAuthoringOps.hpp"
 #include "editor/core/RoomBrushTool.hpp"
 #include "editor/core/SelectionModel.hpp"
 #include "editor/core/TileValidator.hpp"
@@ -560,4 +562,322 @@ TEST(EditorCoreTests, FlowGraphStrictThreeCrateRoomChainsInRowWithoutVoidHoles) 
     const auto& endRoom = rooms[2];
     int southWallZ = endRoom.worldZ + endRoom.sizeZ - 1;
     EXPECT_NE(out.result.world.getBlock(endRoom.worldX + 2, 1, southWallZ), BlockType::Air);
+}
+
+TEST(EditorCoreTests, GameSyncServiceAppliesAtomicallyAndSyncsMultipleMegaCfgs) {
+    namespace fs = std::filesystem;
+    const fs::path tmpRoot = fs::temp_directory_path() / "mega_gamesync_unit_test";
+    std::error_code ec;
+    fs::remove_all(tmpRoot, ec);
+    fs::create_directories(tmpRoot / "src", ec);
+    fs::create_directories(tmpRoot / "build", ec);
+    { std::ofstream f(tmpRoot / "CMakeLists.txt"); f << "project(MEGA)\n"; }
+
+    const fs::path buildCfg = tmpRoot / "build" / "mega.cfg";
+    const fs::path rootCfg  = tmpRoot / "mega.cfg";
+    GameSettings::loadOrCreate(buildCfg.string());
+    GameSettings::loadOrCreate(rootCfg.string());
+
+    // CWD-independent project root & config discovery
+    EXPECT_EQ(resolveProjectRoot(tmpRoot / "build"), fs::weakly_canonical(tmpRoot));
+    auto discovered = discoverGameConfigPaths(tmpRoot);
+    ASSERT_EQ(discovered.size(), 2u);
+
+    TileSetConfig cfg = createUtilityComplexTileSetConfig();
+    cfg.regionGeneratorId = "utility_macro";
+    cfg.flowGraph.enabled = false;
+
+    const fs::path tilesetPath = tmpRoot / "assets" / "world_gen" / "utility_complex_macro.json";
+    auto res1 = applyTilesetToGame(cfg, tilesetPath.string(), discovered);
+    ASSERT_TRUE(res1.ok) << res1.error;
+    EXPECT_TRUE(res1.isInfiniteMacro);
+    EXPECT_EQ(res1.updatedConfigs.size(), 2u);
+    EXPECT_FALSE(fs::exists(tilesetPath.string() + ".tmp"));
+
+    // Both mega.cfg files point to the exact same canonical path
+    EXPECT_EQ(GameSettings::loadOrCreate(buildCfg.string()).worldGenConfigPath, res1.canonicalTilesetPath);
+    EXPECT_EQ(GameSettings::loadOrCreate(rootCfg.string()).worldGenConfigPath, res1.canonicalTilesetPath);
+    EXPECT_EQ(findActiveWorldGenConfig(tmpRoot), res1.canonicalTilesetPath);
+
+    // Mutate tileset by adding a new custom room and re-apply -> never stale!
+    TileTypeDef custom;
+    custom.id = "custom_sync_room";
+    custom.name = "Sync Test Room";
+    custom.category = TileCategory::Room;
+    custom.width = 8;
+    custom.depth = 8;
+    custom.variants.push_back(TileVariantDef{});
+    custom.ports.push_back({PortSide::South, 3, 0, 0, 2, 3, "corridor_3m", false});
+    cfg.tiles.push_back(custom);
+
+    auto res2 = applyTilesetToGame(cfg, tilesetPath.string(), discovered);
+    ASSERT_TRUE(res2.ok) << res2.error;
+
+    TileSetConfig reloaded;
+    ASSERT_TRUE(loadTileSetFromJson(GameSettings::loadOrCreate(buildCfg.string()).worldGenConfigPath, reloaded));
+    EXPECT_NE(reloaded.findTile("custom_sync_room"), nullptr);
+
+    // Invalid empty tileset must be rejected without clobbering the valid JSON on disk
+    TileSetConfig broken;
+    broken.tiles.clear();
+    auto resBad = applyTilesetToGame(broken, tilesetPath.string(), discovered);
+    EXPECT_FALSE(resBad.ok);
+    TileSetConfig stillValid;
+    ASSERT_TRUE(loadTileSetFromJson(res2.canonicalTilesetPath, stillValid));
+    EXPECT_NE(stillValid.findTile("custom_sync_room"), nullptr);
+
+    // Reset clears world_gen_config in all discovered mega.cfg files
+    auto resetRes = resetGameToBuiltInBiomes(discovered);
+    ASSERT_TRUE(resetRes.ok);
+    EXPECT_TRUE(GameSettings::loadOrCreate(buildCfg.string()).worldGenConfigPath.empty());
+    EXPECT_TRUE(GameSettings::loadOrCreate(rootCfg.string()).worldGenConfigPath.empty());
+    EXPECT_TRUE(findActiveWorldGenConfig(tmpRoot).empty());
+
+    fs::remove_all(tmpRoot, ec);
+}
+
+TEST(EditorCoreTests, RoomTemplatesAllPassValidatorWithZeroErrors) {
+    const auto& presets = roomTemplatePresets();
+    ASSERT_EQ(presets.size(), 5u);
+
+    TileSetConfig cfg;
+    for (const auto& info : presets) {
+        RoomTemplateParams params;
+        params.kind = info.kind;
+        params.id = makeUniqueTileId(cfg, info.idPrefix);
+        TileTypeDef tile = createRoomFromTemplate(params);
+
+        EXPECT_EQ(tile.width, info.defaultWidth);
+        EXPECT_EQ(tile.depth, info.defaultDepth);
+        EXPECT_EQ(tile.baseCeilingY - tile.baseFloorY, info.defaultHeight);
+        EXPECT_FALSE(tile.ports.empty());
+        EXPECT_FALSE(tile.variants.empty());
+
+        auto diags = validateTileArchitecture(tile);
+        int errCount = 0;
+        int warnCount = 0;
+        for (const auto& d : diags) {
+            if (d.severity == DiagnosticSeverity::Error) ++errCount;
+            if (d.severity == DiagnosticSeverity::Warning) ++warnCount;
+        }
+        EXPECT_EQ(errCount, 0) << "Template " << info.name << " produced validator errors";
+        EXPECT_EQ(warnCount, 0) << "Template " << info.name << " produced validator warnings";
+
+        auto zones = computePortClearanceZones(tile, 0);
+        ASSERT_EQ(zones.size(), tile.ports.size());
+        for (const auto& z : zones) {
+            EXPECT_FALSE(z.blocked) << "Template " << info.name << " port blocked: " << z.blockReason;
+            EXPECT_GE(z.clearWidth, 0.80f);
+            EXPECT_GE(z.clearHeight, 2.00f);
+        }
+
+        if (info.kind == RoomTemplateKind::ControlShelter) {
+            bool hasGlassWindow = false;
+            for (const auto& bx : tile.customBoxes) {
+                if (bx.kind == TileBoxKind::Window && bx.block == BlockType::Glass) {
+                    hasGlassWindow = true;
+                }
+            }
+            EXPECT_TRUE(hasGlassWindow);
+        }
+        if (info.kind == RoomTemplateKind::PillaredHall) {
+            int pillars = 0;
+            for (const auto& bx : tile.customBoxes) {
+                if (bx.kind == TileBoxKind::Pillar) ++pillars;
+            }
+            EXPECT_EQ(pillars, 4);
+        }
+
+        cfg.tiles.push_back(tile);
+    }
+
+    // Unique ID collision handling
+    EXPECT_EQ(makeUniqueTileId(cfg, "small_utility"), "small_utility_1");
+}
+
+TEST(EditorCoreTests, MirrorSelectionBoxesPropsAndRotationsWithUndo) {
+    // Rotation helpers
+    EXPECT_EQ(mirrorRotation90(0, MirrorAxis::X), 0);
+    EXPECT_EQ(mirrorRotation90(1, MirrorAxis::X), 3);
+    EXPECT_EQ(mirrorRotation90(2, MirrorAxis::X), 2);
+    EXPECT_EQ(mirrorRotation90(3, MirrorAxis::X), 1);
+
+    EXPECT_EQ(mirrorRotation90(0, MirrorAxis::Z), 2);
+    EXPECT_EQ(mirrorRotation90(1, MirrorAxis::Z), 1);
+    EXPECT_EQ(mirrorRotation90(2, MirrorAxis::Z), 0);
+    EXPECT_EQ(mirrorRotation90(3, MirrorAxis::Z), 3);
+
+    EXPECT_NEAR(mirrorYawDeg(90.0f, MirrorAxis::X), 270.0f, 1e-3f);
+    EXPECT_NEAR(mirrorYawDeg(0.0f, MirrorAxis::Z), 180.0f, 1e-3f);
+
+    TileTypeDef tile = createRoomFromTemplate({RoomTemplateKind::EmptyShell, "mir_room", "Mirror", 8, 6, 4});
+    TileWallBoxDef bx;
+    bx.name = "Desk";
+    bx.pos = {1.50f, 0.0f, 1.20f};
+    bx.size = {1.00f, 0.80f, 0.60f};
+    bx.yawDeg = 90.0f;
+    tile.customBoxes.push_back(bx);
+
+    TilePropSpawnDef pr;
+    pr.kind = TilePropKind::Crate;
+    pr.useExactPos = true;
+    pr.exactPos = {2.00f, 0.0f, 1.50f};
+    pr.yawDeg = 90.0f;
+    tile.props.push_back(pr);
+    int propIdx = static_cast<int>(tile.props.size()) - 1;
+
+    SelectionModel sel;
+    sel.add({ObjectKind::TileBox, 0, 0});
+    sel.add({ObjectKind::TileProp, static_cast<uint64_t>(propIdx), propIdx});
+
+    CommandStack stack;
+    TileTypeDef before = tile;
+    int changed = mirrorSelection(tile, sel, MirrorAxis::X, true);
+    EXPECT_EQ(changed, 2);
+    // Room width = 8 -> center X = 4.0. Box [1.5..2.5] mirrors to [5.5..6.5]
+    EXPECT_NEAR(tile.customBoxes[0].pos.x, 5.50f, 1e-3f);
+    EXPECT_NEAR(tile.customBoxes[0].yawDeg, 270.0f, 1e-3f);
+    // Prop x = 2.0 mirrors to 6.0, yaw 90 -> 270
+    EXPECT_NEAR(tile.props[propIdx].exactPos.x, 6.00f, 1e-3f);
+    EXPECT_NEAR(tile.props[propIdx].yawDeg, 270.0f, 1e-3f);
+
+    stack.pushApplied(std::make_unique<SnapshotCommand<TileTypeDef>>("Mirror X", &tile, before, tile));
+    EXPECT_TRUE(stack.undo());
+    EXPECT_NEAR(tile.customBoxes[0].pos.x, 1.50f, 1e-3f);
+    EXPECT_NEAR(tile.props[propIdx].exactPos.x, 2.00f, 1e-3f);
+    EXPECT_TRUE(stack.redo());
+    EXPECT_NEAR(tile.customBoxes[0].pos.x, 5.50f, 1e-3f);
+
+    // Mirror Z across room depth = 6 -> center Z = 3.0
+    mirrorSelection(tile, sel, MirrorAxis::Z, true);
+    // Box z [1.2..1.8] mirrors to [4.2..4.8]
+    EXPECT_NEAR(tile.customBoxes[0].pos.z, 4.20f, 1e-3f);
+    EXPECT_NEAR(tile.props[propIdx].exactPos.z, 4.50f, 1e-3f);
+}
+
+TEST(EditorCoreTests, DropSelectionToSupportFloorAndTable) {
+    TileTypeDef tile = createRoomFromTemplate({RoomTemplateKind::EmptyShell, "drop_room", "Drop", 8, 8, 4});
+
+    // Unselected table at y = 0..0.85
+    TileWallBoxDef table;
+    table.name = "Table";
+    table.pos = {2.00f, 0.0f, 2.00f};
+    table.size = {2.00f, 0.85f, 1.50f};
+    table.collidable = true;
+    tile.customBoxes.push_back(table);
+
+    // Floating box above table
+    TileWallBoxDef crateOnTable;
+    crateOnTable.name = "SmallBox";
+    crateOnTable.pos = {2.50f, 2.40f, 2.50f};
+    crateOnTable.size = {0.50f, 0.50f, 0.50f};
+    tile.customBoxes.push_back(crateOnTable);
+
+    // Floating prop above open floor
+    TilePropSpawnDef floatingCrate;
+    floatingCrate.kind = TilePropKind::Crate;
+    floatingCrate.useExactPos = true;
+    floatingCrate.exactPos = {5.50f, 1.93f, 5.50f};
+    tile.props.push_back(floatingCrate);
+    int propIdx = static_cast<int>(tile.props.size()) - 1;
+
+    SelectionModel sel;
+    sel.add({ObjectKind::TileBox, 1, 1});
+    sel.add({ObjectKind::TileProp, static_cast<uint64_t>(propIdx), propIdx});
+
+    int moved = dropSelectionToSupport(tile, sel);
+    EXPECT_EQ(moved, 2);
+    EXPECT_NEAR(tile.customBoxes[1].pos.y, 0.85f, 1e-3f);
+    EXPECT_NEAR(tile.props[propIdx].exactPos.y, 0.0f, 1e-3f);
+
+    // Dropping again when already resting should move 0 objects
+    EXPECT_EQ(dropSelectionToSupport(tile, sel), 0);
+}
+
+TEST(EditorCoreTests, AlignSelectionToNearestWallFacesRoomCenter) {
+    TileTypeDef tile = createRoomFromTemplate({RoomTemplateKind::EmptyShell, "wall_room", "Wall", 8, 8, 4});
+
+    // Near North wall (z = 1.8 -> inner North wall is z = 1.0)
+    TilePropSpawnDef pNorth;
+    pNorth.kind = TilePropKind::Cabinet;
+    pNorth.useExactPos = true;
+    pNorth.exactPos = {4.00f, 0.0f, 1.80f};
+    pNorth.yawDeg = 180.0f;
+    tile.props.push_back(pNorth);
+    int idxN = static_cast<int>(tile.props.size()) - 1;
+
+    // Near East wall (x = 6.2 -> inner East wall is x = 7.0)
+    TilePropSpawnDef pEast;
+    pEast.kind = TilePropKind::Cabinet;
+    pEast.useExactPos = true;
+    pEast.exactPos = {6.20f, 0.0f, 4.00f};
+    pEast.yawDeg = 0.0f;
+    tile.props.push_back(pEast);
+    int idxE = static_cast<int>(tile.props.size()) - 1;
+
+    // Box near South wall (z = 5.5 -> inner South wall is z = 7.0)
+    TileWallBoxDef bSouth;
+    bSouth.name = "Console";
+    bSouth.pos = {3.50f, 0.0f, 5.50f};
+    bSouth.size = {1.20f, 0.90f, 0.50f};
+    bSouth.yawDeg = 0.0f;
+    tile.customBoxes.push_back(bSouth);
+
+    SelectionModel sel;
+    sel.add({ObjectKind::TileProp, static_cast<uint64_t>(idxN), idxN});
+    sel.add({ObjectKind::TileProp, static_cast<uint64_t>(idxE), idxE});
+    sel.add({ObjectKind::TileBox, 0, 0});
+
+    int aligned = alignSelectionToNearestWall(tile, sel);
+    EXPECT_EQ(aligned, 3);
+
+    // North cabinet faces +Z (0 deg), thin half-depth 0.30 -> z = 1.30
+    EXPECT_NEAR(tile.props[idxN].yawDeg, 0.0f, 1e-3f);
+    EXPECT_NEAR(tile.props[idxN].exactPos.z, 1.30f, 1e-3f);
+
+    // East cabinet faces -X (270 deg), rotated half-extent along X is 0.30 -> x = 6.70
+    EXPECT_NEAR(tile.props[idxE].yawDeg, 270.0f, 1e-3f);
+    EXPECT_NEAR(tile.props[idxE].exactPos.x, 6.70f, 1e-3f);
+
+    // South box faces -Z (180 deg), flush against z = 7.0 -> pos.z = 6.50
+    EXPECT_NEAR(tile.customBoxes[0].yawDeg, 180.0f, 1e-3f);
+    EXPECT_NEAR(tile.customBoxes[0].pos.z, 6.50f, 1e-3f);
+}
+
+TEST(EditorCoreTests, PortClearanceZonesDetectBlockedAndClear) {
+    TileTypeDef tile = createRoomFromTemplate({RoomTemplateKind::EmptyShell, "clr_room", "Clearance", 6, 6, 4});
+    // EmptyShell has 1 South port at offsetAlong = 2, width = 2, height = 3
+    auto zones1 = computePortClearanceZones(tile, 0);
+    ASSERT_EQ(zones1.size(), 1u);
+    EXPECT_FALSE(zones1[0].blocked);
+    EXPECT_GE(zones1[0].clearWidth, 0.80f);
+    EXPECT_GE(zones1[0].clearHeight, 2.00f);
+
+    // Non-blocking cutout box inside doorway should NOT block
+    TileWallBoxDef cutout;
+    cutout.name = "TrimCutout";
+    cutout.kind = TileBoxKind::Cutout;
+    cutout.pos = {2.20f, 0.0f, 4.50f};
+    cutout.size = {1.00f, 2.00f, 0.50f};
+    tile.customBoxes.push_back(cutout);
+    auto zones2 = computePortClearanceZones(tile, 0);
+    EXPECT_FALSE(zones2[0].blocked);
+
+    // Solid obstacle right in front of South port MUST flag blocked
+    TileWallBoxDef blocker;
+    blocker.name = "Barricade";
+    blocker.kind = TileBoxKind::Wall;
+    blocker.pos = {2.20f, 0.0f, 4.50f};
+    blocker.size = {1.20f, 1.50f, 0.40f};
+    blocker.collidable = true;
+    tile.customBoxes.push_back(blocker);
+    auto zones3 = computePortClearanceZones(tile, 0);
+    EXPECT_TRUE(zones3[0].blocked);
+    EXPECT_NE(zones3[0].blockReason.find("Barricade"), std::string::npos);
+
+    // Remove box, add low headroom port -> blocked
+    tile.customBoxes.clear();
+    tile.ports[0].height = 1;
+    auto zones4 = computePortClearanceZones(tile, 0);
+    EXPECT_TRUE(zones4[0].blocked);
 }

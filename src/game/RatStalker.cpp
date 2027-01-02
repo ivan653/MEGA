@@ -15,33 +15,32 @@ const Vec3 RS_CHEST_PIVOT  { 0.00f, 0.78f,  0.20f};
 const Vec3 RS_PELVIS_PIVOT { 0.00f, 0.72f, -0.25f};
 const Vec3 RS_TAIL_PIVOT   { 0.00f, 0.64f, -0.58f};
 
-// Exact rest-pose leg pivots matching rebuilt assets/models/rat_stalker.obj (1:1 HTML preview rig!):
-// Front: shoulder (0.275, 0.720, 0.240) -> elbow (0.275, 0.370, 0.160) -> paw (0.275, 0.025, 0.360)
-// Hind:  hip      (0.200, 0.680,-0.360) -> knee  (0.200, 0.360,-0.220) -> paw (0.200, 0.025,-0.360)
+// Exact rest-pose pivots centered DEAD-CENTER inside the original shaggy FurBase/Shell1..4 sleeves!
+// Front sleeves mid=(±0.339, +0.212), Hind sleeves mid=(±0.196, -0.288)
 const Vec3 RS_HIP_REST[4] = {
-    { 0.275f, 0.720f,  0.240f}, // 0: FL shoulder
-    {-0.275f, 0.720f,  0.240f}, // 1: FR shoulder
-    { 0.200f, 0.680f, -0.360f}, // 2: HL hip
-    {-0.200f, 0.680f, -0.360f}  // 3: HR hip
+    { 0.339f, 0.720f,  0.212f}, // 0: FL shoulder
+    {-0.339f, 0.720f,  0.212f}, // 1: FR shoulder
+    { 0.196f, 0.680f, -0.288f}, // 2: HL hip
+    {-0.196f, 0.680f, -0.288f}  // 3: HR hip
 };
 
 const Vec3 RS_KNEE_REST[4] = {
-    { 0.275f, 0.370f,  0.160f}, // 0: FL elbow (bends BACK -Z)
-    {-0.275f, 0.370f,  0.160f}, // 1: FR elbow
-    { 0.200f, 0.360f, -0.220f}, // 2: HL knee  (bends FORWARD +Z, matching HTML preview 1:1!)
-    {-0.200f, 0.360f, -0.220f}  // 3: HR knee
+    { 0.334f, 0.370f,  0.132f}, // 0: FL elbow (bends BACK -Z)
+    {-0.334f, 0.370f,  0.132f}, // 1: FR elbow
+    { 0.191f, 0.360f, -0.148f}, // 2: HL knee  (bends FORWARD +Z)
+    {-0.191f, 0.360f, -0.148f}  // 3: HR knee
 };
 
 const Vec3 RS_PAW_REST[4] = {
-    { 0.275f, 0.025f,  0.360f}, // 0: FL paw
-    {-0.275f, 0.025f,  0.360f}, // 1: FR paw
-    { 0.200f, 0.025f, -0.360f}, // 2: HL paw
-    {-0.200f, 0.025f, -0.360f}  // 3: HR paw
+    { 0.324f, 0.025f,  0.332f}, // 0: FL paw
+    {-0.324f, 0.025f,  0.332f}, // 1: FR paw
+    { 0.186f, 0.025f, -0.288f}, // 2: HL paw
+    {-0.186f, 0.025f, -0.288f}  // 3: HR paw
 };
 
 // Rest bone segment lengths derived directly from rebuilt rat_stalker.obj geometry
-constexpr float RS_LIMB_L1[4] = {0.3590f, 0.3590f, 0.3493f, 0.3493f};
-constexpr float RS_LIMB_L2[4] = {0.3988f, 0.3988f, 0.3631f, 0.3631f};
+constexpr float RS_LIMB_L1[4] = {0.3591f, 0.3591f, 0.3493f, 0.3493f};
+constexpr float RS_LIMB_L2[4] = {0.3989f, 0.3989f, 0.3631f, 0.3631f};
 
 Vec3 dirToWorldYaw(float yaw, const Vec3& localDir) {
     float s = std::sin(yaw), c = std::cos(yaw);
@@ -154,14 +153,13 @@ struct StalkerGallopClip {
     };
 };
 
-// Exact 8-keyframe walk curves from assets/models/rat_stalker_anims.json
-// (chestY centered cleanly on RS_CHEST_PIVOT.y=0.78 so skull/ears align seamlessly!)
+// Clean calm walk curves (original values, zero exaggerated shoulder/pelvis wobble!)
 struct StalkerWalkClip {
     static constexpr float pelvisY[8]   = {0.71f, 0.73f, 0.71f, 0.69f, 0.71f, 0.73f, 0.71f, 0.69f};
     static constexpr float chestY[8]    = {0.80f, 0.78f, 0.76f, 0.78f, 0.80f, 0.78f, 0.76f, 0.78f};
-    static constexpr float scapZ[8]     = {0.02f, 0.03f, 0.01f,-0.02f,-0.02f, 0.00f, 0.02f, 0.03f};
-    static constexpr float scapY[8]     = {0.01f, 0.02f, 0.00f,-0.02f,-0.01f, 0.01f, 0.02f, 0.01f};
-    static constexpr float hipRoll[8]   = {-0.07f,-0.03f, 0.03f, 0.07f, 0.06f, 0.02f,-0.03f,-0.06f};
+    static constexpr float scapZ[8]     = {0.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f};
+    static constexpr float scapY[8]     = {0.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f,  0.0f};
+    static constexpr float hipRoll[8]   = {-0.04f,-0.02f, 0.02f, 0.04f, 0.03f, 0.01f,-0.02f,-0.03f};
     static constexpr float headPitch[8] = {-0.02f, 0.00f, 0.02f, 0.00f,-0.02f, 0.00f, 0.02f, 0.00f};
 };
 
@@ -236,21 +234,21 @@ void RatStalker::computeBoneMatrices(std::array<Mat4, STALKER_BONE_COUNT>& outBo
                      Mat4::rotateY(yaw) *
                      Mat4::rotateZ(rollDeath);
 
-    // Bone 1: Chest follows JSON chestY / chestZ + curveBend + dynamic spine flexion
+    // Bone 1: Chest follows JSON chestY / chestZ + curveBend (no exaggerated shoulder counter-twist!)
     Mat4 chestM = baseXform *
                   Mat4::translate({0.0f, chestY - RS_CHEST_PIVOT.y, chestZ - RS_CHEST_PIVOT.z}) *
                   Mat4::translate(RS_CHEST_PIVOT) *
                   Mat4::rotateY(chestBendYaw) *
                   Mat4::rotateX(spinePitch + bodyPitch * 0.35f) *
-                  Mat4::rotateZ(-hipRoll * 0.5f) *
+                  Mat4::rotateZ(-hipRoll * 0.35f) *
                   Mat4::translate(-RS_CHEST_PIVOT);
 
-    // Bone 2: Pelvis follows JSON pelvisY / pelvisZ / hipRoll + counter curveBend
+    // Bone 2: Pelvis follows JSON pelvisY / pelvisZ / hipRoll (clean natural stability)
     Mat4 pelvisM = baseXform *
                    Mat4::translate({0.0f, pelvisY - RS_PELVIS_PIVOT.y, pelvisZ - RS_PELVIS_PIVOT.z}) *
                    Mat4::translate(RS_PELVIS_PIVOT) *
                    Mat4::rotateY(pelvisBendYaw) *
-                   Mat4::rotateZ(hipRoll) *
+                   Mat4::rotateZ(hipRoll * 0.65f) *
                    Mat4::translate(-RS_PELVIS_PIVOT);
 
     // Bone 0: Head follows JSON headY / headPitch + curveBend + investigating scan
@@ -296,14 +294,9 @@ void RatStalker::computeBoneMatrices(std::array<Mat4, STALKER_BONE_COUNT>& outBo
             continue;
         }
 
-        // Scapula glide for front shoulders, hip roll offset for hind hips
+        // Keep shoulder & hip sockets fixed cleanly inside the fur sleeves (no popping/sliding!)
+        (void)scapY; (void)scapZ;
         Vec3 localRoot = RS_HIP_REST[i];
-        if (isFront) {
-            localRoot.y += sideSign * (scapY + hipRoll * 0.20f);
-            localRoot.z += sideSign * scapZ;
-        } else {
-            localRoot.y += sideSign * (hipRoll * 0.16f);
-        }
         Vec3 hipWorld = parentM.transformPoint(localRoot);
         Vec3 pawTarget = paws[i].initialized ? paws[i].worldPos : baseXform.transformPoint(RS_PAW_REST[i]);
 
@@ -314,11 +307,11 @@ void RatStalker::computeBoneMatrices(std::array<Mat4, STALKER_BONE_COUNT>& outBo
                                  : Vec3{0.16f * sideSign, 0.12f,  1.0f};
         Vec3 poleHint = dirToWorldYaw(segYaw, localPole);
 
-        // Anti-crossing & anti-splay guard in body-local space during sharp turns/maneuvers!
+        // Anti-crossing & anti-splay guard calibrated for wider humanized shoulders & pelvis!
         Mat4 segInv = (Mat4::translate(pos) * Mat4::rotateY(segYaw)).inverseRigid();
         Vec3 localPaw = segInv.transformPoint(pawTarget);
-        const float minLat = isFront ? 0.17f : 0.12f;
-        const float maxLat = isFront ? 0.36f : 0.28f;
+        const float minLat = isFront ? 0.21f : 0.12f;
+        const float maxLat = isFront ? 0.43f : 0.28f;
         float absX = std::clamp(localPaw.x * sideSign, minLat, maxLat);
         localPaw.x = absX * sideSign;
         Vec3 safePaw = (Mat4::translate(pos) * Mat4::rotateY(segYaw)).transformPoint(localPaw);

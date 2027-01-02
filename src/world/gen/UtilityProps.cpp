@@ -1,4 +1,5 @@
 #include "world/gen/GeneratorInternal.hpp"
+#include "world/gen/UtilityMacroPlan.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -47,9 +48,10 @@ UtilityZone pickUtilityZone(uint64_t baseSeed, int regX, int regZ, int worldX, i
 bool canPlaceProp(const WorldGrid& w, const AABB& box, const Vec3& spawnPos, float clearanceMargin) {
     float cx = 0.5f * (box.min.x + box.max.x);
     float cz = 0.5f * (box.min.z + box.max.z);
-    if (std::abs(cx - spawnPos.x) < 2.6f && std::abs(cz - spawnPos.z) < 2.6f) return false;
-    // Keep starter room (x=54..61, z=54..62) and its doorway into spineNS1 (x=62..64, z=57..60) clear
-    if (cx >= 53.5f && cx <= 64.5f && cz >= 53.5f && cz <= 62.5f) return false;
+    if (std::abs(cx - spawnPos.x) < 3.6f && std::abs(cz - spawnPos.z) < 3.6f) return false;
+    // Keep starter room (centered around spawnPos) and its East doorway clear
+    if (cx >= spawnPos.x - 4.5f && cx <= spawnPos.x + 6.5f &&
+        cz >= spawnPos.z - 4.7f && cz <= spawnPos.z + 4.3f) return false;
 
     AABB expanded{
         {box.min.x - clearanceMargin, box.min.y, box.min.z - clearanceMargin},
@@ -180,8 +182,10 @@ void placeWoodenCrates(WorldGrid& w, std::vector<LootSurface>& lootSurfaces,
             {baseBox.min.x + shrink, baseBox.max.y, baseBox.min.z + shrink},
             {baseBox.max.x - shrink, baseBox.max.y + h2, baseBox.max.z - shrink}
         };
-        w.addProp(topBox, BlockType::HazardStripe, true, false, true, regX, regZ);
-        topSurface = topBox;
+        if (canPlaceProp(w, topBox, spawnPos, 0.02f)) {
+            w.addProp(topBox, BlockType::HazardStripe, true, false, true, regX, regZ);
+            topSurface = topBox;
+        }
     }
     AABB adjBox{};
     bool hasAdj = findAdjacentFloorZone(w, baseBox, normalX, normalZ, spawnPos, adjBox);
@@ -577,8 +581,9 @@ void placeHideableLocker(WorldGrid& w, std::vector<LockerPlacement>& lockers,
 void placeRatBurrow(WorldGrid& w, std::vector<RatBurrowPlacement>& burrows,
                     float wallX, float wallZ, int normalX, int normalZ,
                     float floorY, int regX, int regZ, const Vec3& spawnPos, Rng& rng) {
-    if (std::abs(wallX - spawnPos.x) < 2.6f && std::abs(wallZ - spawnPos.z) < 2.6f) return;
-    if (wallX >= 53.5f && wallX <= 64.5f && wallZ >= 53.5f && wallZ <= 62.5f) return;
+    if (std::abs(wallX - spawnPos.x) < 3.6f && std::abs(wallZ - spawnPos.z) < 3.6f) return;
+    if (wallX >= spawnPos.x - 4.5f && wallX <= spawnPos.x + 6.5f &&
+        wallZ >= spawnPos.z - 4.7f && wallZ <= spawnPos.z + 4.3f) return;
 
     int backX = static_cast<int>(std::floor(wallX - normalX * 0.25f));
     int backZ = static_cast<int>(std::floor(wallZ - normalZ * 0.25f));
@@ -800,36 +805,50 @@ void populateCorridor(WorldGrid& w, const CorridorSegment& seg,
 }
 
 void buildStarterRoom(MegaResult& state, const GameSettings& settings) {
-    // Central Starter Room in region (0, 0) at x=[55..60], z=[55..60]
-    // Completely off the main corridors (spineNS at x=63..65, spineWE at z=63..65) so nothing overlaps!
+    // Starter Room placed near one of the 4 crossroads from UtilityMacroPlan
+    int sx0 = 55;
+    int sz0 = 55;
+    int regX = 0;
+    int regZ = 0;
+    if (state.utilityMacroPlan) {
+        sx0 = state.utilityMacroPlan->starterRoom.x0;
+        sz0 = state.utilityMacroPlan->starterRoom.z0;
+        regX = state.utilityMacroPlan->starterRoom.regX;
+        regZ = state.utilityMacroPlan->starterRoom.regZ;
+    }
+    const int dx = sx0 - 55;
+    const int dz = sz0 - 55;
+    const float fdx = static_cast<float>(dx);
+    const float fdz = static_cast<float>(dz);
+
     auto& w = state.world;
-    w.fillBox(54, FLOOR_Y - 1, 54, 62, FLOOR_Y + CEIL_H, 61, BlockType::Concrete);
-    w.fillBox(55, FLOOR_Y, 55, 60, FLOOR_Y + CEIL_H - 1, 60, BlockType::Air);
-    w.fillBox(55, FLOOR_Y - 1, 55, 60, FLOOR_Y - 1, 60, BlockType::TechPanel);
-    w.fillBox(55, FLOOR_Y + CEIL_H, 55, 60, FLOOR_Y + CEIL_H, 60, BlockType::DarkSteel);
+    w.fillBox(54 + dx, FLOOR_Y - 1, 54 + dz, 62 + dx, FLOOR_Y + CEIL_H, 61 + dz, BlockType::Concrete);
+    w.fillBox(55 + dx, FLOOR_Y, 55 + dz, 60 + dx, FLOOR_Y + CEIL_H - 1, 60 + dz, BlockType::Air);
+    w.fillBox(55 + dx, FLOOR_Y - 1, 55 + dz, 60 + dx, FLOOR_Y - 1, 60 + dz, BlockType::TechPanel);
+    w.fillBox(55 + dx, FLOOR_Y + CEIL_H, 55 + dz, 60 + dx, FLOOR_Y + CEIL_H, 60 + dz, BlockType::DarkSteel);
 
-    // 1m x 2m Doorway on East wall (x=61..62, z=58, y=1..2) opening directly into spineNS1 (x=63)
-    w.fillBox(61, FLOOR_Y, 58, 62, FLOOR_Y + 1, 58, BlockType::Air);
-    w.fillBox(61, FLOOR_Y - 1, 58, 62, FLOOR_Y - 1, 58, BlockType::TechPanel);
+    // 1m x 2m Doorway on East wall opening directly into the adjacent vertical main artery
+    w.fillBox(61 + dx, FLOOR_Y, 58 + dz, 62 + dx, FLOOR_Y + 1, 58 + dz, BlockType::Air);
+    w.fillBox(61 + dx, FLOOR_Y - 1, 58 + dz, 62 + dx, FLOOR_Y - 1, 58 + dz, BlockType::TechPanel);
 
-    // 1) Table against West wall (x=55.15..56.15, z=57.0..58.8)
-    w.addProp({{55.15f, 1.76f, 57.00f}, {56.15f, 1.84f, 58.80f}}, BlockType::HazardStripe, true, false, true, 0, 0);
-    w.addProp({{55.20f, 1.00f, 57.05f}, {55.30f, 1.76f, 57.15f}}, BlockType::Grate, true, false, true, 0, 0);
-    w.addProp({{56.00f, 1.00f, 57.05f}, {56.10f, 1.76f, 57.15f}}, BlockType::Grate, true, false, true, 0, 0);
-    w.addProp({{55.20f, 1.00f, 58.65f}, {55.30f, 1.76f, 58.75f}}, BlockType::Grate, true, false, true, 0, 0);
-    w.addProp({{56.00f, 1.00f, 58.65f}, {56.10f, 1.76f, 58.75f}}, BlockType::Grate, true, false, true, 0, 0);
+    // 1) Table against West wall
+    w.addProp({{55.15f + fdx, 1.76f, 57.00f + fdz}, {56.15f + fdx, 1.84f, 58.80f + fdz}}, BlockType::HazardStripe, true, false, true, regX, regZ);
+    w.addProp({{55.20f + fdx, 1.00f, 57.05f + fdz}, {55.30f + fdx, 1.76f, 57.15f + fdz}}, BlockType::Grate, true, false, true, regX, regZ);
+    w.addProp({{56.00f + fdx, 1.00f, 57.05f + fdz}, {56.10f + fdx, 1.76f, 57.15f + fdz}}, BlockType::Grate, true, false, true, regX, regZ);
+    w.addProp({{55.20f + fdx, 1.00f, 58.65f + fdz}, {55.30f + fdx, 1.76f, 58.75f + fdz}}, BlockType::Grate, true, false, true, regX, regZ);
+    w.addProp({{56.00f + fdx, 1.00f, 58.65f + fdz}, {56.10f + fdx, 1.76f, 58.75f + fdz}}, BlockType::Grate, true, false, true, regX, regZ);
 
-    // 2) Hollow Openable Food/Water Cabinet against North wall (x=57.3..58.7, z=55.05..56.05)
-    w.addProp({{57.30f, 1.00f, 55.05f}, {58.70f, 2.85f, 55.13f}}, BlockType::RustPlate, true, false, true, 0, 0);
-    w.addProp({{57.30f, 1.00f, 55.05f}, {57.38f, 2.85f, 56.05f}}, BlockType::RustPlate, true, false, true, 0, 0);
-    w.addProp({{58.62f, 1.00f, 55.05f}, {58.70f, 2.85f, 56.05f}}, BlockType::RustPlate, true, false, true, 0, 0);
-    w.addProp({{57.30f, 2.77f, 55.05f}, {58.70f, 2.85f, 56.05f}}, BlockType::RustPlate, false, false, true, 0, 0);
-    w.addProp({{57.30f, 1.00f, 55.05f}, {58.70f, 1.08f, 56.05f}}, BlockType::RustPlate, false, false, true, 0, 0);
-    w.addProp({{57.38f, 1.58f, 55.13f}, {58.62f, 1.64f, 56.00f}}, BlockType::Grate, false, false, true, 0, 0);
-    w.addProp({{57.38f, 2.10f, 55.13f}, {58.62f, 2.16f, 56.00f}}, BlockType::Grate, false, false, true, 0, 0);
+    // 2) Hollow Openable Food/Water Cabinet against North wall
+    w.addProp({{57.30f + fdx, 1.00f, 55.05f + fdz}, {58.70f + fdx, 2.85f, 55.13f + fdz}}, BlockType::RustPlate, true, false, true, regX, regZ);
+    w.addProp({{57.30f + fdx, 1.00f, 55.05f + fdz}, {57.38f + fdx, 2.85f, 56.05f + fdz}}, BlockType::RustPlate, true, false, true, regX, regZ);
+    w.addProp({{58.62f + fdx, 1.00f, 55.05f + fdz}, {58.70f + fdx, 2.85f, 56.05f + fdz}}, BlockType::RustPlate, true, false, true, regX, regZ);
+    w.addProp({{57.30f + fdx, 2.77f, 55.05f + fdz}, {58.70f + fdx, 2.85f, 56.05f + fdz}}, BlockType::RustPlate, false, false, true, regX, regZ);
+    w.addProp({{57.30f + fdx, 1.00f, 55.05f + fdz}, {58.70f + fdx, 1.08f, 56.05f + fdz}}, BlockType::RustPlate, false, false, true, regX, regZ);
+    w.addProp({{57.38f + fdx, 1.58f, 55.13f + fdz}, {58.62f + fdx, 1.64f, 56.00f + fdz}}, BlockType::Grate, false, false, true, regX, regZ);
+    w.addProp({{57.38f + fdx, 2.10f, 55.13f + fdz}, {58.62f + fdx, 2.16f, 56.00f + fdz}}, BlockType::Grate, false, false, true, regX, regZ);
 
     // 3) Wall lamp inside starter room (ignore 7.5m dedupe so corridor lamps never black out starter room!)
-    placeWallLamp(w, state.pointLights, 58.0f, 61.0f, 0, -1, 0, 0, settings,
+    placeWallLamp(w, state.pointLights, 58.0f + fdx, 61.0f + fdz, 0, -1, regX, regZ, settings,
                   UtilityZone::EmergencyAmber, CEIL_H, true);
 }
 

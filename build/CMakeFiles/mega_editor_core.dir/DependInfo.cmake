@@ -10,7 +10,9 @@ set(CMAKE_DEPENDS_LANGUAGES
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/AssetDatabase.cpp" "CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o" "gcc" "CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/EditorCommand.cpp" "CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o" "gcc" "CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o.d"
+  "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/GameSyncService.cpp" "CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o" "gcc" "CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/GizmoMath.cpp" "CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o" "gcc" "CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o.d"
+  "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/RoomAuthoringOps.cpp" "CMakeFiles/mega_editor_core.dir/src/editor/core/RoomAuthoringOps.cpp.o" "gcc" "CMakeFiles/mega_editor_core.dir/src/editor/core/RoomAuthoringOps.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/RoomBrushTool.cpp" "CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o" "gcc" "CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/SelectionModel.cpp" "CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o" "gcc" "CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o.d"
   "/home/ivan/ImportantFiles/My Games/MEGA/src/editor/core/TileValidator.cpp" "CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o" "gcc" "CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o.d"

@@ -437,7 +437,9 @@ mega_editor_EXTERNAL_OBJECTS = \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o" \
 "/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o" \
-"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o"
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/RoomAuthoringOps.cpp.o" \
+"/home/ivan/ImportantFiles/My Games/MEGA/build/CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o"
 
 mega_editor: CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o
 mega_editor: CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o
@@ -506,6 +508,8 @@ mega_editor: CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o
 mega_editor: CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o
 mega_editor: CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o
 mega_editor: CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o
+mega_editor: CMakeFiles/mega_editor_core.dir/src/editor/core/RoomAuthoringOps.cpp.o
+mega_editor: CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o
 mega_editor: CMakeFiles/mega_editor.dir/build.make
 mega_editor: CMakeFiles/mega_editor.dir/compiler_depend.ts
 mega_editor: libimgui_editor.a

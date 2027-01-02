@@ -235,7 +235,8 @@
         0.0,
         0.0,
         0.0,
-        0.0
+        0.0,
+        0.05000000074505806
       ]
     },
     {
@@ -257,7 +258,8 @@
         0.0,
         0.0,
         0.0,
-        0.0
+        0.0,
+        0.05000000074505806
       ]
     },
     {
@@ -279,7 +281,8 @@
         0.0,
         0.0,
         0.0,
-        0.0
+        0.0,
+        0.05000000074505806
       ]
     },
     {
@@ -301,7 +304,8 @@
         0.0,
         0.0,
         0.0,
-        0.0
+        0.0,
+        0.05000000074505806
       ]
     }
   ],
@@ -955,6 +959,116 @@
         }
       ],
       "width": 7
+    },
+    {
+      "allowRotation": true,
+      "baseCeilingY": 5,
+      "baseFloorY": 1,
+      "carverId": "box_room",
+      "category": 1,
+      "customBoxes": [
+        {
+          "block": 19,
+          "collidable": true,
+          "emissive": false,
+          "groupName": "furn_medkit_1",
+          "kind": 0,
+          "name": "Medkit_Box",
+          "pos": [
+            4.349999904632568,
+            1.3000000715255737,
+            1.0
+          ],
+          "shape": 0,
+          "size": [
+            0.5,
+            0.6000000238418579,
+            0.20000000298023224
+          ],
+          "yawDeg": 0.0
+        },
+        {
+          "block": 3,
+          "collidable": true,
+          "emissive": false,
+          "groupName": "furn_medkit_1",
+          "kind": 0,
+          "name": "Medkit_Cross",
+          "pos": [
+            4.5,
+            1.5,
+            1.2000000476837158
+          ],
+          "shape": 0,
+          "size": [
+            0.15000000596046448,
+            0.15000000596046448,
+            0.05000000074505806
+          ],
+          "yawDeg": 0.0
+        }
+      ],
+      "customCells": [],
+      "depth": 8,
+      "id": "custom_room_10",
+      "name": "Custom Room 10",
+      "ports": [
+        {
+          "height": 3,
+          "localY": 0,
+          "offsetAlong": 3,
+          "offsetDepth": 1,
+          "portTag": "corridor_3m",
+          "required": false,
+          "side": 2,
+          "width": 2
+        }
+      ],
+      "props": [
+        {
+          "anchor": 1,
+          "exactPos": [
+            2.5,
+            0.0,
+            4.900000095367432
+          ],
+          "kind": 2,
+          "localOffset": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "lootTableId": "crate_default",
+          "maxCount": 1,
+          "minCount": 1,
+          "modelPath": "",
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "spawnChance": 1.0,
+          "useExactPos": true,
+          "yawDeg": 0.0
+        }
+      ],
+      "spawnWeight": 1.0,
+      "variants": [
+        {
+          "ceilingBlock": 7,
+          "floorBlock": 5,
+          "hasDrainageChannel": false,
+          "hasPillars": false,
+          "hasWindows": false,
+          "heightDelta": 0,
+          "id": "default",
+          "name": "Standard",
+          "trimBlock": 2,
+          "wallBlock": 1,
+          "weight": 1.0
+        }
+      ],
+      "width": 8
     }
   ],
   "version": 1

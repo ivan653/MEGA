@@ -7,6 +7,7 @@
 #include "editor/core/DebugMetrics.hpp"
 #include "editor/core/EditorCommand.hpp"
 #include "editor/core/EditorEventBus.hpp"
+#include "editor/core/GameSyncService.hpp"
 #include "editor/core/SelectionModel.hpp"
 #include "editor/core/TileValidator.hpp"
 #include "editor/panels/AssetBrowserPanel.hpp"
@@ -23,6 +24,7 @@
 #include "world/gen/ModularTileGenerator.hpp"
 #include "world/gen/TileSetConfig.hpp"
 #include <SDL3/SDL.h>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -77,8 +79,9 @@ private:
     Preview3DView view3D_;
 
     // Paths & modal state
+    std::filesystem::path projectRoot_;
     std::string tilesetDir_ = "assets/world_gen";
-    std::string configPath_ = "assets/world_gen/utility_complex_tileset.json";
+    std::string configPath_ = "assets/world_gen/utility_complex_macro.json";
     std::string cppExportPath_ = "assets/world_gen/exported_tileset.cpp";
     bool showSaveAsModal_ = false;
     std::string saveAsName_ = "my_tileset.json";
@@ -89,6 +92,8 @@ private:
     void setupEventSubscriptions();
     void handleConsoleCommand(const std::string& cmdLine);
     bool saveCurrentTileset(const std::string& path);
+    bool applyCurrentTilesetToGame();
+    void resetGameToBuiltIn();
     bool loadTileset(const std::string& path);
     void importBlueprintIntoTile(const std::string& path);
     void regenerate();

@@ -1,4 +1,5 @@
 #include "world/gen/GeneratorInternal.hpp"
+#include "world/gen/TileSetConfig.hpp"
 #include "world/gen/UtilityMacroPlan.hpp"
 #include <algorithm>
 #include <cmath>
@@ -118,15 +119,15 @@ std::vector<HatchRoom> generateUtilityComplexRegion(MegaResult& state, int regX,
         state.utilityMacroPlan = std::move(plan);
     }
 
-    // Lazily extend the infinite blueprint macro-cell grid around any outer region!
-    if (regX < -2 || regX > 2 || regZ < -2 || regZ > 2) {
+    // Lazily ensure the unified infinite 128m blueprint cell exists for this region!
+    {
         auto mutablePlan = std::const_pointer_cast<UtilityMacroPlan>(state.utilityMacroPlan);
         ensureUtilityMacroCellsForRegion(*mutablePlan, regX, regZ, settings);
     }
 
-    // For all outer regions (regX != 0 || regZ != 0), materialize the clipped portion of the
-    // biome-wide UtilityMacroPlan so massive 200-270m organic districts span seamlessly across chunks!
-    if (regX != 0 || regZ != 0) {
+    // Materialize the clipped portion of the biome-wide UtilityMacroPlan uniformly for ALL regions
+    // (no legacy central Region (0,0) crossroad/room — only the 2x2 crossroads, rectangular links & starter room near a crossroad!).
+    {
         const auto& plan = *state.utilityMacroPlan;
         std::vector<HatchRoom> hatchRooms;
         std::vector<CorridorSegment> localCorridors;
@@ -167,9 +168,34 @@ std::vector<HatchRoom> generateUtilityComplexRegion(MegaResult& state, int regX,
             localCorridors.push_back(seg);
         }
 
-        // 2) Pass 1: Place outer Concrete shells for clipped corridors & overlapping MacroRooms
+        // 2) Pass 1: Place outer Concrete shells ONLY where cells are not already carved Air/Glass
+        //    so later-loaded regions can NEVER stamp a 1m Concrete wall across an already-open tunnel!
+        auto fillShellSafe = [&](int x0, int y0, int z0, int x1, int y1, int z1) {
+            for (int y = y0; y <= y1; ++y) {
+                for (int z = z0; z <= z1; ++z) {
+                    for (int x = x0; x <= x1; ++x) {
+                        BlockType cur = state.world.getBlock(x, y, z);
+                        if (cur != BlockType::Air && cur != BlockType::Glass &&
+                            cur != BlockType::TechPanel && cur != BlockType::GreyTile) {
+                            state.world.setBlock(x, y, z, BlockType::Concrete);
+                        }
+                    }
+                }
+            }
+        };
         for (const auto& seg : localCorridors) {
-            fillCorridorShell(state.world, seg);
+            int minX = std::min(seg.x0, seg.x1), maxX = std::max(seg.x0, seg.x1);
+            int minZ = std::min(seg.z0, seg.z1), maxZ = std::max(seg.z0, seg.z1);
+            int h = std::clamp(seg.height, 3, 6);
+            if (seg.alongX) {
+                int sx0 = (minX <= baseX) ? minX : (minX - 1);
+                int sx1 = (maxX >= regMaxX) ? maxX : (maxX + 1);
+                fillShellSafe(sx0, FLOOR_Y - 1, minZ - 1, sx1, FLOOR_Y + h, minZ + seg.width);
+            } else {
+                int sz0 = (minZ <= baseZ) ? minZ : (minZ - 1);
+                int sz1 = (maxZ >= regMaxZ) ? maxZ : (maxZ + 1);
+                fillShellSafe(minX - 1, FLOOR_Y - 1, sz0, minX + seg.width, FLOOR_Y + h, sz1);
+            }
         }
         for (const auto& mr : plan.rooms) {
             if (mr.x1 + 1 < baseX || mr.x0 - 1 > regMaxX ||
@@ -179,7 +205,7 @@ std::vector<HatchRoom> generateUtilityComplexRegion(MegaResult& state, int regX,
             int sz0 = std::max(baseZ, mr.z0 - 1);
             int sz1 = std::min(regMaxZ, mr.z1 + 1);
             int h = std::clamp(mr.ceilingHeight, 3, 6);
-            state.world.fillBox(sx0, FLOOR_Y - 1, sz0, sx1, FLOOR_Y + h, sz1, BlockType::Concrete);
+            fillShellSafe(sx0, FLOOR_Y - 1, sz0, sx1, FLOOR_Y + h, sz1);
         }
 
         // 3) Pass 2: Carve clipped corridors, overlapping MacroRooms, and all room-to-room openings!
@@ -250,6 +276,20 @@ std::vector<HatchRoom> generateUtilityComplexRegion(MegaResult& state, int regX,
                 pr.steamCircuitId = mr.steamCircuitId;
                 pr.gasCircuitId = mr.gasCircuitId;
                 pr.regX = regX; pr.regZ = regZ;
+
+                // Deterministically inject user-authored custom rooms from activeTileSet into
+                // non-critical POI slots (never overriding ControlRoom shelters or Master Valve BoilerHalls!)
+                const bool isCriticalSlot =
+                    (mr.poiType == UtilityPoiType::ControlRoom) ||
+                    (mr.poiType == UtilityPoiType::BoilerHall &&
+                     (mr.steamCircuitId != 0 || mr.gasCircuitId != 0));
+                if (!isCriticalSlot && state.activeTileSet) {
+                    if (const TileTypeDef* customDef = selectCustomUtilityRoom(
+                            *state.activeTileSet, state.seed, regX, regZ,
+                            mr.x0, mr.z0, mr.x1 - mr.x0 + 1, mr.z1 - mr.z0 + 1)) {
+                        pr.customTileId = customDef->id;
+                    }
+                }
                 ownedRooms.push_back(pr);
 
                 UtilityPoiRoom rec;
@@ -258,20 +298,44 @@ std::vector<HatchRoom> generateUtilityComplexRegion(MegaResult& state, int regX,
                 rec.ceilingHeight = h;
                 rec.isShelterCandidate = (pr.type == UtilityPoiType::ControlRoom);
                 rec.regX = regX; rec.regZ = regZ;
+                rec.customTileId = pr.customTileId;
                 state.utilityPoiRooms.push_back(rec);
-                switch (pr.type) {
-                    case UtilityPoiType::BoilerHall:          state.utilityBoilerHallsCreated++; break;
-                    case UtilityPoiType::RackWarehouse:       state.utilityRackWarehousesCreated++; break;
-                    case UtilityPoiType::ControlRoom:         state.utilityControlRoomsCreated++; break;
-                    case UtilityPoiType::BreakRoom:           state.utilityBreakRoomsCreated++; break;
-                    case UtilityPoiType::TransformerRoom:     state.utilityTransformerRoomsCreated++; break;
-                    case UtilityPoiType::MaintenanceWorkshop: state.utilityWorkshopsCreated++; break;
-                    default: break;
+                if (!pr.customTileId.empty()) {
+                    state.utilityCustomRoomsCreated++;
+                } else {
+                    switch (pr.type) {
+                        case UtilityPoiType::BoilerHall:          state.utilityBoilerHallsCreated++; break;
+                        case UtilityPoiType::RackWarehouse:       state.utilityRackWarehousesCreated++; break;
+                        case UtilityPoiType::ControlRoom:         state.utilityControlRoomsCreated++; break;
+                        case UtilityPoiType::BreakRoom:           state.utilityBreakRoomsCreated++; break;
+                        case UtilityPoiType::TransformerRoom:     state.utilityTransformerRoomsCreated++; break;
+                        case UtilityPoiType::MaintenanceWorkshop: state.utilityWorkshopsCreated++; break;
+                        default: break;
+                    }
                 }
             }
         }
 
-        // Re-carve neighbor corridors so cross-region portals stay 100% open
+        // Re-carve ALL overlapping plan corridors & room openings (not just filtered state.corridors!)
+        // so region-border shells from neighbors can NEVER leave a 1m Concrete wall across a tunnel!
+        for (const auto& seg : localCorridors) {
+            carveCorridor(state.world, seg);
+        }
+        for (const auto& mr : plan.rooms) {
+            if (mr.x1 + 1 < baseX || mr.x0 - 1 > regMaxX ||
+                mr.z1 + 1 < baseZ || mr.z0 - 1 > regMaxZ) continue;
+            BlockType floorMat = (mr.poiType == UtilityPoiType::BreakRoom) ? BlockType::GreyTile : BlockType::TechPanel;
+            for (const auto& op : mr.openings) {
+                if (op.isGlassWindow) continue;
+                int ox0 = std::max(baseX, op.x0);
+                int ox1 = std::min(regMaxX, op.x1);
+                int oz0 = std::max(baseZ, op.z0);
+                int oz1 = std::min(regMaxZ, op.z1);
+                if (ox0 > ox1 || oz0 > oz1) continue;
+                state.world.fillBox(ox0, FLOOR_Y, oz0, ox1, FLOOR_Y + op.height - 1, oz1, BlockType::Air);
+                state.world.fillBox(ox0, FLOOR_Y - 1, oz0, ox1, FLOOR_Y - 1, oz1, floorMat);
+            }
+        }
         for (const auto& existing : state.corridors) {
             if (std::abs(existing.regX - regX) <= 1 && std::abs(existing.regZ - regZ) <= 1) {
                 carveCorridor(state.world, existing);
@@ -304,44 +368,222 @@ std::vector<HatchRoom> generateUtilityComplexRegion(MegaResult& state, int regX,
             }
         }
 
-        // 4) Emit MacroPipeRuns clipped to this region — ONLY along wall-backed cells (never floating across open halls!)
-        for (const auto& pr : plan.pipeRuns) {
-            if (pr.x1 < baseX || pr.x0 > regMaxX || pr.z1 < baseZ || pr.z0 > regMaxZ) continue;
-            int px0 = std::max(baseX, pr.x0);
-            int px1 = std::min(regMaxX, pr.x1);
-            int pz = pr.z0;
-            int pyCell = static_cast<int>(std::floor(pr.yPipe));
-            BlockType pMat = (pr.kind == PipeHazardKind::GasLeak) ? BlockType::RustPlate : BlockType::DarkSteel;
-
-            int runStart = -1;
-            int runWallSign = 0;
-            for (int x = px0; x <= px1 + 1; ++x) {
-                bool supported = false;
-                int wallSign = 0;
-                if (x <= px1 && state.world.getBlock(x, pyCell, pz) == BlockType::Air) {
-                    if (state.world.getBlock(x, pyCell, pz - 1) != BlockType::Air) { supported = true; wallSign = -1; }
-                    else if (state.world.getBlock(x, pyCell, pz + 1) != BlockType::Air) { supported = true; wallSign = 1; }
-                }
-                if (supported && runStart < 0) {
-                    runStart = x;
-                    runWallSign = wallSign;
-                } else if ((!supported || wallSign != runWallSign) && runStart >= 0) {
-                    int runEnd = x - 1;
-                    if (runEnd - runStart >= 2) {
-                        float zOff = (runWallSign < 0) ? (static_cast<float>(pz) + 0.04f) : (static_cast<float>(pz + 1) - 0.26f);
-                        float wallFaceZ = (runWallSign < 0) ? static_cast<float>(pz) : static_cast<float>(pz + 1);
-                        state.world.addProp({{static_cast<float>(runStart), pr.yPipe, zOff},
-                                             {static_cast<float>(runEnd + 1), pr.yPipe + 0.22f, zOff + 0.22f}},
-                                            pMat, false, false, true, regX, regZ);
-                        addPipeWallSleeve(state.world, static_cast<float>(runStart) + 0.14f, pr.yPipe + 0.11f, wallFaceZ,
-                                          0, -runWallSign, regX, regZ);
-                        addPipeWallSleeve(state.world, static_cast<float>(runEnd + 1) - 0.14f, pr.yPipe + 0.11f, wallFaceZ,
-                                          0, -runWallSign, regX, regZ);
-                    }
-                    runStart = supported ? x : -1;
-                    runWallSign = wallSign;
+        // 4) Emit MacroPipeRuns clipped to this region: supports both alongX and alongZ,
+        //    wall-mounted with sleeves in corridors, and tight ceiling-bolted hangers ONLY for high pipes!
+        auto findCeilingY = [&](int x, int yStart, int z) -> float {
+            for (int y = yStart; y <= FLOOR_Y + 6; ++y) {
+                if (state.world.getBlock(x, y, z) != BlockType::Air) {
+                    return static_cast<float>(y);
                 }
             }
+            return -1.0f;
+        };
+
+        // Track placed pipe AABBs in this region so NO two pipes EVER overlap or Z-fight!
+        std::vector<AABB> placedPipeBoxes;
+        auto pipeOverlapsExisting = [&](const AABB& cand) -> bool {
+            for (const auto& ex : placedPipeBoxes) {
+                if (cand.min.x + 0.03f < ex.max.x && cand.max.x - 0.03f > ex.min.x &&
+                    cand.min.y + 0.03f < ex.max.y && cand.max.y - 0.03f > ex.min.y &&
+                    cand.min.z + 0.03f < ex.max.z && cand.max.z - 0.03f > ex.min.z) {
+                    float ox = std::min(cand.max.x, ex.max.x) - std::max(cand.min.x, ex.min.x);
+                    float oz = std::min(cand.max.z, ex.max.z) - std::max(cand.min.z, ex.min.z);
+                    if (ox > 0.34f || oz > 0.34f) return true;
+                }
+            }
+            return false;
+        };
+
+        for (const auto& pr : plan.pipeRuns) {
+            if (pr.x1 < baseX || pr.x0 > regMaxX || pr.z1 < baseZ || pr.z0 > regMaxZ) continue;
+            BlockType pMat = (pr.kind == PipeHazardKind::GasLeak) ? BlockType::RustPlate : BlockType::DarkSteel;
+            BlockType collarMat = (pr.kind == PipeHazardKind::GasLeak) ? BlockType::HazardStripe : BlockType::Grate;
+            const float rad = std::clamp(pr.pipeRadius, 0.13f, 0.17f);
+            const float diam = rad * 2.0f;
+            const float flangePad = 0.035f;
+            const float ceilingDrop = 0.08f; // Tight realistic 8cm ceiling drop so pipes sit high overhead!
+            const bool isLowOrMidPipe = (pr.yPipe < 3.60f);
+            const int pyCell = std::clamp(static_cast<int>(std::floor(pr.yPipe)), FLOOR_Y, FLOOR_Y + 5);
+
+            // Consistent lateral offset across BOTH walled cells and open intersections (ZERO jagged jumps!)
+            auto laneOffset = [&](int coord, int wallSide) -> float {
+                if (wallSide < 0) return static_cast<float>(coord) + 0.04f;
+                if (wallSide > 0) return static_cast<float>(coord + 1) - 0.04f - diam;
+                return static_cast<float>(coord) + 0.5f - rad;
+            };
+
+            if (pr.alongX) {
+                int px0 = std::max(baseX, pr.x0);
+                int px1 = std::min(regMaxX, pr.x1);
+                int pz = pr.z0;
+                const float zOff = laneOffset(pz, pr.wallSide);
+                const float zMid = zOff + rad;
+                bool hasRun = false;
+                int runStart = 0;
+                int runMode = 0; // 1 = wall-backed (sleeve ends), 2 = open/ceiling (short hanger brackets)
+                float runY = pr.yPipe;
+
+                auto flushX = [&](int rs, int re, int mode, float yVal) {
+                    if (re - rs < 0) return;
+                    AABB pBox{{static_cast<float>(rs), yVal, zOff},
+                              {static_cast<float>(re + 1), yVal + diam, zOff + diam}};
+                    if (pipeOverlapsExisting(pBox)) {
+                        // Try stepping down slightly once if still high overhead; otherwise deduplicate cleanly!
+                        if (!isLowOrMidPipe && yVal - 0.38f >= 3.65f) {
+                            yVal -= 0.38f;
+                            pBox.min.y = yVal;
+                            pBox.max.y = yVal + diam;
+                        }
+                        if (pipeOverlapsExisting(pBox)) return;
+                    }
+                    placedPipeBoxes.push_back(pBox);
+                    state.world.addProp(pBox, pMat, true, false, true, regX, regZ);
+                    // Clean slim collar flanges every 4m along the pipe
+                    for (int fx = rs + 2; fx <= re; fx += 4) {
+                        state.world.addProp({{static_cast<float>(fx) - 0.06f, yVal - flangePad, zOff - flangePad},
+                                             {static_cast<float>(fx) + 0.06f, yVal + diam + flangePad, zOff + diam + flangePad}},
+                                            collarMat, false, false, true, regX, regZ);
+                    }
+                    // Add crisp short ceiling hanger brackets ONLY for high pipes crossing open air/rooms
+                    if (mode == 2 && !isLowOrMidPipe) {
+                        for (int bx = rs; bx <= re; bx += 4) {
+                            float cy = findCeilingY(bx, static_cast<int>(std::floor(yVal + diam)), pz);
+                            if (cy > yVal + diam + 0.01f && (cy - (yVal + diam)) <= 0.65f) {
+                                state.world.addProp({{static_cast<float>(bx) + 0.44f, yVal + diam, zMid - 0.06f},
+                                                     {static_cast<float>(bx) + 0.56f, cy, zMid + 0.06f}},
+                                                    BlockType::DarkSteel, false, false, true, regX, regZ);
+                            }
+                        }
+                    } else if (re - rs >= 2 && pr.wallSide != 0) {
+                        float wallFaceZ = (pr.wallSide < 0) ? static_cast<float>(pz) : static_cast<float>(pz + 1);
+                        addPipeWallSleeve(state.world, static_cast<float>(rs) + 0.14f, yVal + rad, wallFaceZ,
+                                          0, -pr.wallSide, regX, regZ);
+                        addPipeWallSleeve(state.world, static_cast<float>(re + 1) - 0.14f, yVal + rad, wallFaceZ,
+                                          0, -pr.wallSide, regX, regZ);
+                    }
+                };
+
+                for (int x = px0; x <= px1 + 1; ++x) {
+                    int mode = 0;
+                    float yVal = pr.yPipe;
+                    if (x <= px1 && state.world.getBlock(x, pyCell, pz) == BlockType::Air) {
+                        float cy = findCeilingY(x, pyCell, pz);
+                        if (cy > static_cast<float>(FLOOR_Y) + 2.4f) {
+                            bool wallBacked = false;
+                            if (!pr.mountOnCeiling && pr.wallSide < 0)
+                                wallBacked = (state.world.getBlock(x, pyCell, pz - 1) != BlockType::Air);
+                            else if (!pr.mountOnCeiling && pr.wallSide > 0)
+                                wallBacked = (state.world.getBlock(x, pyCell, pz + 1) != BlockType::Air);
+
+                            if (isLowOrMidPipe) {
+                                // Low/mid pipes NEVER float across doorways or intersections!
+                                mode = wallBacked ? 1 : 0;
+                            } else {
+                                // High pipes stay tightly tucked under ceiling (never dangling > 0.45m!)
+                                if (yVal + diam > cy - ceilingDrop) yVal = cy - diam - ceilingDrop;
+                                if (!wallBacked && (cy - (yVal + diam)) > 0.45f) yVal = cy - diam - 0.35f;
+                                mode = wallBacked ? 1 : 2;
+                            }
+                        }
+                    }
+                    if (mode != 0 && !hasRun) {
+                        hasRun = true;
+                        runStart = x;
+                        runMode = mode;
+                        runY = yVal;
+                    } else if ((mode == 0 || mode != runMode || std::abs(yVal - runY) > 0.25f) && hasRun) {
+                        flushX(runStart, x - 1, runMode, runY);
+                        hasRun = (mode != 0);
+                        runStart = x;
+                        runMode = mode;
+                        runY = yVal;
+                    }
+                }
+            } else {
+                int pz0 = std::max(baseZ, pr.z0);
+                int pz1 = std::min(regMaxZ, pr.z1);
+                int px = pr.x0;
+                const float xOff = laneOffset(px, pr.wallSide);
+                const float xMid = xOff + rad;
+                bool hasRun = false;
+                int runStart = 0;
+                int runMode = 0; // 1 = wall-backed (sleeve ends), 2 = open/ceiling (short hanger brackets)
+                float runY = pr.yPipe;
+
+                auto flushZ = [&](int rs, int re, int mode, float yVal) {
+                    if (re - rs < 0) return;
+                    AABB pBox{{xOff, yVal, static_cast<float>(rs)},
+                              {xOff + diam, yVal + diam, static_cast<float>(re + 1)}};
+                    if (pipeOverlapsExisting(pBox)) {
+                        if (!isLowOrMidPipe && yVal - 0.38f >= 3.65f) {
+                            yVal -= 0.38f;
+                            pBox.min.y = yVal;
+                            pBox.max.y = yVal + diam;
+                        }
+                        if (pipeOverlapsExisting(pBox)) return;
+                    }
+                    placedPipeBoxes.push_back(pBox);
+                    state.world.addProp(pBox, pMat, true, false, true, regX, regZ);
+                    for (int fz = rs + 2; fz <= re; fz += 4) {
+                        state.world.addProp({{xOff - flangePad, yVal - flangePad, static_cast<float>(fz) - 0.06f},
+                                             {xOff + diam + flangePad, yVal + diam + flangePad, static_cast<float>(fz) + 0.06f}},
+                                            collarMat, false, false, true, regX, regZ);
+                    }
+                    if (mode == 2 && !isLowOrMidPipe) {
+                        for (int bz = rs; bz <= re; bz += 4) {
+                            float cy = findCeilingY(px, static_cast<int>(std::floor(yVal + diam)), bz);
+                            if (cy > yVal + diam + 0.01f && (cy - (yVal + diam)) <= 0.65f) {
+                                state.world.addProp({{xMid - 0.06f, yVal + diam, static_cast<float>(bz) + 0.44f},
+                                                     {xMid + 0.06f, cy, static_cast<float>(bz) + 0.56f}},
+                                                    BlockType::DarkSteel, false, false, true, regX, regZ);
+                            }
+                        }
+                    } else if (re - rs >= 2 && pr.wallSide != 0) {
+                        float wallFaceX = (pr.wallSide < 0) ? static_cast<float>(px) : static_cast<float>(px + 1);
+                        addPipeWallSleeve(state.world, wallFaceX, yVal + rad, static_cast<float>(rs) + 0.14f,
+                                          -pr.wallSide, 0, regX, regZ);
+                        addPipeWallSleeve(state.world, wallFaceX, yVal + rad, static_cast<float>(re + 1) - 0.14f,
+                                          -pr.wallSide, 0, regX, regZ);
+                    }
+                };
+
+                for (int z = pz0; z <= pz1 + 1; ++z) {
+                    int mode = 0;
+                    float yVal = pr.yPipe;
+                    if (z <= pz1 && state.world.getBlock(px, pyCell, z) == BlockType::Air) {
+                        float cy = findCeilingY(px, pyCell, z);
+                        if (cy > static_cast<float>(FLOOR_Y) + 2.4f) {
+                            bool wallBacked = false;
+                            if (!pr.mountOnCeiling && pr.wallSide < 0)
+                                wallBacked = (state.world.getBlock(px - 1, pyCell, z) != BlockType::Air);
+                            else if (!pr.mountOnCeiling && pr.wallSide > 0)
+                                wallBacked = (state.world.getBlock(px + 1, pyCell, z) != BlockType::Air);
+
+                            if (isLowOrMidPipe) {
+                                mode = wallBacked ? 1 : 0;
+                            } else {
+                                if (yVal + diam > cy - ceilingDrop) yVal = cy - diam - ceilingDrop;
+                                if (!wallBacked && (cy - (yVal + diam)) > 0.45f) yVal = cy - diam - 0.35f;
+                                mode = wallBacked ? 1 : 2;
+                            }
+                        }
+                    }
+                    if (mode != 0 && !hasRun) {
+                        hasRun = true;
+                        runStart = z;
+                        runMode = mode;
+                        runY = yVal;
+                    } else if ((mode == 0 || mode != runMode || std::abs(yVal - runY) > 0.25f) && hasRun) {
+                        flushZ(runStart, z - 1, runMode, runY);
+                        hasRun = (mode != 0);
+                        runStart = z;
+                        runMode = mode;
+                        runY = yVal;
+                    }
+                }
+            }
+
+            // Legacy single leak field
             if (pr.hasLeak && inReg(pr.leakX, pr.leakZ) &&
                 state.world.getBlock(pr.leakX, pyCell, pr.leakZ) == BlockType::Air) {
                 PipeHazardPlacement ph;
@@ -357,6 +599,52 @@ std::vector<HatchRoom> generateUtilityComplexRegion(MegaResult& state, int regX,
                 ph.regZ = regZ;
                 state.pipeHazards.push_back(ph);
                 if (pr.kind == PipeHazardKind::SteamLeak) state.utilitySteamLeaksCreated++;
+                else state.utilityGasLeaksCreated++;
+            }
+
+            // Organic multi-breach angled leaks along ~20m blocked zones + slim industrial ring snapped onto pipe!
+            for (const auto& lk : pr.leaks) {
+                int lx = static_cast<int>(std::floor(lk.x));
+                int lz = static_cast<int>(std::floor(lk.z));
+                if (!inReg(lx, lz)) continue;
+                if (state.world.getBlock(lx, pyCell, lz) != BlockType::Air) continue;
+                // Low/mid pipes only emit leaks where the pipe actually exists against a solid wall!
+                if (isLowOrMidPipe) {
+                    bool backed = pr.alongX
+                        ? (pr.wallSide < 0 ? state.world.getBlock(lx, pyCell, pr.z0 - 1) != BlockType::Air
+                                           : state.world.getBlock(lx, pyCell, pr.z0 + 1) != BlockType::Air)
+                        : (pr.wallSide < 0 ? state.world.getBlock(pr.x0 - 1, pyCell, lz) != BlockType::Air
+                                           : state.world.getBlock(pr.x0 + 1, pyCell, lz) != BlockType::Air);
+                    if (!backed) continue;
+                }
+                float cx = lk.x;
+                float cy = pr.yPipe + rad;
+                float cz = lk.z;
+                float cr = rad + 0.03f;
+                if (pr.alongX) {
+                    cz = laneOffset(pr.z0, pr.wallSide) + rad;
+                    state.world.addProp({{cx - 0.07f, cy - cr, cz - cr},
+                                         {cx + 0.07f, cy + cr, cz + cr}},
+                                        collarMat, false, false, true, regX, regZ);
+                } else {
+                    cx = laneOffset(pr.x0, pr.wallSide) + rad;
+                    state.world.addProp({{cx - cr, cy - cr, cz - 0.07f},
+                                         {cx + cr, cy + cr, cz + 0.07f}},
+                                        collarMat, false, false, true, regX, regZ);
+                }
+                PipeHazardPlacement ph;
+                ph.kind = lk.kind;
+                ph.circuitId = pr.circuitId;
+                ph.isMasterValve = false;
+                ph.leakPos = {cx, cy, cz};
+                ph.leakDir = lk.dir;
+                ph.hazardRadius = lk.hazardRadius;
+                ph.soundMaskRadius = lk.soundMaskRadius;
+                ph.hasValve = false;
+                ph.regX = regX;
+                ph.regZ = regZ;
+                state.pipeHazards.push_back(ph);
+                if (lk.kind == PipeHazardKind::SteamLeak) state.utilitySteamLeaksCreated++;
                 else state.utilityGasLeaksCreated++;
             }
         }
@@ -377,55 +665,19 @@ std::vector<HatchRoom> generateUtilityComplexRegion(MegaResult& state, int regX,
             furnishPoiRoom(state, pr, settings, rng);
         }
 
-        // 6) Materialize Checkpoint Outgoing Tunnel Gates (GasBlocked barrier vs Solitary RatStalker patrol)
+        // 5.5) Carve hand-stamped pinnedTiles from activeTileSet overlapping this region
+        //      (100% WYSIWYG parity between mega_editor 2D Map and live infinite UtilityComplex!)
+        if (carvePinnedTilesForRegion(state, regX, regZ, settings, rng)) {
+            for (const auto& seg : localCorridors) {
+                carveCorridor(state.world, seg);
+            }
+        }
+
+        // 6) Materialize Checkpoint Outgoing Tunnel Stalker Patrols
+        //    (GasBlocked tunnels now emit organic ~20m multi-pipe hazard zones & guiding runs via plan.pipeRuns!)
         for (const auto& gate : plan.checkpointGates) {
             if (!inReg(gate.x, gate.z)) continue;
-            if (gate.kind == CheckpointGateKind::GasBlocked && gate.gasCircuitId != 0) {
-                // Overhead rusted gas header pipe spanning wall-to-wall across the full tunnel
-                const float yPipe = static_cast<float>(FLOOR_Y) + 2.70f;
-                int halfSpan = gate.tunnelWidth / 2;
-                if (gate.alongX) {
-                    state.world.addProp({{static_cast<float>(gate.x) + 0.35f, yPipe, static_cast<float>(gate.z - halfSpan)},
-                                         {static_cast<float>(gate.x) + 0.65f, yPipe + 0.24f, static_cast<float>(gate.z + halfSpan + 1)}},
-                                        BlockType::RustPlate, false, false, true, regX, regZ);
-                    // Dense wall-to-wall gas curtain covering every meter of tunnel width (zero gaps!)
-                    for (int off = -halfSpan; off <= halfSpan; ++off) {
-                        PipeHazardPlacement ph;
-                        ph.kind = PipeHazardKind::GasLeak;
-                        ph.circuitId = gate.gasCircuitId;
-                        ph.isMasterValve = false;
-                        ph.leakPos = {static_cast<float>(gate.x) + 0.5f, yPipe - 0.06f, static_cast<float>(gate.z + off) + 0.5f};
-                        ph.leakDir = {0.0f, -1.0f, 0.0f};
-                        ph.hazardRadius = 2.9f;
-                        ph.soundMaskRadius = 0.0f;
-                        ph.hasValve = false;
-                        ph.regX = regX;
-                        ph.regZ = regZ;
-                        state.pipeHazards.push_back(ph);
-                        state.utilityGasLeaksCreated++;
-                    }
-                } else {
-                    state.world.addProp({{static_cast<float>(gate.x - halfSpan), yPipe, static_cast<float>(gate.z) + 0.35f},
-                                         {static_cast<float>(gate.x + halfSpan + 1), yPipe + 0.24f, static_cast<float>(gate.z) + 0.65f}},
-                                        BlockType::RustPlate, false, false, true, regX, regZ);
-                    // Dense wall-to-wall gas curtain covering every meter of tunnel width (zero gaps!)
-                    for (int off = -halfSpan; off <= halfSpan; ++off) {
-                        PipeHazardPlacement ph;
-                        ph.kind = PipeHazardKind::GasLeak;
-                        ph.circuitId = gate.gasCircuitId;
-                        ph.isMasterValve = false;
-                        ph.leakPos = {static_cast<float>(gate.x + off) + 0.5f, yPipe - 0.06f, static_cast<float>(gate.z) + 0.5f};
-                        ph.leakDir = {0.0f, -1.0f, 0.0f};
-                        ph.hazardRadius = 2.9f;
-                        ph.soundMaskRadius = 0.0f;
-                        ph.hasValve = false;
-                        ph.regX = regX;
-                        ph.regZ = regZ;
-                        state.pipeHazards.push_back(ph);
-                        state.utilityGasLeaksCreated++;
-                    }
-                }
-            } else if (gate.kind == CheckpointGateKind::StalkerPatrol) {
+            if (gate.kind == CheckpointGateKind::StalkerPatrol) {
                 StalkerSpawnPlacement sp;
                 sp.pos = {static_cast<float>(gate.x) + 0.5f, static_cast<float>(FLOOR_Y), static_cast<float>(gate.z) + 0.5f};
                 sp.patrolDir = gate.alongX ? Vec3{1.0f, 0.0f, 0.0f} : Vec3{0.0f, 0.0f, 1.0f};

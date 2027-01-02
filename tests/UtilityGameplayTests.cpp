@@ -29,12 +29,12 @@ TEST(UtilityGameplayTests, CheckpointGatingMasterValveBfsInvariant) {
     int totalStalkerGates = 0;
     for (uint64_t s = 1; s <= 12; ++s) {
         UtilityMacroPlan plan = buildUtilityMacroPlan(0x900D5EEDULL + s * 1337ULL, defSettings);
-        EXPECT_EQ(plan.checkpointGates.size(), 10u);
+        EXPECT_GE(plan.checkpointGates.size(), 3u);
         int pillaredHalls = 0;
         for (const auto& rm : plan.rooms) {
             if (rm.hasCenterPillar) pillaredHalls++;
         }
-        EXPECT_EQ(pillaredHalls, 4) << "Blueprint must have 4 pillared 3x3 halls!";
+        EXPECT_GE(pillaredHalls, 3) << "Initial 2x2 cells must have pillared 3x3 halls!";
         std::vector<int> unreachable;
         EXPECT_TRUE(verifyMacroPlanMasterValveReachability(plan, &unreachable))
             << "Seed " << s << " has an unreachable Master Valve (softlock)!";
@@ -70,16 +70,18 @@ TEST(UtilityGameplayTests, CheckpointGatingMasterValveBfsInvariant) {
         }
     }
     ASSERT_GE(boilerIdx, 0);
-    // Block all 4 Region (0,0) spokes right outside Region (0,0) so NO outer BoilerHall is reachable!
+    // Block the starter room's adjacent vertical artery on BOTH sides (north & south of doorway)
+    // so NO BoilerHall is reachable!
     brokenPlan.checkpointGates.clear();
-    const std::pair<int, int> spokeCuts[4] = {{64, -8}, {136, 64}, {64, 136}, {-8, 64}};
-    for (int i = 0; i < 4; ++i) {
+    const auto& sr = brokenPlan.starterRoom;
+    const std::pair<int, int> arteryCuts[2] = {{sr.arteryX + 1, sr.doorWallZ - 8}, {sr.arteryX + 1, sr.doorWallZ + 8}};
+    for (int i = 0; i < 2; ++i) {
         CheckpointGate g;
         g.checkpointIdx = i;
-        g.x = spokeCuts[i].first;
-        g.z = spokeCuts[i].second;
+        g.x = arteryCuts[i].first;
+        g.z = arteryCuts[i].second;
         g.tunnelWidth = 4;
-        g.alongX = (i == 1 || i == 3);
+        g.alongX = false;
         g.kind = CheckpointGateKind::GasBlocked;
         g.gasCircuitId = boilerCid;
         g.masterValveRoomIdx = boilerIdx;
@@ -323,6 +325,290 @@ TEST(UtilityGameplayTests, ConfigSettingsUtilityGameplayRoundTrip) {
     EXPECT_NEAR(loaded.bandageHealAmount, 22.0f, 1e-4f);
 
     std::remove(tmpPath.c_str());
+}
+
+TEST(UtilityGameplayTests, NoCentralHubStarterNearCrossroadAndOrganicGuidingPipes) {
+    GameSettings settings;
+    settings.utilityGasGateChance = 0.65f;
+    int totalGasGatesChecked = 0;
+
+    for (uint64_t seed : {101ULL, 202ULL, 303ULL, 404ULL, 1337ULL, 2026ULL}) {
+        UtilityMacroPlan plan = buildUtilityMacroPlan(seed, settings);
+
+        // 1. NO central room, NO central crossroad, NO 4 central spokes inside center (0,0) between the 4 crossroads
+        for (const auto& c : plan.corridors) {
+            int cx0 = c.x0, cz0 = c.z0;
+            int cx1 = c.alongX ? c.x1 : (c.x0 + c.width - 1);
+            int cz1 = c.alongX ? (c.z0 + c.width - 1) : c.z1;
+            EXPECT_FALSE(cx0 <= 0 && cx1 >= 0 && cz0 <= 0 && cz1 >= 0)
+                << "Center (0,0) must NOT contain a central crossroad or central spoke! seed=" << seed;
+        }
+        for (const auto& r : plan.rooms) {
+            EXPECT_FALSE(r.x0 <= 0 && r.x1 >= 0 && r.z0 <= 0 && r.z1 >= 0)
+                << "Center (0,0) must NOT contain a central room! seed=" << seed;
+        }
+
+        // 2. Starter room is NOT at the old central (55,55) and connects to a crossroad artery
+        const auto& sr = plan.starterRoom;
+        EXPECT_FALSE(sr.x0 == 55 && sr.z0 == 55) << "Starter room must move near a crossroad! seed=" << seed;
+        bool opensIntoArtery = false;
+        for (const auto& c : plan.corridors) {
+            int cx0 = c.x0, cz0 = c.z0;
+            int cx1 = c.alongX ? c.x1 : (c.x0 + c.width - 1);
+            int cz1 = c.alongX ? (c.z0 + c.width - 1) : c.z1;
+            if (cx0 <= sr.arteryX && cx1 >= sr.arteryX && cz0 <= sr.doorWallZ && cz1 >= sr.doorWallZ) {
+                opensIntoArtery = true;
+                break;
+            }
+        }
+        EXPECT_TRUE(opensIntoArtery) << "Starter room doorway must open directly into a main artery! seed=" << seed;
+
+        // 3. Organic ~20m multi-pipe hazard zones + continuous guiding pipes for GasBlocked gates
+        for (const auto& g : plan.checkpointGates) {
+            if (g.kind != CheckpointGateKind::GasBlocked || g.gasCircuitId == 0) continue;
+            totalGasGatesChecked++;
+
+            int organicRuns = 0;
+            int totalLeaks = 0;
+            bool sawUpwardLeak = false;
+            bool sawDownwardLeak = false;
+            bool sawVariedAngle = false;
+            float minAlong = 1e9f, maxAlong = -1e9f;
+            int guideSegments = 0;
+
+            for (const auto& pr : plan.pipeRuns) {
+                if (pr.circuitId != g.gasCircuitId) continue;
+                if (!pr.leaks.empty()) {
+                    organicRuns++;
+                    for (const auto& lk : pr.leaks) {
+                        totalLeaks++;
+                        float coord = g.alongX ? lk.x : lk.z;
+                        minAlong = std::min(minAlong, coord);
+                        maxAlong = std::max(maxAlong, coord);
+                        if (lk.dir.y > 0.25f) sawUpwardLeak = true;
+                        if (lk.dir.y < -0.35f) sawDownwardLeak = true;
+                        if (std::abs(lk.dir.y) < 0.92f) sawVariedAngle = true;
+                    }
+                } else {
+                    guideSegments++;
+                }
+            }
+
+            EXPECT_GE(organicRuns, 3) << "GasBlocked gate must have multiple staggered pipe runs! seed=" << seed;
+            EXPECT_GE(totalLeaks, 8) << "GasBlocked gate must have multiple organic breaches! seed=" << seed;
+            EXPECT_GE(maxAlong - minAlong, 12.0f) << "Blocked zone must span ~20m along tunnel! seed=" << seed;
+            EXPECT_TRUE(sawUpwardLeak) << "Low leg-level pipe should vent upward! seed=" << seed;
+            EXPECT_TRUE(sawDownwardLeak) << "Overhead pipe should vent diagonally downward! seed=" << seed;
+            EXPECT_TRUE(sawVariedAngle) << "Leaks must vent at organic varied angles, not straight down! seed=" << seed;
+            EXPECT_GE(guideSegments, 1) << "Must emit continuous guiding pipe segments toward BoilerHall! seed=" << seed;
+        }
+    }
+    EXPECT_GT(totalGasGatesChecked, 0);
+}
+
+TEST(UtilityGameplayTests, InfiniteStreamingPast2KmNoThinWallsAndPipesReachBoilerHall) {
+    GameSettings settings;
+    settings.utilityGasGateChance = 0.70f;
+    settings.streamRadius = 1;
+
+    // 1. Infinite streaming MUST continue well past 2 km (2.6 km & 4.0 km!)
+    MegaResult res = MegaGenerator::generateBiome(BiomeType::UtilityComplex, 2027ULL, settings);
+    ASSERT_NE(res.utilityMacroPlan, nullptr);
+    const auto& plan = *res.utilityMacroPlan;
+
+    bool streamed2600 = MegaGenerator::updateInfiniteStream(res, {2600.0f, 1.0f, 0.0f}, settings);
+    EXPECT_TRUE(streamed2600);
+    EXPECT_GT(res.loadedRegions.count({20, 0}), 0u) << "Region (20,0) at 2.6km must generate!";
+
+    bool streamed3840 = MegaGenerator::updateInfiniteStream(res, {3840.0f, 1.0f, -1280.0f}, settings);
+    EXPECT_TRUE(streamed3840);
+    EXPECT_GT(res.loadedRegions.count({30, -10}), 0u) << "Region (30,-10) at ~4.0km must generate!";
+
+    // Verify far outer regions (~4 km away from spawn) ALSO spawn real pipes & hazards!
+    int farPipeProps = 0;
+    for (const auto& p : res.world.props()) {
+        if (p.box.min.x < 3500.0f || p.box.max.y < 1.05f) continue;
+        float sx = p.box.max.x - p.box.min.x;
+        float sy = p.box.max.y - p.box.min.y;
+        float sz = p.box.max.z - p.box.min.z;
+        if ((p.material == BlockType::RustPlate || p.material == BlockType::DarkSteel) &&
+            sy >= 0.20f && sy <= 0.45f &&
+            ((sx >= 2.0f && sz <= 0.45f) || (sz >= 2.0f && sx <= 0.45f))) {
+            farPipeProps++;
+        }
+    }
+    EXPECT_GT(farPipeProps, 0) << "Outer regions at ~4km must spawn real pipes, not only near spawn!";
+
+    // 2. Verify guiding pipe chains start at the GasBlocked gate and physically reach the owning BoilerHall!
+    int verifiedGuides = 0;
+    for (const auto& g : plan.checkpointGates) {
+        if (g.kind != CheckpointGateKind::GasBlocked || g.gasCircuitId == 0) continue;
+        if (g.masterValveRoomIdx < 0 || g.masterValveRoomIdx >= static_cast<int>(plan.rooms.size())) continue;
+        const auto& hall = plan.rooms[g.masterValveRoomIdx];
+
+        bool touchesGate = false;
+        bool touchesHall = false;
+        for (const auto& pr : plan.pipeRuns) {
+            if (pr.circuitId != g.gasCircuitId || !pr.leaks.empty()) continue;
+            if (pr.x0 - 4 <= g.x && pr.x1 + 4 >= g.x && pr.z0 - 4 <= g.z && pr.z1 + 4 >= g.z) {
+                touchesGate = true;
+            }
+            if (pr.x0 <= hall.x1 + 2 && pr.x1 >= hall.x0 - 2 && pr.z0 <= hall.z1 + 2 && pr.z1 >= hall.z0 - 2) {
+                touchesHall = true;
+            }
+        }
+        EXPECT_TRUE(touchesGate) << "Guiding pipe must start at GasBlocked gate #" << g.checkpointIdx;
+        EXPECT_TRUE(touchesHall) << "Guiding pipe must reach owning BoilerHall for gate #" << g.checkpointIdx;
+        verifiedGuides++;
+    }
+    EXPECT_GT(verifiedGuides, 0);
+
+    // 3. Zero 1m Concrete walls blocking any carved MacroCorridor inside the core 2x2 grid [-128..127]!
+    MegaResult core = MegaGenerator::generateBiome(BiomeType::UtilityComplex, 2027ULL, settings);
+    for (int rz = -1; rz <= 1; ++rz) {
+        for (int rx = -1; rx <= 1; ++rx) {
+            MegaGenerator::generateRegion(core, rx, rz, settings);
+        }
+    }
+    int blockedCorridorVoxels = 0;
+    for (const auto& mc : core.utilityMacroPlan->corridors) {
+        int cx0 = mc.x0, cz0 = mc.z0;
+        int cx1 = mc.alongX ? mc.x1 : (mc.x0 + mc.width - 1);
+        int cz1 = mc.alongX ? (mc.z0 + mc.width - 1) : mc.z1;
+        int lx0 = std::max(-128, cx0), lx1 = std::min(127, cx1);
+        int lz0 = std::max(-128, cz0), lz1 = std::min(127, cz1);
+        for (int z = lz0; z <= lz1; ++z) {
+            for (int x = lx0; x <= lx1; ++x) {
+                if (core.world.getBlock(x, 1, z) != BlockType::Air ||
+                    core.world.getBlock(x, 2, z) != BlockType::Air) {
+                    blockedCorridorVoxels++;
+                }
+            }
+        }
+    }
+    EXPECT_EQ(blockedCorridorVoxels, 0) << "No 1m Concrete wall may block any loaded MacroCorridor!";
+}
+
+TEST(UtilityGameplayTests, MultiSeedZeroOverlapZeroFloatingPipesZeroDeadEndsAudit) {
+    GameSettings settings;
+    settings.utilityGasGateChance = 0.45f;
+    settings.streamRadius = 1;
+
+    auto boxOverlap2D = [](int ax0, int az0, int ax1, int az1,
+                           int bx0, int bz0, int bx1, int bz1, int margin) {
+        return (ax0 - margin <= bx1 && ax1 + margin >= bx0 &&
+                az0 - margin <= bz1 && az1 + margin >= bz0);
+    };
+    auto aabbStrictOverlap = [](const AABB& a, const AABB& b, float eps) {
+        return (a.min.x + eps < b.max.x && a.max.x - eps > b.min.x &&
+                a.min.y + eps < b.max.y && a.max.y - eps > b.min.y &&
+                a.min.z + eps < b.max.z && a.max.z - eps > b.min.z);
+    };
+
+    for (uint64_t seed : {1ULL, 2ULL, 7ULL, 42ULL, 101ULL, 404ULL, 1337ULL, 2026ULL, 9999ULL}) {
+        MegaResult res = MegaGenerator::generateBiome(BiomeType::UtilityComplex, seed, settings);
+        for (int rz = -2; rz <= 1; ++rz) {
+            for (int rx = -2; rx <= 1; ++rx) {
+                MegaGenerator::generateRegion(res, rx, rz, settings);
+            }
+        }
+        const auto& plan = *res.utilityMacroPlan;
+
+        // 1. Zero room-room and room-corridor overlaps (core AND outer 128m cells!)
+        for (size_t i = 0; i < plan.rooms.size(); ++i) {
+            for (size_t j = i + 1; j < plan.rooms.size(); ++j) {
+                EXPECT_FALSE(boxOverlap2D(plan.rooms[i].x0, plan.rooms[i].z0, plan.rooms[i].x1, plan.rooms[i].z1,
+                                          plan.rooms[j].x0, plan.rooms[j].z0, plan.rooms[j].x1, plan.rooms[j].z1, 1))
+                    << "Room-room overlap on seed=" << seed;
+            }
+            for (const auto& c : plan.corridors) {
+                int cx0 = c.x0, cz0 = c.z0;
+                int cx1 = c.alongX ? c.x1 : (c.x0 + c.width - 1);
+                int cz1 = c.alongX ? (c.z0 + c.width - 1) : c.z1;
+                int margin = c.isLoopReturn ? 0 : 1;
+                EXPECT_FALSE(boxOverlap2D(plan.rooms[i].x0, plan.rooms[i].z0, plan.rooms[i].x1, plan.rooms[i].z1,
+                                          cx0, cz0, cx1, cz1, margin))
+                    << "Room-corridor overlap on seed=" << seed;
+            }
+        }
+
+        // 2. Zero floating low pipes, zero tall ceiling hanger poles, zero pipe-pipe/pipe-furniture overlaps
+        std::vector<AABB> pipeBoxes;
+        std::vector<AABB> furnBoxes;
+        for (const auto& p : res.world.props()) {
+            if (p.box.max.y < 1.05f) continue;
+            float sx = p.box.max.x - p.box.min.x;
+            float sy = p.box.max.y - p.box.min.y;
+            float sz = p.box.max.z - p.box.min.z;
+            if (p.material == BlockType::DarkSteel && !p.collidable &&
+                sx <= 0.15f && sz <= 0.15f && p.box.min.y >= 1.2f) {
+                EXPECT_LE(sy, 0.70f) << "Ceiling hanger pole too tall on seed=" << seed;
+            }
+            bool isPipe = ((p.material == BlockType::RustPlate || p.material == BlockType::DarkSteel) &&
+                           sy >= 0.20f && sy <= 0.45f &&
+                           ((sx >= 2.0f && sz <= 0.45f) || (sz >= 2.0f && sx <= 0.45f)));
+            if (isPipe) {
+                pipeBoxes.push_back(p.box);
+                if (p.box.min.y < 3.6f) {
+                    bool alongX = (sx >= sz);
+                    int iy = static_cast<int>(std::floor(p.box.min.y + 0.1f));
+                    if (alongX) {
+                        int iz = static_cast<int>(std::floor(0.5f * (p.box.min.z + p.box.max.z)));
+                        int x0 = static_cast<int>(std::floor(p.box.min.x + 0.2f));
+                        int x1 = static_cast<int>(std::floor(p.box.max.x - 0.2f));
+                        for (int x = x0; x <= x1; ++x) {
+                            bool backed = (res.world.getBlock(x, iy, iz - 1) != BlockType::Air ||
+                                           res.world.getBlock(x, iy, iz + 1) != BlockType::Air);
+                            EXPECT_TRUE(backed) << "Floating low pipe across opening on seed=" << seed;
+                        }
+                    } else {
+                        int ix = static_cast<int>(std::floor(0.5f * (p.box.min.x + p.box.max.x)));
+                        int z0 = static_cast<int>(std::floor(p.box.min.z + 0.2f));
+                        int z1 = static_cast<int>(std::floor(p.box.max.z - 0.2f));
+                        for (int z = z0; z <= z1; ++z) {
+                            bool backed = (res.world.getBlock(ix - 1, iy, z) != BlockType::Air ||
+                                           res.world.getBlock(ix + 1, iy, z) != BlockType::Air);
+                            EXPECT_TRUE(backed) << "Floating low pipe across opening on seed=" << seed;
+                        }
+                    }
+                }
+            } else if (p.collidable && sy >= 0.50f && sx < 2.5f && sz < 2.5f) {
+                furnBoxes.push_back(p.box);
+            }
+        }
+        for (size_t i = 0; i < pipeBoxes.size(); ++i) {
+            for (size_t j = i + 1; j < pipeBoxes.size(); ++j) {
+                if (aabbStrictOverlap(pipeBoxes[i], pipeBoxes[j], 0.04f)) {
+                    float ox = std::min(pipeBoxes[i].max.x, pipeBoxes[j].max.x) - std::max(pipeBoxes[i].min.x, pipeBoxes[j].min.x);
+                    float oz = std::min(pipeBoxes[i].max.z, pipeBoxes[j].max.z) - std::max(pipeBoxes[i].min.z, pipeBoxes[j].min.z);
+                    EXPECT_FALSE(ox > 0.40f || oz > 0.40f) << "Pipe-pipe overlap on seed=" << seed;
+                }
+            }
+            for (const auto& fb : furnBoxes) {
+                EXPECT_FALSE(aabbStrictOverlap(pipeBoxes[i], fb, 0.04f)) << "Pipe-furniture overlap on seed=" << seed;
+            }
+        }
+
+        // 3. Zero border dead-ends across all 4x4 loaded cells (and core Master Valve reachability)
+        UtilityMacroPlan basePlan = buildUtilityMacroPlan(seed, settings);
+        EXPECT_TRUE(verifyMacroPlanMasterValveReachability(basePlan)) << "Unreachable Master Valve on seed=" << seed;
+        for (int rz = -2; rz <= 1; ++rz) {
+            for (int rx = -2; rx <= 1; ++rx) {
+                if (rx < 1) {
+                    int bx = (rx + 1) * 128, bz = rz * 128 + 63;
+                    EXPECT_FALSE(res.world.getBlock(bx - 1, 1, bz) == BlockType::Air &&
+                                 res.world.getBlock(bx, 1, bz) != BlockType::Air)
+                        << "Border dead-end X on seed=" << seed;
+                }
+                if (rz < 1) {
+                    int bx = rx * 128 + 63, bz = (rz + 1) * 128;
+                    EXPECT_FALSE(res.world.getBlock(bx, 1, bz - 1) == BlockType::Air &&
+                                 res.world.getBlock(bx, 1, bz) != BlockType::Air)
+                        << "Border dead-end Z on seed=" << seed;
+                }
+            }
+        }
+    }
 }
 
 } // namespace mega

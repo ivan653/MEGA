@@ -363,7 +363,8 @@ void MeshValidator::computeSkinWeights(const ObjModelData& model,
             float midZ = 0.5f * (ib.min.z + ib.max.z);
             bool isTail = (v.z < -0.595f && ib.max.x < 0.12f && ib.min.x > -0.12f);
             bool isPawOrClaw = (ib.max.y < 0.080f && std::abs(midX) > 0.12f && midZ > -0.58f && midZ < 0.65f);
-            bool isLegShaft = (ib.min.y < 0.05f && ib.max.y > 0.65f && std::abs(midX) > 0.14f && std::abs(ib.max.x - ib.min.x) < 0.22f && midZ > -0.58f && midZ < 0.50f);
+            bool isUpperLimb = (ib.min.y > 0.25f && ib.max.y > 0.60f && ib.max.y < 0.85f && std::abs(midX) > 0.14f && std::abs(ib.max.x - ib.min.x) < 0.26f && midZ > -0.58f && midZ < 0.50f);
+            bool isLowerLimb = (ib.min.y < 0.10f && ib.max.y > 0.25f && ib.max.y < 0.55f && std::abs(midX) > 0.14f && std::abs(ib.max.x - ib.min.x) < 0.26f && midZ > -0.58f && midZ < 0.50f);
             if (isTail) {
                 float tTail = std::clamp((-0.595f - v.z) / 0.14f, 0.0f, 1.0f);
                 sv = {3.0f, 2.0f, tTail, 1.0f - tTail};
@@ -372,20 +373,23 @@ void MeshValidator::computeSkinWeights(const ObjModelData& model,
                 float pBone = isFront ? ((midX > 0.0f) ? 12.0f : 13.0f)
                                       : ((midX > 0.0f) ? 14.0f : 15.0f);
                 sv = {pBone, pBone, 1.0f, 0.0f};
-            } else if (isLegShaft) {
+            } else if (isUpperLimb) {
                 bool isFront = (midZ > 0.0f);
                 float uBone = isFront ? ((midX > 0.0f) ? 4.0f : 6.0f)
                                       : ((midX > 0.0f) ? 8.0f : 10.0f);
-                float lBone = uBone + 1.0f;
-                float kneeY = isFront ? 0.37f : 0.36f;
-                if (v.y >= kneeY + 0.04f) {
-                    sv = {uBone, uBone, 1.0f, 0.0f};
-                } else if (v.y <= kneeY - 0.04f) {
-                    sv = {lBone, lBone, 1.0f, 0.0f};
+                float torsoBone = isFront ? 1.0f : 2.0f;
+                // Soft organic blend at the shoulder/hip socket so upper limbs merge seamlessly into the torso!
+                if (v.y >= 0.60f) {
+                    float tTorso = std::clamp((v.y - 0.60f) / 0.16f, 0.0f, 0.85f);
+                    sv = {torsoBone, uBone, tTorso, 1.0f - tTorso};
                 } else {
-                    float tUpper = std::clamp((v.y - (kneeY - 0.04f)) / 0.08f, 0.0f, 1.0f);
-                    sv = {uBone, lBone, tUpper, 1.0f - tUpper};
+                    sv = {uBone, uBone, 1.0f, 0.0f};
                 }
+            } else if (isLowerLimb) {
+                bool isFront = (midZ > 0.0f);
+                float lBone = isFront ? ((midX > 0.0f) ? 5.0f : 7.0f)
+                                      : ((midX > 0.0f) ? 9.0f : 11.0f);
+                sv = {lBone, lBone, 1.0f, 0.0f};
             } else if (v.z >= 0.48f && v.y >= 0.74f) {
                 // Skull, snout, nose, ears, eyes, whiskers, teeth
                 float tHead = std::clamp((v.z - 0.48f) / 0.14f, 0.0f, 1.0f);

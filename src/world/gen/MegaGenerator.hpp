@@ -99,6 +99,7 @@ struct UtilityPoiRoom {
     bool isShelterCandidate = false;
     int regX = 0;
     int regZ = 0;
+    std::string customTileId; // Non-empty when populated by a user-authored custom room from activeTileSet
 };
 
 struct LockerPlacement {
@@ -259,6 +260,7 @@ struct MegaResult {
     int utilityPipeJunctionsCreated = 0;
     int utilityTransformerRoomsCreated = 0;
     int utilityWorkshopsCreated = 0;
+    int utilityCustomRoomsCreated = 0;
     int utilityMacroDistrictsCreated = 0;
     int utilityMacroCheckpointsCreated = 0;
     int utilitySteamLeaksCreated = 0;

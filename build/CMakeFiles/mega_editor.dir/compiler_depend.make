@@ -16,6 +16,7 @@ CMakeFiles/mega_editor.dir/src/editor/EditorApp.cpp.o: /home/ivan/ImportantFiles
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/DebugMetrics.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorCommand.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorEventBus.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GameSyncService.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GizmoMath.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomBrushTool.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/SelectionModel.hpp \
@@ -1754,6 +1755,7 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: /home/ivan/ImportantFil
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/DebugMetrics.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorCommand.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/EditorEventBus.hpp \
+  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GameSyncService.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GizmoMath.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomBrushTool.hpp \
   /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/SelectionModel.hpp \
@@ -1949,6 +1951,7 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: /home/ivan/ImportantFil
   /usr/include/c++/16/bits/binders.h \
   /usr/include/c++/16/bits/char_traits.h \
   /usr/include/c++/16/bits/charconv.h \
+  /usr/include/c++/16/bits/chrono.h \
   /usr/include/c++/16/bits/codecvt.h \
   /usr/include/c++/16/bits/concept_check.h \
   /usr/include/c++/16/bits/cpp_type_traits.h \
@@ -1959,6 +1962,10 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: /home/ivan/ImportantFil
   /usr/include/c++/16/bits/exception.h \
   /usr/include/c++/16/bits/exception_defines.h \
   /usr/include/c++/16/bits/exception_ptr.h \
+  /usr/include/c++/16/bits/fs_dir.h \
+  /usr/include/c++/16/bits/fs_fwd.h \
+  /usr/include/c++/16/bits/fs_ops.h \
+  /usr/include/c++/16/bits/fs_path.h \
   /usr/include/c++/16/bits/fstream.tcc \
   /usr/include/c++/16/bits/functexcept.h \
   /usr/include/c++/16/bits/functional_hash.h \
@@ -1972,8 +1979,11 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: /home/ivan/ImportantFil
   /usr/include/c++/16/bits/iterator_concepts.h \
   /usr/include/c++/16/bits/locale_classes.h \
   /usr/include/c++/16/bits/locale_classes.tcc \
+  /usr/include/c++/16/bits/locale_conv.h \
   /usr/include/c++/16/bits/locale_facets.h \
   /usr/include/c++/16/bits/locale_facets.tcc \
+  /usr/include/c++/16/bits/locale_facets_nonio.h \
+  /usr/include/c++/16/bits/locale_facets_nonio.tcc \
   /usr/include/c++/16/bits/localefwd.h \
   /usr/include/c++/16/bits/max_size_type.h \
   /usr/include/c++/16/bits/memory_resource.h \
@@ -1988,9 +1998,11 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: /home/ivan/ImportantFil
   /usr/include/c++/16/bits/ostream.tcc \
   /usr/include/c++/16/bits/ostream_insert.h \
   /usr/include/c++/16/bits/ostream_print.h \
+  /usr/include/c++/16/bits/parse_numbers.h \
   /usr/include/c++/16/bits/postypes.h \
   /usr/include/c++/16/bits/predefined_ops.h \
   /usr/include/c++/16/bits/ptr_traits.h \
+  /usr/include/c++/16/bits/quoted_string.h \
   /usr/include/c++/16/bits/range_access.h \
   /usr/include/c++/16/bits/ranges_algo.h \
   /usr/include/c++/16/bits/ranges_algobase.h \
@@ -2045,12 +2057,14 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: /home/ivan/ImportantFil
   /usr/include/c++/16/cerrno \
   /usr/include/c++/16/clocale \
   /usr/include/c++/16/cmath \
+  /usr/include/c++/16/codecvt \
   /usr/include/c++/16/compare \
   /usr/include/c++/16/concepts \
   /usr/include/c++/16/cstddef \
   /usr/include/c++/16/cstdint \
   /usr/include/c++/16/cstdio \
   /usr/include/c++/16/cstdlib \
+  /usr/include/c++/16/ctime \
   /usr/include/c++/16/cwchar \
   /usr/include/c++/16/cwctype \
   /usr/include/c++/16/debug/assertions.h \
@@ -2063,13 +2077,16 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: /home/ivan/ImportantFil
   /usr/include/c++/16/ext/numeric_traits.h \
   /usr/include/c++/16/ext/string_conversions.h \
   /usr/include/c++/16/ext/type_traits.h \
+  /usr/include/c++/16/filesystem \
   /usr/include/c++/16/fstream \
   /usr/include/c++/16/functional \
   /usr/include/c++/16/initializer_list \
+  /usr/include/c++/16/iomanip \
   /usr/include/c++/16/ios \
   /usr/include/c++/16/iosfwd \
   /usr/include/c++/16/istream \
   /usr/include/c++/16/limits \
+  /usr/include/c++/16/locale \
   /usr/include/c++/16/memory \
   /usr/include/c++/16/new \
   /usr/include/c++/16/numbers \
@@ -2078,6 +2095,7 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: /home/ivan/ImportantFil
   /usr/include/c++/16/pstl/glue_algorithm_defs.h \
   /usr/include/c++/16/pstl/glue_memory_defs.h \
   /usr/include/c++/16/pstl/pstl_config.h \
+  /usr/include/c++/16/ratio \
   /usr/include/c++/16/set \
   /usr/include/c++/16/sstream \
   /usr/include/c++/16/stdexcept \
@@ -2117,7 +2135,9 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: /home/ivan/ImportantFil
   /usr/include/c++/16/x86_64-pc-linux-gnu/bits/error_constants.h \
   /usr/include/c++/16/x86_64-pc-linux-gnu/bits/gthr-default.h \
   /usr/include/c++/16/x86_64-pc-linux-gnu/bits/gthr.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/messages_members.h \
   /usr/include/c++/16/x86_64-pc-linux-gnu/bits/os_defines.h \
+  /usr/include/c++/16/x86_64-pc-linux-gnu/bits/time_members.h \
   /usr/include/ctype.h \
   /usr/include/endian.h \
   /usr/include/epoxy/common.h \
@@ -2129,6 +2149,7 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: /home/ivan/ImportantFil
   /usr/include/gnu/stubs-64.h \
   /usr/include/gnu/stubs.h \
   /usr/include/inttypes.h \
+  /usr/include/libintl.h \
   /usr/include/linux/errno.h \
   /usr/include/linux/posix_types.h \
   /usr/include/linux/sched/types.h \
@@ -6594,6 +6615,7 @@ mega_editor: /usr/lib/Scrt1.o \
   CMakeFiles/mega_editor.dir/src/render/WorldMesher.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/SelectionModel.cpp.o \
@@ -6720,10 +6742,6 @@ CMakeFiles/mega_editor.dir/src/editor/render/ThumbnailRenderer.cpp.o:
 /usr/include/c++/16/backward/binders.h:
 
 /usr/include/c++/16/bits/binders.h:
-
-/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/ViewportCamera.hpp:
-
-/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorPanels.cpp:
 
 /usr/include/c++/16/bits/basic_ios.h:
 
@@ -6885,13 +6903,9 @@ CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o:
 
 /usr/include/c++/16/bits/unordered_set.h:
 
-/usr/include/SDL3/SDL_dialog.h:
+/usr/include/bits/floatn.h:
 
-/usr/include/c++/16/bits/codecvt.h:
-
-/usr/lib/libepoxy.so:
-
-/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorPanels.hpp:
+/usr/include/c++/16/bits/vector.tcc:
 
 /usr/include/bits/waitflags.h:
 
@@ -6963,15 +6977,25 @@ CMakeFiles/mega_sim.dir/src/world/gen/UtilityRooms.cpp.o:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/MegaGenerator.hpp:
 
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorPanels.hpp:
+
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorTheme.cpp:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/DiagnosticsPanel.hpp:
 
 CMakeFiles/mega_editor_core.dir/src/editor/core/ViewportCamera.cpp.o:
 
-/usr/include/bits/floatn.h:
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/WorkspaceLayout.hpp:
 
-/usr/include/c++/16/bits/vector.tcc:
+/usr/include/c++/16/bits/unordered_map.h:
+
+/usr/include/c++/16/ext/alloc_traits.h:
+
+/usr/include/SDL3/SDL_dialog.h:
+
+/usr/include/c++/16/bits/codecvt.h:
+
+/usr/lib/libepoxy.so:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/backends/imgui_impl_opengl3.h:
 
@@ -6984,6 +7008,10 @@ CMakeFiles/mega_editor.dir/src/editor/panels/FlowGraphPanel.cpp.o:
 /usr/include/c++/16/bits/exception_ptr.h:
 
 /usr/include/SDL3/SDL_endian.h:
+
+/usr/include/bits/mathcalls-narrow.h:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/OutlinerPanel.hpp:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/PlacePalettePanel.hpp:
 
@@ -7047,12 +7075,6 @@ CMakeFiles/mega_sim.dir/src/game/PipeHazards.cpp.o:
 
 CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o:
 
-/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/WorkspaceLayout.hpp:
-
-/usr/include/c++/16/bits/unordered_map.h:
-
-/usr/include/c++/16/ext/alloc_traits.h:
-
 /usr/include/c++/16/bits/exception.h:
 
 /usr/include/c++/16/bits/std_function.h:
@@ -7068,6 +7090,10 @@ CMakeFiles/mega_sim.dir/src/audio/AudioEngine.cpp.o:
 /usr/include/c++/16/bits/atomic_wait.h:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/DiagnosticsPanel.cpp:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/ViewportCamera.hpp:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorPanels.cpp:
 
 /usr/include/c++/16/array:
 
@@ -7100,10 +7126,6 @@ CMakeFiles/mega_sim.dir/src/core/MeshValidator.cpp.o:
 /usr/include/bits/atomic_wide_counter.h:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/third_party/imgui/backends/imgui_impl_sdl3.h:
-
-/usr/include/bits/mathcalls-narrow.h:
-
-/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/OutlinerPanel.hpp:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Rng.hpp:
 
@@ -7177,8 +7199,6 @@ CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o:
 
 /usr/include/c++/16/debug/debug.h:
 
-/usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o:
-
 /usr/include/SDL3/SDL.h:
 
 /usr/include/c++/16/unordered_map:
@@ -7198,6 +7218,8 @@ CMakeFiles/mega_editor.dir/src/editor/EditorTheme.cpp.o:
 /usr/include/bits/stdint-intn.h:
 
 /usr/include/c++/16/bits/stl_heap.h:
+
+/home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GameSyncService.hpp:
 
 /usr/include/bits/types/clockid_t.h:
 
@@ -7246,6 +7268,10 @@ CMakeFiles/mega_sim.dir/src/world/gen/UtilityMacroPlan.cpp.o:
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/DebugDraw3D.hpp:
 
 /usr/include/bits/byteswap.h:
+
+CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o:
+
+/usr/include/bits/uintn-identity.h:
 
 /usr/include/bits/types/__sigset_t.h:
 
@@ -7312,6 +7338,8 @@ CMakeFiles/mega_editor.dir/src/render/TextureAtlas.cpp.o:
 /usr/include/asm/types.h:
 
 /usr/include/assert.h:
+
+/usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o:
 
 /usr/include/c++/16/bits/parse_numbers.h:
 
@@ -7641,6 +7669,8 @@ CMakeFiles/mega_editor.dir/src/editor/render/DebugDraw3D.cpp.o:
 
 /usr/include/asm-generic/errno-base.h:
 
+CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o:
+
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/DebugDraw3D.cpp:
 
 /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ThumbnailRenderer.cpp:
@@ -7758,7 +7788,3 @@ CMakeFiles/mega_sim.dir/src/game/RatStalker.cpp.o:
 /usr/include/c++/16/x86_64-pc-linux-gnu/bits/c++config.h:
 
 CMakeFiles/mega_sim.dir/src/game/SaberStag.cpp.o:
-
-/usr/include/bits/uintn-identity.h:
-
-CMakeFiles/mega_sim.dir/src/game/WorldRenderGather.cpp.o:

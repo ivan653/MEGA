@@ -208,8 +208,7 @@ CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o: \
  /usr/include/c++/16/tr1/riemann_zeta.tcc \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/SelectionModel.hpp \
  /usr/include/c++/16/typeindex \
- /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GizmoMath.hpp \
- /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomBrushTool.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GameSyncService.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/TileSetConfig.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/LootTable.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Rng.hpp \
@@ -224,6 +223,20 @@ CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/core/Config.hpp \
  /usr/include/c++/16/sstream /usr/include/c++/16/bits/sstream.tcc \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/BiomeFlowGraph.hpp \
+ /usr/include/c++/16/filesystem /usr/include/c++/16/bits/fs_fwd.h \
+ /usr/include/c++/16/bits/chrono.h /usr/include/c++/16/ratio \
+ /usr/include/c++/16/ctime /usr/include/c++/16/bits/parse_numbers.h \
+ /usr/include/c++/16/bits/fs_path.h /usr/include/c++/16/locale \
+ /usr/include/c++/16/bits/locale_facets_nonio.h \
+ /usr/include/c++/16/x86_64-pc-linux-gnu/bits/time_members.h \
+ /usr/include/c++/16/x86_64-pc-linux-gnu/bits/messages_members.h \
+ /usr/include/libintl.h /usr/include/c++/16/bits/locale_facets_nonio.tcc \
+ /usr/include/c++/16/bits/locale_conv.h /usr/include/c++/16/iomanip \
+ /usr/include/c++/16/bits/quoted_string.h /usr/include/c++/16/codecvt \
+ /usr/include/c++/16/bits/fs_dir.h /usr/include/c++/16/bits/fs_ops.h \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GizmoMath.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomAuthoringOps.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomBrushTool.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/TileValidator.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/ViewportCamera.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/world/gen/ModularTileGenerator.hpp \
@@ -238,15 +251,9 @@ CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o: \
  /usr/include/gtest/internal/gtest-port.h /usr/include/c++/16/version \
  /usr/include/c++/16/stdlib.h /usr/include/string.h \
  /usr/include/strings.h /usr/include/c++/16/iostream \
- /usr/include/c++/16/locale \
- /usr/include/c++/16/bits/locale_facets_nonio.h /usr/include/c++/16/ctime \
- /usr/include/c++/16/x86_64-pc-linux-gnu/bits/time_members.h \
- /usr/include/c++/16/x86_64-pc-linux-gnu/bits/messages_members.h \
- /usr/include/libintl.h /usr/include/c++/16/bits/locale_facets_nonio.tcc \
- /usr/include/c++/16/bits/locale_conv.h /usr/include/sys/stat.h \
- /usr/include/bits/stat.h /usr/include/bits/struct_stat.h \
- /usr/include/bits/statx.h /usr/include/linux/stat.h \
- /usr/include/bits/statx-generic.h \
+ /usr/include/sys/stat.h /usr/include/bits/stat.h \
+ /usr/include/bits/struct_stat.h /usr/include/bits/statx.h \
+ /usr/include/linux/stat.h /usr/include/bits/statx-generic.h \
  /usr/include/bits/types/struct_statx_timestamp.h \
  /usr/include/bits/types/struct_statx.h \
  /usr/include/gtest/internal/custom/gtest-port.h \
@@ -255,8 +262,7 @@ CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o: \
  /usr/include/bits/confname.h /usr/include/bits/getopt_posix.h \
  /usr/include/bits/getopt_core.h /usr/include/bits/unistd_ext.h \
  /usr/include/linux/close_range.h /usr/include/regex.h \
- /usr/include/c++/16/condition_variable /usr/include/c++/16/bits/chrono.h \
- /usr/include/c++/16/ratio /usr/include/c++/16/bits/parse_numbers.h \
+ /usr/include/c++/16/condition_variable \
  /usr/include/c++/16/bits/std_mutex.h \
  /usr/include/c++/16/bits/unique_lock.h /usr/include/c++/16/stop_token \
  /usr/include/c++/16/atomic /usr/include/c++/16/bits/std_thread.h \
@@ -297,8 +303,4 @@ CMakeFiles/mega_tests.dir/tests/EditorCoreTests.cpp.o: \
  /usr/include/c++/16/cassert /usr/include/assert.h \
  /usr/include/gtest/gtest-test-part.h \
  /usr/include/gtest/gtest-typed-test.h \
- /usr/include/gtest/gtest_pred_impl.h /usr/include/gtest/gtest_prod.h \
- /usr/include/c++/16/filesystem /usr/include/c++/16/bits/fs_fwd.h \
- /usr/include/c++/16/bits/fs_path.h /usr/include/c++/16/iomanip \
- /usr/include/c++/16/bits/quoted_string.h /usr/include/c++/16/codecvt \
- /usr/include/c++/16/bits/fs_dir.h /usr/include/c++/16/bits/fs_ops.h
+ /usr/include/gtest/gtest_pred_impl.h /usr/include/gtest/gtest_prod.h

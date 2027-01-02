@@ -4,6 +4,7 @@
 #include "editor/core/EditorCommand.hpp"
 #include "editor/core/EditorEventBus.hpp"
 #include "editor/core/GizmoMath.hpp"
+#include "editor/core/RoomAuthoringOps.hpp"
 #include "editor/core/RoomBrushTool.hpp"
 #include "editor/core/SelectionModel.hpp"
 #include "editor/core/TileValidator.hpp"
@@ -49,6 +50,16 @@ public:
                             CommandStack& commands, EditorEventBus& bus);
     bool deleteSelection(TileTypeDef& tile, SelectionModel& selection,
                          CommandStack& commands, EditorEventBus& bus);
+    bool mirrorSelected(TileTypeDef& tile, SelectionModel& selection, MirrorAxis axis,
+                        CommandStack& commands, EditorEventBus& bus);
+    bool dropSelectedToSupport(TileTypeDef& tile, SelectionModel& selection,
+                               CommandStack& commands, EditorEventBus& bus);
+    bool alignSelectedToNearestWall(TileTypeDef& tile, SelectionModel& selection,
+                                    CommandStack& commands, EditorEventBus& bus);
+
+    bool showClearanceAndScale() const { return showClearanceAndScale_; }
+    void setShowClearanceAndScale(bool v) { showClearanceAndScale_ = v; }
+    void toggleClearanceAndScale() { showClearanceAndScale_ = !showClearanceAndScale_; }
 
     bool render(TileTypeDef& tile, const TileSetConfig& cfg,
                 SelectionModel& selection, CommandStack& commands,
@@ -96,6 +107,7 @@ private:
     bool hideCeiling_ = true;
     bool showGrid_ = true;
     bool showPorts3D_ = true;
+    bool showClearanceAndScale_ = false;
 
     // Floor / Wall Voxel Paint Brush & Escapists 2 / RimWorld Room Brush state
     enum class PaintToolMode : uint8_t { Off = 0, Floor = 1, Wall = 2, RoomBrush = 3 };

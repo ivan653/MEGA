@@ -149,12 +149,12 @@ void applySingleBoxOverride(WorldGrid& world, const TileCarveContext& ctx, const
         if (boxDef.kind == TileBoxKind::Cutout) return;
 
         // Add translucent glass pane + slim dark steel frame
-        world.addProp(wb, BlockType::Glass, boxDef.collidable, boxDef.emissive, true, 0, 0);
+        world.addProp(wb, BlockType::Glass, boxDef.collidable, boxDef.emissive, true, ctx.regX, ctx.regZ);
         float fT = 0.08f;
         world.addProp({{wb.min.x, wb.min.y, wb.min.z}, {wb.max.x, wb.min.y + fT, wb.max.z}},
-                      BlockType::DarkSteel, false, false, true, 0, 0);
+                      BlockType::DarkSteel, false, false, true, ctx.regX, ctx.regZ);
         world.addProp({{wb.min.x, wb.max.y - fT, wb.min.z}, {wb.max.x, wb.max.y, wb.max.z}},
-                      BlockType::DarkSteel, false, false, true, 0, 0);
+                      BlockType::DarkSteel, false, false, true, ctx.regX, ctx.regZ);
         return;
     }
 
@@ -167,23 +167,23 @@ void applySingleBoxOverride(WorldGrid& world, const TileCarveContext& ctx, const
         float lintel = std::min(0.55f, wy * 0.25f);
         if (wx >= wz) {
             world.addProp({wb.min, {wb.min.x + jamb, wb.max.y - lintel, wb.max.z}},
-                          boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+                          boxDef.block, boxDef.collidable, boxDef.emissive, true, ctx.regX, ctx.regZ);
             world.addProp({{wb.max.x - jamb, wb.min.y, wb.min.z}, {wb.max.x, wb.max.y - lintel, wb.max.z}},
-                          boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+                          boxDef.block, boxDef.collidable, boxDef.emissive, true, ctx.regX, ctx.regZ);
         } else {
             world.addProp({wb.min, {wb.max.x, wb.max.y - lintel, wb.min.z + jamb}},
-                          boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+                          boxDef.block, boxDef.collidable, boxDef.emissive, true, ctx.regX, ctx.regZ);
             world.addProp({{wb.min.x, wb.min.y, wb.max.z - jamb}, {wb.max.x, wb.max.y - lintel, wb.max.z}},
-                          boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+                          boxDef.block, boxDef.collidable, boxDef.emissive, true, ctx.regX, ctx.regZ);
         }
         world.addProp({{wb.min.x, wb.max.y - lintel, wb.min.z}, wb.max},
-                      boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+                      boxDef.block, boxDef.collidable, boxDef.emissive, true, ctx.regX, ctx.regZ);
     } else if (boxDef.shape == TileBoxShape::LShape && wx >= 0.6f && wz >= 0.6f) {
         float thick = std::min(0.45f, std::min(wx, wz) * 0.4f);
         world.addProp({wb.min, {wb.max.x, wb.max.y, wb.min.z + thick}},
-                      boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+                      boxDef.block, boxDef.collidable, boxDef.emissive, true, ctx.regX, ctx.regZ);
         world.addProp({{wb.min.x, wb.min.y, wb.min.z + thick}, {wb.min.x + thick, wb.max.y, wb.max.z}},
-                      boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+                      boxDef.block, boxDef.collidable, boxDef.emissive, true, ctx.regX, ctx.regZ);
     } else if (boxDef.shape == TileBoxShape::Sloped) {
         constexpr int STEPS = 4;
         for (int st = 0; st < STEPS; ++st) {
@@ -195,10 +195,10 @@ void applySingleBoxOverride(WorldGrid& world, const TileCarveContext& ctx, const
                        {wb.min.x + wx * t1, wb.min.y + h, wb.max.z}}
                 : AABB{{wb.min.x, wb.min.y, wb.min.z + wz * t0},
                        {wb.max.x, wb.min.y + h, wb.min.z + wz * t1}};
-            world.addProp(stepBox, boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+            world.addProp(stepBox, boxDef.block, boxDef.collidable, boxDef.emissive, true, ctx.regX, ctx.regZ);
         }
     } else {
-        world.addProp(wb, boxDef.block, boxDef.collidable, boxDef.emissive, true, 0, 0);
+        world.addProp(wb, boxDef.block, boxDef.collidable, boxDef.emissive, true, ctx.regX, ctx.regZ);
     }
 }
 

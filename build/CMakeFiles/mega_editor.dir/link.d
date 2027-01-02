@@ -69,6 +69,8 @@ mega_editor: \
   CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o \
   CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/RoomAuthoringOps.cpp.o \
+  CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o \
   libimgui_editor.a \
   /usr/lib/libSDL3.so.0.4.22 \
   /usr/lib/libGLX.so \
@@ -255,6 +257,10 @@ CMakeFiles/mega_editor_core.dir/src/editor/core/AssetDatabase.cpp.o:
 CMakeFiles/mega_editor_core.dir/src/editor/core/TileValidator.cpp.o:
 
 CMakeFiles/mega_editor_core.dir/src/editor/core/RoomBrushTool.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/RoomAuthoringOps.cpp.o:
+
+CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o:
 
 libimgui_editor.a:
 

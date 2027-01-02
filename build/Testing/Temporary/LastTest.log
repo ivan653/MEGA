@@ -1,1593 +1,10 @@
-Start testing: Jan 01 13:56 EET
+Start testing: Jan 02 19:27 EET
 ----------------------------------------------------------
-1/82 Testing: WorldGridTest.BoundsAndBlockPlacement
-1/82 Test: WorldGridTest.BoundsAndBlockPlacement
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=WorldGridTest.BoundsAndBlockPlacement" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"WorldGridTest.BoundsAndBlockPlacement" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = WorldGridTest.BoundsAndBlockPlacement
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from WorldGridTest
-[ RUN      ] WorldGridTest.BoundsAndBlockPlacement
-[       OK ] WorldGridTest.BoundsAndBlockPlacement (0 ms)
-[----------] 1 test from WorldGridTest (0 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.02 sec
-----------------------------------------------------------
-Test Passed.
-"WorldGridTest.BoundsAndBlockPlacement" end time: Jan 01 13:56 EET
-"WorldGridTest.BoundsAndBlockPlacement" time elapsed: 00:00:00
-----------------------------------------------------------
-
-2/82 Testing: PlayerPhysicsTest.GravityLandsOnFloorAndStepUpWorks
-2/82 Test: PlayerPhysicsTest.GravityLandsOnFloorAndStepUpWorks
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=PlayerPhysicsTest.GravityLandsOnFloorAndStepUpWorks" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"PlayerPhysicsTest.GravityLandsOnFloorAndStepUpWorks" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = PlayerPhysicsTest.GravityLandsOnFloorAndStepUpWorks
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from PlayerPhysicsTest
-[ RUN      ] PlayerPhysicsTest.GravityLandsOnFloorAndStepUpWorks
-[       OK ] PlayerPhysicsTest.GravityLandsOnFloorAndStepUpWorks (0 ms)
-[----------] 1 test from PlayerPhysicsTest (0 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.01 sec
-----------------------------------------------------------
-Test Passed.
-"PlayerPhysicsTest.GravityLandsOnFloorAndStepUpWorks" end time: Jan 01 13:56 EET
-"PlayerPhysicsTest.GravityLandsOnFloorAndStepUpWorks" time elapsed: 00:00:00
-----------------------------------------------------------
-
-3/82 Testing: MegaGeneratorTest.GeneratesConnectedMultiBiomeMegastructureQuickly
-3/82 Test: MegaGeneratorTest.GeneratesConnectedMultiBiomeMegastructureQuickly
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=MegaGeneratorTest.GeneratesConnectedMultiBiomeMegastructureQuickly" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"MegaGeneratorTest.GeneratesConnectedMultiBiomeMegastructureQuickly" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = MegaGeneratorTest.GeneratesConnectedMultiBiomeMegastructureQuickly
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from MegaGeneratorTest
-[ RUN      ] MegaGeneratorTest.GeneratesConnectedMultiBiomeMegastructureQuickly
-[       OK ] MegaGeneratorTest.GeneratesConnectedMultiBiomeMegastructureQuickly (383 ms)
-[----------] 1 test from MegaGeneratorTest (383 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (383 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.39 sec
-----------------------------------------------------------
-Test Passed.
-"MegaGeneratorTest.GeneratesConnectedMultiBiomeMegastructureQuickly" end time: Jan 01 13:56 EET
-"MegaGeneratorTest.GeneratesConnectedMultiBiomeMegastructureQuickly" time elapsed: 00:00:00
-----------------------------------------------------------
-
-4/82 Testing: GameWorldTest.RaycastAndStarterRoomSurvivalWork
-4/82 Test: GameWorldTest.RaycastAndStarterRoomSurvivalWork
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=GameWorldTest.RaycastAndStarterRoomSurvivalWork" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"GameWorldTest.RaycastAndStarterRoomSurvivalWork" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = GameWorldTest.RaycastAndStarterRoomSurvivalWork
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from GameWorldTest
-[ RUN      ] GameWorldTest.RaycastAndStarterRoomSurvivalWork
-[       OK ] GameWorldTest.RaycastAndStarterRoomSurvivalWork (327 ms)
-[----------] 1 test from GameWorldTest (327 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (327 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.34 sec
-----------------------------------------------------------
-Test Passed.
-"GameWorldTest.RaycastAndStarterRoomSurvivalWork" end time: Jan 01 13:56 EET
-"GameWorldTest.RaycastAndStarterRoomSurvivalWork" time elapsed: 00:00:00
-----------------------------------------------------------
-
-5/82 Testing: Audio3DAcousticsTest.PanningObstacleThicknessAndConditionalEcho
-5/82 Test: Audio3DAcousticsTest.PanningObstacleThicknessAndConditionalEcho
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=Audio3DAcousticsTest.PanningObstacleThicknessAndConditionalEcho" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"Audio3DAcousticsTest.PanningObstacleThicknessAndConditionalEcho" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = Audio3DAcousticsTest.PanningObstacleThicknessAndConditionalEcho
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from Audio3DAcousticsTest
-[ RUN      ] Audio3DAcousticsTest.PanningObstacleThicknessAndConditionalEcho
-[3D AUDIO RANGE] Straight 80m: dist=80.0m thick=0.00m gain=0.097 lpf=14500Hz
-[3D AUDIO RANGE] Perp Tunnel 50m: dist=49.9m thick=2.56m gain=0.113 lpf=4591Hz
-[       OK ] Audio3DAcousticsTest.PanningObstacleThicknessAndConditionalEcho (0 ms)
-[----------] 1 test from Audio3DAcousticsTest (1 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (1 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.02 sec
-----------------------------------------------------------
-Test Passed.
-"Audio3DAcousticsTest.PanningObstacleThicknessAndConditionalEcho" end time: Jan 01 13:56 EET
-"Audio3DAcousticsTest.PanningObstacleThicknessAndConditionalEcho" time elapsed: 00:00:00
-----------------------------------------------------------
-
-6/82 Testing: ConfigHotReloadTest.ParsesPlayerLightingAndAudioSettings
-6/82 Test: ConfigHotReloadTest.ParsesPlayerLightingAndAudioSettings
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=ConfigHotReloadTest.ParsesPlayerLightingAndAudioSettings" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"ConfigHotReloadTest.ParsesPlayerLightingAndAudioSettings" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = ConfigHotReloadTest.ParsesPlayerLightingAndAudioSettings
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from ConfigHotReloadTest
-[ RUN      ] ConfigHotReloadTest.ParsesPlayerLightingAndAudioSettings
-[       OK ] ConfigHotReloadTest.ParsesPlayerLightingAndAudioSettings (117 ms)
-[----------] 1 test from ConfigHotReloadTest (117 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (117 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.13 sec
-----------------------------------------------------------
-Test Passed.
-"ConfigHotReloadTest.ParsesPlayerLightingAndAudioSettings" end time: Jan 01 13:56 EET
-"ConfigHotReloadTest.ParsesPlayerLightingAndAudioSettings" time elapsed: 00:00:00
-----------------------------------------------------------
-
-7/82 Testing: GodModeTest.NoclipInvisibilityAndSpeedWork
-7/82 Test: GodModeTest.NoclipInvisibilityAndSpeedWork
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=GodModeTest.NoclipInvisibilityAndSpeedWork" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"GodModeTest.NoclipInvisibilityAndSpeedWork" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = GodModeTest.NoclipInvisibilityAndSpeedWork
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from GodModeTest
-[ RUN      ] GodModeTest.NoclipInvisibilityAndSpeedWork
-[       OK ] GodModeTest.NoclipInvisibilityAndSpeedWork (157 ms)
-[----------] 1 test from GodModeTest (157 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (157 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.18 sec
-----------------------------------------------------------
-Test Passed.
-"GodModeTest.NoclipInvisibilityAndSpeedWork" end time: Jan 01 13:56 EET
-"GodModeTest.NoclipInvisibilityAndSpeedWork" time elapsed: 00:00:00
-----------------------------------------------------------
-
-8/82 Testing: RingLoopsAndRareRoomsTest.DeadEndsConvertToRingLoopsAndRareCabinetRooms
-8/82 Test: RingLoopsAndRareRoomsTest.DeadEndsConvertToRingLoopsAndRareCabinetRooms
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=RingLoopsAndRareRoomsTest.DeadEndsConvertToRingLoopsAndRareCabinetRooms" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"RingLoopsAndRareRoomsTest.DeadEndsConvertToRingLoopsAndRareCabinetRooms" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = RingLoopsAndRareRoomsTest.DeadEndsConvertToRingLoopsAndRareCabinetRooms
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from RingLoopsAndRareRoomsTest
-[ RUN      ] RingLoopsAndRareRoomsTest.DeadEndsConvertToRingLoopsAndRareCabinetRooms
-[DEAD-END REWRITE] 4 seeds: ringLoops=16 | deadEnd3x4Rooms=4 | roomDoors=4 | rareCabinetLeaves=8 | rareLootSurfaces=16
-[       OK ] RingLoopsAndRareRoomsTest.DeadEndsConvertToRingLoopsAndRareCabinetRooms (475 ms)
-[----------] 1 test from RingLoopsAndRareRoomsTest (475 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (475 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.49 sec
-----------------------------------------------------------
-Test Passed.
-"RingLoopsAndRareRoomsTest.DeadEndsConvertToRingLoopsAndRareCabinetRooms" end time: Jan 01 13:56 EET
-"RingLoopsAndRareRoomsTest.DeadEndsConvertToRingLoopsAndRareCabinetRooms" time elapsed: 00:00:00
-----------------------------------------------------------
-
-9/82 Testing: SewerBiomeTest.HatchRoomsLaddersAndSewerTopologyWork
-9/82 Test: SewerBiomeTest.HatchRoomsLaddersAndSewerTopologyWork
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=SewerBiomeTest.HatchRoomsLaddersAndSewerTopologyWork" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"SewerBiomeTest.HatchRoomsLaddersAndSewerTopologyWork" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = SewerBiomeTest.HatchRoomsLaddersAndSewerTopologyWork
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from SewerBiomeTest
-[ RUN      ] SewerBiomeTest.HatchRoomsLaddersAndSewerTopologyWork
-[SEWER BIOME] 6 seeds: hatchRooms=6 | sewerTunnels=810 | T-junctions=299 | parallelDoors=289 (locked=25/289) | narrowEdge=338 | wideCenter=472
-[       OK ] SewerBiomeTest.HatchRoomsLaddersAndSewerTopologyWork (1096 ms)
-[----------] 1 test from SewerBiomeTest (1096 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (1096 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   1.11 sec
-----------------------------------------------------------
-Test Passed.
-"SewerBiomeTest.HatchRoomsLaddersAndSewerTopologyWork" end time: Jan 01 13:56 EET
-"SewerBiomeTest.HatchRoomsLaddersAndSewerTopologyWork" time elapsed: 00:00:01
-----------------------------------------------------------
-
-10/82 Testing: UtilityComplexReworkTest.VariedGeometryPoiRoomsMicroZonesAndNoRobots
-10/82 Test: UtilityComplexReworkTest.VariedGeometryPoiRoomsMicroZonesAndNoRobots
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=UtilityComplexReworkTest.VariedGeometryPoiRoomsMicroZonesAndNoRobots" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"UtilityComplexReworkTest.VariedGeometryPoiRoomsMicroZonesAndNoRobots" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = UtilityComplexReworkTest.VariedGeometryPoiRoomsMicroZonesAndNoRobots
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from UtilityComplexReworkTest
-[ RUN      ] UtilityComplexReworkTest.VariedGeometryPoiRoomsMicroZonesAndNoRobots
-[       OK ] UtilityComplexReworkTest.VariedGeometryPoiRoomsMicroZonesAndNoRobots (515 ms)
-[----------] 1 test from UtilityComplexReworkTest (515 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (515 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.53 sec
-----------------------------------------------------------
-Test Passed.
-"UtilityComplexReworkTest.VariedGeometryPoiRoomsMicroZonesAndNoRobots" end time: Jan 01 13:56 EET
-"UtilityComplexReworkTest.VariedGeometryPoiRoomsMicroZonesAndNoRobots" time elapsed: 00:00:00
-----------------------------------------------------------
-
-11/82 Testing: UtilityComplexPipeHazardsTest.SteamBurnGasCoughValveShutoffAndAcousticMasking
-11/82 Test: UtilityComplexPipeHazardsTest.SteamBurnGasCoughValveShutoffAndAcousticMasking
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=UtilityComplexPipeHazardsTest.SteamBurnGasCoughValveShutoffAndAcousticMasking" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"UtilityComplexPipeHazardsTest.SteamBurnGasCoughValveShutoffAndAcousticMasking" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = UtilityComplexPipeHazardsTest.SteamBurnGasCoughValveShutoffAndAcousticMasking
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from UtilityComplexPipeHazardsTest
-[ RUN      ] UtilityComplexPipeHazardsTest.SteamBurnGasCoughValveShutoffAndAcousticMasking
-[       OK ] UtilityComplexPipeHazardsTest.SteamBurnGasCoughValveShutoffAndAcousticMasking (240 ms)
-[----------] 1 test from UtilityComplexPipeHazardsTest (240 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (240 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.26 sec
-----------------------------------------------------------
-Test Passed.
-"UtilityComplexPipeHazardsTest.SteamBurnGasCoughValveShutoffAndAcousticMasking" end time: Jan 01 13:56 EET
-"UtilityComplexPipeHazardsTest.SteamBurnGasCoughValveShutoffAndAcousticMasking" time elapsed: 00:00:00
-----------------------------------------------------------
-
-12/82 Testing: UtilityComplexAuditFixesTest.OverheadSteamGlassRaycastRatAcousticsAndDoorUnloading
-12/82 Test: UtilityComplexAuditFixesTest.OverheadSteamGlassRaycastRatAcousticsAndDoorUnloading
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=UtilityComplexAuditFixesTest.OverheadSteamGlassRaycastRatAcousticsAndDoorUnloading" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"UtilityComplexAuditFixesTest.OverheadSteamGlassRaycastRatAcousticsAndDoorUnloading" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = UtilityComplexAuditFixesTest.OverheadSteamGlassRaycastRatAcousticsAndDoorUnloading
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from UtilityComplexAuditFixesTest
-[ RUN      ] UtilityComplexAuditFixesTest.OverheadSteamGlassRaycastRatAcousticsAndDoorUnloading
-[       OK ] UtilityComplexAuditFixesTest.OverheadSteamGlassRaycastRatAcousticsAndDoorUnloading (236 ms)
-[----------] 1 test from UtilityComplexAuditFixesTest (236 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (236 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.25 sec
-----------------------------------------------------------
-Test Passed.
-"UtilityComplexAuditFixesTest.OverheadSteamGlassRaycastRatAcousticsAndDoorUnloading" end time: Jan 01 13:56 EET
-"UtilityComplexAuditFixesTest.OverheadSteamGlassRaycastRatAcousticsAndDoorUnloading" time elapsed: 00:00:00
-----------------------------------------------------------
-
-13/82 Testing: UtilityComplexClusterTest.BoilerMasterValveShutsOffDownstreamCorridorsAndAllClustersReachable
-13/82 Test: UtilityComplexClusterTest.BoilerMasterValveShutsOffDownstreamCorridorsAndAllClustersReachable
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=UtilityComplexClusterTest.BoilerMasterValveShutsOffDownstreamCorridorsAndAllClustersReachable" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"UtilityComplexClusterTest.BoilerMasterValveShutsOffDownstreamCorridorsAndAllClustersReachable" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = UtilityComplexClusterTest.BoilerMasterValveShutsOffDownstreamCorridorsAndAllClustersReachable
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from UtilityComplexClusterTest
-[ RUN      ] UtilityComplexClusterTest.BoilerMasterValveShutsOffDownstreamCorridorsAndAllClustersReachable
-[       OK ] UtilityComplexClusterTest.BoilerMasterValveShutsOffDownstreamCorridorsAndAllClustersReachable (140 ms)
-[----------] 1 test from UtilityComplexClusterTest (140 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (140 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.16 sec
-----------------------------------------------------------
-Test Passed.
-"UtilityComplexClusterTest.BoilerMasterValveShutsOffDownstreamCorridorsAndAllClustersReachable" end time: Jan 01 13:56 EET
-"UtilityComplexClusterTest.BoilerMasterValveShutsOffDownstreamCorridorsAndAllClustersReachable" time elapsed: 00:00:00
-----------------------------------------------------------
-
-14/82 Testing: UtilityMacroBiomeTest.VariantBAsymmetricRingDistrictsAndCheckpointsStreamCleanly
-14/82 Test: UtilityMacroBiomeTest.VariantBAsymmetricRingDistrictsAndCheckpointsStreamCleanly
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=UtilityMacroBiomeTest.VariantBAsymmetricRingDistrictsAndCheckpointsStreamCleanly" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"UtilityMacroBiomeTest.VariantBAsymmetricRingDistrictsAndCheckpointsStreamCleanly" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = UtilityMacroBiomeTest.VariantBAsymmetricRingDistrictsAndCheckpointsStreamCleanly
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from UtilityMacroBiomeTest
-[ RUN      ] UtilityMacroBiomeTest.VariantBAsymmetricRingDistrictsAndCheckpointsStreamCleanly
-[       OK ] UtilityMacroBiomeTest.VariantBAsymmetricRingDistrictsAndCheckpointsStreamCleanly (158 ms)
-[----------] 1 test from UtilityMacroBiomeTest (159 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (159 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.17 sec
-----------------------------------------------------------
-Test Passed.
-"UtilityMacroBiomeTest.VariantBAsymmetricRingDistrictsAndCheckpointsStreamCleanly" end time: Jan 01 13:56 EET
-"UtilityMacroBiomeTest.VariantBAsymmetricRingDistrictsAndCheckpointsStreamCleanly" time elapsed: 00:00:00
-----------------------------------------------------------
-
-15/82 Testing: UtilityMacroBiomeTest.ZeroRoomOrCorridorOverlapAnd100PercentReachableAcrossMultipleSeeds
-15/82 Test: UtilityMacroBiomeTest.ZeroRoomOrCorridorOverlapAnd100PercentReachableAcrossMultipleSeeds
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=UtilityMacroBiomeTest.ZeroRoomOrCorridorOverlapAnd100PercentReachableAcrossMultipleSeeds" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"UtilityMacroBiomeTest.ZeroRoomOrCorridorOverlapAnd100PercentReachableAcrossMultipleSeeds" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = UtilityMacroBiomeTest.ZeroRoomOrCorridorOverlapAnd100PercentReachableAcrossMultipleSeeds
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from UtilityMacroBiomeTest
-[ RUN      ] UtilityMacroBiomeTest.ZeroRoomOrCorridorOverlapAnd100PercentReachableAcrossMultipleSeeds
-[       OK ] UtilityMacroBiomeTest.ZeroRoomOrCorridorOverlapAnd100PercentReachableAcrossMultipleSeeds (62 ms)
-[----------] 1 test from UtilityMacroBiomeTest (62 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (62 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.07 sec
-----------------------------------------------------------
-Test Passed.
-"UtilityMacroBiomeTest.ZeroRoomOrCorridorOverlapAnd100PercentReachableAcrossMultipleSeeds" end time: Jan 01 13:56 EET
-"UtilityMacroBiomeTest.ZeroRoomOrCorridorOverlapAnd100PercentReachableAcrossMultipleSeeds" time elapsed: 00:00:00
-----------------------------------------------------------
-
-16/82 Testing: LockpickTest.SlowPushOverforceBreakAndGentleTapPhysics
-16/82 Test: LockpickTest.SlowPushOverforceBreakAndGentleTapPhysics
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=LockpickTest.SlowPushOverforceBreakAndGentleTapPhysics" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"LockpickTest.SlowPushOverforceBreakAndGentleTapPhysics" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = LockpickTest.SlowPushOverforceBreakAndGentleTapPhysics
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from LockpickTest
-[ RUN      ] LockpickTest.SlowPushOverforceBreakAndGentleTapPhysics
-=== LOCKPICK PURE PHYSICS SWEEP (target=0.60) ===
-dy=- 4px/frame ( 240 px/s) | maxH=0.11 | FELL_SHORT
-dy=- 6px/frame ( 360 px/s) | maxH=0.19 | FELL_SHORT
-dy=- 8px/frame ( 480 px/s) | maxH=0.28 | FELL_SHORT
-dy=-10px/frame ( 600 px/s) | maxH=0.37 | FELL_SHORT
-dy=-12px/frame ( 720 px/s) | maxH=0.47 | FELL_SHORT
-dy=-14px/frame ( 840 px/s) | maxH=0.60 | PINNED!
-dy=-16px/frame ( 960 px/s) | maxH=0.60 | PINNED!
-dy=-18px/frame (1080 px/s) | maxH=0.65 | PINNED!
-dy=-20px/frame (1200 px/s) | maxH=0.84 | FELL_SHORT
-dy=-22px/frame (1320 px/s) | maxH=0.94 | FELL_SHORT
-dy=-24px/frame (1440 px/s) | maxH=0.98 | CEILING_BREAK
-dy=-26px/frame (1560 px/s) | maxH=0.96 | CEILING_BREAK
-dy=-28px/frame (1680 px/s) | maxH=0.96 | CEILING_BREAK
-dy=-30px/frame (1800 px/s) | maxH=0.98 | CEILING_BREAK
-dy=-32px/frame (1920 px/s) | maxH=0.97 | CEILING_BREAK
-dy=-34px/frame (2040 px/s) | maxH=0.97 | CEILING_BREAK
-dy=-36px/frame (2160 px/s) | maxH=0.98 | CEILING_BREAK
-dy=-38px/frame (2280 px/s) | maxH=0.96 | CEILING_BREAK
-dy=-40px/frame (2400 px/s) | maxH=0.98 | CEILING_BREAK
-dy=-42px/frame (2520 px/s) | maxH=0.95 | CEILING_BREAK
-dy=-44px/frame (2640 px/s) | maxH=0.98 | CEILING_BREAK
-[       OK ] LockpickTest.SlowPushOverforceBreakAndGentleTapPhysics (1 ms)
-[----------] 1 test from LockpickTest (1 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (1 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.02 sec
-----------------------------------------------------------
-Test Passed.
-"LockpickTest.SlowPushOverforceBreakAndGentleTapPhysics" end time: Jan 01 13:56 EET
-"LockpickTest.SlowPushOverforceBreakAndGentleTapPhysics" time elapsed: 00:00:00
-----------------------------------------------------------
-
-17/82 Testing: LockpickItemAndExitDoorTest.FivePercentBreakChanceAndSafeExitDoor
-17/82 Test: LockpickItemAndExitDoorTest.FivePercentBreakChanceAndSafeExitDoor
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=LockpickItemAndExitDoorTest.FivePercentBreakChanceAndSafeExitDoor" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"LockpickItemAndExitDoorTest.FivePercentBreakChanceAndSafeExitDoor" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = LockpickItemAndExitDoorTest.FivePercentBreakChanceAndSafeExitDoor
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from LockpickItemAndExitDoorTest
-[ RUN      ] LockpickItemAndExitDoorTest.FivePercentBreakChanceAndSafeExitDoor
-[LOCKPICK BREAK TEST] 5% chance over 2000 >=5% strikes -> 108 snaps (5.40%)
-[       OK ] LockpickItemAndExitDoorTest.FivePercentBreakChanceAndSafeExitDoor (223 ms)
-[----------] 1 test from LockpickItemAndExitDoorTest (223 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (223 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.24 sec
-----------------------------------------------------------
-Test Passed.
-"LockpickItemAndExitDoorTest.FivePercentBreakChanceAndSafeExitDoor" end time: Jan 01 13:56 EET
-"LockpickItemAndExitDoorTest.FivePercentBreakChanceAndSafeExitDoor" time elapsed: 00:00:00
-----------------------------------------------------------
-
-18/82 Testing: DoubleDoorAndLootTableTest.Lockers90PercentOpenMetalCabinetsAlwaysLockedAndLootTablesWork
-18/82 Test: DoubleDoorAndLootTableTest.Lockers90PercentOpenMetalCabinetsAlwaysLockedAndLootTablesWork
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=DoubleDoorAndLootTableTest.Lockers90PercentOpenMetalCabinetsAlwaysLockedAndLootTablesWork" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"DoubleDoorAndLootTableTest.Lockers90PercentOpenMetalCabinetsAlwaysLockedAndLootTablesWork" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = DoubleDoorAndLootTableTest.Lockers90PercentOpenMetalCabinetsAlwaysLockedAndLootTablesWork
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from DoubleDoorAndLootTableTest
-[ RUN      ] DoubleDoorAndLootTableTest.Lockers90PercentOpenMetalCabinetsAlwaysLockedAndLootTablesWork
-[LOCKERS & CABINETS] lockers=83 open=96.4% | metalCabinetLeaves=138 | lootSurfaces=1445 | items=1363
-[       OK ] DoubleDoorAndLootTableTest.Lockers90PercentOpenMetalCabinetsAlwaysLockedAndLootTablesWork (118 ms)
-[----------] 1 test from DoubleDoorAndLootTableTest (118 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (118 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.13 sec
-----------------------------------------------------------
-Test Passed.
-"DoubleDoorAndLootTableTest.Lockers90PercentOpenMetalCabinetsAlwaysLockedAndLootTablesWork" end time: Jan 01 13:56 EET
-"DoubleDoorAndLootTableTest.Lockers90PercentOpenMetalCabinetsAlwaysLockedAndLootTablesWork" time elapsed: 00:00:00
-----------------------------------------------------------
-
-19/82 Testing: SewerMossAndSettingsSaveTest.SettingsPersistConfigurableMossSpawnAndKnifeScrapingWork
-19/82 Test: SewerMossAndSettingsSaveTest.SettingsPersistConfigurableMossSpawnAndKnifeScrapingWork
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=SewerMossAndSettingsSaveTest.SettingsPersistConfigurableMossSpawnAndKnifeScrapingWork" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"SewerMossAndSettingsSaveTest.SettingsPersistConfigurableMossSpawnAndKnifeScrapingWork" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = SewerMossAndSettingsSaveTest.SettingsPersistConfigurableMossSpawnAndKnifeScrapingWork
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from SewerMossAndSettingsSaveTest
-[ RUN      ] SewerMossAndSettingsSaveTest.SettingsPersistConfigurableMossSpawnAndKnifeScrapingWork
-[       OK ] SewerMossAndSettingsSaveTest.SettingsPersistConfigurableMossSpawnAndKnifeScrapingWork (1013 ms)
-[----------] 1 test from SewerMossAndSettingsSaveTest (1013 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (1014 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   1.03 sec
-----------------------------------------------------------
-Test Passed.
-"SewerMossAndSettingsSaveTest.SettingsPersistConfigurableMossSpawnAndKnifeScrapingWork" end time: Jan 01 13:56 EET
-"SewerMossAndSettingsSaveTest.SettingsPersistConfigurableMossSpawnAndKnifeScrapingWork" time elapsed: 00:00:01
-----------------------------------------------------------
-
-20/82 Testing: Inventory3DTest.VolumeRotationTopBlockingAndWorldGridPlacement
-20/82 Test: Inventory3DTest.VolumeRotationTopBlockingAndWorldGridPlacement
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=Inventory3DTest.VolumeRotationTopBlockingAndWorldGridPlacement" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"Inventory3DTest.VolumeRotationTopBlockingAndWorldGridPlacement" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = Inventory3DTest.VolumeRotationTopBlockingAndWorldGridPlacement
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from Inventory3DTest
-[ RUN      ] Inventory3DTest.VolumeRotationTopBlockingAndWorldGridPlacement
-[       OK ] Inventory3DTest.VolumeRotationTopBlockingAndWorldGridPlacement (127 ms)
-[----------] 1 test from Inventory3DTest (127 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (127 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.14 sec
-----------------------------------------------------------
-Test Passed.
-"Inventory3DTest.VolumeRotationTopBlockingAndWorldGridPlacement" end time: Jan 01 13:56 EET
-"Inventory3DTest.VolumeRotationTopBlockingAndWorldGridPlacement" time elapsed: 00:00:00
-----------------------------------------------------------
-
-21/82 Testing: BackSlotMeleeAndCraftingTest.RearStrapSlotBreakingWeaponsAndSurfaceSpearCraft
-21/82 Test: BackSlotMeleeAndCraftingTest.RearStrapSlotBreakingWeaponsAndSurfaceSpearCraft
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=BackSlotMeleeAndCraftingTest.RearStrapSlotBreakingWeaponsAndSurfaceSpearCraft" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"BackSlotMeleeAndCraftingTest.RearStrapSlotBreakingWeaponsAndSurfaceSpearCraft" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = BackSlotMeleeAndCraftingTest.RearStrapSlotBreakingWeaponsAndSurfaceSpearCraft
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from BackSlotMeleeAndCraftingTest
-[ RUN      ] BackSlotMeleeAndCraftingTest.RearStrapSlotBreakingWeaponsAndSurfaceSpearCraft
-[       OK ] BackSlotMeleeAndCraftingTest.RearStrapSlotBreakingWeaponsAndSurfaceSpearCraft (97 ms)
-[----------] 1 test from BackSlotMeleeAndCraftingTest (97 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (97 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.10 sec
-----------------------------------------------------------
-Test Passed.
-"BackSlotMeleeAndCraftingTest.RearStrapSlotBreakingWeaponsAndSurfaceSpearCraft" end time: Jan 01 13:56 EET
-"BackSlotMeleeAndCraftingTest.RearStrapSlotBreakingWeaponsAndSurfaceSpearCraft" time elapsed: 00:00:00
-----------------------------------------------------------
-
-22/82 Testing: RealisticConsumptionAndFixedHandPoseTest.FixedHandGripWaterDrinkingAndFoodBitingWork
-22/82 Test: RealisticConsumptionAndFixedHandPoseTest.FixedHandGripWaterDrinkingAndFoodBitingWork
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=RealisticConsumptionAndFixedHandPoseTest.FixedHandGripWaterDrinkingAndFoodBitingWork" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"RealisticConsumptionAndFixedHandPoseTest.FixedHandGripWaterDrinkingAndFoodBitingWork" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = RealisticConsumptionAndFixedHandPoseTest.FixedHandGripWaterDrinkingAndFoodBitingWork
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from RealisticConsumptionAndFixedHandPoseTest
-[ RUN      ] RealisticConsumptionAndFixedHandPoseTest.FixedHandGripWaterDrinkingAndFoodBitingWork
-[       OK ] RealisticConsumptionAndFixedHandPoseTest.FixedHandGripWaterDrinkingAndFoodBitingWork (440 ms)
-[----------] 1 test from RealisticConsumptionAndFixedHandPoseTest (440 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (440 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.45 sec
-----------------------------------------------------------
-Test Passed.
-"RealisticConsumptionAndFixedHandPoseTest.FixedHandGripWaterDrinkingAndFoodBitingWork" end time: Jan 01 13:56 EET
-"RealisticConsumptionAndFixedHandPoseTest.FixedHandGripWaterDrinkingAndFoodBitingWork" time elapsed: 00:00:00
-----------------------------------------------------------
-
-23/82 Testing: GameplayUpgradesTest.ColumnPackingWorldDragBatteryLmbWeaponHotkeysAndSafePeekWork
-23/82 Test: GameplayUpgradesTest.ColumnPackingWorldDragBatteryLmbWeaponHotkeysAndSafePeekWork
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=GameplayUpgradesTest.ColumnPackingWorldDragBatteryLmbWeaponHotkeysAndSafePeekWork" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"GameplayUpgradesTest.ColumnPackingWorldDragBatteryLmbWeaponHotkeysAndSafePeekWork" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = GameplayUpgradesTest.ColumnPackingWorldDragBatteryLmbWeaponHotkeysAndSafePeekWork
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from GameplayUpgradesTest
-[ RUN      ] GameplayUpgradesTest.ColumnPackingWorldDragBatteryLmbWeaponHotkeysAndSafePeekWork
-[       OK ] GameplayUpgradesTest.ColumnPackingWorldDragBatteryLmbWeaponHotkeysAndSafePeekWork (626 ms)
-[----------] 1 test from GameplayUpgradesTest (626 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (626 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.64 sec
-----------------------------------------------------------
-Test Passed.
-"GameplayUpgradesTest.ColumnPackingWorldDragBatteryLmbWeaponHotkeysAndSafePeekWork" end time: Jan 01 13:56 EET
-"GameplayUpgradesTest.ColumnPackingWorldDragBatteryLmbWeaponHotkeysAndSafePeekWork" time elapsed: 00:00:00
-----------------------------------------------------------
-
-24/82 Testing: RobotSimTest.ObservePatrolAndChaseFootKinematics
-24/82 Test: RobotSimTest.ObservePatrolAndChaseFootKinematics
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=RobotSimTest.ObservePatrolAndChaseFootKinematics" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"RobotSimTest.ObservePatrolAndChaseFootKinematics" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = RobotSimTest.ObservePatrolAndChaseFootKinematics
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from RobotSimTest
-[ RUN      ] RobotSimTest.ObservePatrolAndChaseFootKinematics
-=== PATROL OBSERVATION (0.0s .. 6.0s, constant speed, 1 step / 1.5s) ===
-[t=0.05s] RIGHT FOOT LIFTED  (bodyZ=70.03, v=0.44)
-[t=0.50s] RIGHT FOOT PLANTED (bodyZ=70.23, footZ=70.78, strideFromBody=0.56m)
-[t=1.48s] LEFT FOOT LIFTED  (bodyZ=70.66, v=0.44)
-[t=1.93s] LEFT FOOT PLANTED (bodyZ=70.86, footZ=71.41, strideFromBody=0.56m)
-[t=3.00s] RIGHT FOOT LIFTED  (bodyZ=71.33, v=0.44)
-[t=3.45s] RIGHT FOOT PLANTED (bodyZ=71.53, footZ=72.08, strideFromBody=0.56m)
-[t=4.43s] LEFT FOOT LIFTED  (bodyZ=71.96, v=0.44)
-[t=4.88s] LEFT FOOT PLANTED (bodyZ=72.16, footZ=72.71, strideFromBody=0.56m)
-[t=5.95s] RIGHT FOOT LIFTED  (bodyZ=72.62, v=0.44)
-Step interval #1: 1.43s
-Step interval #2: 1.52s
-Step interval #3: 1.43s
-
-=== CHASE OBSERVATION (0.0s .. 1.5s) ===
-t=0.00s | alert=1 | bodyZ=72.71 | v=4.40 | L_step=0 y=1.00 d=0.18 | R_step=1 y=1.14 d=0.37
-t=0.07s | alert=1 | bodyZ=73.01 | v=4.40 | L_step=0 y=1.00 d=0.35 | R_step=1 y=1.30 d=0.42
-t=0.13s | alert=1 | bodyZ=73.30 | v=4.40 | L_step=0 y=1.00 d=0.62 | R_step=1 y=1.39 d=0.52
-t=0.20s | alert=1 | bodyZ=73.59 | v=4.40 | L_step=0 y=1.00 d=0.70 | R_step=1 y=1.39 d=0.64
-t=0.27s | alert=1 | bodyZ=73.89 | v=4.40 | L_step=1 y=1.15 d=0.51 | R_step=1 y=1.31 d=0.70
-t=0.33s | alert=1 | bodyZ=74.18 | v=4.40 | L_step=1 y=1.38 d=0.22 | R_step=1 y=1.16 d=0.70
-t=0.40s | alert=1 | bodyZ=74.47 | v=4.40 | L_step=0 y=1.00 d=0.18 | R_step=0 y=1.00 d=0.70
-t=0.47s | alert=1 | bodyZ=74.77 | v=4.40 | L_step=0 y=1.00 d=0.36 | R_step=1 y=1.36 d=0.32
-t=0.53s | alert=1 | bodyZ=75.06 | v=4.40 | L_step=1 y=1.15 d=0.36 | R_step=1 y=1.20 d=0.18
-t=0.60s | alert=1 | bodyZ=75.35 | v=4.40 | L_step=1 y=1.38 d=0.19 | R_step=0 y=1.00 d=0.25
-t=0.67s | alert=1 | bodyZ=75.65 | v=4.40 | L_step=0 y=1.00 d=0.18 | R_step=1 y=1.15 d=0.27
-t=0.73s | alert=1 | bodyZ=75.94 | v=4.40 | L_step=0 y=1.00 d=0.36 | R_step=1 y=1.38 d=0.18
-t=0.80s | alert=1 | bodyZ=76.23 | v=4.40 | L_step=1 y=1.36 d=0.20 | R_step=0 y=1.00 d=0.18
-t=0.87s | alert=1 | bodyZ=76.53 | v=4.40 | L_step=1 y=1.20 d=0.18 | R_step=0 y=1.00 d=0.36
-t=0.93s | alert=1 | bodyZ=76.82 | v=4.40 | L_step=0 y=1.00 d=0.25 | R_step=1 y=1.36 d=0.20
-t=1.00s | alert=1 | bodyZ=77.11 | v=4.40 | L_step=1 y=1.15 d=0.27 | R_step=1 y=1.20 d=0.18
-t=1.07s | alert=1 | bodyZ=77.41 | v=4.40 | L_step=1 y=1.38 d=0.18 | R_step=0 y=1.00 d=0.25
-t=1.13s | alert=1 | bodyZ=77.70 | v=4.40 | L_step=0 y=1.00 d=0.18 | R_step=1 y=1.15 d=0.27
-t=1.20s | alert=1 | bodyZ=77.99 | v=4.40 | L_step=0 y=1.00 d=0.36 | R_step=1 y=1.38 d=0.18
-t=1.27s | alert=1 | bodyZ=78.29 | v=4.40 | L_step=1 y=1.36 d=0.20 | R_step=0 y=1.00 d=0.18
-t=1.33s | alert=1 | bodyZ=78.58 | v=4.40 | L_step=1 y=1.20 d=0.18 | R_step=0 y=1.00 d=0.36
-t=1.40s | alert=1 | bodyZ=78.87 | v=4.40 | L_step=0 y=1.00 d=0.25 | R_step=1 y=1.36 d=0.20
-t=1.47s | alert=1 | bodyZ=79.17 | v=4.40 | L_step=1 y=1.15 d=0.27 | R_step=1 y=1.20 d=0.18
-[       OK ] RobotSimTest.ObservePatrolAndChaseFootKinematics (696 ms)
-[----------] 1 test from RobotSimTest (696 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (697 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.71 sec
-----------------------------------------------------------
-Test Passed.
-"RobotSimTest.ObservePatrolAndChaseFootKinematics" end time: Jan 01 13:56 EET
-"RobotSimTest.ObservePatrolAndChaseFootKinematics" time elapsed: 00:00:00
-----------------------------------------------------------
-
-25/82 Testing: RobotSimTest.ObserveMapNavigationPatrolAndChase
-25/82 Test: RobotSimTest.ObserveMapNavigationPatrolAndChase
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=RobotSimTest.ObserveMapNavigationPatrolAndChase" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"RobotSimTest.ObserveMapNavigationPatrolAndChase" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = RobotSimTest.ObserveMapNavigationPatrolAndChase
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from RobotSimTest
-[ RUN      ] RobotSimTest.ObserveMapNavigationPatrolAndChase
-=== MAP NAVIGATION: PATROL (45s) ===
-Robot#0 start=(97.50, 64.50) dir=(1,0)
-Robot#1 start=(64.50, 114.50) dir=(0,1)
-Robot#0 end=(117.30, 64.50) turns=0
-Robot#1 end=(65.00, 134.13) turns=0
-Patrol stuck warnings: 0
-
-=== MAP NAVIGATION: CHASE -> CORNER -> LOSE LOS -> RETURN ===
-[t=0.00s] State: Patrol -> Chase at (64.50, 54.07)
-[t=0.00s] pos=(64.50, 54.07) state=Chase wp=(64.5, 55.5)
-[t=1.20s] Player ran around corner to (82.0, 64.5)
-[t=1.20s] State: Chase -> InvestigateLastSeen at (64.50, 59.35)
-[t=2.00s] pos=(64.50, 62.87) state=InvestigateLastSeen wp=(64.5, 63.5)
-[t=2.02s] State: InvestigateLastSeen -> Chase at (64.50, 62.95)
-[t=3.50s] Player hid completely out of LOS
-[t=3.50s] State: Chase -> InvestigateLastSeen at (70.53, 64.50)
-[t=4.00s] pos=(72.73, 64.50) state=InvestigateLastSeen wp=(73.5, 64.5)
-[t=5.85s] State: InvestigateLastSeen -> ReturnToAggro at (80.80, 64.50)
-[t=6.00s] pos=(80.73, 64.50) state=ReturnToAggro wp=(79.5, 64.5)
-[t=8.00s] pos=(79.85, 64.50) state=ReturnToAggro wp=(78.5, 64.5)
-[t=10.00s] pos=(78.97, 64.50) state=ReturnToAggro wp=(77.5, 64.5)
-[t=12.00s] pos=(78.10, 64.50) state=ReturnToAggro wp=(77.5, 64.5)
-[t=14.00s] pos=(77.22, 64.50) state=ReturnToAggro wp=(76.5, 64.5)
-[t=16.00s] pos=(76.34, 64.50) state=ReturnToAggro wp=(75.5, 64.5)
-[t=18.00s] pos=(75.46, 64.50) state=ReturnToAggro wp=(74.5, 64.5)
-[t=20.00s] pos=(74.58, 64.50) state=ReturnToAggro wp=(73.5, 64.5)
-[t=22.00s] pos=(73.70, 64.50) state=ReturnToAggro wp=(72.5, 64.5)
-[t=24.00s] pos=(72.82, 64.50) state=ReturnToAggro wp=(71.5, 64.5)
-[t=26.00s] pos=(71.94, 64.50) state=ReturnToAggro wp=(70.5, 64.5)
-[t=28.00s] pos=(71.06, 64.50) state=ReturnToAggro wp=(70.5, 64.5)
-[       OK ] RobotSimTest.ObserveMapNavigationPatrolAndChase (10040 ms)
-[----------] 1 test from RobotSimTest (10040 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (10040 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =  10.06 sec
-----------------------------------------------------------
-Test Passed.
-"RobotSimTest.ObserveMapNavigationPatrolAndChase" end time: Jan 01 13:56 EET
-"RobotSimTest.ObserveMapNavigationPatrolAndChase" time elapsed: 00:00:10
-----------------------------------------------------------
-
-26/82 Testing: RobotNavigationTest.CenterlineBypassAndCooperativePassing
-26/82 Test: RobotNavigationTest.CenterlineBypassAndCooperativePassing
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=RobotNavigationTest.CenterlineBypassAndCooperativePassing" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"RobotNavigationTest.CenterlineBypassAndCooperativePassing" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = RobotNavigationTest.CenterlineBypassAndCooperativePassing
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from RobotNavigationTest
-[ RUN      ] RobotNavigationTest.CenterlineBypassAndCooperativePassing
-[NAV OBSTACLE BYPASS] final=(25.90, 5.50) maxSidestep=0.85m
-[NAV COOP PASS] A=(28.78, 5.50) B=(11.24, 5.50) minDist=1.24m negotiated=1
-[       OK ] RobotNavigationTest.CenterlineBypassAndCooperativePassing (2076 ms)
-[----------] 1 test from RobotNavigationTest (2076 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (2076 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   2.09 sec
-----------------------------------------------------------
-Test Passed.
-"RobotNavigationTest.CenterlineBypassAndCooperativePassing" end time: Jan 01 13:56 EET
-"RobotNavigationTest.CenterlineBypassAndCooperativePassing" time elapsed: 00:00:02
-----------------------------------------------------------
-
-27/82 Testing: ObjModelAndCreatureScaleTest.LoadsHornedCreatureObjAtExactFiveCmPerGridCellScale
-27/82 Test: ObjModelAndCreatureScaleTest.LoadsHornedCreatureObjAtExactFiveCmPerGridCellScale
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=ObjModelAndCreatureScaleTest.LoadsHornedCreatureObjAtExactFiveCmPerGridCellScale" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"ObjModelAndCreatureScaleTest.LoadsHornedCreatureObjAtExactFiveCmPerGridCellScale" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = ObjModelAndCreatureScaleTest.LoadsHornedCreatureObjAtExactFiveCmPerGridCellScale
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from ObjModelAndCreatureScaleTest
-[ RUN      ] ObjModelAndCreatureScaleTest.LoadsHornedCreatureObjAtExactFiveCmPerGridCellScale
-[       OK ] ObjModelAndCreatureScaleTest.LoadsHornedCreatureObjAtExactFiveCmPerGridCellScale (113 ms)
-[----------] 1 test from ObjModelAndCreatureScaleTest (113 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (113 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.13 sec
-----------------------------------------------------------
-Test Passed.
-"ObjModelAndCreatureScaleTest.LoadsHornedCreatureObjAtExactFiveCmPerGridCellScale" end time: Jan 01 13:56 EET
-"ObjModelAndCreatureScaleTest.LoadsHornedCreatureObjAtExactFiveCmPerGridCellScale" time elapsed: 00:00:00
-----------------------------------------------------------
-
-28/82 Testing: RatBurrowEcologyTest.DualBiomeBurrowsSoundStealthFleeHideRespawnBackSlotAndButcherWork
-28/82 Test: RatBurrowEcologyTest.DualBiomeBurrowsSoundStealthFleeHideRespawnBackSlotAndButcherWork
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=RatBurrowEcologyTest.DualBiomeBurrowsSoundStealthFleeHideRespawnBackSlotAndButcherWork" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"RatBurrowEcologyTest.DualBiomeBurrowsSoundStealthFleeHideRespawnBackSlotAndButcherWork" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = RatBurrowEcologyTest.DualBiomeBurrowsSoundStealthFleeHideRespawnBackSlotAndButcherWork
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from RatBurrowEcologyTest
-[ RUN      ] RatBurrowEcologyTest.DualBiomeBurrowsSoundStealthFleeHideRespawnBackSlotAndButcherWork
-[       OK ] RatBurrowEcologyTest.DualBiomeBurrowsSoundStealthFleeHideRespawnBackSlotAndButcherWork (917 ms)
-[----------] 1 test from RatBurrowEcologyTest (917 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (917 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.94 sec
-----------------------------------------------------------
-Test Passed.
-"RatBurrowEcologyTest.DualBiomeBurrowsSoundStealthFleeHideRespawnBackSlotAndButcherWork" end time: Jan 01 13:56 EET
-"RatBurrowEcologyTest.DualBiomeBurrowsSoundStealthFleeHideRespawnBackSlotAndButcherWork" time elapsed: 00:00:00
-----------------------------------------------------------
-
-29/82 Testing: OptimizationAndFrustumCullingTest.RatAi100mCutoffAndCameraFrustumCulling
-29/82 Test: OptimizationAndFrustumCullingTest.RatAi100mCutoffAndCameraFrustumCulling
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=OptimizationAndFrustumCullingTest.RatAi100mCutoffAndCameraFrustumCulling" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"OptimizationAndFrustumCullingTest.RatAi100mCutoffAndCameraFrustumCulling" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = OptimizationAndFrustumCullingTest.RatAi100mCutoffAndCameraFrustumCulling
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from OptimizationAndFrustumCullingTest
-[ RUN      ] OptimizationAndFrustumCullingTest.RatAi100mCutoffAndCameraFrustumCulling
-[       OK ] OptimizationAndFrustumCullingTest.RatAi100mCutoffAndCameraFrustumCulling (103 ms)
-[----------] 1 test from OptimizationAndFrustumCullingTest (103 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (103 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.13 sec
-----------------------------------------------------------
-Test Passed.
-"OptimizationAndFrustumCullingTest.RatAi100mCutoffAndCameraFrustumCulling" end time: Jan 01 13:56 EET
-"OptimizationAndFrustumCullingTest.RatAi100mCutoffAndCameraFrustumCulling" time elapsed: 00:00:00
-----------------------------------------------------------
-
-30/82 Testing: RatRagdollAndProceduralAnimTest.RagdollPhysicsProceduralGaitsObjectCollisionsAndGuineaPigAudio
-30/82 Test: RatRagdollAndProceduralAnimTest.RagdollPhysicsProceduralGaitsObjectCollisionsAndGuineaPigAudio
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=RatRagdollAndProceduralAnimTest.RagdollPhysicsProceduralGaitsObjectCollisionsAndGuineaPigAudio" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"RatRagdollAndProceduralAnimTest.RagdollPhysicsProceduralGaitsObjectCollisionsAndGuineaPigAudio" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = RatRagdollAndProceduralAnimTest.RagdollPhysicsProceduralGaitsObjectCollisionsAndGuineaPigAudio
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from RatRagdollAndProceduralAnimTest
-[ RUN      ] RatRagdollAndProceduralAnimTest.RagdollPhysicsProceduralGaitsObjectCollisionsAndGuineaPigAudio
-[       OK ] RatRagdollAndProceduralAnimTest.RagdollPhysicsProceduralGaitsObjectCollisionsAndGuineaPigAudio (559 ms)
-[----------] 1 test from RatRagdollAndProceduralAnimTest (559 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (559 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.57 sec
-----------------------------------------------------------
-Test Passed.
-"RatRagdollAndProceduralAnimTest.RagdollPhysicsProceduralGaitsObjectCollisionsAndGuineaPigAudio" end time: Jan 01 13:56 EET
-"RatRagdollAndProceduralAnimTest.RagdollPhysicsProceduralGaitsObjectCollisionsAndGuineaPigAudio" time elapsed: 00:00:00
-----------------------------------------------------------
-
-31/82 Testing: SaberStagTest.SpawnsOneToTwoPerRegionAndRespectsTerritoryAndClosedDoors
-31/82 Test: SaberStagTest.SpawnsOneToTwoPerRegionAndRespectsTerritoryAndClosedDoors
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=SaberStagTest.SpawnsOneToTwoPerRegionAndRespectsTerritoryAndClosedDoors" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"SaberStagTest.SpawnsOneToTwoPerRegionAndRespectsTerritoryAndClosedDoors" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = SaberStagTest.SpawnsOneToTwoPerRegionAndRespectsTerritoryAndClosedDoors
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from SaberStagTest
-[ RUN      ] SaberStagTest.SpawnsOneToTwoPerRegionAndRespectsTerritoryAndClosedDoors
-[       OK ] SaberStagTest.SpawnsOneToTwoPerRegionAndRespectsTerritoryAndClosedDoors (285 ms)
-[----------] 1 test from SaberStagTest (285 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (285 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.30 sec
-----------------------------------------------------------
-Test Passed.
-"SaberStagTest.SpawnsOneToTwoPerRegionAndRespectsTerritoryAndClosedDoors" end time: Jan 01 13:56 EET
-"SaberStagTest.SpawnsOneToTwoPerRegionAndRespectsTerritoryAndClosedDoors" time elapsed: 00:00:00
-----------------------------------------------------------
-
-32/82 Testing: SaberStagTest.DominanceStandOffWeakerRetreatsAndEqualDuels
-32/82 Test: SaberStagTest.DominanceStandOffWeakerRetreatsAndEqualDuels
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=SaberStagTest.DominanceStandOffWeakerRetreatsAndEqualDuels" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"SaberStagTest.DominanceStandOffWeakerRetreatsAndEqualDuels" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = SaberStagTest.DominanceStandOffWeakerRetreatsAndEqualDuels
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from SaberStagTest
-[ RUN      ] SaberStagTest.DominanceStandOffWeakerRetreatsAndEqualDuels
-[       OK ] SaberStagTest.DominanceStandOffWeakerRetreatsAndEqualDuels (193 ms)
-[----------] 1 test from SaberStagTest (193 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (193 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.21 sec
-----------------------------------------------------------
-Test Passed.
-"SaberStagTest.DominanceStandOffWeakerRetreatsAndEqualDuels" end time: Jan 01 13:56 EET
-"SaberStagTest.DominanceStandOffWeakerRetreatsAndEqualDuels" time elapsed: 00:00:00
-----------------------------------------------------------
-
-33/82 Testing: SaberStagTest.HuntsKillsAndEatsSewerRatToRestoreHp
-33/82 Test: SaberStagTest.HuntsKillsAndEatsSewerRatToRestoreHp
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=SaberStagTest.HuntsKillsAndEatsSewerRatToRestoreHp" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"SaberStagTest.HuntsKillsAndEatsSewerRatToRestoreHp" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = SaberStagTest.HuntsKillsAndEatsSewerRatToRestoreHp
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from SaberStagTest
-[ RUN      ] SaberStagTest.HuntsKillsAndEatsSewerRatToRestoreHp
-[       OK ] SaberStagTest.HuntsKillsAndEatsSewerRatToRestoreHp (241 ms)
-[----------] 1 test from SaberStagTest (241 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (241 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.25 sec
-----------------------------------------------------------
-Test Passed.
-"SaberStagTest.HuntsKillsAndEatsSewerRatToRestoreHp" end time: Jan 01 13:56 EET
-"SaberStagTest.HuntsKillsAndEatsSewerRatToRestoreHp" time elapsed: 00:00:00
-----------------------------------------------------------
-
-34/82 Testing: SaberStagTest.SleepStealthCrouchPassesQuietlyButNoiseAndFlashlightWake
-34/82 Test: SaberStagTest.SleepStealthCrouchPassesQuietlyButNoiseAndFlashlightWake
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=SaberStagTest.SleepStealthCrouchPassesQuietlyButNoiseAndFlashlightWake" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"SaberStagTest.SleepStealthCrouchPassesQuietlyButNoiseAndFlashlightWake" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = SaberStagTest.SleepStealthCrouchPassesQuietlyButNoiseAndFlashlightWake
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from SaberStagTest
-[ RUN      ] SaberStagTest.SleepStealthCrouchPassesQuietlyButNoiseAndFlashlightWake
-[       OK ] SaberStagTest.SleepStealthCrouchPassesQuietlyButNoiseAndFlashlightWake (273 ms)
-[----------] 1 test from SaberStagTest (273 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (274 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.31 sec
-----------------------------------------------------------
-Test Passed.
-"SaberStagTest.SleepStealthCrouchPassesQuietlyButNoiseAndFlashlightWake" end time: Jan 01 13:56 EET
-"SaberStagTest.SleepStealthCrouchPassesQuietlyButNoiseAndFlashlightWake" time elapsed: 00:00:00
-----------------------------------------------------------
-
-35/82 Testing: SaberStagTest.AttacksPlayerAndFleesAtLowHpAndButchersForSixMeat
-35/82 Test: SaberStagTest.AttacksPlayerAndFleesAtLowHpAndButchersForSixMeat
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=SaberStagTest.AttacksPlayerAndFleesAtLowHpAndButchersForSixMeat" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"SaberStagTest.AttacksPlayerAndFleesAtLowHpAndButchersForSixMeat" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = SaberStagTest.AttacksPlayerAndFleesAtLowHpAndButchersForSixMeat
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from SaberStagTest
-[ RUN      ] SaberStagTest.AttacksPlayerAndFleesAtLowHpAndButchersForSixMeat
-[       OK ] SaberStagTest.AttacksPlayerAndFleesAtLowHpAndButchersForSixMeat (85 ms)
-[----------] 1 test from SaberStagTest (85 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (85 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.10 sec
-----------------------------------------------------------
-Test Passed.
-"SaberStagTest.AttacksPlayerAndFleesAtLowHpAndButchersForSixMeat" end time: Jan 01 13:56 EET
-"SaberStagTest.AttacksPlayerAndFleesAtLowHpAndButchersForSixMeat" time elapsed: 00:00:00
-----------------------------------------------------------
-
-36/82 Testing: SaberStagTest.SkinningProceduralIKAnimationAnd3DAudioValidation
-36/82 Test: SaberStagTest.SkinningProceduralIKAnimationAnd3DAudioValidation
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=SaberStagTest.SkinningProceduralIKAnimationAnd3DAudioValidation" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"SaberStagTest.SkinningProceduralIKAnimationAnd3DAudioValidation" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = SaberStagTest.SkinningProceduralIKAnimationAnd3DAudioValidation
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from SaberStagTest
-[ RUN      ] SaberStagTest.SkinningProceduralIKAnimationAnd3DAudioValidation
-[       OK ] SaberStagTest.SkinningProceduralIKAnimationAnd3DAudioValidation (145 ms)
-[----------] 1 test from SaberStagTest (145 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (145 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.15 sec
-----------------------------------------------------------
-Test Passed.
-"SaberStagTest.SkinningProceduralIKAnimationAnd3DAudioValidation" end time: Jan 01 13:56 EET
-"SaberStagTest.SkinningProceduralIKAnimationAnd3DAudioValidation" time elapsed: 00:00:00
-----------------------------------------------------------
-
-37/82 Testing: UtilityGameplayTests.NoRobotsSpawnInUtilityComplex
-37/82 Test: UtilityGameplayTests.NoRobotsSpawnInUtilityComplex
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=UtilityGameplayTests.NoRobotsSpawnInUtilityComplex" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"UtilityGameplayTests.NoRobotsSpawnInUtilityComplex" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = UtilityGameplayTests.NoRobotsSpawnInUtilityComplex
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from UtilityGameplayTests
-[ RUN      ] UtilityGameplayTests.NoRobotsSpawnInUtilityComplex
-[       OK ] UtilityGameplayTests.NoRobotsSpawnInUtilityComplex (129 ms)
-[----------] 1 test from UtilityGameplayTests (129 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (129 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.14 sec
-----------------------------------------------------------
-Test Passed.
-"UtilityGameplayTests.NoRobotsSpawnInUtilityComplex" end time: Jan 01 13:56 EET
-"UtilityGameplayTests.NoRobotsSpawnInUtilityComplex" time elapsed: 00:00:00
-----------------------------------------------------------
-
-38/82 Testing: UtilityGameplayTests.CheckpointGatingMasterValveBfsInvariant
-38/82 Test: UtilityGameplayTests.CheckpointGatingMasterValveBfsInvariant
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=UtilityGameplayTests.CheckpointGatingMasterValveBfsInvariant" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"UtilityGameplayTests.CheckpointGatingMasterValveBfsInvariant" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = UtilityGameplayTests.CheckpointGatingMasterValveBfsInvariant
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from UtilityGameplayTests
-[ RUN      ] UtilityGameplayTests.CheckpointGatingMasterValveBfsInvariant
-[       OK ] UtilityGameplayTests.CheckpointGatingMasterValveBfsInvariant (170 ms)
-[----------] 1 test from UtilityGameplayTests (170 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (170 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.18 sec
-----------------------------------------------------------
-Test Passed.
-"UtilityGameplayTests.CheckpointGatingMasterValveBfsInvariant" end time: Jan 01 13:56 EET
-"UtilityGameplayTests.CheckpointGatingMasterValveBfsInvariant" time elapsed: 00:00:00
-----------------------------------------------------------
-
-39/82 Testing: UtilityGameplayTests.GasGateShutsOffViaMasterValveCircuitId
-39/82 Test: UtilityGameplayTests.GasGateShutsOffViaMasterValveCircuitId
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=UtilityGameplayTests.GasGateShutsOffViaMasterValveCircuitId" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"UtilityGameplayTests.GasGateShutsOffViaMasterValveCircuitId" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = UtilityGameplayTests.GasGateShutsOffViaMasterValveCircuitId
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from UtilityGameplayTests
-[ RUN      ] UtilityGameplayTests.GasGateShutsOffViaMasterValveCircuitId
-[       OK ] UtilityGameplayTests.GasGateShutsOffViaMasterValveCircuitId (81 ms)
-[----------] 1 test from UtilityGameplayTests (81 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (81 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.09 sec
-----------------------------------------------------------
-Test Passed.
-"UtilityGameplayTests.GasGateShutsOffViaMasterValveCircuitId" end time: Jan 01 13:56 EET
-"UtilityGameplayTests.GasGateShutsOffViaMasterValveCircuitId" time elapsed: 00:00:00
-----------------------------------------------------------
-
-40/82 Testing: UtilityGameplayTests.RatStalkerAcousticCoughVsSteamMasking
-40/82 Test: UtilityGameplayTests.RatStalkerAcousticCoughVsSteamMasking
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=UtilityGameplayTests.RatStalkerAcousticCoughVsSteamMasking" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"UtilityGameplayTests.RatStalkerAcousticCoughVsSteamMasking" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = UtilityGameplayTests.RatStalkerAcousticCoughVsSteamMasking
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from UtilityGameplayTests
-[ RUN      ] UtilityGameplayTests.RatStalkerAcousticCoughVsSteamMasking
-[       OK ] UtilityGameplayTests.RatStalkerAcousticCoughVsSteamMasking (80 ms)
-[----------] 1 test from UtilityGameplayTests (81 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (81 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.09 sec
-----------------------------------------------------------
-Test Passed.
-"UtilityGameplayTests.RatStalkerAcousticCoughVsSteamMasking" end time: Jan 01 13:56 EET
-"UtilityGameplayTests.RatStalkerAcousticCoughVsSteamMasking" time elapsed: 00:00:00
-----------------------------------------------------------
-
-41/82 Testing: UtilityGameplayTests.RatStalkerWoundedRetreatAndBleedBandageLoop
-41/82 Test: UtilityGameplayTests.RatStalkerWoundedRetreatAndBleedBandageLoop
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=UtilityGameplayTests.RatStalkerWoundedRetreatAndBleedBandageLoop" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"UtilityGameplayTests.RatStalkerWoundedRetreatAndBleedBandageLoop" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = UtilityGameplayTests.RatStalkerWoundedRetreatAndBleedBandageLoop
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from UtilityGameplayTests
-[ RUN      ] UtilityGameplayTests.RatStalkerWoundedRetreatAndBleedBandageLoop
-[       OK ] UtilityGameplayTests.RatStalkerWoundedRetreatAndBleedBandageLoop (166 ms)
-[----------] 1 test from UtilityGameplayTests (166 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (166 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.18 sec
-----------------------------------------------------------
-Test Passed.
-"UtilityGameplayTests.RatStalkerWoundedRetreatAndBleedBandageLoop" end time: Jan 01 13:56 EET
-"UtilityGameplayTests.RatStalkerWoundedRetreatAndBleedBandageLoop" time elapsed: 00:00:00
-----------------------------------------------------------
-
-42/82 Testing: UtilityGameplayTests.RatStalkerObjSubmeshesAndSkinWeights
-42/82 Test: UtilityGameplayTests.RatStalkerObjSubmeshesAndSkinWeights
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=UtilityGameplayTests.RatStalkerObjSubmeshesAndSkinWeights" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"UtilityGameplayTests.RatStalkerObjSubmeshesAndSkinWeights" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = UtilityGameplayTests.RatStalkerObjSubmeshesAndSkinWeights
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from UtilityGameplayTests
-[ RUN      ] UtilityGameplayTests.RatStalkerObjSubmeshesAndSkinWeights
-[       OK ] UtilityGameplayTests.RatStalkerObjSubmeshesAndSkinWeights (24 ms)
-[----------] 1 test from UtilityGameplayTests (24 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (24 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.03 sec
-----------------------------------------------------------
-Test Passed.
-"UtilityGameplayTests.RatStalkerObjSubmeshesAndSkinWeights" end time: Jan 01 13:56 EET
-"UtilityGameplayTests.RatStalkerObjSubmeshesAndSkinWeights" time elapsed: 00:00:00
-----------------------------------------------------------
-
-43/82 Testing: UtilityGameplayTests.ProceduralMacroPlanVariesBySeed
-43/82 Test: UtilityGameplayTests.ProceduralMacroPlanVariesBySeed
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=UtilityGameplayTests.ProceduralMacroPlanVariesBySeed" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"UtilityGameplayTests.ProceduralMacroPlanVariesBySeed" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = UtilityGameplayTests.ProceduralMacroPlanVariesBySeed
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from UtilityGameplayTests
-[ RUN      ] UtilityGameplayTests.ProceduralMacroPlanVariesBySeed
-[       OK ] UtilityGameplayTests.ProceduralMacroPlanVariesBySeed (7 ms)
-[----------] 1 test from UtilityGameplayTests (7 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (7 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.01 sec
-----------------------------------------------------------
-Test Passed.
-"UtilityGameplayTests.ProceduralMacroPlanVariesBySeed" end time: Jan 01 13:56 EET
-"UtilityGameplayTests.ProceduralMacroPlanVariesBySeed" time elapsed: 00:00:00
-----------------------------------------------------------
-
-44/82 Testing: UtilityGameplayTests.InfiniteOuterMacroCellsAndDeterministicSpawns
-44/82 Test: UtilityGameplayTests.InfiniteOuterMacroCellsAndDeterministicSpawns
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=UtilityGameplayTests.InfiniteOuterMacroCellsAndDeterministicSpawns" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"UtilityGameplayTests.InfiniteOuterMacroCellsAndDeterministicSpawns" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = UtilityGameplayTests.InfiniteOuterMacroCellsAndDeterministicSpawns
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from UtilityGameplayTests
-[ RUN      ] UtilityGameplayTests.InfiniteOuterMacroCellsAndDeterministicSpawns
-[       OK ] UtilityGameplayTests.InfiniteOuterMacroCellsAndDeterministicSpawns (12 ms)
-[----------] 1 test from UtilityGameplayTests (12 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (12 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.02 sec
-----------------------------------------------------------
-Test Passed.
-"UtilityGameplayTests.InfiniteOuterMacroCellsAndDeterministicSpawns" end time: Jan 01 13:56 EET
-"UtilityGameplayTests.InfiniteOuterMacroCellsAndDeterministicSpawns" time elapsed: 00:00:00
-----------------------------------------------------------
-
-45/82 Testing: UtilityGameplayTests.ConfigSettingsUtilityGameplayRoundTrip
-45/82 Test: UtilityGameplayTests.ConfigSettingsUtilityGameplayRoundTrip
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=UtilityGameplayTests.ConfigSettingsUtilityGameplayRoundTrip" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"UtilityGameplayTests.ConfigSettingsUtilityGameplayRoundTrip" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = UtilityGameplayTests.ConfigSettingsUtilityGameplayRoundTrip
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from UtilityGameplayTests
-[ RUN      ] UtilityGameplayTests.ConfigSettingsUtilityGameplayRoundTrip
-[       OK ] UtilityGameplayTests.ConfigSettingsUtilityGameplayRoundTrip (0 ms)
-[----------] 1 test from UtilityGameplayTests (1 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (2 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.01 sec
-----------------------------------------------------------
-Test Passed.
-"UtilityGameplayTests.ConfigSettingsUtilityGameplayRoundTrip" end time: Jan 01 13:56 EET
-"UtilityGameplayTests.ConfigSettingsUtilityGameplayRoundTrip" time elapsed: 00:00:00
-----------------------------------------------------------
-
-46/82 Testing: PlayerExplorerModelAndAnimTest.FacetedAssetBoundsNormalsSymmetryAndProceduralIKAnimations
-46/82 Test: PlayerExplorerModelAndAnimTest.FacetedAssetBoundsNormalsSymmetryAndProceduralIKAnimations
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=PlayerExplorerModelAndAnimTest.FacetedAssetBoundsNormalsSymmetryAndProceduralIKAnimations" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"PlayerExplorerModelAndAnimTest.FacetedAssetBoundsNormalsSymmetryAndProceduralIKAnimations" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = PlayerExplorerModelAndAnimTest.FacetedAssetBoundsNormalsSymmetryAndProceduralIKAnimations
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from PlayerExplorerModelAndAnimTest
-[ RUN      ] PlayerExplorerModelAndAnimTest.FacetedAssetBoundsNormalsSymmetryAndProceduralIKAnimations
-[       OK ] PlayerExplorerModelAndAnimTest.FacetedAssetBoundsNormalsSymmetryAndProceduralIKAnimations (343 ms)
-[----------] 1 test from PlayerExplorerModelAndAnimTest (343 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (343 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.35 sec
-----------------------------------------------------------
-Test Passed.
-"PlayerExplorerModelAndAnimTest.FacetedAssetBoundsNormalsSymmetryAndProceduralIKAnimations" end time: Jan 01 13:56 EET
-"PlayerExplorerModelAndAnimTest.FacetedAssetBoundsNormalsSymmetryAndProceduralIKAnimations" time elapsed: 00:00:00
-----------------------------------------------------------
-
-47/82 Testing: SaberStagModelAssetTest.ValidatesFacetedPredatorObjBoundsMaterialsSymmetryAndOutwardNormals
-47/82 Test: SaberStagModelAssetTest.ValidatesFacetedPredatorObjBoundsMaterialsSymmetryAndOutwardNormals
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=SaberStagModelAssetTest.ValidatesFacetedPredatorObjBoundsMaterialsSymmetryAndOutwardNormals" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"SaberStagModelAssetTest.ValidatesFacetedPredatorObjBoundsMaterialsSymmetryAndOutwardNormals" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = SaberStagModelAssetTest.ValidatesFacetedPredatorObjBoundsMaterialsSymmetryAndOutwardNormals
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from SaberStagModelAssetTest
-[ RUN      ] SaberStagModelAssetTest.ValidatesFacetedPredatorObjBoundsMaterialsSymmetryAndOutwardNormals
-[       OK ] SaberStagModelAssetTest.ValidatesFacetedPredatorObjBoundsMaterialsSymmetryAndOutwardNormals (9 ms)
-[----------] 1 test from SaberStagModelAssetTest (9 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (10 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.02 sec
-----------------------------------------------------------
-Test Passed.
-"SaberStagModelAssetTest.ValidatesFacetedPredatorObjBoundsMaterialsSymmetryAndOutwardNormals" end time: Jan 01 13:56 EET
-"SaberStagModelAssetTest.ValidatesFacetedPredatorObjBoundsMaterialsSymmetryAndOutwardNormals" time elapsed: 00:00:00
-----------------------------------------------------------
-
-48/82 Testing: MeshAndAnimationValidatorTest.ValidatesProductionAssetsAnimationsAndDetectsInjectedTopologyAndSkinningBugs
-48/82 Test: MeshAndAnimationValidatorTest.ValidatesProductionAssetsAnimationsAndDetectsInjectedTopologyAndSkinningBugs
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=MeshAndAnimationValidatorTest.ValidatesProductionAssetsAnimationsAndDetectsInjectedTopologyAndSkinningBugs" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"MeshAndAnimationValidatorTest.ValidatesProductionAssetsAnimationsAndDetectsInjectedTopologyAndSkinningBugs" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = MeshAndAnimationValidatorTest.ValidatesProductionAssetsAnimationsAndDetectsInjectedTopologyAndSkinningBugs
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from MeshAndAnimationValidatorTest
-[ RUN      ] MeshAndAnimationValidatorTest.ValidatesProductionAssetsAnimationsAndDetectsInjectedTopologyAndSkinningBugs
-[       OK ] MeshAndAnimationValidatorTest.ValidatesProductionAssetsAnimationsAndDetectsInjectedTopologyAndSkinningBugs (326 ms)
-[----------] 1 test from MeshAndAnimationValidatorTest (326 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (326 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.34 sec
-----------------------------------------------------------
-Test Passed.
-"MeshAndAnimationValidatorTest.ValidatesProductionAssetsAnimationsAndDetectsInjectedTopologyAndSkinningBugs" end time: Jan 01 13:56 EET
-"MeshAndAnimationValidatorTest.ValidatesProductionAssetsAnimationsAndDetectsInjectedTopologyAndSkinningBugs" time elapsed: 00:00:00
-----------------------------------------------------------
-
-49/82 Testing: DowntownConfigTest.PerBiomeFogAndStreetLampConfigLoadsFromTempFile
-49/82 Test: DowntownConfigTest.PerBiomeFogAndStreetLampConfigLoadsFromTempFile
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=DowntownConfigTest.PerBiomeFogAndStreetLampConfigLoadsFromTempFile" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"DowntownConfigTest.PerBiomeFogAndStreetLampConfigLoadsFromTempFile" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = DowntownConfigTest.PerBiomeFogAndStreetLampConfigLoadsFromTempFile
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from DowntownConfigTest
-[ RUN      ] DowntownConfigTest.PerBiomeFogAndStreetLampConfigLoadsFromTempFile
-[       OK ] DowntownConfigTest.PerBiomeFogAndStreetLampConfigLoadsFromTempFile (1 ms)
-[----------] 1 test from DowntownConfigTest (1 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (1 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.01 sec
-----------------------------------------------------------
-Test Passed.
-"DowntownConfigTest.PerBiomeFogAndStreetLampConfigLoadsFromTempFile" end time: Jan 01 13:56 EET
-"DowntownConfigTest.PerBiomeFogAndStreetLampConfigLoadsFromTempFile" time elapsed: 00:00:00
-----------------------------------------------------------
-
-50/82 Testing: DowntownEngineTest.TranslucentGlassAndHighVerticalBounds
-50/82 Test: DowntownEngineTest.TranslucentGlassAndHighVerticalBounds
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=DowntownEngineTest.TranslucentGlassAndHighVerticalBounds" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"DowntownEngineTest.TranslucentGlassAndHighVerticalBounds" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = DowntownEngineTest.TranslucentGlassAndHighVerticalBounds
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from DowntownEngineTest
-[ RUN      ] DowntownEngineTest.TranslucentGlassAndHighVerticalBounds
-[       OK ] DowntownEngineTest.TranslucentGlassAndHighVerticalBounds (0 ms)
-[----------] 1 test from DowntownEngineTest (0 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.01 sec
-----------------------------------------------------------
-Test Passed.
-"DowntownEngineTest.TranslucentGlassAndHighVerticalBounds" end time: Jan 01 13:56 EET
-"DowntownEngineTest.TranslucentGlassAndHighVerticalBounds" time elapsed: 00:00:00
-----------------------------------------------------------
-
-51/82 Testing: DowntownGenTest.MacroGridStreetsBlocksAndDimensionsMatchSpec
-51/82 Test: DowntownGenTest.MacroGridStreetsBlocksAndDimensionsMatchSpec
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=DowntownGenTest.MacroGridStreetsBlocksAndDimensionsMatchSpec" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"DowntownGenTest.MacroGridStreetsBlocksAndDimensionsMatchSpec" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = DowntownGenTest.MacroGridStreetsBlocksAndDimensionsMatchSpec
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from DowntownGenTest
-[ RUN      ] DowntownGenTest.MacroGridStreetsBlocksAndDimensionsMatchSpec
-[       OK ] DowntownGenTest.MacroGridStreetsBlocksAndDimensionsMatchSpec (0 ms)
-[----------] 1 test from DowntownGenTest (0 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.01 sec
-----------------------------------------------------------
-Test Passed.
-"DowntownGenTest.MacroGridStreetsBlocksAndDimensionsMatchSpec" end time: Jan 01 13:56 EET
-"DowntownGenTest.MacroGridStreetsBlocksAndDimensionsMatchSpec" time elapsed: 00:00:00
-----------------------------------------------------------
-
-52/82 Testing: DowntownGenTest.GeneratesCeilingStreetsLampsBuildingsSkybridgesAndLadders
-52/82 Test: DowntownGenTest.GeneratesCeilingStreetsLampsBuildingsSkybridgesAndLadders
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=DowntownGenTest.GeneratesCeilingStreetsLampsBuildingsSkybridgesAndLadders" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"DowntownGenTest.GeneratesCeilingStreetsLampsBuildingsSkybridgesAndLadders" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = DowntownGenTest.GeneratesCeilingStreetsLampsBuildingsSkybridgesAndLadders
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from DowntownGenTest
-[ RUN      ] DowntownGenTest.GeneratesCeilingStreetsLampsBuildingsSkybridgesAndLadders
-[       OK ] DowntownGenTest.GeneratesCeilingStreetsLampsBuildingsSkybridgesAndLadders (258 ms)
-[----------] 1 test from DowntownGenTest (258 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (259 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.27 sec
-----------------------------------------------------------
-Test Passed.
-"DowntownGenTest.GeneratesCeilingStreetsLampsBuildingsSkybridgesAndLadders" end time: Jan 01 13:56 EET
-"DowntownGenTest.GeneratesCeilingStreetsLampsBuildingsSkybridgesAndLadders" time elapsed: 00:00:00
-----------------------------------------------------------
-
-53/82 Testing: DowntownInteriorTest.GroceryStoreAndCafeInteriorsMatchSpecifications
-53/82 Test: DowntownInteriorTest.GroceryStoreAndCafeInteriorsMatchSpecifications
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=DowntownInteriorTest.GroceryStoreAndCafeInteriorsMatchSpecifications" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"DowntownInteriorTest.GroceryStoreAndCafeInteriorsMatchSpecifications" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = DowntownInteriorTest.GroceryStoreAndCafeInteriorsMatchSpecifications
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from DowntownInteriorTest
-[ RUN      ] DowntownInteriorTest.GroceryStoreAndCafeInteriorsMatchSpecifications
-[       OK ] DowntownInteriorTest.GroceryStoreAndCafeInteriorsMatchSpecifications (0 ms)
-[----------] 1 test from DowntownInteriorTest (0 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.01 sec
-----------------------------------------------------------
-Test Passed.
-"DowntownInteriorTest.GroceryStoreAndCafeInteriorsMatchSpecifications" end time: Jan 01 13:56 EET
-"DowntownInteriorTest.GroceryStoreAndCafeInteriorsMatchSpecifications" time elapsed: 00:00:00
-----------------------------------------------------------
-
-54/82 Testing: DowntownInteriorTest.ResidentialStairwellsAndApartmentsGenerateCleanly
-54/82 Test: DowntownInteriorTest.ResidentialStairwellsAndApartmentsGenerateCleanly
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=DowntownInteriorTest.ResidentialStairwellsAndApartmentsGenerateCleanly" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"DowntownInteriorTest.ResidentialStairwellsAndApartmentsGenerateCleanly" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = DowntownInteriorTest.ResidentialStairwellsAndApartmentsGenerateCleanly
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from DowntownInteriorTest
-[ RUN      ] DowntownInteriorTest.ResidentialStairwellsAndApartmentsGenerateCleanly
-[       OK ] DowntownInteriorTest.ResidentialStairwellsAndApartmentsGenerateCleanly (1 ms)
-[----------] 1 test from DowntownInteriorTest (1 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (1 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.01 sec
-----------------------------------------------------------
-Test Passed.
-"DowntownInteriorTest.ResidentialStairwellsAndApartmentsGenerateCleanly" end time: Jan 01 13:56 EET
-"DowntownInteriorTest.ResidentialStairwellsAndApartmentsGenerateCleanly" time elapsed: 00:00:00
-----------------------------------------------------------
-
-55/82 Testing: DowntownInteriorTest.DeepCorridorSectionGeneratesStraightCorridorAndCornerHallways
-55/82 Test: DowntownInteriorTest.DeepCorridorSectionGeneratesStraightCorridorAndCornerHallways
-Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=DowntownInteriorTest.DeepCorridorSectionGeneratesStraightCorridorAndCornerHallways" "--gtest_also_run_disabled_tests"
-Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"DowntownInteriorTest.DeepCorridorSectionGeneratesStraightCorridorAndCornerHallways" start time: Jan 01 13:56 EET
-Output:
-----------------------------------------------------------
-Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
-Note: Google Test filter = DowntownInteriorTest.DeepCorridorSectionGeneratesStraightCorridorAndCornerHallways
-[==========] Running 1 test from 1 test suite.
-[----------] Global test environment set-up.
-[----------] 1 test from DowntownInteriorTest
-[ RUN      ] DowntownInteriorTest.DeepCorridorSectionGeneratesStraightCorridorAndCornerHallways
-[       OK ] DowntownInteriorTest.DeepCorridorSectionGeneratesStraightCorridorAndCornerHallways (0 ms)
-[----------] 1 test from DowntownInteriorTest (0 ms total)
-
-[----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (0 ms total)
-[  PASSED  ] 1 test.
-<end of output>
-Test time =   0.01 sec
-----------------------------------------------------------
-Test Passed.
-"DowntownInteriorTest.DeepCorridorSectionGeneratesStraightCorridorAndCornerHallways" end time: Jan 01 13:56 EET
-"DowntownInteriorTest.DeepCorridorSectionGeneratesStraightCorridorAndCornerHallways" time elapsed: 00:00:00
-----------------------------------------------------------
-
-56/82 Testing: WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp
-56/82 Test: WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp
+59/92 Testing: WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp
+59/92 Test: WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp" start time: Jan 01 13:56 EET
+"WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -1596,25 +13,25 @@ Note: Google Test filter = WorldGenEditorTests.DefaultTileSetIsValidAndExportsJs
 [----------] Global test environment set-up.
 [----------] 1 test from WorldGenEditorTests
 [ RUN      ] WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp
-[       OK ] WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp (3 ms)
-[----------] 1 test from WorldGenEditorTests (3 ms total)
+[       OK ] WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp (1 ms)
+[----------] 1 test from WorldGenEditorTests (1 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (3 ms total)
+[==========] 1 test from 1 test suite ran. (1 ms total)
 [  PASSED  ] 1 test.
 <end of output>
 Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp" end time: Jan 01 13:56 EET
+"WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp" end time: Jan 02 19:27 EET
 "WorldGenEditorTests.DefaultTileSetIsValidAndExportsJsonAndCpp" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-57/82 Testing: WorldGenEditorTests.ValidatorCatchesBadReferencesAndNegativeWeights
-57/82 Test: WorldGenEditorTests.ValidatorCatchesBadReferencesAndNegativeWeights
+60/92 Testing: WorldGenEditorTests.ValidatorCatchesBadReferencesAndNegativeWeights
+60/92 Test: WorldGenEditorTests.ValidatorCatchesBadReferencesAndNegativeWeights
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=WorldGenEditorTests.ValidatorCatchesBadReferencesAndNegativeWeights" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"WorldGenEditorTests.ValidatorCatchesBadReferencesAndNegativeWeights" start time: Jan 01 13:56 EET
+"WorldGenEditorTests.ValidatorCatchesBadReferencesAndNegativeWeights" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -1630,18 +47,18 @@ Note: Google Test filter = WorldGenEditorTests.ValidatorCatchesBadReferencesAndN
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"WorldGenEditorTests.ValidatorCatchesBadReferencesAndNegativeWeights" end time: Jan 01 13:56 EET
+"WorldGenEditorTests.ValidatorCatchesBadReferencesAndNegativeWeights" end time: Jan 02 19:27 EET
 "WorldGenEditorTests.ValidatorCatchesBadReferencesAndNegativeWeights" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-58/82 Testing: WorldGenEditorTests.ModularGeneratorIsDeterministicAndPopulatesPropsAndLoot
-58/82 Test: WorldGenEditorTests.ModularGeneratorIsDeterministicAndPopulatesPropsAndLoot
+61/92 Testing: WorldGenEditorTests.ModularGeneratorIsDeterministicAndPopulatesPropsAndLoot
+61/92 Test: WorldGenEditorTests.ModularGeneratorIsDeterministicAndPopulatesPropsAndLoot
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=WorldGenEditorTests.ModularGeneratorIsDeterministicAndPopulatesPropsAndLoot" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"WorldGenEditorTests.ModularGeneratorIsDeterministicAndPopulatesPropsAndLoot" start time: Jan 01 13:56 EET
+"WorldGenEditorTests.ModularGeneratorIsDeterministicAndPopulatesPropsAndLoot" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -1657,18 +74,18 @@ Note: Google Test filter = WorldGenEditorTests.ModularGeneratorIsDeterministicAn
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"WorldGenEditorTests.ModularGeneratorIsDeterministicAndPopulatesPropsAndLoot" end time: Jan 01 13:56 EET
+"WorldGenEditorTests.ModularGeneratorIsDeterministicAndPopulatesPropsAndLoot" end time: Jan 02 19:27 EET
 "WorldGenEditorTests.ModularGeneratorIsDeterministicAndPopulatesPropsAndLoot" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-59/82 Testing: WorldGenEditorTests.InteractionDenyRuleBlocksDisallowedConnections
-59/82 Test: WorldGenEditorTests.InteractionDenyRuleBlocksDisallowedConnections
+62/92 Testing: WorldGenEditorTests.InteractionDenyRuleBlocksDisallowedConnections
+62/92 Test: WorldGenEditorTests.InteractionDenyRuleBlocksDisallowedConnections
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=WorldGenEditorTests.InteractionDenyRuleBlocksDisallowedConnections" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"WorldGenEditorTests.InteractionDenyRuleBlocksDisallowedConnections" start time: Jan 01 13:56 EET
+"WorldGenEditorTests.InteractionDenyRuleBlocksDisallowedConnections" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -1684,18 +101,18 @@ Note: Google Test filter = WorldGenEditorTests.InteractionDenyRuleBlocksDisallow
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"WorldGenEditorTests.InteractionDenyRuleBlocksDisallowedConnections" end time: Jan 01 13:56 EET
+"WorldGenEditorTests.InteractionDenyRuleBlocksDisallowedConnections" end time: Jan 02 19:27 EET
 "WorldGenEditorTests.InteractionDenyRuleBlocksDisallowedConnections" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-60/82 Testing: WorldGenEditorTests.HeightMapOverrideShiftsFloorAndCeilingInWorldGrid
-60/82 Test: WorldGenEditorTests.HeightMapOverrideShiftsFloorAndCeilingInWorldGrid
+63/92 Testing: WorldGenEditorTests.HeightMapOverrideShiftsFloorAndCeilingInWorldGrid
+63/92 Test: WorldGenEditorTests.HeightMapOverrideShiftsFloorAndCeilingInWorldGrid
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=WorldGenEditorTests.HeightMapOverrideShiftsFloorAndCeilingInWorldGrid" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"WorldGenEditorTests.HeightMapOverrideShiftsFloorAndCeilingInWorldGrid" start time: Jan 01 13:56 EET
+"WorldGenEditorTests.HeightMapOverrideShiftsFloorAndCeilingInWorldGrid" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -1711,18 +128,18 @@ Note: Google Test filter = WorldGenEditorTests.HeightMapOverrideShiftsFloorAndCe
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"WorldGenEditorTests.HeightMapOverrideShiftsFloorAndCeilingInWorldGrid" end time: Jan 01 13:56 EET
+"WorldGenEditorTests.HeightMapOverrideShiftsFloorAndCeilingInWorldGrid" end time: Jan 02 19:27 EET
 "WorldGenEditorTests.HeightMapOverrideShiftsFloorAndCeilingInWorldGrid" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-61/82 Testing: WorldGenEditorTests.CustomCodeFirstCarverHookIsInvoked
-61/82 Test: WorldGenEditorTests.CustomCodeFirstCarverHookIsInvoked
+64/92 Testing: WorldGenEditorTests.CustomCodeFirstCarverHookIsInvoked
+64/92 Test: WorldGenEditorTests.CustomCodeFirstCarverHookIsInvoked
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=WorldGenEditorTests.CustomCodeFirstCarverHookIsInvoked" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"WorldGenEditorTests.CustomCodeFirstCarverHookIsInvoked" start time: Jan 01 13:56 EET
+"WorldGenEditorTests.CustomCodeFirstCarverHookIsInvoked" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -1738,18 +155,18 @@ Note: Google Test filter = WorldGenEditorTests.CustomCodeFirstCarverHookIsInvoke
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"WorldGenEditorTests.CustomCodeFirstCarverHookIsInvoked" end time: Jan 01 13:56 EET
+"WorldGenEditorTests.CustomCodeFirstCarverHookIsInvoked" end time: Jan 02 19:27 EET
 "WorldGenEditorTests.CustomCodeFirstCarverHookIsInvoked" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-62/82 Testing: WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSetJson
-62/82 Test: WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSetJson
+65/92 Testing: WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSetJson
+65/92 Test: WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSetJson
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSetJson" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSetJson" start time: Jan 01 13:56 EET
+"WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSetJson" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -1758,25 +175,26 @@ Note: Google Test filter = WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSet
 [----------] Global test environment set-up.
 [----------] 1 test from WorldGenEditorTests
 [ RUN      ] WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSetJson
-[       OK ] WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSetJson (3 ms)
-[----------] 1 test from WorldGenEditorTests (4 ms total)
+[WorldGen] Loaded world_gen_config: /tmp/mega_gen_custom_test.json (regionGeneratorId=flow_graph, tiles=6, pinned=0)
+[       OK ] WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSetJson (1 ms)
+[----------] 1 test from WorldGenEditorTests (1 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (4 ms total)
+[==========] 1 test from 1 test suite ran. (1 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSetJson" end time: Jan 01 13:56 EET
+"WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSetJson" end time: Jan 02 19:27 EET
 "WorldGenEditorTests.MegaGeneratorCanLoadCustomTileSetJson" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-63/82 Testing: WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWorkAndSerialize
-63/82 Test: WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWorkAndSerialize
+66/92 Testing: WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWorkAndSerialize
+66/92 Test: WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWorkAndSerialize
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWorkAndSerialize" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWorkAndSerialize" start time: Jan 01 13:56 EET
+"WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWorkAndSerialize" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -1785,25 +203,25 @@ Note: Google Test filter = WorldGenEditorTests.CustomPaintedWallsAndExact5cmProp
 [----------] Global test environment set-up.
 [----------] 1 test from WorldGenEditorTests
 [ RUN      ] WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWorkAndSerialize
-[       OK ] WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWorkAndSerialize (2 ms)
-[----------] 1 test from WorldGenEditorTests (2 ms total)
+[       OK ] WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWorkAndSerialize (0 ms)
+[----------] 1 test from WorldGenEditorTests (1 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (2 ms total)
+[==========] 1 test from 1 test suite ran. (1 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWorkAndSerialize" end time: Jan 01 13:56 EET
+"WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWorkAndSerialize" end time: Jan 02 19:27 EET
 "WorldGenEditorTests.CustomPaintedWallsAndExact5cmPropsWorkAndSerialize" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-64/82 Testing: WorldGenEditorTests.ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve
-64/82 Test: WorldGenEditorTests.ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve
+67/92 Testing: WorldGenEditorTests.ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve
+67/92 Test: WorldGenEditorTests.ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=WorldGenEditorTests.ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"WorldGenEditorTests.ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve" start time: Jan 01 13:56 EET
+"WorldGenEditorTests.ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -1819,18 +237,18 @@ Note: Google Test filter = WorldGenEditorTests.ScalableWallsWindowsShapesAndProp
 [==========] 1 test from 1 test suite ran. (1 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"WorldGenEditorTests.ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve" end time: Jan 01 13:56 EET
+"WorldGenEditorTests.ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve" end time: Jan 02 19:27 EET
 "WorldGenEditorTests.ScalableWallsWindowsShapesAndPropScaleSerializeAndCarve" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-65/82 Testing: WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns
-65/82 Test: WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns
+68/92 Testing: WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns
+68/92 Test: WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns" start time: Jan 01 13:56 EET
+"WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -1839,25 +257,25 @@ Note: Google Test filter = WorldGenEditorTests.DowntownCodeFirstTileSetPreserves
 [----------] Global test environment set-up.
 [----------] 1 test from WorldGenEditorTests
 [ RUN      ] WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns
-[       OK ] WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns (15 ms)
-[----------] 1 test from WorldGenEditorTests (15 ms total)
+[       OK ] WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns (8 ms)
+[----------] 1 test from WorldGenEditorTests (8 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (15 ms total)
+[==========] 1 test from 1 test suite ran. (8 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.02 sec
+Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns" end time: Jan 01 13:56 EET
+"WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns" end time: Jan 02 19:27 EET
 "WorldGenEditorTests.DowntownCodeFirstTileSetPreservesAllBiomePatterns" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-66/82 Testing: WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists
-66/82 Test: WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists
+69/92 Testing: WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists
+69/92 Test: WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists" start time: Jan 01 13:56 EET
+"WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -1866,25 +284,25 @@ Note: Google Test filter = WorldGenEditorTests.CustomTileSetIsProtectedFromInfin
 [----------] Global test environment set-up.
 [----------] 1 test from WorldGenEditorTests
 [ RUN      ] WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists
-[       OK ] WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists (540 ms)
-[----------] 1 test from WorldGenEditorTests (540 ms total)
+[       OK ] WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists (272 ms)
+[----------] 1 test from WorldGenEditorTests (272 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (540 ms total)
+[==========] 1 test from 1 test suite ran. (273 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.56 sec
+Test time =   0.28 sec
 ----------------------------------------------------------
 Test Passed.
-"WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists" end time: Jan 01 13:56 EET
+"WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists" end time: Jan 02 19:27 EET
 "WorldGenEditorTests.CustomTileSetIsProtectedFromInfiniteStreamAndConfigPersists" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-67/82 Testing: WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration
-67/82 Test: WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration
+70/92 Testing: WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration
+70/92 Test: WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration" start time: Jan 01 13:56 EET
+"WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -1893,25 +311,54 @@ Note: Google Test filter = WorldGenEditorTests.DowntownRoomPresetEditsApplyInGam
 [----------] Global test environment set-up.
 [----------] 1 test from WorldGenEditorTests
 [ RUN      ] WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration
-[       OK ] WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration (239 ms)
-[----------] 1 test from WorldGenEditorTests (239 ms total)
+[WorldGen] Loaded world_gen_config: /tmp/mega_dt_cafe_preset_test.json (regionGeneratorId=downtown_macro, tiles=8, pinned=0)
+[       OK ] WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration (139 ms)
+[----------] 1 test from WorldGenEditorTests (139 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (239 ms total)
+[==========] 1 test from 1 test suite ran. (139 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.25 sec
+Test time =   0.14 sec
 ----------------------------------------------------------
 Test Passed.
-"WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration" end time: Jan 01 13:56 EET
+"WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration" end time: Jan 02 19:27 EET
 "WorldGenEditorTests.DowntownRoomPresetEditsApplyInGameGeneration" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-68/82 Testing: EditorCoreTests.CommandStackUndoRedoDirtyAndMerge
-68/82 Test: EditorCoreTests.CommandStackUndoRedoDirtyAndMerge
+71/92 Testing: WorldGenEditorTests.CustomEditorRoomSpawnsInInfiniteUtilityComplexAndStreamsCleanly
+71/92 Test: WorldGenEditorTests.CustomEditorRoomSpawnsInInfiniteUtilityComplexAndStreamsCleanly
+Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=WorldGenEditorTests.CustomEditorRoomSpawnsInInfiniteUtilityComplexAndStreamsCleanly" "--gtest_also_run_disabled_tests"
+Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
+"WorldGenEditorTests.CustomEditorRoomSpawnsInInfiniteUtilityComplexAndStreamsCleanly" start time: Jan 02 19:27 EET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = WorldGenEditorTests.CustomEditorRoomSpawnsInInfiniteUtilityComplexAndStreamsCleanly
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from WorldGenEditorTests
+[ RUN      ] WorldGenEditorTests.CustomEditorRoomSpawnsInInfiniteUtilityComplexAndStreamsCleanly
+[WorldGen] Loaded world_gen_config: /tmp/mega_custom_utility_room_test.json (regionGeneratorId=utility_macro, tiles=13, pinned=1)
+[       OK ] WorldGenEditorTests.CustomEditorRoomSpawnsInInfiniteUtilityComplexAndStreamsCleanly (94 ms)
+[----------] 1 test from WorldGenEditorTests (94 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (94 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.10 sec
+----------------------------------------------------------
+Test Passed.
+"WorldGenEditorTests.CustomEditorRoomSpawnsInInfiniteUtilityComplexAndStreamsCleanly" end time: Jan 02 19:27 EET
+"WorldGenEditorTests.CustomEditorRoomSpawnsInInfiniteUtilityComplexAndStreamsCleanly" time elapsed: 00:00:00
+----------------------------------------------------------
+
+72/92 Testing: EditorCoreTests.CommandStackUndoRedoDirtyAndMerge
+72/92 Test: EditorCoreTests.CommandStackUndoRedoDirtyAndMerge
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.CommandStackUndoRedoDirtyAndMerge" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"EditorCoreTests.CommandStackUndoRedoDirtyAndMerge" start time: Jan 01 13:56 EET
+"EditorCoreTests.CommandStackUndoRedoDirtyAndMerge" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -1930,15 +377,15 @@ Note: Google Test filter = EditorCoreTests.CommandStackUndoRedoDirtyAndMerge
 Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"EditorCoreTests.CommandStackUndoRedoDirtyAndMerge" end time: Jan 01 13:56 EET
+"EditorCoreTests.CommandStackUndoRedoDirtyAndMerge" end time: Jan 02 19:27 EET
 "EditorCoreTests.CommandStackUndoRedoDirtyAndMerge" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-69/82 Testing: EditorCoreTests.CompoundCommandAtomicUndoRedo
-69/82 Test: EditorCoreTests.CompoundCommandAtomicUndoRedo
+73/92 Testing: EditorCoreTests.CompoundCommandAtomicUndoRedo
+73/92 Test: EditorCoreTests.CompoundCommandAtomicUndoRedo
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.CompoundCommandAtomicUndoRedo" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"EditorCoreTests.CompoundCommandAtomicUndoRedo" start time: Jan 01 13:56 EET
+"EditorCoreTests.CompoundCommandAtomicUndoRedo" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -1957,15 +404,15 @@ Note: Google Test filter = EditorCoreTests.CompoundCommandAtomicUndoRedo
 Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"EditorCoreTests.CompoundCommandAtomicUndoRedo" end time: Jan 01 13:56 EET
+"EditorCoreTests.CompoundCommandAtomicUndoRedo" end time: Jan 02 19:27 EET
 "EditorCoreTests.CompoundCommandAtomicUndoRedo" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-70/82 Testing: EditorCoreTests.SelectionModelMultiSelectAndActive
-70/82 Test: EditorCoreTests.SelectionModelMultiSelectAndActive
+74/92 Testing: EditorCoreTests.SelectionModelMultiSelectAndActive
+74/92 Test: EditorCoreTests.SelectionModelMultiSelectAndActive
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.SelectionModelMultiSelectAndActive" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"EditorCoreTests.SelectionModelMultiSelectAndActive" start time: Jan 01 13:56 EET
+"EditorCoreTests.SelectionModelMultiSelectAndActive" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -1981,18 +428,18 @@ Note: Google Test filter = EditorCoreTests.SelectionModelMultiSelectAndActive
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"EditorCoreTests.SelectionModelMultiSelectAndActive" end time: Jan 01 13:56 EET
+"EditorCoreTests.SelectionModelMultiSelectAndActive" end time: Jan 02 19:27 EET
 "EditorCoreTests.SelectionModelMultiSelectAndActive" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-71/82 Testing: EditorCoreTests.EventBusPubSubAndUnsubscribe
-71/82 Test: EditorCoreTests.EventBusPubSubAndUnsubscribe
+75/92 Testing: EditorCoreTests.EventBusPubSubAndUnsubscribe
+75/92 Test: EditorCoreTests.EventBusPubSubAndUnsubscribe
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.EventBusPubSubAndUnsubscribe" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"EditorCoreTests.EventBusPubSubAndUnsubscribe" start time: Jan 01 13:56 EET
+"EditorCoreTests.EventBusPubSubAndUnsubscribe" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -2008,18 +455,18 @@ Note: Google Test filter = EditorCoreTests.EventBusPubSubAndUnsubscribe
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"EditorCoreTests.EventBusPubSubAndUnsubscribe" end time: Jan 01 13:56 EET
+"EditorCoreTests.EventBusPubSubAndUnsubscribe" end time: Jan 02 19:27 EET
 "EditorCoreTests.EventBusPubSubAndUnsubscribe" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-72/82 Testing: EditorCoreTests.ViewportCameraRayAndFrameAABB
-72/82 Test: EditorCoreTests.ViewportCameraRayAndFrameAABB
+76/92 Testing: EditorCoreTests.ViewportCameraRayAndFrameAABB
+76/92 Test: EditorCoreTests.ViewportCameraRayAndFrameAABB
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.ViewportCameraRayAndFrameAABB" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"EditorCoreTests.ViewportCameraRayAndFrameAABB" start time: Jan 01 13:56 EET
+"EditorCoreTests.ViewportCameraRayAndFrameAABB" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -2035,18 +482,18 @@ Note: Google Test filter = EditorCoreTests.ViewportCameraRayAndFrameAABB
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"EditorCoreTests.ViewportCameraRayAndFrameAABB" end time: Jan 01 13:56 EET
+"EditorCoreTests.ViewportCameraRayAndFrameAABB" end time: Jan 02 19:27 EET
 "EditorCoreTests.ViewportCameraRayAndFrameAABB" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-73/82 Testing: EditorCoreTests.GizmoMathSnapPickAndDelta
-73/82 Test: EditorCoreTests.GizmoMathSnapPickAndDelta
+77/92 Testing: EditorCoreTests.GizmoMathSnapPickAndDelta
+77/92 Test: EditorCoreTests.GizmoMathSnapPickAndDelta
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.GizmoMathSnapPickAndDelta" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"EditorCoreTests.GizmoMathSnapPickAndDelta" start time: Jan 01 13:56 EET
+"EditorCoreTests.GizmoMathSnapPickAndDelta" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -2062,18 +509,18 @@ Note: Google Test filter = EditorCoreTests.GizmoMathSnapPickAndDelta
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"EditorCoreTests.GizmoMathSnapPickAndDelta" end time: Jan 01 13:56 EET
+"EditorCoreTests.GizmoMathSnapPickAndDelta" end time: Jan 02 19:27 EET
 "EditorCoreTests.GizmoMathSnapPickAndDelta" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-74/82 Testing: EditorCoreTests.AssetDatabaseScanCrudAndHotReload
-74/82 Test: EditorCoreTests.AssetDatabaseScanCrudAndHotReload
+78/92 Testing: EditorCoreTests.AssetDatabaseScanCrudAndHotReload
+78/92 Test: EditorCoreTests.AssetDatabaseScanCrudAndHotReload
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.AssetDatabaseScanCrudAndHotReload" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"EditorCoreTests.AssetDatabaseScanCrudAndHotReload" start time: Jan 01 13:56 EET
+"EditorCoreTests.AssetDatabaseScanCrudAndHotReload" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -2082,25 +529,25 @@ Note: Google Test filter = EditorCoreTests.AssetDatabaseScanCrudAndHotReload
 [----------] Global test environment set-up.
 [----------] 1 test from EditorCoreTests
 [ RUN      ] EditorCoreTests.AssetDatabaseScanCrudAndHotReload
-[       OK ] EditorCoreTests.AssetDatabaseScanCrudAndHotReload (2 ms)
-[----------] 1 test from EditorCoreTests (2 ms total)
+[       OK ] EditorCoreTests.AssetDatabaseScanCrudAndHotReload (1 ms)
+[----------] 1 test from EditorCoreTests (1 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (2 ms total)
+[==========] 1 test from 1 test suite ran. (1 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"EditorCoreTests.AssetDatabaseScanCrudAndHotReload" end time: Jan 01 13:56 EET
+"EditorCoreTests.AssetDatabaseScanCrudAndHotReload" end time: Jan 02 19:27 EET
 "EditorCoreTests.AssetDatabaseScanCrudAndHotReload" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-75/82 Testing: EditorCoreTests.TileValidatorAndBlueprintImport
-75/82 Test: EditorCoreTests.TileValidatorAndBlueprintImport
+79/92 Testing: EditorCoreTests.TileValidatorAndBlueprintImport
+79/92 Test: EditorCoreTests.TileValidatorAndBlueprintImport
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.TileValidatorAndBlueprintImport" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"EditorCoreTests.TileValidatorAndBlueprintImport" start time: Jan 01 13:56 EET
+"EditorCoreTests.TileValidatorAndBlueprintImport" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -2116,18 +563,18 @@ Note: Google Test filter = EditorCoreTests.TileValidatorAndBlueprintImport
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"EditorCoreTests.TileValidatorAndBlueprintImport" end time: Jan 01 13:56 EET
+"EditorCoreTests.TileValidatorAndBlueprintImport" end time: Jan 02 19:27 EET
 "EditorCoreTests.TileValidatorAndBlueprintImport" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-76/82 Testing: EditorCoreTests.DebugMetricsBufferStats
-76/82 Test: EditorCoreTests.DebugMetricsBufferStats
+80/92 Testing: EditorCoreTests.DebugMetricsBufferStats
+80/92 Test: EditorCoreTests.DebugMetricsBufferStats
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.DebugMetricsBufferStats" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"EditorCoreTests.DebugMetricsBufferStats" start time: Jan 01 13:56 EET
+"EditorCoreTests.DebugMetricsBufferStats" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -2143,18 +590,18 @@ Note: Google Test filter = EditorCoreTests.DebugMetricsBufferStats
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"EditorCoreTests.DebugMetricsBufferStats" end time: Jan 01 13:56 EET
+"EditorCoreTests.DebugMetricsBufferStats" end time: Jan 02 19:27 EET
 "EditorCoreTests.DebugMetricsBufferStats" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-77/82 Testing: EditorCoreTests.ApartmentFloorPaintAndThreeCratesWork
-77/82 Test: EditorCoreTests.ApartmentFloorPaintAndThreeCratesWork
+81/92 Testing: EditorCoreTests.ApartmentFloorPaintAndThreeCratesWork
+81/92 Test: EditorCoreTests.ApartmentFloorPaintAndThreeCratesWork
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.ApartmentFloorPaintAndThreeCratesWork" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"EditorCoreTests.ApartmentFloorPaintAndThreeCratesWork" start time: Jan 01 13:56 EET
+"EditorCoreTests.ApartmentFloorPaintAndThreeCratesWork" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -2170,18 +617,18 @@ Note: Google Test filter = EditorCoreTests.ApartmentFloorPaintAndThreeCratesWork
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"EditorCoreTests.ApartmentFloorPaintAndThreeCratesWork" end time: Jan 01 13:56 EET
+"EditorCoreTests.ApartmentFloorPaintAndThreeCratesWork" end time: Jan 02 19:27 EET
 "EditorCoreTests.ApartmentFloorPaintAndThreeCratesWork" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-78/82 Testing: EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson
-78/82 Test: EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson
+82/92 Testing: EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson
+82/92 Test: EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson" start time: Jan 01 13:56 EET
+"EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -2190,25 +637,25 @@ Note: Google Test filter = EditorCoreTests.IntersectionCarVariantAndCustomModelR
 [----------] Global test environment set-up.
 [----------] 1 test from EditorCoreTests
 [ RUN      ] EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson
-[       OK ] EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson (2 ms)
-[----------] 1 test from EditorCoreTests (2 ms total)
+[       OK ] EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson (1 ms)
+[----------] 1 test from EditorCoreTests (1 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (2 ms total)
+[==========] 1 test from 1 test suite ran. (1 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson" end time: Jan 01 13:56 EET
+"EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson" end time: Jan 02 19:27 EET
 "EditorCoreTests.IntersectionCarVariantAndCustomModelRoundTripJson" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-79/82 Testing: EditorCoreTests.SuppressedCarverPropDoesNotLeaveGhostDuplicate
-79/82 Test: EditorCoreTests.SuppressedCarverPropDoesNotLeaveGhostDuplicate
+83/92 Testing: EditorCoreTests.SuppressedCarverPropDoesNotLeaveGhostDuplicate
+83/92 Test: EditorCoreTests.SuppressedCarverPropDoesNotLeaveGhostDuplicate
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.SuppressedCarverPropDoesNotLeaveGhostDuplicate" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"EditorCoreTests.SuppressedCarverPropDoesNotLeaveGhostDuplicate" start time: Jan 01 13:56 EET
+"EditorCoreTests.SuppressedCarverPropDoesNotLeaveGhostDuplicate" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -2224,18 +671,18 @@ Note: Google Test filter = EditorCoreTests.SuppressedCarverPropDoesNotLeaveGhost
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"EditorCoreTests.SuppressedCarverPropDoesNotLeaveGhostDuplicate" end time: Jan 01 13:56 EET
+"EditorCoreTests.SuppressedCarverPropDoesNotLeaveGhostDuplicate" end time: Jan 02 19:27 EET
 "EditorCoreTests.SuppressedCarverPropDoesNotLeaveGhostDuplicate" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-80/82 Testing: EditorCoreTests.RoomBrushZoneClipboardAndPlaceholderPrimitivesWork
-80/82 Test: EditorCoreTests.RoomBrushZoneClipboardAndPlaceholderPrimitivesWork
+84/92 Testing: EditorCoreTests.RoomBrushZoneClipboardAndPlaceholderPrimitivesWork
+84/92 Test: EditorCoreTests.RoomBrushZoneClipboardAndPlaceholderPrimitivesWork
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.RoomBrushZoneClipboardAndPlaceholderPrimitivesWork" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"EditorCoreTests.RoomBrushZoneClipboardAndPlaceholderPrimitivesWork" start time: Jan 01 13:56 EET
+"EditorCoreTests.RoomBrushZoneClipboardAndPlaceholderPrimitivesWork" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -2251,18 +698,18 @@ Note: Google Test filter = EditorCoreTests.RoomBrushZoneClipboardAndPlaceholderP
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"EditorCoreTests.RoomBrushZoneClipboardAndPlaceholderPrimitivesWork" end time: Jan 01 13:56 EET
+"EditorCoreTests.RoomBrushZoneClipboardAndPlaceholderPrimitivesWork" end time: Jan 02 19:27 EET
 "EditorCoreTests.RoomBrushZoneClipboardAndPlaceholderPrimitivesWork" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-81/82 Testing: EditorCoreTests.UtilityComplexStarterAndPinnedRoomsRoundTripAndGenerate
-81/82 Test: EditorCoreTests.UtilityComplexStarterAndPinnedRoomsRoundTripAndGenerate
+85/92 Testing: EditorCoreTests.UtilityComplexStarterAndPinnedRoomsRoundTripAndGenerate
+85/92 Test: EditorCoreTests.UtilityComplexStarterAndPinnedRoomsRoundTripAndGenerate
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.UtilityComplexStarterAndPinnedRoomsRoundTripAndGenerate" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"EditorCoreTests.UtilityComplexStarterAndPinnedRoomsRoundTripAndGenerate" start time: Jan 01 13:56 EET
+"EditorCoreTests.UtilityComplexStarterAndPinnedRoomsRoundTripAndGenerate" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -2271,25 +718,25 @@ Note: Google Test filter = EditorCoreTests.UtilityComplexStarterAndPinnedRoomsRo
 [----------] Global test environment set-up.
 [----------] 1 test from EditorCoreTests
 [ RUN      ] EditorCoreTests.UtilityComplexStarterAndPinnedRoomsRoundTripAndGenerate
-[       OK ] EditorCoreTests.UtilityComplexStarterAndPinnedRoomsRoundTripAndGenerate (8 ms)
-[----------] 1 test from EditorCoreTests (8 ms total)
+[       OK ] EditorCoreTests.UtilityComplexStarterAndPinnedRoomsRoundTripAndGenerate (4 ms)
+[----------] 1 test from EditorCoreTests (4 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (8 ms total)
+[==========] 1 test from 1 test suite ran. (4 ms total)
 [  PASSED  ] 1 test.
 <end of output>
 Test time =   0.01 sec
 ----------------------------------------------------------
 Test Passed.
-"EditorCoreTests.UtilityComplexStarterAndPinnedRoomsRoundTripAndGenerate" end time: Jan 01 13:56 EET
+"EditorCoreTests.UtilityComplexStarterAndPinnedRoomsRoundTripAndGenerate" end time: Jan 02 19:27 EET
 "EditorCoreTests.UtilityComplexStarterAndPinnedRoomsRoundTripAndGenerate" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-82/82 Testing: EditorCoreTests.FlowGraphStrictThreeCrateRoomChainsInRowWithoutVoidHoles
-82/82 Test: EditorCoreTests.FlowGraphStrictThreeCrateRoomChainsInRowWithoutVoidHoles
+86/92 Testing: EditorCoreTests.FlowGraphStrictThreeCrateRoomChainsInRowWithoutVoidHoles
+86/92 Test: EditorCoreTests.FlowGraphStrictThreeCrateRoomChainsInRowWithoutVoidHoles
 Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.FlowGraphStrictThreeCrateRoomChainsInRowWithoutVoidHoles" "--gtest_also_run_disabled_tests"
 Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
-"EditorCoreTests.FlowGraphStrictThreeCrateRoomChainsInRowWithoutVoidHoles" start time: Jan 01 13:56 EET
+"EditorCoreTests.FlowGraphStrictThreeCrateRoomChainsInRowWithoutVoidHoles" start time: Jan 02 19:27 EET
 Output:
 ----------------------------------------------------------
 Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
@@ -2305,11 +752,173 @@ Note: Google Test filter = EditorCoreTests.FlowGraphStrictThreeCrateRoomChainsIn
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.01 sec
+Test time =   0.00 sec
 ----------------------------------------------------------
 Test Passed.
-"EditorCoreTests.FlowGraphStrictThreeCrateRoomChainsInRowWithoutVoidHoles" end time: Jan 01 13:56 EET
+"EditorCoreTests.FlowGraphStrictThreeCrateRoomChainsInRowWithoutVoidHoles" end time: Jan 02 19:27 EET
 "EditorCoreTests.FlowGraphStrictThreeCrateRoomChainsInRowWithoutVoidHoles" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-End testing: Jan 01 13:56 EET
+87/92 Testing: EditorCoreTests.GameSyncServiceAppliesAtomicallyAndSyncsMultipleMegaCfgs
+87/92 Test: EditorCoreTests.GameSyncServiceAppliesAtomicallyAndSyncsMultipleMegaCfgs
+Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.GameSyncServiceAppliesAtomicallyAndSyncsMultipleMegaCfgs" "--gtest_also_run_disabled_tests"
+Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
+"EditorCoreTests.GameSyncServiceAppliesAtomicallyAndSyncsMultipleMegaCfgs" start time: Jan 02 19:27 EET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = EditorCoreTests.GameSyncServiceAppliesAtomicallyAndSyncsMultipleMegaCfgs
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from EditorCoreTests
+[ RUN      ] EditorCoreTests.GameSyncServiceAppliesAtomicallyAndSyncsMultipleMegaCfgs
+[       OK ] EditorCoreTests.GameSyncServiceAppliesAtomicallyAndSyncsMultipleMegaCfgs (8 ms)
+[----------] 1 test from EditorCoreTests (8 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (8 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.01 sec
+----------------------------------------------------------
+Test Passed.
+"EditorCoreTests.GameSyncServiceAppliesAtomicallyAndSyncsMultipleMegaCfgs" end time: Jan 02 19:27 EET
+"EditorCoreTests.GameSyncServiceAppliesAtomicallyAndSyncsMultipleMegaCfgs" time elapsed: 00:00:00
+----------------------------------------------------------
+
+88/92 Testing: EditorCoreTests.RoomTemplatesAllPassValidatorWithZeroErrors
+88/92 Test: EditorCoreTests.RoomTemplatesAllPassValidatorWithZeroErrors
+Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.RoomTemplatesAllPassValidatorWithZeroErrors" "--gtest_also_run_disabled_tests"
+Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
+"EditorCoreTests.RoomTemplatesAllPassValidatorWithZeroErrors" start time: Jan 02 19:27 EET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = EditorCoreTests.RoomTemplatesAllPassValidatorWithZeroErrors
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from EditorCoreTests
+[ RUN      ] EditorCoreTests.RoomTemplatesAllPassValidatorWithZeroErrors
+[       OK ] EditorCoreTests.RoomTemplatesAllPassValidatorWithZeroErrors (0 ms)
+[----------] 1 test from EditorCoreTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"EditorCoreTests.RoomTemplatesAllPassValidatorWithZeroErrors" end time: Jan 02 19:27 EET
+"EditorCoreTests.RoomTemplatesAllPassValidatorWithZeroErrors" time elapsed: 00:00:00
+----------------------------------------------------------
+
+89/92 Testing: EditorCoreTests.MirrorSelectionBoxesPropsAndRotationsWithUndo
+89/92 Test: EditorCoreTests.MirrorSelectionBoxesPropsAndRotationsWithUndo
+Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.MirrorSelectionBoxesPropsAndRotationsWithUndo" "--gtest_also_run_disabled_tests"
+Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
+"EditorCoreTests.MirrorSelectionBoxesPropsAndRotationsWithUndo" start time: Jan 02 19:27 EET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = EditorCoreTests.MirrorSelectionBoxesPropsAndRotationsWithUndo
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from EditorCoreTests
+[ RUN      ] EditorCoreTests.MirrorSelectionBoxesPropsAndRotationsWithUndo
+[       OK ] EditorCoreTests.MirrorSelectionBoxesPropsAndRotationsWithUndo (0 ms)
+[----------] 1 test from EditorCoreTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"EditorCoreTests.MirrorSelectionBoxesPropsAndRotationsWithUndo" end time: Jan 02 19:27 EET
+"EditorCoreTests.MirrorSelectionBoxesPropsAndRotationsWithUndo" time elapsed: 00:00:00
+----------------------------------------------------------
+
+90/92 Testing: EditorCoreTests.DropSelectionToSupportFloorAndTable
+90/92 Test: EditorCoreTests.DropSelectionToSupportFloorAndTable
+Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.DropSelectionToSupportFloorAndTable" "--gtest_also_run_disabled_tests"
+Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
+"EditorCoreTests.DropSelectionToSupportFloorAndTable" start time: Jan 02 19:27 EET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = EditorCoreTests.DropSelectionToSupportFloorAndTable
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from EditorCoreTests
+[ RUN      ] EditorCoreTests.DropSelectionToSupportFloorAndTable
+[       OK ] EditorCoreTests.DropSelectionToSupportFloorAndTable (0 ms)
+[----------] 1 test from EditorCoreTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"EditorCoreTests.DropSelectionToSupportFloorAndTable" end time: Jan 02 19:27 EET
+"EditorCoreTests.DropSelectionToSupportFloorAndTable" time elapsed: 00:00:00
+----------------------------------------------------------
+
+91/92 Testing: EditorCoreTests.AlignSelectionToNearestWallFacesRoomCenter
+91/92 Test: EditorCoreTests.AlignSelectionToNearestWallFacesRoomCenter
+Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.AlignSelectionToNearestWallFacesRoomCenter" "--gtest_also_run_disabled_tests"
+Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
+"EditorCoreTests.AlignSelectionToNearestWallFacesRoomCenter" start time: Jan 02 19:27 EET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = EditorCoreTests.AlignSelectionToNearestWallFacesRoomCenter
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from EditorCoreTests
+[ RUN      ] EditorCoreTests.AlignSelectionToNearestWallFacesRoomCenter
+[       OK ] EditorCoreTests.AlignSelectionToNearestWallFacesRoomCenter (0 ms)
+[----------] 1 test from EditorCoreTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"EditorCoreTests.AlignSelectionToNearestWallFacesRoomCenter" end time: Jan 02 19:27 EET
+"EditorCoreTests.AlignSelectionToNearestWallFacesRoomCenter" time elapsed: 00:00:00
+----------------------------------------------------------
+
+92/92 Testing: EditorCoreTests.PortClearanceZonesDetectBlockedAndClear
+92/92 Test: EditorCoreTests.PortClearanceZonesDetectBlockedAndClear
+Command: "/home/ivan/ImportantFiles/My Games/MEGA/build/mega_tests" "--gtest_filter=EditorCoreTests.PortClearanceZonesDetectBlockedAndClear" "--gtest_also_run_disabled_tests"
+Directory: /home/ivan/ImportantFiles/My Games/MEGA/build
+"EditorCoreTests.PortClearanceZonesDetectBlockedAndClear" start time: Jan 02 19:27 EET
+Output:
+----------------------------------------------------------
+Running main() from /usr/src/debug/gtest/googletest-1.18.0/googletest/src/gtest_main.cc
+Note: Google Test filter = EditorCoreTests.PortClearanceZonesDetectBlockedAndClear
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from EditorCoreTests
+[ RUN      ] EditorCoreTests.PortClearanceZonesDetectBlockedAndClear
+[       OK ] EditorCoreTests.PortClearanceZonesDetectBlockedAndClear (0 ms)
+[----------] 1 test from EditorCoreTests (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"EditorCoreTests.PortClearanceZonesDetectBlockedAndClear" end time: Jan 02 19:27 EET
+"EditorCoreTests.PortClearanceZonesDetectBlockedAndClear" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Jan 02 19:27 EET

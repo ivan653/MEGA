@@ -272,6 +272,18 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/render/WorldMesher.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/AssetDatabase.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/DebugMetrics.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GameSyncService.hpp \
+ /usr/include/c++/16/filesystem /usr/include/c++/16/bits/fs_fwd.h \
+ /usr/include/c++/16/bits/chrono.h /usr/include/c++/16/ratio \
+ /usr/include/c++/16/ctime /usr/include/c++/16/bits/parse_numbers.h \
+ /usr/include/c++/16/bits/fs_path.h /usr/include/c++/16/locale \
+ /usr/include/c++/16/bits/locale_facets_nonio.h \
+ /usr/include/c++/16/x86_64-pc-linux-gnu/bits/time_members.h \
+ /usr/include/c++/16/x86_64-pc-linux-gnu/bits/messages_members.h \
+ /usr/include/libintl.h /usr/include/c++/16/bits/locale_facets_nonio.tcc \
+ /usr/include/c++/16/bits/locale_conv.h /usr/include/c++/16/iomanip \
+ /usr/include/c++/16/bits/quoted_string.h /usr/include/c++/16/codecvt \
+ /usr/include/c++/16/bits/fs_dir.h /usr/include/c++/16/bits/fs_ops.h \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/TileValidator.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/AssetBrowserPanel.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/CommandPalette.hpp \
@@ -282,6 +294,7 @@ CMakeFiles/mega_editor.dir/src/editor/editor_main.cpp.o: \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/EditorPanels.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/GizmoMath.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/OutlinerPanel.hpp \
+ /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/core/RoomAuthoringOps.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/PlacePalettePanel.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/panels/WorkspaceLayout.hpp \
  /home/ivan/ImportantFiles/My\ Games/MEGA/src/editor/render/ThumbnailRenderer.hpp \

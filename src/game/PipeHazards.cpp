@@ -128,15 +128,13 @@ void GameWorld::updatePipeHazards(float dt, AudioEngine& audio) {
                 pt.size = 0.40f + pRng.nextFloat() * 0.20f;
                 pt.gravity = -0.18f;
             } else {
-                pt.vel = hz.leakDir * (isDenseBarrier ? (1.05f + pRng.nextFloat() * 0.45f)
-                                                      : (0.45f + pRng.nextFloat() * 0.32f))
-                       + Vec3{jitter.x * 0.35f, 0.0f, jitter.z * 0.35f};
-                pt.life = isDenseBarrier ? (2.10f + pRng.nextFloat() * 0.70f)
-                                         : (1.30f + pRng.nextFloat() * 0.55f);
-                pt.color = isDenseBarrier ? Vec3{0.44f, 0.68f, 0.20f} : Vec3{0.48f, 0.66f, 0.24f};
-                pt.size = isDenseBarrier ? (0.95f + pRng.nextFloat() * 0.35f)
-                                         : (0.48f + pRng.nextFloat() * 0.22f);
-                pt.gravity = isDenseBarrier ? 0.05f : 0.12f;
+                // Organic angled gas/steam jet along leakDir (reads as individual broken pipe vents, not a flat wall)
+                float speed = 1.65f + pRng.nextFloat() * 0.85f;
+                pt.vel = hz.leakDir * speed + jitter * 0.55f;
+                pt.life = 1.05f + pRng.nextFloat() * 0.55f;
+                pt.color = Vec3{0.46f, 0.67f, 0.22f};
+                pt.size = 0.44f + pRng.nextFloat() * 0.22f;
+                pt.gravity = 0.08f;
             }
             pt.sprite = SpriteType::SteamPuff;
             particles.push_back(pt);
@@ -172,7 +170,7 @@ void GameWorld::updatePipeHazards(float dt, AudioEngine& audio) {
                 if (health <= 0.0f) gameOver = true;
             }
         } else {
-            // GasLeak: floor-projected cylinder haze drains oxygen and triggers loud coughing (alerts fauna/Blind Predator)
+            // GasLeak: floor-projected cylinder burns player directly on contact + drains oxygen / triggers coughing
             float hdx = pBody.x - hz.leakPos.x;
             float hdz = pBody.z - hz.leakPos.z;
             float horizDistSq = hdx * hdx + hdz * hdz;
@@ -180,18 +178,15 @@ void GameWorld::updatePipeHazards(float dt, AudioEngine& audio) {
             if (inVerticalBand && horizDistSq <= hz.hazardRadius * hz.hazardRadius) {
                 playerInGasCloud = true;
                 if (!godMode) {
-                    oxygen = std::max(0.0f, oxygen - 18.0f * dt);
-                    if (oxygen <= 0.0f) {
-                        health = std::max(0.0f, health - 10.0f * dt);
-                        damageFlash = std::max(damageFlash, 0.45f);
-                        if (health <= 0.0f) gameOver = true;
-                    }
+                    health = std::max(0.0f, health - 12.0f * dt);
+                    oxygen = std::max(0.0f, oxygen - 16.0f * dt);
+                    damageFlash = std::max(damageFlash, 0.50f);
+                    if (health <= 0.0f) gameOver = true;
                     if (playerCoughTimer <= 0.0f) {
-                        playerCoughTimer = 1.85f;
+                        playerCoughTimer = 1.65f;
                         audio.play(SoundId::PlayerCough, 0.90f);
-                        // Coughing is loud and carries far unless masked by nearby steam!
                         emitAcousticStimulus(pEye, 16.0f, 0.95f, AcousticStimulusKind::Cough);
-                        hudNoticeText = hz.hasValve ? "TOXIC GAS - SHUT OFF VALVE" : "TOXIC GAS";
+                        hudNoticeText = hz.hasValve ? "BURNING GAS - SHUT OFF VALVE" : "BURNING GAS";
                         hudNoticeTimer = 1.5f;
                     }
                 }

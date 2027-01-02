@@ -9970,6 +9970,7 @@ CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/MegaGenerator.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/ModularTileGenerator.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/TileSetConfig.hpp
+ /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityMacroPlan.hpp
  /usr/include/alloca.h
  /usr/include/asm-generic/bitsperlong.h
  /usr/include/asm-generic/errno-base.h
@@ -10207,6 +10208,7 @@ CMakeFiles/mega_sim.dir/src/world/gen/MegaGenerator.cpp.o
  /usr/include/c++/16/initializer_list
  /usr/include/c++/16/ios
  /usr/include/c++/16/iosfwd
+ /usr/include/c++/16/iostream
  /usr/include/c++/16/istream
  /usr/include/c++/16/limits
  /usr/include/c++/16/locale
@@ -10306,6 +10308,7 @@ CMakeFiles/mega_sim.dir/src/world/gen/ModularTileGenerator.cpp.o
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/MegaGenerator.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/ModularTileGenerator.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/TileSetConfig.hpp
+ /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityMacroPlan.hpp
  /usr/include/alloca.h
  /usr/include/asm-generic/bitsperlong.h
  /usr/include/asm-generic/errno-base.h
@@ -11667,8 +11670,10 @@ CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o
  /home/ivan/ImportantFiles/My Games/MEGA/src/core/Rng.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/Biome.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/WorldGrid.hpp
+ /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/BiomeFlowGraph.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/GeneratorInternal.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/MegaGenerator.hpp
+ /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/TileSetConfig.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityMacroPlan.hpp
  /usr/include/alloca.h
  /usr/include/asm-generic/bitsperlong.h
@@ -11772,6 +11777,7 @@ CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o
  /usr/include/c++/16/bits/basic_ios.tcc
  /usr/include/c++/16/bits/basic_string.h
  /usr/include/c++/16/bits/basic_string.tcc
+ /usr/include/c++/16/bits/binders.h
  /usr/include/c++/16/bits/char_traits.h
  /usr/include/c++/16/bits/charconv.h
  /usr/include/c++/16/bits/codecvt.h
@@ -11831,6 +11837,7 @@ CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o
  /usr/include/c++/16/bits/specfun.h
  /usr/include/c++/16/bits/sstream.tcc
  /usr/include/c++/16/bits/std_abs.h
+ /usr/include/c++/16/bits/std_function.h
  /usr/include/c++/16/bits/stdexcept_except.h
  /usr/include/c++/16/bits/stdexcept_throw.h
  /usr/include/c++/16/bits/stdexcept_throwfwd.h
@@ -11887,6 +11894,7 @@ CMakeFiles/mega_sim.dir/src/world/gen/UtilityComplexGen.cpp.o
  /usr/include/c++/16/ext/string_conversions.h
  /usr/include/c++/16/ext/type_traits.h
  /usr/include/c++/16/fstream
+ /usr/include/c++/16/functional
  /usr/include/c++/16/initializer_list
  /usr/include/c++/16/ios
  /usr/include/c++/16/iosfwd
@@ -12293,6 +12301,7 @@ CMakeFiles/mega_sim.dir/src/world/gen/UtilityProps.cpp.o
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/WorldGrid.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/GeneratorInternal.hpp
  /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/MegaGenerator.hpp
+ /home/ivan/ImportantFiles/My Games/MEGA/src/world/gen/UtilityMacroPlan.hpp
  /usr/include/alloca.h
  /usr/include/asm-generic/bitsperlong.h
  /usr/include/asm-generic/errno-base.h

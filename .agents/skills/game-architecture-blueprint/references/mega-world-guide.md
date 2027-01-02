@@ -58,3 +58,19 @@ When the blueprint targets a modular tile (`target_mode = "modular_tile"`):
 5. **`TilePropSpawnDef` (`props`)**:
    - `kind` (`Crate`, `Cabinet`, `RareCabinet`, `ShelvingRack`, `Locker`, `RoomDoor`, `Hatch`, `Ladder`, `RatBurrow`, `MossPatch`, `Lamp`), `useExactPos = true`, `exactPos`, `yawDeg`, `scale`, `lootTableId`.
 6. **Validation**: Always run `validateTileSetConfig(cfg)` in tests.
+
+---
+
+## 5. Orientation, Container & Multi-Floor Stair Rules (Mandatory C++ Checks)
+
+- **Exact 1:1 JSON-to-C++ Transfer:** Never transcribe `prop_boxes` manually from truncated output or infer missing partitions from furniture positions. Generate or cross-verify every wall/partition coordinate directly from the full `blueprint.json`.
+- **Orientation-Exact Doors (`RoomDoorPlacement` / `HingeDoor`):** `HingeDoor` extends from `hingePos` along `(+cos(closedYaw), -sin(closedYaw))` by `width`. **Never** hardcode `yawSide`/`yawFwd` from `yaw_deg` or place `hingePos` at a doorway center. Transform both blueprint jamb endpoints (`pA` hinge, `pB` latch) into world space and compute `closedYaw = std::atan2(-(pB.z - pA.z), pB.x - pA.x)` and `width = distance(pA, pB)`, with `height` matching the lintel (`2.15 m`).
+- **Hollow, Oriented Lockers & Double Cabinets (`LockerPlacement` / `DoubleCabinetPlacement`):** Never emit a solid `PropBox` over `interiorBox` or put `hingePos` at the container center. Build a hollow 5-panel shell (`back`, `left`, `right`, `top`, `bottom`, thickness `0.05 m`) flush against the backing wall in local blueprint coordinates, and compute `hingePos` + `closedYaw` (`atan2(-dz, dx)`) along the open front face (mirroring `UtilityProps.cpp`).
+- **Multi-Floor Stairs, Headroom & Underside Lighting:**
+  - Never extrude upper stair steps or mid-landings solid down to `y = 0.00` on stackable floors: `Player::update` probes `y + STEP_HEIGHT + PLAYER_HEIGHT` (`2.27 m`). Use overlapping step thickness `>= rise + 0.15 m` (e.g. `yBot = max(0, yTop - 0.55)` for `0.35 m` rise) and `0.25–0.35 m` mid-landing slabs (`yBot = yTop - 0.35`).
+  - Carve `floorY - 1` (and omit intermediate `floorY + 3` ceiling voxels) across the full stair + mid-landing shaft.
+  - **3D Floor/Ceiling Slab Continuity (`FloorSlab` Infills):** Whenever a `1.0 m` voxel shaft cutout (`inStairShaft`, `inElevShaft`, `inHatchShaft`) exceeds `0.05 m`-snapped `PropBox` walls, emit `1.0 m`-thick (`y0 = -1.00, y1 = 0.00` relative to `floorY`) `FloorSlab` `PropBox`es on every upper floor (`f > startFloor`).
+  - **Full `FLOOR_HEIGHT` Exterior Walls:** When `FLOOR_HEIGHT` (`4.0 m`) exceeds `ceiling_y` (`3.0 m`), extend exterior walls and window lintels to `y1 = FLOOR_HEIGHT` (`4.00 m`) so cutout shafts never leave a `1.0 m` slit to sky.
+  - **Region-Boundary AABB Overlap (`128×128 m` Streaming):** Never early-out a section generator with a single point check (`inReg(centerX, centerZ)`). Test the section's full world AABB against `[rx0, rx1) × [rz0, rz1)`, and guard single-point entities (`ladders`) by `inReg(anchor)`.
+  - **Parametric Arbitrary-Depth Buildings:** Decompose variable-depth corridor sections into `Tail` (courtyard end cap absorbing remainder depth `>= 6 m`) + `Bay × N` (repeating `12 m` dual-apartment module with `6.0 m` daylight wings) + `Head` (fixed `10 m` street stairwell/elevator core).
+  - Emit `PointLight3D` on **every** active stairwell floor (plus mid-landing) so `PropBox` stair undersides (`ny = -1`) receive diffuse light from the floor below instead of rendering pitch-black.

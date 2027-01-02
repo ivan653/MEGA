@@ -457,6 +457,30 @@ src/editor/core/EditorCommand.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/EditorCommand.cpp.s
 .PHONY : src/editor/core/EditorCommand.cpp.s
 
+src/editor/core/GameSyncService.o: src/editor/core/GameSyncService.cpp.o
+.PHONY : src/editor/core/GameSyncService.o
+
+# target to build an object file
+src/editor/core/GameSyncService.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.o
+.PHONY : src/editor/core/GameSyncService.cpp.o
+
+src/editor/core/GameSyncService.i: src/editor/core/GameSyncService.cpp.i
+.PHONY : src/editor/core/GameSyncService.i
+
+# target to preprocess a source file
+src/editor/core/GameSyncService.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.i
+.PHONY : src/editor/core/GameSyncService.cpp.i
+
+src/editor/core/GameSyncService.s: src/editor/core/GameSyncService.cpp.s
+.PHONY : src/editor/core/GameSyncService.s
+
+# target to generate assembly for a file
+src/editor/core/GameSyncService.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/GameSyncService.cpp.s
+.PHONY : src/editor/core/GameSyncService.cpp.s
+
 src/editor/core/GizmoMath.o: src/editor/core/GizmoMath.cpp.o
 .PHONY : src/editor/core/GizmoMath.o
 
@@ -480,6 +504,30 @@ src/editor/core/GizmoMath.s: src/editor/core/GizmoMath.cpp.s
 src/editor/core/GizmoMath.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/GizmoMath.cpp.s
 .PHONY : src/editor/core/GizmoMath.cpp.s
+
+src/editor/core/RoomAuthoringOps.o: src/editor/core/RoomAuthoringOps.cpp.o
+.PHONY : src/editor/core/RoomAuthoringOps.o
+
+# target to build an object file
+src/editor/core/RoomAuthoringOps.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/RoomAuthoringOps.cpp.o
+.PHONY : src/editor/core/RoomAuthoringOps.cpp.o
+
+src/editor/core/RoomAuthoringOps.i: src/editor/core/RoomAuthoringOps.cpp.i
+.PHONY : src/editor/core/RoomAuthoringOps.i
+
+# target to preprocess a source file
+src/editor/core/RoomAuthoringOps.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/RoomAuthoringOps.cpp.i
+.PHONY : src/editor/core/RoomAuthoringOps.cpp.i
+
+src/editor/core/RoomAuthoringOps.s: src/editor/core/RoomAuthoringOps.cpp.s
+.PHONY : src/editor/core/RoomAuthoringOps.s
+
+# target to generate assembly for a file
+src/editor/core/RoomAuthoringOps.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/mega_editor_core.dir/build.make CMakeFiles/mega_editor_core.dir/src/editor/core/RoomAuthoringOps.cpp.s
+.PHONY : src/editor/core/RoomAuthoringOps.cpp.s
 
 src/editor/core/RoomBrushTool.o: src/editor/core/RoomBrushTool.cpp.o
 .PHONY : src/editor/core/RoomBrushTool.o
@@ -2431,9 +2479,15 @@ help:
 	@echo "... src/editor/core/EditorCommand.o"
 	@echo "... src/editor/core/EditorCommand.i"
 	@echo "... src/editor/core/EditorCommand.s"
+	@echo "... src/editor/core/GameSyncService.o"
+	@echo "... src/editor/core/GameSyncService.i"
+	@echo "... src/editor/core/GameSyncService.s"
 	@echo "... src/editor/core/GizmoMath.o"
 	@echo "... src/editor/core/GizmoMath.i"
 	@echo "... src/editor/core/GizmoMath.s"
+	@echo "... src/editor/core/RoomAuthoringOps.o"
+	@echo "... src/editor/core/RoomAuthoringOps.i"
+	@echo "... src/editor/core/RoomAuthoringOps.s"
 	@echo "... src/editor/core/RoomBrushTool.o"
 	@echo "... src/editor/core/RoomBrushTool.i"
 	@echo "... src/editor/core/RoomBrushTool.s"
